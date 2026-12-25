@@ -97,6 +97,7 @@ export const Default = meta.story({
     await waitFor(() => expect(screen.getByRole("option", { name: /New Shipment/ })).toBeVisible());
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.getByText("Last: New Shipment")).toBeVisible());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 });
 
@@ -111,5 +112,6 @@ export const NestedStep = meta.story({
     await waitFor(() => expect(screen.getByRole("option", { name: /Diana Foster/ })).toBeVisible());
     await userEvent.click(screen.getByRole("option", { name: /Diana Foster/ }));
     await waitFor(() => expect(canvas.getByText("Last: Assigned Diana Foster")).toBeVisible());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 });

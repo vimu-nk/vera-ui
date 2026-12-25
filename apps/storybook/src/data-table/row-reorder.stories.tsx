@@ -59,5 +59,6 @@ export const WhileSorted = meta.story({
     await userEvent.click(within(menu).getByText("Show in Saved Order"));
     await waitFor(() => expect(names()[0]).toBe("Check the Figures"));
     await waitFor(() => Promise.all(document.getAnimations().map((each) => each.finished)));
+    await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
   },
 });

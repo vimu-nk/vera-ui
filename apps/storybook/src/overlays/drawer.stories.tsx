@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { settled } from "../layout/settled";
 
 const meta = preview.meta({
   title: "Overlays/Drawer",
@@ -142,6 +143,7 @@ export const Filters = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
     await waitFor(() => expect(screen.getByRole("dialog", { name: "Filters" })).toBeVisible());
+    await settled();
   },
 });
 

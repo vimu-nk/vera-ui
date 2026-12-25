@@ -39,11 +39,14 @@ export const Trip = meta.story({
       expect(slider).toHaveAttribute("aria-valuetext", "10:21 AM, At Portsmouth Clinic, standing"),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Play" }));
-    await waitFor(() =>
-      expect(slider).not.toHaveAttribute(
-        "aria-valuetext",
-        "10:21 AM, At Portsmouth Clinic, standing",
-      ),
+    await waitFor(
+      () =>
+        expect(slider).not.toHaveAttribute(
+          "aria-valuetext",
+          "10:21 AM, At Portsmouth Clinic, standing",
+        ),
+      // WebKit on GitHub plays slowly at first.
+      { timeout: 5000 },
     );
     const pause = canvas.queryByRole("button", { name: "Pause" });
     if (pause) await userEvent.click(pause);

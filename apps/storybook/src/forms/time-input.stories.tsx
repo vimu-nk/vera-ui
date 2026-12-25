@@ -65,5 +65,6 @@ export const PickFromList = meta.story({
     await userEvent.click(screen.getByRole("menuitemradio", { name: "1:30 PM" }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith("13:30");
     await expect(canvas.getByRole("textbox", { name: "Shift Start" })).toHaveValue("1:30");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   },
 });

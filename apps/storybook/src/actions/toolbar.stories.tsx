@@ -19,7 +19,7 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
 } from "@vera-ui/react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 
 const onPrint = fn();
@@ -90,6 +90,7 @@ export const Narrow = meta.story({
     await userEvent.click(more);
     await userEvent.click(await screen.findByRole("menuitem", { name: /Print/ }));
     await expect(onPrint).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   },
 });
 

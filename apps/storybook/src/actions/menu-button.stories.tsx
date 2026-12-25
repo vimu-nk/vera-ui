@@ -48,6 +48,7 @@ export const Default = meta.story({
     await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Excel Workbook" }));
     await expect(onExport).toHaveBeenCalledWith("xlsx");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   },
 });
 
@@ -76,6 +77,7 @@ export const Split = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "More Options" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Save as Draft" }));
     await expect(onDraft).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   },
 });
 

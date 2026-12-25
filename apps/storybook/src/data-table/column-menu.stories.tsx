@@ -34,6 +34,7 @@ export const Default = meta.story({
       "aria-sort",
       "descending",
     );
+    await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
   },
 });
 

@@ -25,6 +25,7 @@ export const Default = meta.story({
     await userEvent.click(screen.getByRole("option", { name: "Operations" }));
     await expect(args.onValueChange).toHaveBeenCalledWith("operations");
     await waitFor(() => expect(trigger).toHaveTextContent("Operations"));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   },
 });
 
