@@ -4,7 +4,7 @@ An open source, enterprise-grade design system for React: precise, bold and prem
 Behavior and accessibility come from [Base UI](https://base-ui.com); styling comes from
 Tailwind CSS v4 and the Vera design tokens. MIT licensed.
 
-> Status: early 0.x. Not on npm yet, and names can still change.
+> Status: beta. Versions are 0.x, and names can still change until 1.0.
 
 ## Packages
 
