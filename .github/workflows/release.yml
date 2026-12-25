@@ -34,3 +34,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run release
       - run: git push --tags
+      # One entry for all packages, under the tag of @vera-ui/react. Before 1.0 it is a pre-release.
+      - name: Put the release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/react/package.json').version")
+          tag="@vera-ui/react@$version"
+          gh release view "$tag" > /dev/null 2>&1 && exit 0
+          early=false
+          case "$version" in 0.* | *-*) early=true ;; esac
+          gh release create "$tag" --verify-tag --prerelease=$early --title "$version" \
+            --notes "All packages are on npm at $version. What changed: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/apps/docs/content/resources/whats-new.mdx"

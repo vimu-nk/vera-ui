@@ -37,7 +37,7 @@ All packages get the same version and go out together.
 2. Bring [What's New](apps/docs/content/resources/whats-new.mdx) up to date.
 3. Commit, and push to `main`.
 4. On GitHub, open Actions, Release, Run Workflow. It runs every check again and puts the new
-   versions on npm.
+   versions on npm, then adds the release on GitHub.
 
 ## When something went wrong
 
