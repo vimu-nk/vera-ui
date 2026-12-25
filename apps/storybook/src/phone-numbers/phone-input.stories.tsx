@@ -168,6 +168,8 @@ export const InAForm = meta.story({
       0,
     );
     await userEvent.type(box(/Mobile Number/), "212-555-0123");
+    // Tells lost typing apart from a form that did not send.
+    await expect(box(/Mobile Number/).value.replace(/\D/g, "")).toContain("2125550123");
     await userEvent.click(screen.getByRole("button", { name: "Save Contact" }));
     await expect(await screen.findByText("Saved as +12125550123.")).toBeInTheDocument();
     await settled();

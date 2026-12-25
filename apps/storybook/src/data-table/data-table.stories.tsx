@@ -134,7 +134,8 @@ export const OpenARecord = meta.story({
     await userEvent.click(within(drawer).getByRole("button", { name: /Next/ }));
     await page.findByRole("dialog", { name: /INV-2044/ });
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    // WebKit on GitHub was still closing it after a second. Long, to tell slow from stuck.
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull(), { timeout: 10_000 });
     await expect(document.querySelector("[data-row='INV-2044']")).toHaveAttribute(
       "aria-current",
       "true",

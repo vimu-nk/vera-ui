@@ -74,6 +74,7 @@ export const MoveTo = meta.story({
     const form = within(await screen.findByRole("dialog"));
     await userEvent.click(form.getByRole("combobox", { name: "Crane" }));
     await userEvent.click(await screen.findByRole("option", { name: "QC 05" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
     await waitFor(() => expect(form.getAllByText(/^QC 05 is on Bay/)[0]).toBeVisible());
     await settled();
   },
