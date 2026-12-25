@@ -33,6 +33,7 @@ export const Default = meta.story({
     await expect(
       await canvas.findByRole("button", { name: /Compared With Dec 1\s–\s22, 2025/ }),
     ).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   },
 });
 

@@ -167,9 +167,23 @@ export const InAForm = meta.story({
     await expect((await screen.findAllByText("Mobile Number is required.")).length).toBeGreaterThan(
       0,
     );
-    await userEvent.type(box(/Mobile Number/), "212-555-0123");
-    // Tells lost typing apart from a form that did not send.
-    await expect(box(/Mobile Number/).value.replace(/\D/g, "")).toContain("2125550123");
+    // The box was once empty after typing, on GitHub only. This says when the text went.
+    const number = box(/Mobile Number/);
+    const seen: string[] = [];
+    const note = (event: Event) => {
+      const target = event.target as HTMLInputElement;
+      const name = target.getAttribute("aria-label") ?? target.type ?? target.tagName;
+      seen.push(`${event.type} ${name} "${target.value ?? ""}"`);
+    };
+    const watched = ["focusin", "focusout", "input"];
+    for (const type of watched) document.addEventListener(type, note, true);
+    await userEvent.type(number, "212-555-0123");
+    for (const type of watched) document.removeEventListener(type, note, true);
+    await expect({
+      typed: box(/Mobile Number/).value.replace(/\D/g, ""),
+      sameBox: box(/Mobile Number/) === number,
+      seen,
+    }).toMatchObject({ typed: "2125550123" });
     await userEvent.click(screen.getByRole("button", { name: "Save Contact" }));
     await expect(await screen.findByText("Saved as +12125550123.")).toBeInTheDocument();
     await settled();

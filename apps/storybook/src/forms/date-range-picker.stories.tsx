@@ -25,6 +25,7 @@ export const Default = meta.story({
         "Last 7 Days",
       ),
     );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 });
 
