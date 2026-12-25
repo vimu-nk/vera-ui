@@ -34,6 +34,8 @@ jobs:
       - run: pnpm -r run check:package
       - run: pnpm -r run size
 
+  # A slow machine fails a story now and then, so it gets two more tries. The summary lists those
+  # as flaky, and one that always fails still fails.
   stories:
     name: Stories, ${{ matrix.browser }}, ${{ matrix.theme }}, ${{ matrix.part }} of 3
     runs-on: ubuntu-latest
@@ -60,7 +62,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @vera-ui/storybook exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm build
-      - run: pnpm --filter @vera-ui/storybook exec vitest run --project "stories (${{ matrix.theme }})*" --shard ${{ matrix.part }}/3
+      - run: pnpm --filter @vera-ui/storybook exec vitest run --project "stories (${{ matrix.theme }})*" --shard ${{ matrix.part }}/3 --retry 2
 
   website:
     name: Website

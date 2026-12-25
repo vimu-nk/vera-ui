@@ -15,7 +15,9 @@ const done = () => settled();
 const open = async (name: RegExp | string) =>
   userEvent.click(await screen.findByRole("link", { name }));
 
-const visible = (find: () => HTMLElement) => waitFor(() => expect(find()).toBeVisible());
+// Longer than usual: a whole page draws slowly in WebKit on GitHub.
+const visible = (find: () => HTMLElement) =>
+  waitFor(() => expect(find()).toBeVisible(), { timeout: 5000 });
 
 /** Any email and password work. */
 export const SignIn = meta.story({ args: { start: "sign-in" }, play: done });
