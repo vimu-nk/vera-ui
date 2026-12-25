@@ -1,0 +1,55 @@
+---
+title: Switch
+description: "Turns one thing on or off, at once."
+group: Forms
+order: 14
+package: "@vera-ui/react"
+keywords: [toggle, on off, setting, preference]
+---
+
+<LiveDemo of="switch/live" />
+
+## When to Use It
+
+Use it for a setting that takes effect the moment people touch it. If they have to press Save afterward, use a [Checkbox](/components/checkbox): a switch that waits feels broken.
+
+## Examples
+
+### A List of Settings
+
+With `labelPosition="start"` the words line up on one side and the switches on the other.
+
+<Demo of="switch/list" />
+
+### When Saving Takes a Moment
+
+Move the switch at once and save behind it. If it fails, move it back and say so.
+
+<Demo of="switch/saving" />
+
+## Do and Don't
+
+<Compare>
+<Do of="switch/do-name">Name the thing. The switch says whether it is on.</Do>
+<Dont of="switch/dont-name">Change the words with the switch. Nobody knows if they describe what is, or what would be.</Dont>
+</Compare>
+
+## Wording
+
+- A noun for the thing that is on: "Overtime Alerts", not "Enable overtime alerts".
+- The description says what happens when it is on.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Space or Enter", "Turns it on or off."]]} />
+
+- Screen readers say "switch, on" or "switch, off".
+- The knob's place shows the state as well as the color.
+
+## Settings
+
+<Props of="Switch" />
+
+## Related
+
+<Related pages={["checkbox", "toggle-button", "choice-tiles"]} />

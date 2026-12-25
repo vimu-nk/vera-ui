@@ -1,0 +1,80 @@
+---
+title: Menu Button
+description: Opens a short list of related actions. Comes in three forms, for three different jobs.
+group: Actions
+order: 4
+package: "@vera-ui/react"
+parts: [MenuButton, SplitButton, OverflowMenu]
+keywords: [dropdown, split button, overflow menu, more, kebab, export]
+---
+
+<LiveDemo of="menu-button/live" />
+
+## When to Use It
+
+The three forms look alike but answer different questions.
+
+| Form | Use It When |
+| --- | --- |
+| Menu Button | No action is the main one: Export as Excel, CSV or PDF |
+| Split Button | One action is the usual one, and there are other ways to do it |
+| Overflow Menu | The actions are used now and then, and space is tight |
+
+| If You Need | Use |
+| --- | --- |
+| A value in a form | A Select. A menu runs actions and doesn't keep a choice |
+| Only two actions | [Button Group](/components/button-group). Don't hide what fits |
+
+## Examples
+
+### Split Button
+
+The main part does the usual thing in one click. The arrow holds the other ways.
+
+<Demo of="menu-button/split" />
+
+### Overflow Menu
+
+Three dots for the actions that people rarely need, on a card, a table row or a page header. Say whose actions they are in `label`.
+
+<Demo of="menu-button/overflow" />
+
+### With Groups
+
+Group names help when the list has more than one kind of thing in it.
+
+<Demo of="menu-button/groups" />
+
+## Do and Don't
+
+<Compare>
+<Do of="menu-button/do-visible">Keep the action that people use most out of the menu.</Do>
+<Dont of="menu-button/dont-visible">Hide a single action. It costs a click and saves nothing.</Dont>
+<Do of="menu-button/do-danger">Put the red action last, after a line.</Do>
+<Dont of="menu-button/dont-danger">Place it where people click out of habit.</Dont>
+</Compare>
+
+## Wording
+
+- The button names what the list is about: "Export", "Assign To".
+- Items don't repeat it. Under "Export", say "PDF Report", not "Export as PDF Report".
+- Add "…" only if the item opens a dialog that asks for more: "Move to Another Term…".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens the menu, and chooses an item."], ["Down or Up", "Opens the menu, and moves through it."], ["Home or End", "Goes to the first or last item."], ["Escape", "Closes the menu. Focus goes back to the button."]]} />
+
+- Typing the first letters of an item jumps to it.
+- Screen readers hear that the button opens a menu, and whether it is open.
+
+## Settings
+
+<Props of="MenuButton" />
+
+<Props of="SplitButton" title="Split Button" />
+
+<Props of="OverflowMenu" title="Overflow Menu" />
+
+## Related
+
+<Related pages={["button", "button-group", "toolbar"]} />

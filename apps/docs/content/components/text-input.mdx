@@ -1,0 +1,77 @@
+---
+title: Text Input
+description: "One line of text: a name, an address, a reference number."
+group: Forms
+order: 3
+package: "@vera-ui/react"
+keywords: [field, textbox, prefix, suffix, clear]
+---
+
+<LiveDemo of="text-input/live" />
+
+## When to Use It
+
+Use it for a short answer that people type and nobody can list in advance.
+
+| If You Need | Use |
+| --- | --- |
+| More than one line | [Text Area](/components/text-area) |
+| A number to count with | [Number Input](/components/number-input) |
+| A choice from a list you know | [Select](/components/select) or [Combobox](/components/combobox) |
+| A date or a time | [Date Picker](/components/date-picker) or [Time Input](/components/time-input) |
+
+## Examples
+
+### What Goes Around the Answer
+
+Put what never changes into the box as `prefix` or `suffix`, so people don't type it and don't wonder whether they should.
+
+<Demo of="text-input/around" />
+
+### As Wide as the Answer
+
+A field's width is a hint. A ZIP code field as wide as the page makes people ask what else belongs in it. `width` counts the characters of the longest answer you expect.
+
+<Demo of="text-input/width" />
+
+### Checking with the Server
+
+Show `loading` while you check. Then say the result in words under the field, through [Field](/components/field).
+
+<Demo of="text-input/checking" />
+
+### Sizes
+
+<Demo of="text-input/sizes" />
+
+## Do and Don't
+
+<Compare>
+<Do of="text-input/do-label">Keep the label above the field. It is still there when people check what they typed.</Do>
+<Dont of="text-input/dont-label">Use the placeholder as the label. It is gone after the first letter.</Dont>
+</Compare>
+
+**Accept what people type.** Spaces in a bank account number are not an error. Take them out yourself.
+
+## Wording
+
+- The label is a noun: "Employee ID", not "Enter your employee ID".
+- The placeholder shows an example of the shape, such as "10001". It never holds an instruction.
+- Help goes under the label, in one sentence: "It is on the back of the badge."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Moves into the field and selects nothing, so nothing is overwritten by mistake."], ["Tab again", "Goes to the clear button, if there is one and the field has text."]]} />
+
+- Inside a [Field](/components/field) the label, the help and the error are read with the input. Without one, give it an `aria-label`.
+- Set `autoComplete` for personal details, such as `email` or `postal-code`. It spares people the typing.
+
+## Settings
+
+Everything an HTML `<input>` takes works too, such as `type`, `inputMode` and `autoComplete`.
+
+<Props of="TextInput" />
+
+## Related
+
+<Related pages={["field", "text-area", "number-input", "search-input"]} />

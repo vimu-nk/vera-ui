@@ -1,0 +1,56 @@
+---
+title: Search Input
+description: "Finds something in what is on the page, or in the whole app."
+group: Forms
+order: 6
+package: "@vera-ui/react"
+keywords: [filter, find, query, slash]
+---
+
+<LiveDemo of="search-input/live" />
+
+## When to Use It
+
+Use it above a list or a table to narrow it down, and in the header to search everywhere. If people search to pick one thing for a form, use a [Combobox](/components/combobox).
+
+## Examples
+
+### Search While Typing
+
+For a list that is already there, show the matches at once. Say how many there are, so people know that something happened.
+
+<Demo of="search-input/list" />
+
+### With a Key
+
+`shortcut` puts the cursor in the field from anywhere on the page, and shows the key while the field is empty.
+
+<Demo of="search-input/shortcut" />
+
+## Do and Don't
+
+<Compare>
+<Do of="search-input/do-words">Say what can be found, in the words people use.</Do>
+<Dont of="search-input/dont-words">Write only "Search". People try a name, get nothing, and think that the person is gone.</Dont>
+</Compare>
+
+**Never leave an empty space when nothing matches.** Show an [Empty State](/components/empty-state) with the word they searched for and a way back.
+
+## Wording
+
+- The placeholder lists what works: "Name, plate or bay".
+- `aria-label` says it in full: "Search Vehicles".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Runs `onSearch`, for a search that goes to the server."], ["Escape", "Empties the field."]]} />
+
+- It is a search field for the browser too, so phones show a search key on the keyboard.
+
+## Settings
+
+<Props of="SearchInput" />
+
+## Related
+
+<Related pages={["text-input", "combobox", "empty-state"]} />

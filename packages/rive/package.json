@@ -1,0 +1,81 @@
+{
+  "name": "@vera-ui/rive",
+  "version": "0.0.0",
+  "description": "Motion for Vera UI: plays Rive files in your app's colors, with a still picture for people who want less motion, and six animated scenes drawn in code.",
+  "license": "MIT",
+  "homepage": "https://github.com/vimu-nk/vera-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vimu-nk/vera-ui.git",
+    "directory": "packages/rive"
+  },
+  "bugs": "https://github.com/vimu-nk/vera-ui/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "theme.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./scenes": {
+      "types": "./dist/scenes.d.ts",
+      "default": "./dist/scenes.js"
+    },
+    "./theme.css": "./theme.css",
+    "./rive.wasm": "./dist/rive.wasm",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints theme.css rive.wasm",
+    "size": "size-limit"
+  },
+  "peerDependencies": {
+    "@vera-ui/react": "workspace:^",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.0"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@rive-app/canvas-lite": "^2.61.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vera-ui/react": "workspace:^",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "size-limit": "^14.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2"
+  },
+  "keywords": [
+    "react",
+    "rive",
+    "animation",
+    "motion",
+    "empty-state",
+    "illustration",
+    "vera-ui",
+    "design-system",
+    "ui",
+    "components",
+    "tailwindcss"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "$description": "Vera UI motion (confirmed Dec 21, 2026): durations, productive and expressive easing, springs (for Motion), and list stagger. Reduced motion turns moves into 100ms fades.",
+  "duration": {
+    "$type": "duration",
+    "instant": {
+      "$value": {
+        "value": 0,
+        "unit": "ms"
+      }
+    },
+    "fast-01": {
+      "$value": {
+        "value": 70,
+        "unit": "ms"
+      }
+    },
+    "fast-02": {
+      "$value": {
+        "value": 110,
+        "unit": "ms"
+      }
+    },
+    "moderate-01": {
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      }
+    },
+    "moderate-02": {
+      "$value": {
+        "value": 240,
+        "unit": "ms"
+      }
+    },
+    "slow-01": {
+      "$value": {
+        "value": 400,
+        "unit": "ms"
+      }
+    },
+    "slow-02": {
+      "$value": {
+        "value": 700,
+        "unit": "ms"
+      }
+    }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "productive": {
+      "standard": {
+        "$value": [0.2, 0.0, 0.2, 1.0]
+      },
+      "enter": {
+        "$value": [0.0, 0.0, 0.2, 1.0]
+      },
+      "exit": {
+        "$value": [0.4, 0.0, 1.0, 1.0]
+      }
+    },
+    "expressive": {
+      "standard": {
+        "$value": [0.4, 0.1, 0.2, 1.0]
+      },
+      "enter": {
+        "$value": [0.0, 0.0, 0.1, 1.0]
+      },
+      "exit": {
+        "$value": [0.5, 0.0, 1.0, 0.9]
+      }
+    },
+    "linear": {
+      "$value": [0, 0, 1, 1]
+    }
+  },
+  "spring": {
+    "snappy": {
+      "$description": "Toggles, switches, small pop-ins.",
+      "stiffness": {
+        "$type": "number",
+        "$value": 520
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 40
+      }
+    },
+    "smooth": {
+      "$description": "Drawers, bottom sheets, layout moves.",
+      "stiffness": {
+        "$type": "number",
+        "$value": 300
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 32
+      }
+    },
+    "bouncy": {
+      "$description": "Gentle bounce for physical moments: sheets snapping, cards settling, drops landing. Never on page load or anything that delays a click.",
+      "stiffness": {
+        "$type": "number",
+        "$value": 400
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 22
+      }
+    },
+    "soft": {
+      "$description": "Large panels, page-level moves.",
+      "stiffness": {
+        "$type": "number",
+        "$value": 180
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 26
+      }
+    }
+  },
+  "stagger": {
+    "$type": "duration",
+    "$value": {
+      "value": 30,
+      "unit": "ms"
+    }
+  }
+}

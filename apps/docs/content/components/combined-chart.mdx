@@ -1,0 +1,29 @@
+---
+title: Combined Chart
+description: "Bars for what happened, a line for what it should have been."
+group: Charts
+order: 15
+package: "@vera-ui/react"
+parts: [CombinedChart]
+keywords: [plan, target, actual, bar and line, last year]
+---
+
+<LiveDemo of="combined-chart/live" wide />
+
+## When to Use It
+
+Use it for one measure against a plan, last year or an average. The bars are real. The lines are what you hold them against.
+
+## Do and Don't
+
+**One unit.** Both must be dollars, or both must be people. There is no second scale on the right, on purpose. With two scales, any two things can be made to look connected. Two units are two charts in [Linked Charts](/components/linked-charts).
+
+**Two lines at most.** The plan and last year. A third one hides the bars.
+
+## Settings
+
+<Props of="CombinedChart" />
+
+## Related
+
+<Related pages={["bar-chart", "line-chart", "target-bar"]} />

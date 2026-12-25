@@ -1,0 +1,45 @@
+---
+title: Comparison Table
+description: "Two to five things side by side, fact by fact."
+group: Tables
+order: 16
+package: "@vera-ui/react"
+parts: [ComparisonTable]
+keywords: [compare, versus, plans, products, choose]
+---
+
+<LiveDemo of="comparison-table/live" wide />
+
+## When to Use It
+
+Use it at the moment of a choice: three vans, two insurance offers, four plans. The things are columns and the facts are rows, so people read across.
+
+To find candidates among many, use a [Data Table](/components/data-table) first, and let people open this with the ones they checked.
+
+## How It Works
+
+Facts have the same [types](/components/column-types) as columns. Those that differ are tinted, because those are the ones that decide. `better` marks the best value. Facts that are the same for all can be hidden with one switch.
+
+## Examples
+
+### Only What Differs
+
+<Demo of="comparison-table/different" wide />
+
+## Do and Don't
+
+**Five at most.** More than that doesn't fit into a head, or on a screen.
+
+**Mark a winner only where there is one.** A lower price is better. A larger van is not, if it has to fit into the yard.
+
+**Explain a word that not everybody knows.** `help` puts an info button beside the fact.
+
+## Settings
+
+<Props of="ComparisonTable" />
+
+<Props of="ComparisonFact" title="A Fact" />
+
+## Related
+
+<Related pages={["data-table", "choice-tiles", "table"]} />

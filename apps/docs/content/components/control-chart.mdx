@@ -1,0 +1,43 @@
+---
+title: Control Chart
+description: "Tells a real change from the usual ups and downs."
+group: Charts
+order: 29
+package: "@vera-ui/react"
+parts: [ControlChart]
+keywords: [spc, limits, quality, variation, signal]
+---
+
+<LiveDemo of="control-chart/live" wide />
+
+## When to Use It
+
+Numbers always move a little. Use it when people should react to a real change and leave the noise alone: a cold store, a process, the time to answer a call.
+
+## How It Works
+
+Between the two limits is normal. A point outside is a signal. So are eight in a row on one side of the middle, which is easy to miss by eye. Vera marks both and lists them in words.
+
+`limits` are the ones you agreed on. Without them, Vera works them out from how much the values usually move from one to the next.
+
+## Examples
+
+### Limits Worked Out
+
+Here the first 18 weeks set what is normal. In October a new phone menu arrived, and the chart says that it really helped.
+
+<Demo of="control-chart/worked" wide />
+
+## Do and Don't
+
+**Limits aren't targets.** They say what the process does, not what you wish it did.
+
+## Settings
+
+<Props of="ControlChart" />
+
+<Props of="ControlLimits" title="The Limits" />
+
+## Related
+
+<Related pages={["line-chart", "status-history", "histogram"]} />

@@ -1,0 +1,70 @@
+---
+title: Rive Player
+description: "Plays a Rive file in your colors, with a pause button and a still picture."
+group: Animation
+order: 2
+package: "@vera-ui/rive"
+parts: [RivePlayer, configureRive]
+keywords: [rive, riv, animation, state machine, canvas, lottie]
+---
+
+<LiveDemo of="rive-player/live" />
+
+## When to Use It
+
+Use it when a designer has made something in Rive for you: a character, a product that turns, an explanation in three steps.
+
+For a page that is only empty, an [Animated Scene](/components/animated-scene) needs no file and no engine.
+
+## How It Works
+
+`src` is the address of the .riv file. The engine loads with the first file, not before.
+
+- **It can be stopped.** If it still moves after four seconds, a Pause button appears.
+- **Less motion is respected.** Those people see a still picture and can press Play.
+- **Your colors.** A designer gives a color in the file a name, and `colors` fills it in: `colors={{ background: "layer-01" }}`. It follows the light and the dark theme.
+
+Set `ratio` to the width divided by the height, so the page doesn't jump while the file loads.
+
+If your build tool can't find the engine, copy `@vera-ui/rive/rive.wasm` next to your own files:
+
+```tsx title="main.tsx"
+configureRive({ engineFile: "/rive.wasm" });
+```
+
+## Examples
+
+### It Reacts to Your App
+
+`fire` sets off something in the file. The buttons here are ordinary ones, so everybody can use them.
+
+<Demo of="rive-player/react" />
+
+### In Your Colors
+
+The square at the top left has Vera's blue. Switch the theme and it changes.
+
+<Demo of="rive-player/colors" />
+
+## Do and Don't
+
+**Keep files under 100 kB.** They're drawings, not films.
+
+**Don't put words inside.** They can't be translated, read out or selected. Vera's engine is the small one and draws shapes only, so text in a file stays empty.
+
+## Keyboard and Screen Readers
+
+- `label` says what is shown. Leave it out for pure decoration.
+- Pause and Play are ordinary buttons.
+
+## Settings
+
+<Props of="RivePlayer" />
+
+<Props of="RiveHandle" title="What a Ref Gives You" />
+
+<Props of="RiveSettings" title="What configureRive Takes" />
+
+## Related
+
+<Related pages={["animated-scene", "empty-state", "image-viewer"]} />

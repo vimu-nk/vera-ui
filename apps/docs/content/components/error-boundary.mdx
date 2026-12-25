@@ -1,0 +1,58 @@
+---
+title: Error Boundary
+description: "Keeps one broken part from taking the whole page with it."
+group: Feedback
+order: 7
+package: "@vera-ui/react"
+keywords: [crash, exception, fallback, resilience]
+---
+
+<LiveDemo of="error-boundary/live" />
+
+## When to Use It
+
+Put one around every part that can fail alone: each card of a dashboard, a chart, a map. When something inside breaks, only that part says so, and the rest goes on working. Put one more around each page.
+
+It catches mistakes while React draws. It does not catch a request that fails. For that, show an [Empty State](/components/empty-state) of the kind `error`.
+
+## Examples
+
+### Tell Your Team
+
+`onError` gets the error with the place where it happened. Send it to the service that collects your errors.
+
+<Demo of="error-boundary/report" />
+
+### Starts Fresh by Itself
+
+Give it `resetKeys`, such as the id of the record. When people open another record, the boundary tries again without being asked.
+
+```tsx
+<ErrorBoundary resetKeys={[employee.id]}>
+  <EmployeeCard employee={employee} />
+</ErrorBoundary>
+```
+
+## Do and Don't
+
+**Many small ones, not one big one.** With a single boundary around the app, one bad chart costs people the whole page.
+
+**Don't show the error's own text.** "Cannot read properties of undefined" helps your team, not the reader. The Copy Details button hands it over.
+
+## Wording
+
+- The title says which part is missing, when you know it: "The Chart Couldn't Load".
+- Offer the way on: Try Again first, then the details for support.
+
+## Keyboard and Screen Readers
+
+- The message is read out when it appears.
+- Try Again and Copy Details are real buttons in the usual order.
+
+## Settings
+
+<Props of="ErrorBoundary" />
+
+## Related
+
+<Related pages={["empty-state", "section-message", "result"]} />

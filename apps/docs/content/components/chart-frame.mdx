@@ -1,0 +1,62 @@
+---
+title: Chart Frame
+description: "The box around a chart: what it is, what it means, and the tools to look closer."
+group: Charts
+order: 11
+package: "@vera-ui/react"
+parts: [ChartFrame]
+keywords: [title, card, download, table, full screen, takeaway]
+---
+
+<LiveDemo of="chart-frame/live" wide />
+
+## When to Use It
+
+Put every chart in one. It gives the chart a title, a sentence that says what the numbers mean, and four tools: see them as a table, save them, measure between two points, and open the chart on the whole screen.
+
+Without the frame a chart is a picture. With it, people can check it.
+
+## How It Works
+
+The sentence at the top is written from the data by Vera: what is highest, where it went, what isn't over yet. When you know more than the numbers do, write your own in `takeaway`. `false` leaves it out.
+
+The chart inside takes its name from `title`, so it needs no `label`.
+
+## Examples
+
+### Your Own Sentence, and a Gap
+
+`notice` says that some of the data is missing. People then don't read a hole as a fall.
+
+<Demo of="chart-frame/gap" wide />
+
+### Loading, Empty, No Match, Failed
+
+`state` covers all four, and the frame keeps its height, so the page doesn't jump.
+
+<Demo of="chart-frame/states" wide />
+
+## Do and Don't
+
+**Title says what, sentence says so what.** "Attendance by Branch" is a title. "Albany caught up in November" is a takeaway. Don't put the second into the first.
+
+**Say where the numbers come from.** `footer` is the place: "From Payroll, updated every night".
+
+**One chart in one frame.** Two charts that belong together are two frames, side by side, in [Linked Charts](/components/linked-charts).
+
+## Keyboard and Screen Readers
+
+Every chart works the same way.
+
+<Keys rows={[["Tab", "Goes into the chart, and out of it"], ["Left or Right", "From point to point"], ["Home or End", "The first or the last point"], ["Enter", "Opens the point, if you set onSelect"]]} />
+
+- A chart is one stop for Tab, however many points it has.
+- Its sentence is its description. A table with the same numbers is one button away.
+
+## Settings
+
+<Props of="ChartFrame" />
+
+## Related
+
+<Related pages={["charts", "chart-table", "linked-charts", "period-picker"]} />

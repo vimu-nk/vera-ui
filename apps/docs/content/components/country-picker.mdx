@@ -1,0 +1,43 @@
+---
+title: Country Picker
+description: "Finds a country by its name, its two letters or its dialing code."
+group: Phone Numbers
+order: 4
+package: "@vera-ui/phone"
+parts: [CountryPicker, CountryMark, allCountries]
+keywords: [country, address, nationality, iso, select]
+---
+
+<LiveDemo of="country-picker/live" />
+
+## When to Use It
+
+Use it in an address, or wherever people choose a country. For five countries, a [Select](/components/select) is enough.
+
+## How It Works
+
+People can type the name, the two letters, or another name they use, such as Holland. The names are in the reader's own language, from their browser.
+
+Put the countries you work with most first, with `suggested`. If you only serve a few, give those as `countries`.
+
+## Examples
+
+### By Dialing Code
+
+With `dial`, people can also search for 44 or 1.
+
+<Demo of="country-picker/dial" />
+
+## Do and Don't
+
+**Don't guess from the internet address.** People travel, and companies send everything through one country. Start with the one in their profile.
+
+**Ask only when you need it.** If you deliver in one country, leave the question out.
+
+## Settings
+
+<Props of="CountryPicker" />
+
+## Related
+
+<Related pages={["phone-input", "select", "combobox", "field"]} />

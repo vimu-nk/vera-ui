@@ -1,0 +1,49 @@
+---
+title: Draft Plan
+description: "Lets people try changes to a plan where nobody sees them, and then publish all of them at once."
+group: Planning
+order: 5
+package: "@vera-ui/react"
+parts: [DraftPlanBar, useDraftPlan]
+keywords: [what if, scenario, staging, undo, publish, review]
+---
+
+<LiveDemo of="draft-plan/live" wide late />
+
+## When to Use It
+
+Use it when a change to the plan sends somebody a message, or sends a mechanic to another bay. People can move ten things, look at the result, and only then tell everybody.
+
+If every move may count right away, a schedule alone is enough.
+
+## How It Works
+
+`useDraftPlan` keeps the live plan and the changes apart. Give `plan.items` to the schedule and `plan.change` to its `onChange`. The bar comes up with the first change and knows Undo, Redo, Review and Publish.
+
+Hand over the changes in words as well. That is what people read before they publish: what moves, from where, to where, and who has to know.
+
+Move a job in the example, and then press Review.
+
+## Do and Don't
+
+**Always show the way back.** Each change can be undone on its own in Review, or all of them with Discard.
+
+**Name the people.** "Roger and Kevin will get a message" makes somebody look twice, and that's good.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Ctrl Z", "Takes the last step back."], ["Ctrl Shift Z", "Does it again."]]} />
+
+- When the first change is made, screen readers hear that there is a draft now.
+
+## Settings
+
+<Props of="DraftPlanBar" />
+
+<Props of="DraftChange" title="Each Change in Words" />
+
+<Props of="DraftPlanState" title="What useDraftPlan Gives You" />
+
+## Related
+
+<Related pages={["resource-schedule", "save-bar", "change-list"]} />

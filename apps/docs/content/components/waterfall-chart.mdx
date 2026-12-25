@@ -1,0 +1,41 @@
+---
+title: Waterfall Chart
+description: "How one number became another, step by step."
+group: Charts
+order: 19
+package: "@vera-ui/react"
+parts: [WaterfallChart]
+keywords: [bridge, change, cash flow, plus and minus]
+---
+
+<LiveDemo of="waterfall-chart/live" wide />
+
+## When to Use It
+
+Use it to explain a change: the balance in October, what came in, what went out, the balance now. Each step starts where the last one ended, so people can walk along it.
+
+## How It Works
+
+A step with `total` stands on zero. Give it a `value`, or leave that out and Vera adds up everything before it. All other steps add, or take away when they are below zero.
+
+## Examples
+
+### In a Narrow Space
+
+<Demo of="waterfall-chart/rows" />
+
+## Do and Don't
+
+**Six to eight steps.** Put the small ones together. "Other, minus $3,000" is fine.
+
+**What came in first, then what went out.** The chart goes up once and comes down once, and is easier to follow.
+
+## Settings
+
+<Props of="WaterfallChart" />
+
+<Props of="WaterfallStep" title="A Step" />
+
+## Related
+
+<Related pages={["bar-chart", "flow-diagram", "measure-tree"]} />

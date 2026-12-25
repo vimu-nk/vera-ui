@@ -1,0 +1,53 @@
+---
+title: Trend
+description: "How much something moved, and whether that is good."
+group: Charts
+order: 3
+package: "@vera-ui/react"
+parts: [Trend, changeBetween]
+keywords: [change, delta, up, down, percent, arrow]
+---
+
+<LiveDemo of="trend/live" />
+
+## When to Use It
+
+Use it beside a number to say how it changed. The arrow says which way, and the color says whether that is good news. Those are two different things, so Vera keeps them apart.
+
+## Examples
+
+### Good News or Bad News
+
+`goodWhen` decides the color. For sales, up is good. For fuel, down is. For an average age neither is, so it stays gray.
+
+<Demo of="trend/news" />
+
+### In Amounts
+
+A change can be money, minutes or places. It takes every setting of [Formatted Value](/components/formatted-value).
+
+<Demo of="trend/amounts" />
+
+### Worked Out for You
+
+`changeBetween(now, before)` works out the share. When there was nothing before, it returns nothing, and Trend says so. "Up by infinity" helps nobody.
+
+<Demo of="trend/between" />
+
+## Do and Don't
+
+**Always say compared with what.** Use `comparison`, or have the words right beside it.
+
+**Compare the same length.** Three weeks of December against all of November looks like a crash.
+
+## Keyboard and Screen Readers
+
+- A screen reader hears "Up 8.2% on last month, better", so nothing depends on the color.
+
+## Settings
+
+<Props of="Trend" />
+
+## Related
+
+<Related pages={["key-figure", "sparkline", "period-picker"]} />

@@ -1,0 +1,49 @@
+---
+title: Permissions and Read-Only
+description: "What to show to people who may look but not touch, and what to say to those who may not look."
+order: 15
+keywords: [access, roles, disabled, hidden, locked, read only]
+---
+
+Nobody likes a door that is locked without a sign. For everything that somebody may not do, there are three choices.
+
+| Choice | When | Example |
+| --- | --- | --- |
+| **Hide it** | They would never need it | A driver doesn't see Payroll |
+| **Show it, and say why not** | They know it exists, or can get it | "Only managers can approve" |
+| **Show it as text** | They may read it, not change it | The salary on their own page |
+
+<Demo of="permissions-and-read-only/form" wide />
+
+## Read-Only Isn't Disabled
+
+They look alike and mean the opposite. **Read-only** is a value that is there to be read: normal text color, can be copied, screen readers stop at it. **Disabled** is a control that has no meaning right now: pale, and skipped. Never make people read pale text.
+
+<Compare>
+<Do of="permissions-and-read-only/lock-do">Clear to read, and can be copied.</Do>
+<Dont of="permissions-and-read-only/lock-dont">Pale, and a screen reader skips it.</Dont>
+</Compare>
+
+## Rules
+
+**Say it before the work, not after.** Nobody should fill in a form and then hear that they may not send it.
+
+**Name a person who can help.** "Ask Grace Oakley" is a way out. "Contact your administrator" is a dead end. Better still is a button that asks for them.
+
+**One message for a locked page.** If everything is read-only, say so once at the top. Not a lock at every field.
+
+**Say why it's locked.** "Closed on November 30" is another story than "Not your department".
+
+**The server decides, always.** Hiding a button is kindness, not safety.
+
+**A link to a page they may not open** gets a page of its own, not "Not Found". See the [Error Pages](/examples/error-pages) example. The exception is when even the name is a secret.
+
+## Seeing It as Somebody Else
+
+Whoever hands out rights can't know what they do. Give administrators a View As, and put a [Banner](/components/banner) on top for as long as it lasts.
+
+## Secrets in Plain Sight
+
+Pay, bank accounts and health belong behind a [Sensitive Value](/components/sensitive-value), also for those who may see them. Somebody may be standing behind them.
+
+<Related pages={["/components/section-message", "/components/empty-state", "/components/sensitive-value", "/examples/error-pages"]} />

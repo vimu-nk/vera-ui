@@ -1,0 +1,45 @@
+---
+title: Scatter Chart
+description: "Two measures of the same things, to see if they go together."
+group: Charts
+order: 25
+package: "@vera-ui/react"
+parts: [ScatterChart]
+keywords: [correlation, bubble, quadrant, outlier, points]
+---
+
+<LiveDemo of="scatter-chart/live" wide />
+
+## When to Use It
+
+Use it to ask whether two things go together: study hours and scores, price and sales. Each mark is one person or one thing, so people also find the ones that don't fit.
+
+## Examples
+
+### Four Corners
+
+`quarters` splits the plot and names each corner. A cloud of dots becomes four groups that somebody can act on.
+
+<Demo of="scatter-chart/quarters" wide />
+
+### A Third Measure
+
+`size` draws it as the size of the mark. Only for a rough idea. Nobody can read numbers from circles.
+
+<Demo of="scatter-chart/bubbles" wide />
+
+## Do and Don't
+
+**Together isn't because.** People who study more get better scores. The chart can't say why. Don't write a title that does.
+
+**Groups get a shape too.** Vera gives each group a color and a shape of its own, so it also works for people who don't see the colors.
+
+## Settings
+
+<Props of="ScatterChart" />
+
+<Props of="ScatterMeasure" title="A Measure" />
+
+## Related
+
+<Related pages={["heatmap", "box-plot", "dot-plot"]} />

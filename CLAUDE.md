@@ -1,0 +1,102 @@
+# Vera UI
+
+An open source design system for React: nine npm packages, a Storybook that is also the test suite,
+and a documentation website. Everything is made for enterprise apps of any kind (dashboards, HR,
+payroll, finance, education, fleets, logistics), so names and examples stay neutral.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and [RELEASING.md](RELEASING.md) before a release.
+
+## Where Things Are
+
+| Folder                                                                          | What Is in It                                                                                                        |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `packages/tokens`                                                               | Design tokens as DTCG JSON in `src/*.tokens.json`, built by Terrazzo                                                 |
+| `packages/react`                                                                | The parts, one folder each in `src`. `src/groups/*.ts` says what every entry exports. `src/lib` holds shared helpers |
+| `packages/shipping`, `maps`, `barcodes`, `signature`, `editor`, `phone`, `rive` | Add-ons. They use shared internals from `@vera-ui/react/kit` and `/chart-kit`                                        |
+| `apps/storybook/src`                                                            | Stories for every part and state, and whole pages in `src/pages`. Stories are the tests                              |
+| `apps/docs`                                                                     | The website. Pages are MDX in `content`, examples are in `src/demos`. See its README                                 |
+
+## Commands
+
+```sh
+pnpm install
+pnpm build        # packages first: the website and the package checks use the built files
+pnpm storybook    # http://localhost:6006
+pnpm website      # http://localhost:6010
+pnpm lint         # Biome. `pnpm format` repairs
+pnpm typecheck
+pnpm check        # everything, before a pull request
+```
+
+- The tests need a browser once: `pnpm --filter @vera-ui/storybook exec playwright install chromium`.
+- The full suite is about 1,770 tests and takes many minutes. While you work, run one folder in
+  one theme, from `apps/storybook`:
+  `pnpm exec vitest run src/feedback --project "stories (light)*"`
+- `VERA_BROWSER=firefox` or `webkit` runs the tests in that engine. `VERA_CHROMIUM` points at a Chromium you have.
+- After a failure, run only what failed again. Don't rebuild packages while tests run: they fail for no reason.
+- `apps/docs`: `pnpm build`, then `node build/check.mjs components/button` checks single pages.
+- Search with `git grep`. A plain grep also reads `storybook-static` and `dist`.
+
+## How Vera Looks and Moves
+
+In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 AA, a keyboard, and a thumb on a phone.
+
+1. **Distinctive, never default.** No value ships because Tailwind, Base UI or a template had it.
+2. **Clear before clever.** Say what this is, what is happening and what I can do.
+3. **Bold where it matters.** One main action per area.
+4. **Finished in every state.** Hover, focus, loading, empty, wrong, disabled, dark, compact, phone.
+5. **Fast for experts, friendly for first-timers.**
+6. **Motion that explains,** and gives way to reduced motion.
+
+- Never: gradients, glows, blur, glass, a colored stripe on a card, cards in cards, pills everywhere, emoji as icons, ALL CAPS, `title=` tooltips.
+- Nothing is wider than its content needs. Menus and lists hug their longest option. No blank space inside cards.
+- Changed numbers roll and changed words flash (`LiveValue`). Things that leave do it smoothly (`lib/leaving.ts`).
+- Danger actions are always red, also at rest. The bin icon means delete, never archive.
+- Bars in charts are solid, start at zero, and there is no second axis. Meters are solid; segmented is an option.
+- Borders on the page. Shadows only for things that float.
+- Row actions show on hover, on keyboard focus and always on touch.
+- Every drag also has a menu way and a keyboard way.
+- On phones, menus and popovers become bottom sheets, and wide schedules become a list.
+
+## Words and Examples
+
+- US spelling, names, cities and dollars. Plain, warm words, no blame, no em-dashes.
+- Title Case for titles, labels, buttons, tabs, column headers and statuses ("Docks and Yards").
+  Sentences keep normal case. Units stay lowercase ("Delayed 25 min").
+- Every word a part shows can be changed by the app.
+- Language, currency, units, time zone, clock and first weekday come from `FormatProvider`. Never
+  name a currency in an example, and never format a number or a date by hand.
+
+## Code Rules
+
+- **Tokens only.** No number or color of your own. Utilities are named after tokens: `bg-layer-01`,
+  `rounded-control`, `type-body-01`, `duration-fast-02`, `p-inset-md`, `h-control-md`,
+  `z-(--vera-z-popover)`. Variants: `dark:`, `compact:`, `reduced-motion:`, `segmented:`.
+- `packages/tokens/tailwind.css` is generated: change the JSON and run the build. A color that differs in
+  dark also goes into `terrazzo.config.ts`. A new radius also goes into the list in `lib/cn.ts`.
+- `sm` is 20rem here; use `md` for "wider than a phone". `rounded-2xl` doesn't exist. Container
+  variants are `@max-2xl:`; `max-@2xl:` silently does nothing.
+- Class names are full literal strings, or Tailwind doesn't find them.
+- Compose with `render={<Button />}`. Tooltips are `{...hint(text)}` from `lib/hint.ts`.
+- In charts use Button with `hint`, not IconButton, which adds 25 kB.
+- Write a comment above every setting. The tables on the website are made from them.
+- Dates: use `lib/time.ts` (`toDay`, `daysBetween`, `toInstant`, `formatExact`). Never count days by
+  subtracting 24 hours. Zones are place names ("America/New_York"), and exact times show the UTC offset.
+- Pointer capture goes through `lib/hold-pointer.ts`, because Safari and Firefox can throw.
+- Each package has a size budget in `.size-limit.js`. Raise one only for a reason you can say.
+
+## Tests
+
+- Every story runs in light and dark with an axe check. A repair starts with a story that fails without it.
+- Fading things: `await waitFor(() => expect(el).toBeVisible())`. After closing a menu or dialog, wait
+  until it is gone, or axe looks at it halfway.
+- An `aria-label` must contain the visible text. A plain `div` can't have one; use a `section`.
+- An input in a popup inside a `Field` takes the field's label, so give it its own `aria-labelledby`.
+- "Failed to fetch dynamically imported module" after new imports: run it again.
+- Pasting and dragging by hand-made events differs by browser. Use `apps/storybook/src/clipboard-event.ts`.
+
+## A New Part
+
+Follow [the guide](apps/docs/content/resources/contributing.mdx): tokens, one folder, an export in its group, a story
+for each state, a size budget, a page on the website with a Do and a Don't, its line in
+`suits.yaml`, then `pnpm check` and `pnpm changeset`.

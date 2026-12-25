@@ -1,0 +1,14 @@
+node_modules/
+dist/
+storybook-static/
+coverage/
+*.log
+.DS_Store
+__screenshots__/
+.vitest-attachments/
+*.tsbuildinfo
+
+# Notes that belong to one person, not to the project
+CLAUDE.local.md
+.claude/notes/
+.claude/settings.local.json

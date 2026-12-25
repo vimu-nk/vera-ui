@@ -1,0 +1,51 @@
+---
+title: Line Chart
+description: "How something moved over time."
+group: Charts
+order: 12
+package: "@vera-ui/react"
+parts: [LineChart]
+keywords: [trend, time series, forecast, curve]
+---
+
+<LiveDemo of="line-chart/live" wide />
+
+## When to Use It
+
+Use it when time runs along the bottom and people ask how something moved. The slope is the message. With fewer than five or so points, or when each period stands on its own, a [Bar Chart](/components/bar-chart) is easier to read.
+
+## Examples
+
+### Several Lines
+
+Up to four. Each has its own color, and its latest value at the end of the line. From five on, use [Small Multiples](/components/small-multiples).
+
+<Demo of="line-chart/several" wide />
+
+### A Forecast
+
+From `forecastFrom` on, the line is dashed. `likely` shades how far off it could be. Always shade it. A single dashed line looks like a promise.
+
+<Demo of="line-chart/forecast" wide />
+
+### What Happened Along the Way
+
+`events` puts lettered pins on the chart, with a list under it. `zoom` adds a strip to look closer at a few weeks.
+
+<Demo of="line-chart/events" wide />
+
+## Do and Don't
+
+**It may start above zero.** Vera picks a scale that shows the movement. When the size matters and not only the movement, set `fromZero`.
+
+**Leave gaps open.** A missing month is `null`. Vera breaks the line there. Don't fill it with zero.
+
+**Say when it isn't over.** `unfinished` draws the last period lighter. Otherwise December looks like a disaster until the 31st.
+
+## Settings
+
+<Props of="LineChart" />
+
+## Related
+
+<Related pages={["area-chart", "chart-frame", "sparkline", "control-chart"]} />

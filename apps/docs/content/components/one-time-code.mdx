@@ -1,0 +1,56 @@
+---
+title: One-Time Code
+description: "The short code from a message or an app, one box for each digit."
+group: Forms
+order: 8
+package: "@vera-ui/react"
+parts: [OneTimeCode]
+keywords: [otp, pin, two factor, verification, sms]
+---
+
+<LiveDemo of="one-time-code/live" />
+
+## When to Use It
+
+Use it to check that somebody has the phone or the email they gave you. For a whole phone number check, with sending and waiting, see Phone Verification in `@vera-ui/phone`.
+
+## Examples
+
+### In Two Halves
+
+`groupSize` splits a long code. Three digits are easy to keep in mind on the way from the phone to the screen.
+
+<Demo of="one-time-code/groups" />
+
+### Check It by Itself
+
+`onValueComplete` runs with the last digit, so there is no button to look for.
+
+<Demo of="one-time-code/check" />
+
+## Do and Don't
+
+<Compare>
+<Do of="one-time-code/do-say">Say where the code went, and offer a new one.</Do>
+<Dont of="one-time-code/dont-say">Show boxes without a word. People look in the wrong place and wait.</Dont>
+</Compare>
+
+## Wording
+
+- Say where to look: "We sent a code to nicole@vera-works.example."
+- If it is wrong, say what to do: "This code doesn't match. Check the newest message."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["A digit", "Fills the box and goes to the next one."], ["Backspace", "Empties the box, or goes back one."], ["Left or Right", "Moves between the boxes."], ["Ctrl+V or Cmd+V", "Fills all boxes from a copied code, with or without spaces."]]} />
+
+- Phones offer the code from a new message above the keyboard.
+- Screen readers hear one field with a name, and which digit they are on.
+
+## Settings
+
+<Props of="OneTimeCode" />
+
+## Related
+
+<Related pages={["password-input", "text-input", "field"]} />

@@ -1,0 +1,61 @@
+---
+title: Popover
+description: "A small panel at a button, for settings and details that need a click."
+group: Overlays
+order: 7
+package: "@vera-ui/react"
+parts: [Popover, PopoverTrigger, PopoverContent, PopoverClose]
+keywords: [dropdown, panel, filter, flyout]
+---
+
+<LiveDemo of="popover/live" />
+
+## When to Use It
+
+Use it for a handful of controls that belong to one button: a filter, the columns of a table, a color. People can still see the page around it.
+
+| If It Holds | Use |
+| --- | --- |
+| A list of actions | [Menu](/components/menu) |
+| One line that explains an icon | [Tooltip](/components/tooltip) |
+| An explanation to read | [Info Tip](/components/info-tip) |
+| A form with several fields | [Dialog](/components/dialog) |
+
+## Examples
+
+### With Buttons
+
+Use `footer` when the choices only count once people say so.
+
+<Demo of="popover/footer" />
+
+### Widths and Sides
+
+It opens where you say and turns over when there is no room.
+
+<Demo of="popover/sides" />
+
+## Do and Don't
+
+**Don't hide what everybody needs.** If most people open it every day, its content belongs on the page.
+
+**One level deep.** No popover in a popover.
+
+## Wording
+
+- A short title that says what it changes: "Filter by Depot".
+- When the button shows what is chosen, people don't have to open it to see: "Depot: Albany".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens it, on the button."], ["Escape", "Closes it and goes back to the button."], ["Tab", "Goes through it, and closes it at the end."]]} />
+
+- On phones it becomes a sheet from the bottom. Turn that off with `sheetOnPhone={false}`.
+
+## Settings
+
+<Props of="PopoverContent" />
+
+## Related
+
+<Related pages={["menu", "info-tip", "dialog"]} />

@@ -1,0 +1,77 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The release runs the same checks first.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: Code, Types and Sizes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: node scripts/check-styles.mjs
+      - run: pnpm typecheck
+      - run: pnpm -r run check:package
+      - run: pnpm -r run size
+
+  stories:
+    name: Stories, ${{ matrix.browser }}, ${{ matrix.theme }}, ${{ matrix.part }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        theme: [light, dark]
+        part: [1, 2, 3]
+        # Colors are the same everywhere, so the dark theme is checked in one browser.
+        exclude:
+          - { browser: firefox, theme: dark }
+          - { browser: webkit, theme: dark }
+    env:
+      VERA_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @vera-ui/storybook exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm --filter @vera-ui/storybook exec vitest run --project "stories (${{ matrix.theme }})*" --shard ${{ matrix.part }}/3
+
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:website

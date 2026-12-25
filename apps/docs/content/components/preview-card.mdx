@@ -1,0 +1,36 @@
+---
+title: Preview Card
+description: "A look at what is behind a link, before people click it."
+group: Overlays
+order: 13
+package: "@vera-ui/react"
+keywords: [hover card, link preview, profile card]
+---
+
+<LiveDemo of="preview-card/live" />
+
+## When to Use It
+
+Use it on names and numbers that people meet in passing: a colleague in a comment, an order in a message. A glance answers "who is that?" without leaving the page.
+
+It is a bonus and never the only way. Everything on the card is also on the page that the link opens, because phones have no hover.
+
+## Do and Don't
+
+**Three or four facts.** Name, role, how to reach them. Not the whole record.
+
+**Links only.** On a button, people expect that something happens. A card in the way annoys them.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Shows it when the link gets the focus."], ["Enter", "Opens the link, as always."], ["Escape", "Hides the card."]]} />
+
+- Screen readers go straight to the link, because the page behind it says the same.
+
+## Settings
+
+<Props of="PreviewCard" />
+
+## Related
+
+<Related pages={["tooltip", "popover", "link"]} />

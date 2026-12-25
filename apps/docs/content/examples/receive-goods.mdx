@@ -1,0 +1,29 @@
+---
+title: Receive Goods
+description: "For the loading dock, on a phone: scan the boxes, say what is missing, and sign."
+order: 10
+keywords: [warehouse, scanner, barcode, delivery, mobile, goods in]
+---
+
+The camera here is pretending, and it scans the boxes by itself. Press Finish Counting when you have seen enough.
+
+<ReadyMade of="receive" start="receive" name="Receive Goods" phone />
+
+## Why It's Built Like This
+
+**The camera stays open.** People hold a box in one hand. Nobody wants to press Scan forty times.
+
+**Every scan answers in three ways:** a sound, a color, and the words "Work Gloves, 5 of 6". One of them always gets through, even with noise or gloves.
+
+**The list counts along,** and shows what is missing with one press.
+
+**Typing is always possible.** Labels get wet and torn.
+
+**The signature stands under plain words.** "I received 31 of 34 pieces. 1 piece of Desk Lamp: broken." Everybody argues about that later, so it's written down now.
+
+## Make It Yours
+
+- For hand scanners with a cable or Bluetooth, use a [Scan Field](/components/scan-field) instead of the camera.
+- Save every scan on the device at once. Loading docks have bad reception.
+
+<Related pages={["/components/code-scanner", "/components/scan-list", "/components/sign-off", "/personas/field-worker"]} />

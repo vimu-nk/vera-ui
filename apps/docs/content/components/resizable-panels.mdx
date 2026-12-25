@@ -1,0 +1,48 @@
+---
+title: Resizable Panels
+description: "Two areas with a line between them that people can drag."
+group: Layout
+order: 9
+package: "@vera-ui/react"
+parts: [ResizablePanels]
+keywords: [splitter, split pane, drag, divider, resize]
+---
+
+<LiveDemo of="resizable-panels/live" wide />
+
+## When to Use It
+
+Use them when people know better than you how much room each side needs: a text and its preview, a list and a map, two versions of a contract.
+
+For a list and the record that is chosen in it, use a [Split View](/components/split-view). It knows what is open and works on phones.
+
+## Examples
+
+### One Above the Other
+
+The lower area folds away. Drag it shut, or press Enter on the line.
+
+<Demo of="resizable-panels/upright" wide />
+
+## Do and Don't
+
+**Start with a good size.** Most people never touch the line.
+
+**Remember what they chose.** Give it a `storageKey`, so tomorrow it looks like today.
+
+**Two areas, not four.** With every line there is one more thing to arrange before the work can start.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "On the line, move it a little."], ["Home or End", "Move it as far as it goes."], ["Enter", "Folds the area away and brings it back, if `collapsible` is on."]]} />
+
+- A double-click puts the line back to where it started.
+- The line has a name and says how large the area is.
+
+## Settings
+
+<Props of="ResizablePanels" />
+
+## Related
+
+<Related pages={["split-view", "side-panels", "page"]} />

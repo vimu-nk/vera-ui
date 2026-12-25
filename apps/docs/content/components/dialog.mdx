@@ -1,0 +1,72 @@
+---
+title: Dialog
+description: "A window over the page for one task, such as editing an employee."
+group: Overlays
+order: 1
+package: "@vera-ui/react"
+parts: [Dialog, DialogTrigger, DialogContent, DialogClose]
+keywords: [modal, popup, lightbox, form, window]
+---
+
+<LiveDemo of="dialog/live" />
+
+## When to Use It
+
+Use it for one short task that people start themselves and finish in a minute. The page behind it stays where it was, so they come back to the same place.
+
+| If You Need | Use |
+| --- | --- |
+| To see the page beside it | [Drawer](/components/drawer) |
+| Only a yes or a no | [Alert Dialog](/components/alert-dialog) or [Confirm Popover](/components/confirm-popover) |
+| A few settings of one button | [Popover](/components/popover) |
+| More than about eight fields | A page of its own |
+
+## Examples
+
+### Unsaved Changes
+
+Set `dirty` while something is not saved. Closing then asks first, whichever way people close it.
+
+<Demo of="dialog/dirty" />
+
+### A Few Steps
+
+For two to four steps, tell it which one people are on. The header counts for them.
+
+<Demo of="dialog/steps" />
+
+### Sizes
+
+Small for a question, medium for most forms, large for tables, full for everything else. On phones every dialog takes the whole width.
+
+<Demo of="dialog/sizes" />
+
+## Do and Don't
+
+**Never open one by itself.** A window that jumps up while people type swallows half a sentence.
+
+**No dialog on a dialog.** If a task needs another task first, it wants a page. The question about unsaved changes is the one exception, and Vera asks it for you.
+
+**Keep the buttons in sight.** Put them in `footer`. The body scrolls and the buttons stay.
+
+## Wording
+
+- The title names the task: "Edit Employee". The last button repeats the verb: "Save Changes".
+- "Cancel" always means that nothing happened.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Moves through the dialog and never leaves it."], ["Escape", "Closes it, or asks first when something is not saved."]]} />
+
+- The focus starts at the first field. Afterward it goes back to the button that opened the dialog.
+- The title is read when it opens.
+
+## Settings
+
+<Props of="DialogContent" />
+
+<Props of="Dialog" title="Around It" />
+
+## Related
+
+<Related pages={["drawer", "alert-dialog", "popover"]} />

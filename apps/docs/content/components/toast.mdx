@@ -1,0 +1,89 @@
+---
+title: Toast
+description: "A short note in the corner that something worked, with an Undo when it helps."
+group: Feedback
+order: 3
+package: "@vera-ui/react"
+parts: [useToast, ToastProvider, createToaster]
+keywords: [snackbar, notification, undo, task, message]
+---
+
+<LiveDemo of="toast/live" />
+
+## When to Use It
+
+Use it to confirm something that people did and can't see in the page: a message that was sent, a row that is gone, an export that is ready. It goes away by itself, so never put something there that people must read.
+
+| If the Message | Use |
+| --- | --- |
+| Must be read or acted on | [Section Message](/components/section-message) |
+| Is about the field they are in | [Inline Message](/components/inline-message) |
+| Needs a decision now | [Alert Dialog](/components/alert-dialog) |
+| Ends a long flow | [Result](/components/result) |
+
+## Set It Up Once
+
+Put `ToastProvider` around your app. Then any part inside it can call `useToast()`.
+
+```tsx title="main.tsx"
+import { ToastProvider } from "@vera-ui/react/feedback";
+
+<ToastProvider>
+  <App />
+</ToastProvider>
+```
+
+Outside React, for example where your requests are sent, make a toaster with `createToaster()` and give it to the provider.
+
+## Examples
+
+### Tones
+
+<Demo of="toast/tones" />
+
+### Undo Instead of "Are You Sure?"
+
+An Undo is kinder than a question before every step. A toast with an action stays until people close it.
+
+<Demo of="toast/undo" />
+
+### Follows a Long Task
+
+`task` shows the progress, then turns into the result in the same place.
+
+<Demo of="toast/task" />
+
+### Follows a Promise
+
+`promise` does the same for a request of your own.
+
+<Demo of="toast/promise" />
+
+## Do and Don't
+
+**Don't use a toast for an error in a form.** People need the error while they fix it. Show it at the field.
+
+**Don't confirm what people can see.** When a row moves or a switch turns, that is the confirmation.
+
+## Wording
+
+- The title says what happened, in Title Case: "Leave Request Sent". No "Success!".
+- Add a sentence only for what people don't know yet: "Your manager will reply within 2 days."
+- The action is one word when it can be: "Undo".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["F6", "Goes to the toasts, and back."], ["Tab", "Goes to the action and the close button."], ["Escape", "Closes the toast that has the focus."]]} />
+
+- Toasts are read out without taking the focus away. Errors interrupt, the rest waits.
+- The clock stops while the mouse or the focus is on a toast.
+
+## Settings
+
+<Props of="ToastOptions" title="What a Toast Can Say" />
+
+<Props of="ToastProvider" title="Toast Provider" />
+
+## Related
+
+<Related pages={["section-message", "inline-message", "task-tray"]} />

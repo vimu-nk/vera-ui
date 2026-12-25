@@ -1,0 +1,37 @@
+---
+title: Secondary Navigation
+description: "A second list beside the first, for an area with many pages, such as Settings."
+group: Navigation
+order: 2
+package: "@vera-ui/react"
+keywords: [settings, sub navigation, nested, double sidebar]
+---
+
+<LiveDemo of="secondary-navigation/live" />
+
+## When to Use It
+
+Use it for an area that is nearly an app of its own: Settings, a big report, the pages of one site. While it is there, the main navigation folds to its icons, so the page keeps its room. For five or fewer pages, [Tab Navigation](/components/tab-navigation) is lighter.
+
+## Do and Don't
+
+**One at a time.** A third list is a maze.
+
+**Show the way back.** The title says where people are, and the rail of the main navigation stays in sight.
+
+## Wording
+
+- The title is the name of the area, the same as in the main navigation.
+
+## Keyboard and Screen Readers
+
+- It is a landmark with the name in `title`, so people can jump between the two lists.
+- The keys are those of the [Side Navigation](/components/side-navigation).
+
+## Settings
+
+<Props of="SecondaryNavigation" />
+
+## Related
+
+<Related pages={["side-navigation", "tab-navigation"]} />

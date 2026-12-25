@@ -1,0 +1,645 @@
+{
+  "$description": "Vera UI typography (confirmed Dec 21, 2026): IBM Plex only, 14px app base, semibold headings at every size, Condensed only for chart axes and dense headers. 30 text styles.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": ["IBM Plex Sans Variable", "IBM Plex Sans", "system-ui", "sans-serif"]
+      },
+      "condensed": {
+        "$value": ["IBM Plex Sans Condensed", "IBM Plex Sans Variable", "sans-serif"]
+      },
+      "mono": {
+        "$value": ["IBM Plex Mono", "ui-monospace", "monospace"]
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "light": {
+        "$value": 300
+      },
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "075": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "100": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        }
+      },
+      "200": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "300": {
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        }
+      },
+      "400": {
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "500": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "600": {
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        }
+      },
+      "700": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "800": {
+        "$value": {
+          "value": 42,
+          "unit": "px"
+        }
+      },
+      "900": {
+        "$value": {
+          "value": 54,
+          "unit": "px"
+        }
+      },
+      "1000": {
+        "$value": {
+          "value": 60,
+          "unit": "px"
+        }
+      },
+      "1100": {
+        "$value": {
+          "value": 76,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "label": {
+      "01": {
+        "$description": "Field labels, table headers, captions under numbers",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.075}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.3333,
+          "letterSpacing": {
+            "value": 0.24,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 16
+        }
+      },
+      "02": {
+        "$description": "Larger labels in comfortable layouts",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.2857,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 18
+        }
+      },
+      "condensed": {
+        "01": {
+          "$description": "Chart axes, very dense table headers Tabular figures.",
+          "$value": {
+            "fontFamily": "{font.family.condensed}",
+            "fontSize": "{font.size.075}",
+            "fontWeight": "{font.weight.medium}",
+            "lineHeight": 1.3333,
+            "letterSpacing": {
+              "value": 0.24,
+              "unit": "px"
+            }
+          },
+          "$extensions": {
+            "vera.numerals": "tabular",
+            "vera.lineHeightPx": 16
+          }
+        }
+      }
+    },
+    "helper": {
+      "01": {
+        "$description": "Help and error text under fields",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.075}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.3333,
+          "letterSpacing": {
+            "value": 0.24,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 16
+        }
+      },
+      "02": {
+        "$description": "Help text in comfortable layouts",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.2857,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 18
+        }
+      }
+    },
+    "legal": {
+      "01": {
+        "$description": "Footnotes, terms, small print in paragraphs",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.075}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.5,
+          "letterSpacing": {
+            "value": 0.24,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 18
+        }
+      },
+      "02": {
+        "$description": "Longer small print",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 20
+        }
+      }
+    },
+    "body-compact": {
+      "01": {
+        "$description": "Table cells, menus, buttons, single lines",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.2857,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 18
+        }
+      },
+      "02": {
+        "$description": "Single lines in touch or consumer layouts",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.200}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.375,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 22
+        }
+      }
+    },
+    "body": {
+      "01": {
+        "$description": "Default paragraph text in apps",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 20
+        }
+      },
+      "02": {
+        "$description": "Long reading, consumer pages, mobile",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.200}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.5,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 24
+        }
+      }
+    },
+    "code": {
+      "01": {
+        "$description": "Inline code, IDs and times in dense tables",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.075}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.3333,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 16
+        }
+      },
+      "02": {
+        "$description": "Code blocks, IDs and times in normal text",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 20
+        }
+      }
+    },
+    "heading-compact": {
+      "01": {
+        "$description": "Titles in menus, small cards, table groups",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.2857,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 18
+        }
+      },
+      "02": {
+        "$description": "Container titles in dense screens",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.200}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.375,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 22
+        }
+      }
+    },
+    "heading": {
+      "01": {
+        "$description": "Small section titles",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.100}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 20
+        }
+      },
+      "02": {
+        "$description": "Container and panel titles",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.200}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.5,
+          "letterSpacing": {
+            "value": 0.0,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 24
+        }
+      },
+      "03": {
+        "$description": "Section titles",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.400}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.4,
+          "letterSpacing": {
+            "value": -0.2,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 28
+        }
+      },
+      "04": {
+        "$description": "Page titles",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.600}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.2857,
+          "letterSpacing": {
+            "value": -0.28,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 36
+        }
+      },
+      "05": {
+        "$description": "Large page titles, dialogs on wide screens",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.700}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.25,
+          "letterSpacing": {
+            "value": -0.32,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 40
+        }
+      },
+      "06": {
+        "$description": "Landing and empty-state titles",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.800}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.1905,
+          "letterSpacing": {
+            "value": -0.84,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 50
+        }
+      },
+      "07": {
+        "$description": "Hero titles",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.900}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.1852,
+          "letterSpacing": {
+            "value": -1.08,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 64
+        }
+      }
+    },
+    "display": {
+      "01": {
+        "$description": "Marketing and docs headlines (fluid)",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.800}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": 1.1905,
+          "letterSpacing": {
+            "value": -0.84,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 50
+        }
+      },
+      "02": {
+        "$description": "Marketing headlines (fluid)",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.900}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": 1.1852,
+          "letterSpacing": {
+            "value": -1.08,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 64
+        }
+      },
+      "03": {
+        "$description": "Marketing headlines (fluid)",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.1000}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": 1.1667,
+          "letterSpacing": {
+            "value": -1.2,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 70
+        }
+      },
+      "04": {
+        "$description": "Largest headline (fluid)",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.1100}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": 1.1316,
+          "letterSpacing": {
+            "value": -1.52,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "proportional",
+          "vera.lineHeightPx": 86
+        }
+      }
+    },
+    "metric": {
+      "01": {
+        "$description": "Small readouts in cards and table summaries Tabular figures.",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.400}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.2,
+          "letterSpacing": {
+            "value": -0.2,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "tabular",
+          "vera.lineHeightPx": 24
+        }
+      },
+      "02": {
+        "$description": "Dashboard figures (Blend uses this) Tabular figures.",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.600}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.1429,
+          "letterSpacing": {
+            "value": -0.28,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "tabular",
+          "vera.lineHeightPx": 32
+        }
+      },
+      "03": {
+        "$description": "Hero readouts: speed, temperature, totals Tabular figures.",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.800}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": 1.1429,
+          "letterSpacing": {
+            "value": -0.84,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "tabular",
+          "vera.lineHeightPx": 48
+        }
+      },
+      "04": {
+        "$description": "Wall displays and kiosk readouts Tabular figures.",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.1000}",
+          "fontWeight": "{font.weight.medium}",
+          "lineHeight": 1.0667,
+          "letterSpacing": {
+            "value": -1.2,
+            "unit": "px"
+          }
+        },
+        "$extensions": {
+          "vera.numerals": "tabular",
+          "vera.lineHeightPx": 64
+        }
+      }
+    }
+  }
+}

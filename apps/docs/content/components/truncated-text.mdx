@@ -1,0 +1,45 @@
+---
+title: Truncated Text
+description: "Cuts long text to fit, with the whole text one step away."
+group: Data Display
+order: 5
+package: "@vera-ui/react"
+keywords: [ellipsis, clamp, overflow]
+---
+
+<LiveDemo of="truncated-text/live" />
+
+## When to Use It
+
+Use it where space is fixed and names can be long: table cells, cards, lists of files. On the page of the thing itself, show the whole name.
+
+## Examples
+
+### Keep the End
+
+File names and numbers differ at the end. `cut="middle"` keeps it.
+
+<Demo of="truncated-text/middle" />
+
+### Two Lines
+
+<Demo of="truncated-text/lines" />
+
+## Do and Don't
+
+**Make room first.** Cutting is the last way out. A wider column or two lines are often enough.
+
+**Never cut numbers.** $1,2… is worse than nothing.
+
+## Keyboard and Screen Readers
+
+- Screen readers always get the whole text.
+- When something is cut, it can get the focus, which shows the rest. Turn `interactive` off inside links and buttons.
+
+## Settings
+
+<Props of="TruncatedText" />
+
+## Related
+
+<Related pages={["show-more", "tooltip"]} />

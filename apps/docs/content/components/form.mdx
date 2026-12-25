@@ -1,0 +1,60 @@
+---
+title: Form
+description: "Holds the fields together, checks them, and lists what is left to fix."
+group: Forms
+order: 2
+package: "@vera-ui/react"
+parts: [Form, ErrorSummary]
+keywords: [validation, submit, error summary, save]
+---
+
+<LiveDemo of="form/live" />
+
+## When to Use It
+
+Wrap it around fields that are sent together. For a form that is a whole page, with sections, columns and a bar to save, see Form Layout in the Layout group.
+
+## Examples
+
+### What Is Left to Fix
+
+Send the form while something is missing. A list on top names each problem and leads to it. Set `errorSummary` to `false` for a form with only two or three fields.
+
+<Demo of="form/summary" />
+
+### Errors from the Server
+
+Some things only the server knows. Pass them as `errors`, with the names of the fields.
+
+<Demo of="form/server" />
+
+## Do and Don't
+
+<Compare>
+<Do of="form/do-button">Keep the button on. People press it to find out what is missing.</Do>
+<Dont of="form/dont-button">Switch it off until everything is right, without a word on what that is.</Dont>
+</Compare>
+
+**Never empty a form after an error.** People fix one field. They don't fill in twenty again.
+
+## Wording
+
+- The button says what happens: "Send Request", not "Submit".
+- The list of problems starts with a verb: "Fix 2 Problems to Continue".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Sends the form from any one-line field."], ["Tab", "Follows the order on the screen."]]} />
+
+- After a failed try, the focus goes to the list, so people hear at once what is left.
+- Every line of the list is a link to its field.
+
+## Settings
+
+<Props of="Form" />
+
+<Props of="ErrorSummary" title="The List of Problems" />
+
+## Related
+
+<Related pages={["field", "fieldset", "button", "repeating-rows"]} />

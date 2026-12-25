@@ -1,0 +1,41 @@
+---
+title: Bar List
+description: "Names in order of size, with a quiet bar behind each."
+group: Charts
+order: 16
+package: "@vera-ui/react"
+parts: [BarList]
+keywords: [ranking, top ten, leaderboard, share]
+---
+
+<LiveDemo of="bar-list/live" />
+
+## When to Use It
+
+Use it for "who has the most": branches, products, reasons. It is a list first and a chart second. The name, the number and the bar are on one line, so it fits into a side column where a [Bar Chart](/components/bar-chart) would be cramped.
+
+## Examples
+
+### The Top Few First
+
+`limit` shows the first ones and a button for the rest. `showShare` adds what part of the total each one is.
+
+<Demo of="bar-list/top" />
+
+### Rows That Open
+
+<Demo of="bar-list/open" />
+
+## Do and Don't
+
+**Say how many there are.** "Show All 24" tells people that this is only the top.
+
+## Settings
+
+<Props of="BarList" />
+
+<Props of="BarListItem" title="An Item" />
+
+## Related
+
+<Related pages={["bar-chart", "pareto-chart", "proportion-bar"]} />

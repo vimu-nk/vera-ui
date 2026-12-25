@@ -1,0 +1,37 @@
+---
+title: Chart Tooltip
+description: "The numbers at the place somebody points at."
+group: Charts
+order: 42
+package: "@vera-ui/react"
+parts: [ChartTooltip]
+keywords: [hover, values, point, detail]
+---
+
+<LiveDemo of="chart-tooltip/live" />
+
+## When to Use It
+
+Every chart shows one already. Use `ChartTooltip` in a chart's `tooltip` setting when people need one more fact at that place: how many people a payment was for, or who approved it.
+
+## Examples
+
+### One More Fact
+
+Point at a month, or go through them with the arrow keys.
+
+<Demo of="chart-tooltip/more" wide />
+
+## Do and Don't
+
+**Never the only place.** On a phone nobody hovers, and in a print nobody can. What people must know belongs in the sentence or in the table.
+
+## Settings
+
+<Props of="ChartTooltip" />
+
+<Props of="ChartTooltipRow" title="A Row" />
+
+## Related
+
+<Related pages={["chart-frame", "chart-key", "tooltip"]} />

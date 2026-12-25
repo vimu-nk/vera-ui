@@ -1,0 +1,76 @@
+/*
+ * Vera UI Shipping for Tailwind CSS v4 apps. Import it after Vera's own theme:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *   @import "@vera-ui/shipping/theme.css";
+ *
+ * A few colors for ships, water and yards, made from Vera's own, so they follow the theme and
+ * any rebrand. Override the --vera-shipping-* variables to change them.
+ */
+
+/* The groups that these parts are built on, for an app that takes only a part of Vera. */
+@import "@vera-ui/react/theme/actions.css";
+@import "@vera-ui/react/theme/chart-kit.css";
+@import "@vera-ui/react/theme/charts.css";
+@import "@vera-ui/react/theme/data-display.css";
+@import "@vera-ui/react/theme/feedback.css";
+@import "@vera-ui/react/theme/forms.css";
+@import "@vera-ui/react/theme/kit.css";
+@import "@vera-ui/react/theme/overlays.css";
+
+@source "./dist";
+
+:where(:root, [data-theme]) {
+  /* The steel of a vessel, seen from the side or cut through. */
+  --vera-shipping-hull: color-mix(
+    in oklab,
+    var(--vera-color-border-strong-01) 16%,
+    var(--vera-color-layer-01)
+  );
+  --vera-shipping-hull-line: var(--vera-color-border-strong-01);
+  --vera-shipping-hatch: var(--vera-color-chart-axis);
+  /* A place for a container with nothing in it. */
+  --vera-shipping-slot: var(--vera-color-layer-01);
+  --vera-shipping-slot-line: var(--vera-color-border-subtle-02);
+  --vera-shipping-water: var(--vera-color-accent-blue-subtlest);
+  --vera-shipping-water-line: var(--vera-color-chart-categorical-03);
+  /* Enough water for a vessel to pass. */
+  --vera-shipping-passable: var(--vera-color-support-success-icon);
+  /* A terminal from above. */
+  --vera-shipping-ground: var(--vera-color-layer-sunken);
+  --vera-shipping-vessel: color-mix(
+    in oklab,
+    var(--vera-color-border-strong-01) 38%,
+    var(--vera-color-layer-01)
+  );
+  --vera-shipping-place: var(--vera-color-layer-01);
+  --vera-shipping-place-line: var(--vera-color-border-subtle-02);
+}
+
+@theme inline {
+  --color-shipping-hull: var(--vera-shipping-hull);
+  --color-shipping-hull-line: var(--vera-shipping-hull-line);
+  --color-shipping-hatch: var(--vera-shipping-hatch);
+  --color-shipping-slot: var(--vera-shipping-slot);
+  --color-shipping-slot-line: var(--vera-shipping-slot-line);
+  --color-shipping-water: var(--vera-shipping-water);
+  --color-shipping-water-line: var(--vera-shipping-water-line);
+  --color-shipping-passable: var(--vera-shipping-passable);
+  --color-shipping-ground: var(--vera-shipping-ground);
+  --color-shipping-vessel: var(--vera-shipping-vessel);
+  --color-shipping-place: var(--vera-shipping-place);
+  --color-shipping-place-line: var(--vera-shipping-place-line);
+}
+
+/*
+ * The ribs of a container's steel wall, over its color. Only on containers, and only where they
+ * are big enough to read as ribs.
+ */
+@utility container-ribs {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--vera-rib, currentColor) 13%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+}

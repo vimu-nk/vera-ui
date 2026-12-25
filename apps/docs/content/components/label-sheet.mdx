@@ -1,0 +1,50 @@
+---
+title: Label Sheet
+description: "Prints labels at their real size, on stickers or on a label printer."
+group: Barcodes
+order: 4
+package: "@vera-ui/barcodes"
+parts: [LabelSheet, stickerPapers]
+keywords: [print, avery, stickers, a4, letter, roll, thermal]
+---
+
+<LiveDemo of="label-sheet/live" wide />
+
+## When to Use It
+
+Use it when people print more than one label, or when the size has to be exact. It shows the paper, asks how many of each, and prints only the labels, not your page.
+
+## How It Works
+
+- With `paper` it fills a sheet of stickers for an ordinary printer. People press the first sticker that is still there, so a half-used sheet isn't wasted.
+- Without it, every label is a page of its own, as label printers like it.
+
+`stickerPapers` knows four common sheets: `a4x24`, `a4x21`, `a4x14` and `letter30`. For another one, measure the paper and give the numbers in millimeters.
+
+Before anyone prints, Vera checks if the bars are wide enough for the size of the label, and says so if they aren't.
+
+## Examples
+
+### For a Label Printer
+
+<Demo of="label-sheet/roll" wide />
+
+### Bars That Are Too Fine
+
+<Demo of="label-sheet/fine" wide />
+
+## Do and Don't
+
+**Print one sheet of plain paper first** and hold it against the stickers. Every printer moves the paper a little.
+
+**In the print window, choose 100 percent.** "Fit to page" makes every label a bit too small, and the last row lands beside the sticker.
+
+## Settings
+
+<Props of="LabelSheet" />
+
+<Props of="StickerPaper" title="Your Own Paper" />
+
+## Related
+
+<Related pages={["code-label", "barcode", "print-sheet"]} />

@@ -1,0 +1,47 @@
+---
+title: Alert List
+description: "What is wrong right now, the worst first, and who looks after it."
+group: Planning
+order: 10
+package: "@vera-ui/react"
+parts: [AlertList]
+keywords: [alarms, incidents, monitoring, warnings, on call, control room]
+---
+
+<LiveDemo of="alert-list/live" wide late />
+
+## When to Use It
+
+Use it where somebody watches over something: cold stores, vehicles, servers, a building. The list answers two questions, "what is wrong?" and "is somebody on it?".
+
+News that people can read later goes to a [Notification Panel](/components/notification-panel). A single problem on one page is a [Banner](/components/banner) or a [Section Message](/components/section-message).
+
+## How It Works
+
+- **Take It** says "I'm on it", so two people don't drive to the same gate.
+- **Snooze** keeps it quiet until later. If it gets more serious, it comes back at once. Critical ones can only be snoozed for 15 minutes.
+- **Pass On** hands it to somebody else on duty.
+- Alerts with the same `related` word come from one cause and are shown as one. Here, the power cut also made the cold store warm.
+
+## Do and Don't
+
+**Only what needs somebody.** An alert that everybody ignores teaches them to ignore the next one too.
+
+**Say the number and the limit.** "14.2 °C. Above 8 °C for 12 minutes." People know what to do. "Temperature Error" makes them look it up.
+
+**Four levels, with a rule for each.** Critical is for "now, whatever you're doing". If half of them are critical, none is.
+
+## Keyboard and Screen Readers
+
+- A new critical alert is read out at once. The others wait until the person is done.
+- The level is a word and a shape as well as a color.
+
+## Settings
+
+<Props of="AlertList" />
+
+<Props of="Alert" title="Each Alert" />
+
+## Related
+
+<Related pages={["notification-panel", "banner", "status-indicator", "live-value"]} />

@@ -1,0 +1,60 @@
+---
+title: Feedback
+description: "How the app says what is going on: loading, done, wrong or empty, and which part to say it with."
+group: Feedback
+order: 0
+overview: true
+keywords: [which one, message, guide, compare, loading, error]
+---
+
+import { WhichMessage } from "@/components/which-message";
+
+Good feedback answers the question that people have at that moment, in the place where they are looking. The guide finds the part that fits.
+
+<WhichMessage />
+
+## All at a Glance
+
+| Part | What It Says |
+| --- | --- |
+| [Section Message](/components/section-message) | Something about this part of the page |
+| [Banner](/components/banner) | Something about the whole app |
+| [Toast](/components/toast) | It worked, and here is Undo |
+| [Inline Message](/components/inline-message) | Saved, or three rows to fix |
+| [Empty State](/components/empty-state) | Nothing here, and why |
+| [Result](/components/result) | How a long flow ended |
+| [Error Boundary](/components/error-boundary) | This part broke, the rest works |
+| [Progress Bar](/components/progress-bar) | How far it is |
+| [Spinner](/components/spinner) | A short wait |
+| [Skeleton](/components/skeleton) | What the page will look like |
+| [Loading Bar](/components/loading-bar) | Newer data is on its way |
+| [Task Tray](/components/task-tray) | Long jobs that run beside the work |
+| [Lozenge](/components/lozenge) | The state of a record |
+| [Status Indicator](/components/status-indicator) | The state of something live |
+| [Tag](/components/tag) | The category |
+| [Badge](/components/badge) | How many |
+| [Priority Indicator](/components/priority-indicator) | How urgent |
+| [Freshness](/components/freshness) | How old the data is |
+| [Record Presence](/components/record-presence) | Who else is here |
+| [AI Label](/components/ai-label) | A machine made this |
+
+## How Long Is a Wait?
+
+People feel time in steps. Pick the part by the step.
+
+| It Takes | Show |
+| --- | --- |
+| Less than a third of a second | Nothing |
+| Up to three seconds | A [Spinner](/components/spinner), or a [Skeleton](/components/skeleton) for a page |
+| Up to ten seconds | A [Progress Bar](/components/progress-bar) |
+| Longer | A [Task Tray](/components/task-tray), so nobody has to watch |
+
+## Four Rules for Messages
+
+**Say it once.** A toast, a red field and a banner about the same thing are three problems to the reader.
+
+**Say it where it happened.** The closer to the cause, the fewer words you need.
+
+**No blame.** "Add the start date" and not "You forgot the start date".
+
+**The louder, the rarer.** Red and bold only work while they are unusual.

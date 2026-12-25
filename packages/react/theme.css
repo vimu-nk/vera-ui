@@ -1,0 +1,12 @@
+/*
+ * Vera UI theme for Tailwind CSS v4 apps, with the class names of every part.
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *
+ * Rebrand by overriding --vera-* variables after this import. An app that uses a few parts can
+ * import "@vera-ui/react/theme/base.css" and the groups it needs, and ships about half the CSS.
+ */
+@import "./theme/base.css";
+
+@source "./dist";

@@ -1,0 +1,49 @@
+---
+title: Date Range Picker
+description: "A first and a last day, with quick choices such as Last 30 Days."
+group: Forms
+order: 18
+package: "@vera-ui/react"
+keywords: [period, from to, report, filter, preset]
+---
+
+<LiveDemo of="date-range-picker/live" />
+
+## When to Use It
+
+Use it above a report or a list, to say which days it covers. For days off in a form, two [Date Pickers](/components/date-picker) with names of their own, such as "First Day" and "Last Day", are easier to follow.
+
+## Examples
+
+### Your Own Quick Choices
+
+Most people never open the calendar. Offer the periods that your company talks about.
+
+<Demo of="date-range-picker/presets" />
+
+### Only the Calendar
+
+<Demo of="date-range-picker/plain" />
+
+## Do and Don't
+
+<Compare>
+<Do of="date-range-picker/do-preset">Show the period in words on the button, such as "Last 30 Days".</Do>
+<Dont of="date-range-picker/dont-preset">Make people work out the dates of last month by themselves.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens the panel."], ["Arrow keys", "Move through the days."], ["Enter", "Takes the first day, then the last."], ["Escape", "Closes the panel. The dates stay as they were."]]} />
+
+- Nothing changes before people press Apply, so half a choice never loads a report.
+
+## Settings
+
+<Props of="DateRangePicker" />
+
+<Props of="DateRangePreset" title="Each Quick Choice" />
+
+## Related
+
+<Related pages={["date-picker", "calendar"]} />

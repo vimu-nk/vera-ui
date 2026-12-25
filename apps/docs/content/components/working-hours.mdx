@@ -1,0 +1,47 @@
+---
+title: Working Hours
+description: "When a place is open on each weekday, with breaks and the days that are different."
+group: Planning
+order: 7
+package: "@vera-ui/react"
+parts: [WorkingHours]
+keywords: [opening hours, business hours, holidays, week, availability]
+---
+
+<LiveDemo of="working-hours/live" />
+
+## When to Use It
+
+Use it on the settings page of a branch, a workshop or a person. The same value goes into the `workingHours` of every calendar and schedule, which then shade the closed hours.
+
+## How It Works
+
+Turning a day on gives it the `usual` hours. A break is simply two times on one day. Copying a day to the others saves typing the same thing five times.
+
+Holidays and days with other hours stand under the week. A special day without hours is closed.
+
+## Examples
+
+### Only to Read
+
+For a branch page, or for customers. Days with the same hours stand together.
+
+<Demo of="working-hours/read" />
+
+## Do and Don't
+
+**Say whose clock it is.** If you have branches in New York and in Boston, write the place above it.
+
+**Don't ask for 24 numbers.** Start with the hours that most of your people have. They only correct the rest.
+
+## Settings
+
+<Props of="WorkingHours" />
+
+<Props of="WorkingWeek" title="The Week" />
+
+<Props of="SpecialDay" title="Each Special Day" />
+
+## Related
+
+<Related pages={["resource-schedule", "shift-schedule", "time-input"]} />

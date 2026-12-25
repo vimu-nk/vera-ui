@@ -1,0 +1,55 @@
+---
+title: Table Toolbar
+description: "Search, quick filters and tools above a table."
+group: Tables
+order: 4
+package: "@vera-ui/react"
+parts: [TableToolbar]
+keywords: [search, tools, header, quick filter]
+---
+
+<LiveDemo of="table-toolbar/live" wide />
+
+## When to Use It
+
+Give it to every table that people come back to. It goes into `toolbar` and finds its table by itself.
+
+## What Goes Where
+
+| Place | For |
+| --- | --- |
+| Start | [Saved Views](/components/saved-views), or a `title` when the page doesn't name the table |
+| Search | On by default. It looks through every column and marks what it found |
+| `quickFilter` | One column with a few options, always one press away, with a count beside each |
+| End | Tools from quiet to loud: settings, export, and the main action last |
+| Second row | The [Filter Bar](/components/filter-bar), in `filters` |
+
+## Examples
+
+### Only a Search
+
+Often this is enough. The placeholder says what people can look for.
+
+<Demo of="table-toolbar/small" wide />
+
+## Do and Don't
+
+**One filled button.** The main action of the page goes last. If the page header has it already, don't repeat it here.
+
+**Leave the search out of short tables.** Ten rows can be read. Use `search={false}`.
+
+**A quick filter for the question of the day.** Nicole asks "which are overdue?" every morning. Choose that column, not the one with the nicest options.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["/", "Goes to the search, if you set it as the searchShortcut"], ["Escape", "In the search: empties it"]]} />
+
+- The number of rows that are left is announced after people stop typing.
+
+## Settings
+
+<Props of="TableToolbar" />
+
+## Related
+
+<Related pages={["filter-bar", "saved-views", "table-settings", "export-menu"]} />

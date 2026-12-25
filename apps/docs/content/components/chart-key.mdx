@@ -1,0 +1,35 @@
+---
+title: Chart Key
+description: "Which color is what, and a switch for each."
+group: Charts
+order: 41
+package: "@vera-ui/react"
+parts: [ChartKey]
+keywords: [legend, series, toggle, colors]
+---
+
+<LiveDemo of="chart-key/live" />
+
+## When to Use It
+
+You rarely need it. Every chart with more than one series draws its own, and people can press a name to hide that series. Use this one when you build a chart yourself, or when two charts share one key.
+
+## Examples
+
+### Switches
+
+<Demo of="chart-key/switches" />
+
+## Do and Don't
+
+**Keep the last one on.** A chart without any series is a broken chart.
+
+## Settings
+
+<Props of="ChartKey" />
+
+<Props of="ChartKeyItem" title="A Name" />
+
+## Related
+
+<Related pages={["chart-tooltip", "line-chart", "linked-charts"]} />

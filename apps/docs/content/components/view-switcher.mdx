@@ -1,0 +1,47 @@
+---
+title: View Switcher
+description: "The same rows as a table, a board, a calendar or a schedule."
+group: Planning
+order: 14
+package: "@vera-ui/react"
+parts: [ViewSwitcher, DataViews, useView]
+keywords: [views, toggle, table, board, calendar, layout switch]
+---
+
+<LiveDemo of="view-switcher/live" wide late />
+
+## When to Use It
+
+Use it when people look at the same things with different questions. The table finds a trip, the board shows what is stuck, the calendar shows when it's due.
+
+If the parts show different things, use [Tabs](/components/tabs).
+
+## How It Works
+
+`ViewSwitcher` is only the switch. `DataViews` does the rest: you give it one table from `useDataTable`, and its search and filters work for every view. The row people had chosen stays chosen.
+
+`useView` keeps the choice when you want to place the switch yourself, for example in a page header.
+
+## Do and Don't
+
+**Two to four views.** Each one needs a reason to exist.
+
+**Start with the one most people need.** And remember what they chose, with a `storageKey`.
+
+**Keep the filters.** Nothing is more annoying than to filter for New York and lose it by looking at the board.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Left or Arrow Right", "Goes from one view to the next."]]} />
+
+## Settings
+
+<Props of="DataViews" />
+
+<Props of="DataViewOption" title="Each View" />
+
+<Props of="ViewSwitcher" title="View Switcher" />
+
+## Related
+
+<Related pages={["data-table", "kanban-board", "event-calendar", "segmented-control", "saved-views"]} />

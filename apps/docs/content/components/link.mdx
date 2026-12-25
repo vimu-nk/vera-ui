@@ -1,0 +1,77 @@
+---
+title: Link
+description: Takes people to another page, another part of this one, or another website.
+group: Actions
+order: 5
+package: "@vera-ui/react"
+keywords: [anchor, href, navigation, external, router]
+---
+
+<LiveDemo of="link/live" />
+
+## When to Use It
+
+Use a Link when the address changes. People expect to middle-click it, copy it and go back from it.
+
+| If You Need | Use |
+| --- | --- |
+| Something to happen on this page | [Button](/components/button) |
+| A link that looks like a button | [Button](/components/button) with `href` |
+
+## Examples
+
+### Three Looks
+
+Links in a sentence are always underlined, so people who can't tell the colors apart still find them. A link on its own line needs no underline until people point at it. The quiet one is for footers.
+
+<Demo of="link/variants" />
+
+### To Another Website
+
+`external` opens a new tab and adds an arrow, so nobody is surprised. Screen readers say it too.
+
+<Demo of="link/external" />
+
+### With Your Router
+
+Tell Vera once which link your router uses. After that every part with an `href` goes through it: links, buttons, the navigation, table rows.
+
+```tsx title="app.tsx"
+import { LinkProvider } from "@vera-ui/react";
+import { Link as RouterLink } from "react-router";
+
+<LinkProvider component={({ href, ...rest }) => <RouterLink to={href ?? "/"} {...rest} />}>
+  <App />
+</LinkProvider>
+```
+
+## Do and Don't
+
+<Compare>
+<Do of="link/do-words">Let the link say where it goes. Screen readers can list all links of a page, without the text around them.</Do>
+<Dont of="link/dont-words">Write "click here". In that list it means nothing.</Dont>
+<Do of="link/do-action">Use a Button for the thing that changes data, and a Link for the page.</Do>
+<Dont of="link/dont-action">Make them look the same. One of these two can't be undone with the Back button.</Dont>
+</Compare>
+
+## Wording
+
+- Use the title of the page it goes to, or the thing people are looking for.
+- In a sentence, link the words that carry the meaning, in normal case.
+- On its own line, use Title Case and a number if it helps: "View All 48 Invoices".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Follows the link."], ["Tab", "Moves to the next link or control."]]} />
+
+- An external link is read as "Inland Revenue Department (opens in a new tab)". Change the words with `externalLabel` for other languages.
+
+## Settings
+
+Every attribute of an HTML `<a>` works too.
+
+<Props of="Link" />
+
+## Related
+
+<Related pages={["button", "icon-button"]} />

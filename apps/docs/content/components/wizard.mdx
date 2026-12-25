@@ -1,0 +1,60 @@
+---
+title: Wizard
+description: "A long task in small steps, with everything read back before the end."
+group: Layout
+order: 13
+package: "@vera-ui/react"
+parts: [Wizard]
+keywords: [steps, stepper, multi-step form, onboarding, checkout]
+---
+
+<LiveDemo of="wizard/live" wide />
+
+## When to Use It
+
+Use it for something people do rarely and in a fixed order: add an employee, open an account, report an accident. One question at a time keeps it calm.
+
+People who do it twenty times a day are faster with one long page. Give them a [Form Layout](/components/form-layout).
+
+## How It Works
+
+You describe the steps and the wizard does the rest: checking the fields of each step, going back without losing anything, and a last page that reads all answers back.
+
+- `content` holds the fields. Each needs a `name`. As a function it gets the answers so far.
+- `applies` leaves a step out when an earlier answer makes it pointless. Check "Needs a Work Visa" in the example and one more step appears.
+- `check` runs after the fields have checked themselves. It's the place to ask your server whether an email is taken.
+- `summary` says how the answers are read back.
+- `onFinish` gets everything. If you return a sentence, people stay where they are and read it.
+
+## Examples
+
+### Steps at the Side
+
+With five steps or more, a column is easier to read than a row.
+
+<Demo of="wizard/side" wide />
+
+## Do and Don't
+
+**Three to six steps.** One step is a form. Ten steps are a job, and should be saved as a draft on the way.
+
+**Ask only what you need now.** Everything else can wait until the record exists.
+
+**Don't hide how long it takes.** The steps are all visible from the start.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "In a field, goes to the next step."]]} />
+
+- With each step the focus moves to its title, so screen readers say where people are.
+- When something is missing, the focus goes to the first field that needs attention.
+
+## Settings
+
+<Props of="Wizard" />
+
+<Props of="WizardStep" title="Each Step" />
+
+## Related
+
+<Related pages={["steps", "form", "full-screen-task", "form-layout"]} />

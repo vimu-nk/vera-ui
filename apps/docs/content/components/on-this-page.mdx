@@ -1,0 +1,40 @@
+---
+title: On This Page
+description: "The sections of a long page, with a marker that moves along."
+group: Navigation
+order: 16
+package: "@vera-ui/react"
+keywords: [table of contents, anchor, scroll spy, jump to]
+---
+
+<LiveDemo of="on-this-page/live" />
+
+## When to Use It
+
+Use it beside a page of more than about three screens: a contract, a long form, settings. You see it at work on the right of this page. For short pages it is only more to read.
+
+## How It Works
+
+Give every heading an `id` and list the same ids in `items`. The marker follows people as they scroll. When your header stays on top of the page, set `offset` to its height, so a section never starts behind it.
+
+## Do and Don't
+
+**The names of the headings, word for word.** People check whether they landed in the right place.
+
+**Two levels at most.** It is a map and not the text.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from section to section."], ["Enter", "Goes there. The focus moves along, so reading goes on from that point."]]} />
+
+- On phones it becomes one button with the name of the current section.
+
+## Settings
+
+<Props of="OnThisPage" />
+
+<Props of="OnThisPageItem" title="Each Section" />
+
+## Related
+
+<Related pages={["back-to-top", "tabs", "breadcrumbs"]} />

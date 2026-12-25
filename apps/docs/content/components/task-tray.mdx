@@ -1,0 +1,57 @@
+---
+title: Task Tray
+description: "Long jobs in the corner, while people get on with their work."
+group: Feedback
+order: 12
+package: "@vera-ui/react"
+keywords: [background, jobs, uploads, exports, queue]
+---
+
+<LiveDemo of="task-tray/live" />
+
+## When to Use It
+
+Use it when something takes longer than about ten seconds and nobody has to watch: an import, a big export, a hundred emails. It follows people from page to page, so put it beside your routes and not inside one.
+
+For one short job a [Toast](/components/toast) with `task` is enough.
+
+## Examples
+
+### What People Can Do with a Job
+
+Pass only the handlers that your app has. A button without a handler doesn't show.
+
+| Handler | Shows |
+| --- | --- |
+| `onCancel` | Cancel, while a job waits or runs |
+| `onRetry` | Retry, when it failed |
+| `onOpen` | Open, or your `openLabel`, when it is done |
+| `onClearFinished` | Clear Finished, for everything that is over |
+| `onClose` | A close button, once nothing is running |
+
+## Do and Don't
+
+**Say how it ends.** "12 rows need fixing" with an Open button beats "Failed".
+
+**Don't open it for everything.** A tray that is always there is not news. Close it when the last job is over.
+
+## Wording
+
+- The title says what runs, in Title Case: "Import 2,400 Employees".
+- The line under it says how far: "1,200 of 2,400 rows".
+
+## Keyboard and Screen Readers
+
+- The tray is a region with a name, so screen readers can jump to it.
+- Only the end of a job is read out: done, or failed.
+- Folding it away keeps the count of running jobs in sight.
+
+## Settings
+
+<Props of="TaskTray" />
+
+<Props of="BackgroundTask" title="Each Task" />
+
+## Related
+
+<Related pages={["progress-bar", "toast"]} />

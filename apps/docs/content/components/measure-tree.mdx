@@ -1,0 +1,35 @@
+---
+title: Measure Tree
+description: "What a number is made of, all the way down."
+group: Charts
+order: 37
+package: "@vera-ui/react"
+parts: [MeasureTree]
+keywords: [driver tree, dupont, breakdown, root cause, formula]
+---
+
+<LiveDemo of="measure-tree/live" wide />
+
+## When to Use It
+
+Use it when somebody asks why. The margin fell by 6%. The tree shows that sales grew, costs grew faster, and that it was fuel. Every step down answers one why.
+
+## How It Works
+
+Each measure says how it joins the one before it: plus, minus, times or divided by. So the tree is also a formula, and it has to be right. Where there is no room for a tree, it becomes a list with steps.
+
+## Do and Don't
+
+**Say what is good for each.** Costs that go up are bad news. Set `goodWhen: "down"` on them.
+
+**Three levels.** Start the lower ones closed with `defaultClosed`.
+
+## Settings
+
+<Props of="MeasureTree" />
+
+<Props of="MeasureNode" title="A Measure" />
+
+## Related
+
+<Related pages={["scorecard", "waterfall-chart", "org-chart"]} />

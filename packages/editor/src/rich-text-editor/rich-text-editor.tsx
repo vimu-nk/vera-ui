@@ -1,0 +1,272 @@
+import { EditorContent } from "@tiptap/react";
+import { Toolbar } from "@vera-ui/react";
+import { cn, useCount, useFieldContext } from "@vera-ui/react/kit";
+import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { ALL_TOOLS, type RichTool } from "../lib/extensions";
+import type { RichText } from "../lib/rich-text";
+import type { MentionSource } from "../lib/sources";
+import type { TemplateField } from "../lib/template";
+import type { PictureUpload } from "../lib/uploads";
+import { intoText, useLive } from "../lib/use-live";
+import { savedText, useRichEditor } from "../lib/use-rich-editor";
+import { RichTextView } from "../rich-text-view/rich-text-view";
+import { Strip } from "./strips";
+import { SuggestList } from "./suggest-list";
+import { BLOCK_TOOLS, BlockMenu, useTools } from "./tools";
+
+export interface RichTextEditorProps {
+  value?: RichText | null;
+  defaultValue?: RichText | null;
+  /** The text as plain data. Store it as JSON, and show it with a Rich Text View. */
+  onValueChange?: (value: RichText) => void;
+  /** Names the box. Leave it out inside a Field, which names it already. */
+  label?: string;
+  placeholder?: string;
+  /** What people can do. By default everything, with pictures only when there is `onUpload`. */
+  tools?: readonly RichTool[];
+  /** People, records and other things that can be named in the text. */
+  mentions?: readonly MentionSource[];
+  /** Sends a picture to your server and gives back its address. */
+  onUpload?: PictureUpload;
+  /** Lines shown when the text is short. @default 5 */
+  rows?: number;
+  /** After this many lines the text scrolls inside the box. By default the box keeps growing. */
+  maxRows?: number;
+  /** A soft limit. Shows how many characters are left, and never cuts anything off. */
+  maxCount?: number;
+  /** Sends the text with a form, as JSON. */
+  name?: string;
+  /** `sm` suits a side panel or a dialog. @default "md" */
+  size?: "md" | "sm";
+  disabled?: boolean;
+  /** Marks it as wrong. A Field does this by itself. */
+  invalid?: boolean;
+  required?: boolean;
+  /** Puts the cursor in it when it appears. */
+  autoFocus?: boolean;
+  className?: string;
+}
+
+export interface InnerEditorProps extends RichTextEditorProps {
+  /** The blanks of a template. */
+  fields?: readonly TemplateField[];
+  /** A control of its own at the start of the toolbar. */
+  start?: (insert: (field: TemplateField) => void) => ReactNode;
+}
+
+/**
+ * Writes longer texts: notices, job descriptions, meeting notes. The toolbar folds into More on
+ * small screens. Tools for a link, a picture or a table fold out at the bottom of the box while
+ * the cursor is in one.
+ */
+export function RichTextEditor(props: RichTextEditorProps): ReactElement {
+  return <InnerEditor {...props} />;
+}
+
+export function InnerEditor({
+  value,
+  defaultValue,
+  onValueChange,
+  label,
+  placeholder = "Write something",
+  tools: allowed = ALL_TOOLS,
+  mentions,
+  onUpload,
+  rows = 5,
+  maxRows,
+  maxCount,
+  name,
+  size = "md",
+  disabled = false,
+  invalid: wrong,
+  required,
+  autoFocus,
+  fields,
+  start,
+  className,
+}: InnerEditorProps): ReactElement {
+  const field = useFieldContext();
+  const [linking, setLinking] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const tools = onUpload ? allowed : allowed.filter((tool) => tool !== "picture");
+  const pad = "px-4 py-3";
+  const { editor, root, list, listId, invalid, addPictures, textbox } = useRichEditor({
+    value,
+    defaultValue,
+    onValueChange,
+    label,
+    placeholder,
+    tools,
+    mentions,
+    fields,
+    onUpload,
+    disabled,
+    invalid: wrong,
+    required: required ?? field.required,
+    autoFocus,
+    size,
+    textClass: cn("vera-prose vera-rich min-h-[inherit] outline-none", pad),
+    onKeyDown: (event) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k" &&
+        tools.includes("link")
+      ) {
+        event.preventDefault();
+        setLinking(true);
+        return true;
+      }
+      if (event.altKey && event.key === "F10") {
+        event.preventDefault();
+        bar.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+        return true;
+      }
+      return false;
+    },
+  });
+  const actions = useTools({
+    editor,
+    tools,
+    disabled,
+    onLink: () => setLinking(true),
+    onPicture: onUpload && (() => picker.current?.click()),
+  });
+  const over = useOver(editor, maxCount);
+  // Before the editor is there, the saved text already stands in its place.
+  const first = value ?? defaultValue;
+  const line = size === "sm" ? 20 : 24;
+  return (
+    <div ref={root} className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
+      {name && <FormValue name={name} editor={editor} first={first} />}
+      <div
+        className={cn(
+          "relative flex min-w-0 flex-col rounded-container border border-input-border bg-input-background",
+          "transition-[border-color] duration-fast-02 hover:border-input-border-hover",
+          "has-[.vera-rich:focus]:outline-2 has-[.vera-rich:focus]:-outline-offset-1 has-[.vera-rich:focus]:outline-focus",
+          (invalid || over < 0) && "border-input-border-invalid",
+          disabled && "border-input-border-disabled bg-input-background-disabled",
+        )}
+      >
+        {!disabled && (
+          <div
+            ref={bar}
+            className="sticky top-(--vera-page-top,0px) z-1 rounded-t-[inherit] border-b border-toolbar-divider bg-toolbar-background px-1.5 py-1"
+          >
+            {editor && (
+              <Toolbar
+                aria-label="Text Tools"
+                size="sm"
+                start={
+                  start || tools.some((tool) => BLOCK_TOOLS.includes(tool)) ? (
+                    <>
+                      {start?.((each) =>
+                        intoText(editor)
+                          .insertContent({
+                            type: "templateField",
+                            attrs: { id: each.id, label: each.label },
+                          })
+                          .run(),
+                      )}
+                      <BlockMenu editor={editor} tools={tools} disabled={disabled} />
+                    </>
+                  ) : undefined
+                }
+                actions={actions}
+              />
+            )}
+            {!editor && <div className="h-control-sm" />}
+          </div>
+        )}
+        <div
+          className={cn(
+            "min-w-0 cursor-text",
+            maxRows && "overflow-y-auto overscroll-contain",
+            disabled && "cursor-not-allowed text-input-text-disabled",
+          )}
+          style={{
+            minHeight: rows * line + 24,
+            maxHeight: maxRows ? maxRows * line + 24 : undefined,
+          }}
+        >
+          {editor ? (
+            <EditorContent editor={editor} className="flex min-h-[inherit] flex-col [&>*]:flex-1" />
+          ) : (
+            <RichTextView value={first} size={size} readable={false} className={pad} />
+          )}
+        </div>
+        {editor && (
+          <Strip editor={editor} linking={linking} onLinking={setLinking} disabled={disabled} />
+        )}
+        <SuggestList list={list} id={listId} textbox={textbox} />
+        <span id={`${listId}-help`} className="sr-only">
+          Press Alt and F10 for the tools. Press Escape and then Tab to leave the text.
+        </span>
+        {onUpload && (
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            aria-label="Choose Pictures"
+            onChange={(event) => {
+              addPictures([...(event.currentTarget.files ?? [])]);
+              event.currentTarget.value = "";
+            }}
+          />
+        )}
+      </div>
+      {maxCount !== undefined && <CharactersLeft left={over} />}
+    </div>
+  );
+}
+
+/** Characters left, or as many below zero as there are too many. */
+export function useOver(editor: ReturnType<typeof useRichEditor>["editor"], most?: number): number {
+  const count = useLive(
+    editor,
+    (at) => at?.state.doc.textBetween(0, at.state.doc.content.size, "\n").length ?? 0,
+  );
+  return most === undefined ? 0 : most - count;
+}
+
+export function CharactersLeft({ left }: { left: number }): ReactElement {
+  const write = useCount();
+  const many = Math.abs(left);
+  const words = `${write(many)} ${many === 1 ? "character" : "characters"} ${left < 0 ? "too many" : "left"}`;
+  const [spoken, setSpoken] = useState("");
+  // Screen readers hear it once typing pauses, not on every key.
+  useEffect(() => {
+    const timer = setTimeout(() => setSpoken(words), 900);
+    return () => clearTimeout(timer);
+  }, [words]);
+  return (
+    <>
+      <p
+        className={cn(
+          "self-end type-helper-01 tabular-nums",
+          left < 0 ? "font-medium text-text-error" : "text-text-secondary",
+        )}
+      >
+        {words}
+      </p>
+      <span className="sr-only" aria-live="polite">
+        {spoken}
+      </span>
+    </>
+  );
+}
+
+function FormValue({
+  name,
+  editor,
+  first,
+}: {
+  name: string;
+  editor: ReturnType<typeof useRichEditor>["editor"];
+  first?: RichText | null;
+}): ReactElement {
+  const json = useLive(editor, (at) => (at ? JSON.stringify(savedText(at)) : null));
+  return <input type="hidden" name={name} value={json ?? (first ? JSON.stringify(first) : "")} />;
+}

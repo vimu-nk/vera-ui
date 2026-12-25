@@ -1,0 +1,46 @@
+---
+title: Item List
+description: "Rows with a title and a little more, to open or to choose."
+group: Data Display
+order: 12
+package: "@vera-ui/react"
+keywords: [list, rows, master detail]
+---
+
+<LiveDemo of="item-list/live" />
+
+## When to Use It
+
+Use it for up to about fifty things with one or two facts each: requests, messages, documents. With more facts, or when people sort and compare, use a table.
+
+## Examples
+
+### Beside the Details
+
+`selection="single"` marks one row, and the details show next to the list.
+
+<Demo of="item-list/details" wide />
+
+### Choosing Several
+
+<Demo of="item-list/several" />
+
+## Do and Don't
+
+**One thing at the end of a row.** A date, an amount or a [Lozenge](/components/lozenge). With three, the row turns into a table without headings.
+
+**The whole row opens it.** Don't add a View button to each.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes into the list, and in a list of links from row to row."], ["Up or Down", "Goes from row to row, when rows can be chosen."], ["Enter or Space", "Opens or chooses the row."]]} />
+
+## Settings
+
+<Props of="ItemList" />
+
+<Props of="ItemListItem" title="Each Row" />
+
+## Related
+
+<Related pages={["card", "file-list", "key-value-list"]} />

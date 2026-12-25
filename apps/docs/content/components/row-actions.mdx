@@ -1,0 +1,53 @@
+---
+title: Row Actions
+description: "What people can do with one row."
+group: Tables
+order: 11
+package: "@vera-ui/react"
+parts: [RowActions]
+keywords: [menu, edit, delete, context menu, more]
+---
+
+<LiveDemo of="row-actions/live" wide />
+
+## When to Use It
+
+Give each row the few things that people do without opening it: edit, copy, send again. If there is only one thing to do with a row, and that is to open it, use `onOpenRow` on the [Data Table](/components/data-table) and leave the actions away.
+
+## How It Works
+
+`rowActions` gets the row and returns its actions, so an overdue invoice can offer a reminder and a paid one doesn't. Up to two `primary` ones show as icons. The rest are in the menu. A right-click on the row opens the same menu.
+
+The buttons come up on the row that the pointer or the keyboard is on. On a touch screen they are always there.
+
+## Examples
+
+### Always in Sight
+
+For a short table where the actions are the point, `showRowActions="always"`.
+
+<Demo of="row-actions/always" wide />
+
+## Do and Don't
+
+**The same order in every row.** Leave out what doesn't fit a row, and keep the rest where it was.
+
+**Delete goes last.** Give it `tone: "danger"`, and ask before it happens.
+
+**Only two icons.** They have to be ones that everybody reads without help, such as a pencil. The menu has words.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Reaches the buttons of each row, and shows them"], ["Shift+F10", "Opens the menu of the row"]]} />
+
+- Each button is read with its row: "Edit, INV-2042".
+
+## Settings
+
+<Props of="RowActions" />
+
+<Props of="RowAction" title="An Action" />
+
+## Related
+
+<Related pages={["bulk-action-bar", "menu", "data-table"]} />

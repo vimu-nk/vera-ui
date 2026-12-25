@@ -1,0 +1,45 @@
+---
+title: Tables
+description: "Rows and columns, from six fixed facts to ten thousand numbers."
+group: Tables
+order: 0
+overview: true
+keywords: [which one, data table, grid, guide, list]
+---
+
+import { WhichTable } from "@/components/which-table";
+
+In many apps the table is the app. People open it in the morning and close it at night. So this group has one table for all of that, and small parts that you add when they earn their place.
+
+## Which One?
+
+<WhichTable />
+
+## Build It Up
+
+Start with rows and columns. Then add one thing at a time, when somebody asks for it.
+
+| People Say | Add |
+| --- | --- |
+| "I can't find it" | A search, in the [Table Toolbar](/components/table-toolbar) |
+| "I only need the overdue ones" | A [Filter Bar](/components/filter-bar) |
+| "I set this up every morning" | [Saved Views](/components/saved-views) |
+| "I need the city as well" | [Table Settings](/components/table-settings) |
+| "What does each department cost?" | [Group By](/components/group-by) |
+| "I have to do this forty times" | A [Bulk Action Bar](/components/bulk-action-bar) |
+| "I just want to correct the date" | [Editable Cells](/components/editable-cells) |
+| "Which ones need me?" | [Color Rules](/components/color-rules) |
+
+## Use Only This Group
+
+It has an entry of its own, so an app without tables never loads them:
+
+```tsx
+import { DataTable, useDataTable } from "@vera-ui/react/data-table";
+```
+
+## All Together
+
+What an accounts team has open all day.
+
+<Demo of="tables/together" wide />

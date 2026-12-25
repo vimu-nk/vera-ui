@@ -1,0 +1,51 @@
+---
+title: Inline Message
+description: "A few quiet words beside the thing they are about, such as Saved."
+group: Feedback
+order: 4
+package: "@vera-ui/react"
+keywords: [autosave, saved, saving, hint, status text]
+---
+
+<LiveDemo of="inline-message/live" />
+
+## When to Use It
+
+Use it where people are already looking: next to a field that saves by itself, under a table with three rows to fix. It is the smallest message Vera has.
+
+## Examples
+
+### Saving by Itself
+
+Switch the `state` and the message changes in place. "Saved" fades after four seconds, because by then it is no longer news.
+
+<Demo of="inline-message/autosave" />
+
+### All States
+
+<Demo of="inline-message/states" />
+
+## Do and Don't
+
+<Compare>
+<Do of="inline-message/do-near">Put it beside the thing that it is about.</Do>
+<Dont of="inline-message/dont-near">Put it far away, where nobody connects the two.</Dont>
+</Compare>
+
+## Wording
+
+- Two or three words: "Saved", "Not saved yet".
+- For an error, say what is still true: "Not saved. Your text is still here."
+
+## Keyboard and Screen Readers
+
+- Changes are read out in the next pause. A saved message is read once, not on every key.
+- Retry is a real button, right after the text.
+
+## Settings
+
+<Props of="InlineMessage" />
+
+## Related
+
+<Related pages={["section-message", "freshness", "toast"]} />

@@ -1,0 +1,53 @@
+---
+title: Result
+description: "The last page of a flow: how it ended and what comes next."
+group: Feedback
+order: 6
+package: "@vera-ui/react"
+keywords: [success page, confirmation, done, finished, outcome]
+---
+
+<LiveDemo of="result/live" />
+
+## When to Use It
+
+Use it when a flow of several steps is over: a payment is sent, an import has run, a form is handed in. It takes the place of the flow, so nobody sends it twice. For a small step, a [Toast](/components/toast) is enough.
+
+## Examples
+
+### When Part of It Failed
+
+Most imports end somewhere between good and bad. Say what worked, what did not, and how to finish.
+
+<Demo of="result/partly" wide />
+
+### When It Failed
+
+<Demo of="result/failed" wide />
+
+## Do and Don't
+
+<Compare>
+<Do of="result/do-next">Tell people what happens now, and when.</Do>
+<Dont of="result/dont-next">Leave them with a green check and a question.</Dont>
+</Compare>
+
+**Give them something to keep.** A reference number in `details` saves a phone call later.
+
+## Wording
+
+- The title says what is true now: "Payment Sent", not "Success".
+- The text answers "and now?": who does what, and by when.
+- The first button is where most people go next.
+
+## Keyboard and Screen Readers
+
+- The title gets the focus when the result appears, so screen readers start there. Turn it off with `focusOnMount={false}` when the result is only a part of a page.
+
+## Settings
+
+<Props of="Result" />
+
+## Related
+
+<Related pages={["empty-state", "toast", "section-message"]} />

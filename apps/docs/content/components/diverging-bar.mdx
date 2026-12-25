@@ -1,0 +1,39 @@
+---
+title: Diverging Bar
+description: "Above or below a middle: over budget, or what people agree with."
+group: Charts
+order: 20
+package: "@vera-ui/react"
+parts: [DivergingBar]
+keywords: [survey, likert, variance, plus and minus, budget]
+---
+
+<LiveDemo of="diverging-bar/live" wide />
+
+## When to Use It
+
+Use it when the middle means something, and the question is on which side each one is, and how far. Budgets, surveys, change on last year.
+
+## Examples
+
+### A Survey
+
+Give each of the `answers` a side. Those in the middle are split over the line, so people who agree pull to the right and the others to the left. The row that leans furthest stands out without any reading.
+
+<Demo of="diverging-bar/survey" wide />
+
+## Do and Don't
+
+**Say what the sides are.** `sides` writes it above: "Under Budget", "Over Budget".
+
+**Only color it red when it is bad.** Without `goodWhen`, the two sides are blue and orange, and no side is wrong.
+
+## Settings
+
+<Props of="DivergingBar" />
+
+<Props of="DivergingAnswer" title="An Answer" />
+
+## Related
+
+<Related pages={["bar-chart", "dot-plot", "waterfall-chart"]} />

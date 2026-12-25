@@ -1,0 +1,46 @@
+---
+title: Info Tip
+description: "A small (i) that explains a word when people ask."
+group: Overlays
+order: 12
+package: "@vera-ui/react"
+keywords: [help, info icon, explanation, glossary]
+---
+
+<LiveDemo of="info-tip/live" />
+
+## When to Use It
+
+Use it next to a word that some people know and some don't: Gross Pay, Free Time, Turnover. Experts skip it, and new people get their answer without asking a colleague. If everybody needs the explanation, write it on the page.
+
+## Examples
+
+### With a Way to Read More
+
+<Demo of="info-tip/more" />
+
+## Do and Don't
+
+**Two or three on a page, not twenty.** If every label has one, the words on the page are the problem.
+
+**Never for a rule.** "At least 12 characters" belongs in sight, under the field.
+
+## Wording
+
+- One to three short sentences, in the words that you would use on the phone.
+- Start with what it is: "Everything you earned before tax."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens it."], ["Escape", "Closes it."]]} />
+
+- It opens with a click and a tap, not only on hover.
+- `label` says what it explains: "About Gross Pay".
+
+## Settings
+
+<Props of="InfoTip" />
+
+## Related
+
+<Related pages={["tooltip", "popover", "field"]} />

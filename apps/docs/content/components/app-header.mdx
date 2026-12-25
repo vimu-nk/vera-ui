@@ -1,0 +1,51 @@
+---
+title: App Header
+description: "The dark bar on top: logo, search, alerts and your account."
+group: Navigation
+order: 3
+package: "@vera-ui/react"
+parts: [AppHeader, AppHeaderAction]
+keywords: [topbar, navbar, bar, top navigation]
+---
+
+<LiveDemo of="app-header/live" />
+
+## When to Use It
+
+Use one in every app, on every page. It holds what is true everywhere: which app this is, how to find things, what is new and who is signed in. Actions for one page belong in the header of that page.
+
+## Examples
+
+### Not the Real Thing
+
+`environment` marks a copy for testing or training, so nobody pays real people in it by mistake.
+
+<Demo of="app-header/test" wide />
+
+## Do and Don't
+
+**Two or three actions, not eight.** Everything in the bar is on every page, all day long.
+
+**Keep it dark.** The ink is Vera's own signature and the same in both themes. Your logo needs a version for a dark background.
+
+## Wording
+
+- `product` is the short name of the app, the one that people use when they talk about it.
+- Each action has a `label` that shows as a tooltip: "Notifications".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to Skip to Content first, then through the bar."], ["Ctrl+K or Cmd+K", "Opens the search, if you set that shortcut."]]} />
+
+- The bar brings its own [Skip Link](/components/skip-link). Give your content the id `main`.
+- On phones the search folds to an icon, and the links move into the panel of the navigation.
+
+## Settings
+
+<Props of="AppHeader" />
+
+<Props of="AppHeaderAction" title="Each Action" />
+
+## Related
+
+<Related pages={["account-menu", "notification-panel", "navigation-menu"]} />

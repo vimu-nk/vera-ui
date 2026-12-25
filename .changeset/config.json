@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "format": false,
+  "commit": false,
+  "fixed": [
+    [
+      "@vera-ui/react",
+      "@vera-ui/tokens",
+      "@vera-ui/shipping",
+      "@vera-ui/maps",
+      "@vera-ui/barcodes",
+      "@vera-ui/signature",
+      "@vera-ui/phone",
+      "@vera-ui/editor",
+      "@vera-ui/rive"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["@vera-ui/storybook", "@vera-ui/docs"]
+}

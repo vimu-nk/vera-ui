@@ -1,0 +1,42 @@
+---
+title: Fieldset
+description: "Puts a name on a few fields that belong together."
+group: Forms
+order: 25
+package: "@vera-ui/react"
+keywords: [group, legend, section, address]
+---
+
+<LiveDemo of="fieldset/live" />
+
+## When to Use It
+
+Use it when a label alone isn't clear. "City" could be anybody's. Under the name "Home Address" it is not. A [Checkbox Group](/components/checkbox) and a [Radio Group](/components/radio-group) already have a name of their own, so they need no Fieldset around them.
+
+## Examples
+
+### An Error for the Whole Group
+
+Sometimes no single field is wrong, only the mix.
+
+<Demo of="fieldset/error" />
+
+## Do and Don't
+
+<Compare>
+<Do of="fieldset/do-short">Take the shared words out of the labels.</Do>
+<Dont of="fieldset/dont-short">Say them again in every label. People read the same word four times.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+- Screen readers say the group's name when people enter it, then each field by its own label.
+- If the name is already on the page as a heading, `hideLegend` keeps it for screen readers only.
+
+## Settings
+
+<Props of="Fieldset" />
+
+## Related
+
+<Related pages={["field", "form", "repeating-rows"]} />

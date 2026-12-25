@@ -1,0 +1,69 @@
+---
+title: Toolbar
+description: A row of tools for the thing on screen. What doesn't fit moves into a menu by itself.
+group: Actions
+order: 8
+package: "@vera-ui/react"
+parts: [Toolbar, ToolbarGroup, ToolbarButton, ToolbarSeparator]
+keywords: [tools, formatting, overflow, more, map, editor]
+---
+
+<LiveDemo of="toolbar/live" />
+
+Drag the corner of the toolbar, or switch the example to Phone. The tools at the end move into a More menu, with their names and shortcuts.
+
+## When to Use It
+
+Use it when people work on one thing with many tools: a letter, a map, a floor plan, a report.
+
+| If You Need | Use |
+| --- | --- |
+| Two or three actions for a page | [Button Group](/components/button-group) |
+| Search and filters over a table | The Data Table, which has its own toolbar |
+| Actions for the rows people checked | The Data Table's bulk actions |
+
+## Examples
+
+### Tools That Stay On
+
+Give an action `pressed` and it becomes a toggle, in the bar and in the More menu.
+
+<Demo of="toolbar/pressed" />
+
+### Built by Hand
+
+Leave out `actions` and place the parts yourself when you need something special in the bar. Nothing folds away then, so keep it short.
+
+<Demo of="toolbar/by-hand" />
+
+## Do and Don't
+
+<Compare>
+<Do of="toolbar/do-group">Group what belongs together. The lines help people find a tool again.</Do>
+<Dont of="toolbar/dont-group">Mix them. Undo and Redo should never be apart.</Dont>
+</Compare>
+
+Put the tools that matter most first, because the last ones move into the menu first.
+
+## Wording
+
+- Each tool has a label, even if only its icon shows. It is the tooltip, and the text in the menu.
+- Show the label with `showLabel` on the one or two tools that new people look for.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes into the toolbar, and past it with the next press."], ["Left or Right", "Moves between the tools."], ["Home or End", "Goes to the first or last tool."], ["Enter or Space", "Uses the tool."]]} />
+
+- One Tab stop for the whole bar means that people who use the keyboard pass twelve tools with one key.
+- `aria-label` names the bar. Say what it works on: "Map Tools".
+- `shortcut` only shows the keys. Your app listens for them.
+
+## Settings
+
+<Props of="Toolbar" />
+
+<Props of="ToolbarAction" title="Each Action" />
+
+## Related
+
+<Related pages={["button-group", "icon-button", "toggle-button", "menu-button"]} />

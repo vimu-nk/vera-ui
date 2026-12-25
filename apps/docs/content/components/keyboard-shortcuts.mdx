@@ -1,0 +1,38 @@
+---
+title: Keyboard Shortcuts
+description: "The list of every shortcut in the app, one key away."
+group: Overlays
+order: 15
+package: "@vera-ui/react"
+keywords: [hotkeys, help, question mark, keys]
+---
+
+<LiveDemo of="keyboard-shortcuts/live" />
+
+## When to Use It
+
+Use it as soon as your app has more than a few shortcuts. People press `?` and see them all, in groups, with a search. Next to it, show each shortcut where its button is, through a [Tooltip](/components/tooltip) or in a [Menu](/components/menu).
+
+## Do and Don't
+
+**Leave the browser its keys.** Ctrl+T, Ctrl+W and Ctrl+L belong to the browser, and people's hands know it.
+
+**Single letters only outside of fields.** Vera ignores them while people type. Do the same in your own handlers.
+
+**Write `mod`.** It shows Ctrl on Windows and ⌘ on a Mac.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["?", "Opens it from anywhere, except while typing."], ["Escape", "Closes it."]]} />
+
+- Keys are read as words: "Control and K", not as symbols.
+
+## Settings
+
+<Props of="KeyboardShortcuts" />
+
+<Props of="ShortcutGroup" title="Each Group" />
+
+## Related
+
+<Related pages={["command-palette", "keyboard-shortcut", "tooltip"]} />

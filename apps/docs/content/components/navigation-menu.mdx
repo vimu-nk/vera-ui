@@ -1,0 +1,38 @@
+---
+title: Navigation Menu
+description: "Links across the top that open panels with more links."
+group: Navigation
+order: 6
+package: "@vera-ui/react"
+keywords: [mega menu, top navigation, dropdown]
+---
+
+<LiveDemo of="navigation-menu/live" />
+
+## When to Use It
+
+Use it in the [App Header](/components/app-header) when an app has a few large areas and each has several pages. The panel shows them side by side, with a line on what each one is for. For an app that people work in all day, a [Side Navigation](/components/side-navigation) is quicker, because nothing is hidden.
+
+## Do and Don't
+
+**Three to six areas.** The bar has to fit on a small laptop.
+
+**Say what is behind it.** A short `description` helps people who don't know your words yet.
+
+**Not on phones.** There the links belong in the panel of the Side Navigation.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens a panel."], ["Left or Right", "Goes from area to area."], ["Down", "Goes into the panel."], ["Escape", "Closes it."]]} />
+
+- It opens on hover with a small delay, so moving the mouse across doesn't open everything.
+
+## Settings
+
+<Props of="NavigationMenu" />
+
+<Props of="NavigationMenuItem" title="Each Area" />
+
+## Related
+
+<Related pages={["app-header", "side-navigation", "menubar"]} />

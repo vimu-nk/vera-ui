@@ -1,0 +1,31 @@
+---
+title: Dot Plot
+description: "Two values for each name, and the gap between them."
+group: Charts
+order: 21
+package: "@vera-ui/react"
+parts: [DotPlot]
+keywords: [dumbbell, before and after, gap, comparison]
+---
+
+<LiveDemo of="dot-plot/live" wide />
+
+## When to Use It
+
+Use it for before and after, plan and result, men and women: two numbers for each name, where the gap is the story. Two bars for each name show the same, but people then compare lengths and miss the gap.
+
+## How It Works
+
+With two series the first is drawn hollow, the second filled, and the line between them is the gap. Its size is written at the end of the row. `sort="gap"` puts the widest one first.
+
+## Do and Don't
+
+**It may start above zero.** A dot is a place, not a length, so a scale from 60% to 100% is honest here.
+
+## Settings
+
+<Props of="DotPlot" />
+
+## Related
+
+<Related pages={["range-bar", "diverging-bar", "ranking-change"]} />

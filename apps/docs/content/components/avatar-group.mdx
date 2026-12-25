@@ -1,0 +1,46 @@
+---
+title: Avatar Group
+description: "Several people in a small space, with all the names behind it."
+group: Data Display
+order: 9
+package: "@vera-ui/react"
+keywords: [stack, overlap, team, assignees]
+---
+
+<LiveDemo of="avatar-group/live" />
+
+## When to Use It
+
+Use it on cards and in tables, to show who works on something. Pressing it opens the list with every name. If the names matter at once, write them out as a list of [Person](/components/person) parts.
+
+## Examples
+
+### Only the First Few
+
+When your data holds only some of them, `total` says how many there really are.
+
+<Demo of="avatar-group/total" />
+
+## Do and Don't
+
+**The people who matter first.** Only the first four are visible, so put the ones in charge there.
+
+## Wording
+
+- `label` says what they have in common: "Assigned To".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens the list of names."], ["Escape", "Closes it."]]} />
+
+- The button says who is in it: "Assigned To: Nicole Parker, Tom Beckett and 3 more".
+
+## Settings
+
+<Props of="AvatarGroup" />
+
+<Props of="AvatarGroupPerson" title="Each Person" />
+
+## Related
+
+<Related pages={["avatar", "person"]} />

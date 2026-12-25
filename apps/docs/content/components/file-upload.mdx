@@ -1,0 +1,63 @@
+---
+title: File Upload
+description: "Adds files by dropping or choosing them, and shows how each one is doing."
+group: Forms
+order: 23
+package: "@vera-ui/react"
+keywords: [drag and drop, attachment, dropzone, photo, progress]
+---
+
+<LiveDemo of="file-upload/live" />
+
+## When to Use It
+
+Use it when people bring something of their own: a receipt, photos of a damage, a list from another system. For a table of data that has to fit yours, see Import Steps in the Layout group, which also matches the columns.
+
+## Examples
+
+### What Happens to Each File
+
+Every file shows its own progress. One that fails says why and has a Retry button, while the others go on.
+
+<Demo of="file-upload/progress" />
+
+### Only a Button
+
+In a small space, the drop area can go.
+
+<Demo of="file-upload/button" />
+
+### Only What You Can Use
+
+Files that are too big or of the wrong kind are caught before they are sent.
+
+<Demo of="file-upload/limits" />
+
+## Do and Don't
+
+<Compare>
+<Do of="file-upload/do-hint">Say what fits before people look for the file.</Do>
+<Dont of="file-upload/dont-hint">Wait for the wrong file and then complain.</Dont>
+</Compare>
+
+## Wording
+
+- The hint is a short sentence: "PDF or JPG, up to 10 MB."
+- An error names the file and the way out: "This file is 14 MB. The limit is 10 MB."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens the window to choose files."], ["Tab", "Goes to each file's Remove and Retry buttons."]]} />
+
+- Dropping is never the only way.
+- Progress and results are read out, without every single percent.
+
+## Settings
+
+<Props of="FileUpload" />
+
+<Props of="UploadHelpers" title="What onUpload Gets" />
+
+## Related
+
+<Related pages={["field", "progress-bar", "file-list"]} />

@@ -1,0 +1,43 @@
+---
+title: All Tokens
+description: Every color, size, space and duration in Vera UI, with its value in light and dark. Search, then copy.
+order: 12
+keywords: [variables, css, design tokens, dtcg, figma]
+---
+
+import { TokenBrowser } from "@/components/foundations/token-browser";
+
+A token is a decision with a name. `--vera-color-layer-01` is "the color of a card", and its value can change without anybody touching the card.
+
+<TokenBrowser />
+
+## Three Layers
+
+| Layer | Example | Use It |
+| --- | --- | --- |
+| Palette and scales | `color-blue-700`, `space-100` | Hardly ever |
+| Meaning | `color-interactive`, `space-inset-md` | In your own parts and pages |
+| Parts | `button-primary-background` | To change one of Vera's parts |
+
+Each layer points at the one before it. That is how one brand color reaches a button, a chart and a map.
+
+## In Tailwind and in CSS
+
+```tsx
+<div className="rounded-container bg-layer-01 p-inset-xl text-text-primary" />
+```
+
+```css
+.my-card {
+  background: var(--vera-color-layer-01);
+  padding: var(--vera-space-inset-xl);
+}
+```
+
+## In Other Tools
+
+The package holds the tokens as JSON in the open format of the W3C Design Tokens group, so other tools can read them:
+
+```ts
+import colors from "@vera-ui/tokens/tokens/theme-light.json";
+```

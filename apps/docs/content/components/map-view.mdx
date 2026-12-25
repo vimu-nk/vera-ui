@@ -1,0 +1,82 @@
+---
+title: Map View
+description: "Places, vehicles, routes and areas on one map. It needs no map service."
+group: Maps
+order: 1
+package: "@vera-ui/maps"
+parts: [MapView]
+keywords: [map, marker, pin, route, fleet, tracking, geofence]
+---
+
+<LiveDemo of="map-view/live" wide late />
+
+## When to Use It
+
+Use it when the way between things matters: which van is closest, which sites lie in the storm.
+
+For many places that people search by name, use a [Map with List](/components/map-with-list). To choose one spot, use a [Location Picker](/components/location-picker).
+
+## How It Works
+
+- A **place** stands on a small flag. With `moving` or a `heading` it turns into a round marker that points where it goes.
+- A **route** is solid where somebody has been, dotted where they plan to go.
+- An **area** is a circle around a spot, or a border of your own.
+- Places that stand too close to each other join into one marker with a number. A press opens it.
+- `status` says in words what the color of a place means.
+
+Without `center`, the map shows everything on it.
+
+## Examples
+
+### Vehicles and Routes
+
+An old position looks just like a new one, and that's how people drive to the wrong place. Give each one `seen`. After ten minutes it turns gray and says its age. BAU-9321 is such a case.
+
+<Demo of="map-view/fleet" wide late />
+
+### Areas
+
+<Demo of="map-view/areas" wide late />
+
+### The Whole World
+
+Leave out `names` and `land` and you still get a world map.
+
+<Demo of="map-view/world" wide late />
+
+### Something of Your Own
+
+`children` gets the map and can put anything on it. `toPixels` turns a position into a place on the screen.
+
+<Demo of="map-view/own" wide late />
+
+## Do and Don't
+
+**Say what the color means.** `tone="danger"` without a `status` is only a red flag. "Line 2 Stopped" is news.
+
+**Name the towns people know.** Six to ten names are enough to find your way. A name with `from` shows up when people come closer.
+
+**Repeat the important things in words.** A map is hard to read for many people. If the page is about one late van, write "MME-7970 is 48 min late" above it.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Move the map."], ["+ or -", "Come closer, or go further away."], ["0", "Shows everything again."], ["Escape", "Closes the details of a place."]]} />
+
+- With a place in focus, the arrow keys go to the next place in that direction.
+- Each place is a button that says its name, its status and how old its position is.
+
+## Settings
+
+<Props of="MapView" />
+
+<Props of="MapPlace" title="Each Place" />
+
+<Props of="MapRoute" title="Each Route" />
+
+<Props of="MapArea" title="Each Area" />
+
+<Props of="MapName" title="Each Town Name" />
+
+## Related
+
+<Related pages={["map-with-list", "journey-playback", "location-picker", "map-settings", "floor-plan", "vessel-map"]} />

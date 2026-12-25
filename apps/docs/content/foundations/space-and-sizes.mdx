@@ -1,0 +1,52 @@
+---
+title: Space and Sizes
+description: Everything sits on a grid of 8 pixels, and names say where a space belongs.
+order: 4
+keywords: [spacing, padding, margin, gap, density, height, touch target]
+---
+
+import { NamedSpaces, SpaceScale } from "@/components/foundations/space";
+
+## Space with a Name
+
+Use these for the space inside and between things. They follow the [density](/get-started/density-and-motion) that people choose, and a fixed number doesn't.
+
+<NamedSpaces />
+
+As classes: `p-inset-xl`, `gap-stack-md`, `gap-section-gap`.
+
+## The Scale
+
+The names count in hundreds, and 100 is 8 pixels. There is room between them for a step that is missing today.
+
+<SpaceScale />
+
+Tailwind's own numbers work too and land on the same grid: `p-2` is 8 px, `p-4` is 16.
+
+## How Near, How Far
+
+Space says what belongs together, better than a line does.
+
+- Put a label closer to its own field than to the field above.
+- Give the space between two groups about twice the space inside them.
+- If everything is 16 px apart, nothing belongs together.
+
+## Heights of Controls
+
+Buttons, fields and selects share the same heights, so they line up when they stand in one row.
+
+| Size | Height | For |
+| --- | --- | --- |
+| `sm` | 28 px | Tables, cards, tool strips |
+| `md` | 32 px | Most places |
+| `lg` | 40 px | Phones, sign-in pages, short forms |
+| `xl` | 48 px | The one big action on a phone |
+
+## Rows in Tables and Lists
+
+| Row | Height |
+| --- | --- |
+| Compact | 32 px |
+| Usual | 40 px |
+| Roomy | 48 px |
+| Tall, with two lines | 64 px |

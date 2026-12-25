@@ -1,0 +1,70 @@
+---
+title: Progress Bar
+description: "How far something is, as a bar or a ring."
+group: Feedback
+order: 8
+package: "@vera-ui/react"
+keywords: [loading, percentage, upload, ring, meter]
+---
+
+<LiveDemo of="progress-bar/live" />
+
+## When to Use It
+
+Use it when a wait has a length: an import, an upload, a report being made. People wait far more patiently when they see it move.
+
+| If You | Use |
+| --- | --- |
+| Don't know how long it takes, and it is short | [Spinner](/components/spinner) |
+| Know what the page will look like | [Skeleton](/components/skeleton) |
+| Let people go on working meanwhile | [Task Tray](/components/task-tray) |
+| Show how full or how good something is | A Meter from the Charts group. Nothing is loading there |
+
+## Examples
+
+### Unknown Length
+
+Pass `null` while you don't know yet. Switch to a number as soon as you do.
+
+<Demo of="progress-bar/unknown" />
+
+### How It Ended
+
+<Demo of="progress-bar/status" />
+
+### A Ring for Small Places
+
+<Demo of="progress-bar/ring" />
+
+### In Segments
+
+`segmented` draws a row of chips. To have it everywhere, set `data-meter-style="segmented"` on `<html>`.
+
+<Demo of="progress-bar/segmented" />
+
+## Do and Don't
+
+<Compare>
+<Do of="progress-bar/do-count">Say what is counted, so people can guess the rest.</Do>
+<Dont of="progress-bar/dont-count">Leave them with a bare bar.</Dont>
+</Compare>
+
+**Never go backwards.** If the total grows, stay where you are until the rest catches up.
+
+## Wording
+
+- The label says what happens, in Title Case: "Importing Employees".
+- The line under it says how much is left, in what people count: "1,200 of 2,400 rows".
+
+## Keyboard and Screen Readers
+
+- The label names the bar, so give one even when you hide it.
+- Screen readers can ask for the value at any time. Vera doesn't read out every percent.
+
+## Settings
+
+<Props of="ProgressBar" />
+
+## Related
+
+<Related pages={["spinner", "skeleton", "task-tray"]} />

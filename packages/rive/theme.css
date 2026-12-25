@@ -1,0 +1,292 @@
+/*
+ * Vera UI Motion for Tailwind CSS v4 apps. Import it after Vera's own theme:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *   @import "@vera-ui/rive/theme.css";
+ *
+ * Every piece of a scene is drawn where it ends, and only its way there is animated. So with less
+ * motion, on paper, or before the styles have loaded, people see the finished picture.
+ */
+
+/* The groups that these parts are built on, for an app that takes only a part of Vera. */
+@import "@vera-ui/react/theme/actions.css";
+@import "@vera-ui/react/theme/feedback.css";
+@import "@vera-ui/react/theme/kit.css";
+
+@source "./dist";
+
+@layer components {
+  .vera-scene {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+
+    .vera-scene-corners {
+      stroke: var(--color-border-strong-01);
+    }
+    &[data-scene="all-done"] .vera-scene-corners {
+      stroke: var(--color-support-success-icon);
+    }
+    &[data-scene="no-connection"] .vera-scene-corners {
+      stroke-dasharray: 5 5;
+    }
+    .ink {
+      stroke: var(--color-text-secondary);
+    }
+    .soft {
+      stroke: var(--color-border-strong-01);
+      stroke-opacity: 0.55;
+      stroke-width: 3;
+    }
+    .paper {
+      fill: var(--color-layer-01);
+    }
+    .cover {
+      fill: var(--vera-scene-ground, var(--color-layer-sunken));
+      stroke: none;
+    }
+    .dashed {
+      stroke: var(--color-border-strong-01);
+      stroke-dasharray: 4 5;
+    }
+    .glass {
+      fill: color-mix(in srgb, var(--color-interactive) 14%, transparent);
+    }
+    .shine {
+      stroke: var(--color-interactive);
+    }
+    .tint {
+      fill: var(--color-interactive-subtle);
+    }
+    .accent {
+      stroke: var(--color-interactive);
+    }
+    .warm {
+      stroke: var(--color-support-warning-icon);
+      stroke-width: 2.5;
+    }
+    .good {
+      fill: var(--color-support-success-icon);
+    }
+    .ring {
+      stroke: var(--color-layer-01);
+      stroke-width: 2.5;
+    }
+    .on-color {
+      stroke: var(--color-layer-01);
+      stroke-width: 2.25;
+    }
+    .bar {
+      stroke: var(--color-text-primary);
+      stroke-linecap: butt;
+      stroke-width: 2;
+    }
+    .bar.wide {
+      stroke-width: 3.5;
+    }
+    .beam {
+      stroke: var(--color-interactive);
+      stroke-width: 2.5;
+      opacity: 0;
+    }
+    .thick {
+      stroke-width: 3.5;
+    }
+    .thin {
+      stroke-width: 1.5;
+    }
+    .pen {
+      stroke-width: 2.25;
+    }
+
+    [data-play="pop"] {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    :is([data-play="draw"], [data-play="write"], [data-play="fill"]) {
+      stroke-dasharray: 1 1.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vera-scene:not([data-still], [data-motion="reduced"] *) {
+      .vera-scene-corners > path {
+        animation: vera-scene-corner 520ms var(--vera-easing-expressive-enter) backwards;
+      }
+      [data-play] {
+        animation-delay: var(--at, 0ms);
+        animation-duration: 420ms;
+        animation-timing-function: var(--vera-easing-expressive-enter);
+        animation-fill-mode: backwards;
+      }
+      [data-play="fade"] {
+        animation-name: vera-scene-fade;
+      }
+      [data-play="rise"] {
+        animation-name: vera-scene-rise;
+      }
+      [data-play="pop"] {
+        animation-name: vera-scene-pop;
+        animation-duration: 460ms;
+        animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      [data-play="draw"] {
+        animation-name: vera-scene-draw;
+        animation-duration: 260ms;
+      }
+      [data-play="quiet"] {
+        animation-name: vera-scene-quiet;
+      }
+      [data-play="look"] {
+        animation: vera-scene-look 2300ms var(--vera-easing-expressive-standard) var(--at) backwards;
+      }
+      [data-play="part"] {
+        animation: vera-scene-part 520ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--at) backwards;
+      }
+      [data-play="read"] {
+        animation: vera-scene-read 300ms linear var(--at) backwards;
+      }
+      [data-play="sweep"] {
+        animation: vera-scene-sweep 1250ms var(--vera-easing-expressive-standard) var(--at);
+      }
+      [data-play="write"] {
+        animation: vera-scene-draw 1300ms linear var(--at) backwards;
+      }
+      [data-play="hand"] {
+        animation: vera-scene-hand 1300ms linear var(--at) backwards;
+      }
+      [data-play="lift"] {
+        animation: vera-scene-lift 1200ms var(--vera-easing-expressive-standard) var(--at) backwards;
+      }
+      [data-play="fill"] {
+        animation: vera-scene-draw 1100ms var(--vera-easing-expressive-standard) var(--at) backwards;
+      }
+    }
+    .vera-scene[data-scene="all-done"]:not([data-still], [data-motion="reduced"] *)
+      .vera-scene-corners {
+      animation: vera-scene-green 1700ms linear backwards;
+    }
+  }
+}
+
+@keyframes vera-scene-corner {
+  from {
+    translate: var(--x) var(--y);
+    opacity: 0;
+  }
+}
+@keyframes vera-scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vera-scene-rise {
+  from {
+    translate: 0 8px;
+    opacity: 0;
+  }
+}
+@keyframes vera-scene-pop {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+@keyframes vera-scene-draw {
+  from {
+    stroke-dashoffset: 1.08;
+  }
+}
+@keyframes vera-scene-quiet {
+  from {
+    stroke: var(--color-text-secondary);
+    stroke-opacity: 1;
+  }
+}
+@keyframes vera-scene-green {
+  0%,
+  85% {
+    stroke: var(--color-border-strong-01);
+  }
+}
+@keyframes vera-scene-look {
+  0% {
+    translate: -58px -34px;
+    opacity: 0;
+  }
+  12% {
+    translate: -46px -26px;
+    opacity: 1;
+  }
+  45% {
+    translate: -4px -30px;
+  }
+  72% {
+    translate: -40px -4px;
+  }
+}
+@keyframes vera-scene-part {
+  from {
+    translate: var(--x) 0;
+  }
+}
+@keyframes vera-scene-read {
+  from {
+    stroke: var(--color-border-strong-01);
+    stroke-opacity: 0.55;
+  }
+}
+@keyframes vera-scene-sweep {
+  0% {
+    translate: 0 -17px;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    translate: 0 17px;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 -17px;
+    opacity: 0;
+  }
+}
+/* Follows the signature, which starts at 57,84 and ends at 95.5,78. */
+@keyframes vera-scene-hand {
+  0% {
+    translate: -38.5px 6px;
+  }
+  18% {
+    translate: -29px -7px;
+  }
+  34% {
+    translate: -31px 8px;
+  }
+  48% {
+    translate: -22px -1px;
+  }
+  60% {
+    translate: -20px 7px;
+  }
+  74% {
+    translate: -13px -1px;
+  }
+  86% {
+    translate: -9px 6px;
+  }
+}
+@keyframes vera-scene-lift {
+  0% {
+    translate: 0 50px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}

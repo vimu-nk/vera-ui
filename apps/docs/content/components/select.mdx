@@ -1,0 +1,69 @@
+---
+title: Select
+description: "One choice, or several, from a list that people know."
+group: Forms
+order: 9
+package: "@vera-ui/react"
+keywords: [dropdown, listbox, picker, options, multiple]
+---
+
+<LiveDemo of="select/live" />
+
+## When to Use It
+
+Use it for about 5 to 15 choices.
+
+| If You Need | Use |
+| --- | --- |
+| Two to five choices that people compare | [Radio Group](/components/radio-group) |
+| A long list, or one that people search | [Combobox](/components/combobox) |
+| A list of actions | [Menu Button](/components/menu-button) |
+| On or off | [Switch](/components/switch) |
+
+## Examples
+
+### Groups and a Second Line
+
+Headings help from about eight choices on. A `description` tells two people with the same name apart.
+
+<Demo of="select/groups" />
+
+### Several at Once
+
+With `multiple` the list stays open, and the field shows the first choice and how many more there are.
+
+<Demo of="select/multiple" />
+
+### Statuses and Categories
+
+Give an option a `tone` when its state matters, or a `color` when it is only a category. The field shows the same mark.
+
+<Demo of="select/status" />
+
+## Do and Don't
+
+<Compare>
+<Do of="select/do-usual">Fill in the usual answer, if there is one.</Do>
+<Dont of="select/dont-usual">Make "Please select" the first choice of the list. It can be chosen, and means nothing.</Dont>
+</Compare>
+
+## Wording
+
+- The placeholder is an invitation: "Choose a Department".
+- Put the choices in an order that people expect: by size, by time, or from A to Z.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter, Space or Down", "Opens the list."], ["Up or Down", "Moves through the choices."], ["A letter", "Jumps to the next choice that starts with it."], ["Enter", "Takes the choice and closes the list."], ["Escape", "Closes the list and changes nothing."]]} />
+
+- The list opens on the current choice, right over the field, so it doesn't jump.
+
+## Settings
+
+<Props of="Select" />
+
+<Props of="SelectOption" title="Each Option" />
+
+## Related
+
+<Related pages={["combobox", "radio-group", "menu-button", "tag-input"]} />

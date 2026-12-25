@@ -1,0 +1,44 @@
+---
+title: Phone Verification
+description: "Makes sure that a number is theirs, with a code by text message or a call."
+group: Phone Numbers
+order: 3
+package: "@vera-ui/phone"
+parts: [PhoneVerification]
+keywords: [otp, sms, two-factor, verify, sign up, one-time code]
+---
+
+<LiveDemo of="phone-verification/live" />
+
+## When to Use It
+
+Use it when a wrong number would hurt: to sign in, to send money, to reach a driver.
+
+If people already have the code from somewhere else, a [One-Time Code](/components/one-time-code) is enough.
+
+## How It Works
+
+Type a number, get a code, type the code. In the example the code is 482 913.
+
+Your app does two things. `onSend` sends the code, and `onCheck` says if it's right. The rest is here: the wait before a new code, the way back to change the number, and the words when something fails.
+
+A wrong code empties the boxes and says what to do. Throw an `Error` with a sentence of your own when there is more to say, such as "This number has had too many codes today."
+
+## Do and Don't
+
+**Offer a call as well.** Some phones get no text messages, and some people can't read them. Add `ways={["text", "call"]}`.
+
+**Limit the codes on your server.** Text messages cost money, and somebody will try to send thousands.
+
+## Keyboard and Screen Readers
+
+- Phones offer the code from the message above their keyboard.
+- Every step is read out, and the cursor is always in the box that comes next.
+
+## Settings
+
+<Props of="PhoneVerification" />
+
+## Related
+
+<Related pages={["phone-input", "one-time-code", "field"]} />

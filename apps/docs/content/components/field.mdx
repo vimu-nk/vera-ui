@@ -1,0 +1,62 @@
+---
+title: Field
+description: "The label, the help and the error around any input."
+group: Forms
+order: 1
+package: "@vera-ui/react"
+parts: [Field]
+keywords: [label, error, required, optional, validation, help text]
+---
+
+<LiveDemo of="field/live" />
+
+## When to Use It
+
+Always. Put every input in a Field, and the label, the help and the error belong to it, on the screen and for screen readers. The few inputs that have a label of their own, such as [Checkbox](/components/checkbox), [Switch](/components/switch) and [Slider](/components/slider), don't need one.
+
+## Examples
+
+### Required and Optional
+
+Mark the smaller group. If most fields are required, mark the optional ones.
+
+<Demo of="field/required" />
+
+### Errors
+
+Give `error` a sentence, and the field turns red. It checks when people leave the field, not while they are still typing.
+
+<Demo of="field/error" />
+
+### Your Own Words for the Browser's Checks
+
+A field knows from its input what can be wrong: a missing answer, an address without an @. `messages` replaces the words.
+
+<Demo of="field/messages" />
+
+## Do and Don't
+
+<Compare>
+<Do of="field/do-error">Say what to do.</Do>
+<Dont of="field/dont-error">Say only that it is wrong.</Dont>
+</Compare>
+
+## Wording
+
+- The label is a noun, in Title Case: "Due Date".
+- Help is a sentence, and it is there before people need it.
+- An error is a sentence without blame: "Enter a date after January 1", not "Invalid date".
+
+## Keyboard and Screen Readers
+
+- A click on the label puts the cursor in the input.
+- Screen readers read the label, then the help, then the error.
+- A required field says "required". The star is only for the eyes.
+
+## Settings
+
+<Props of="Field" />
+
+## Related
+
+<Related pages={["form", "fieldset", "text-input"]} />

@@ -1,0 +1,56 @@
+---
+title: Bulk Action Bar
+description: "What people can do with all the rows they chose."
+group: Tables
+order: 10
+package: "@vera-ui/react"
+parts: [BulkActionBar]
+keywords: [selection, select all, batch, multiple]
+---
+
+<LiveDemo of="bulk-action-bar/live" wide />
+
+## When to Use It
+
+Use it when people do the same thing to several rows: send ten reminders, archive last year. For one row at a time, use [Row Actions](/components/row-actions).
+
+## How It Works
+
+Turn on `selectable`. As soon as somebody checks a row, the bar appears with the number of rows, the sum of what they chose, and your actions. The one that is `primary` is a button, and the rest go into a menu when there is no room.
+
+When people take a whole page, the bar offers all matching rows on every page. Your action then gets `everything: true`, and your server has to do the work, because the browser may not know all of them.
+
+## Examples
+
+### Not Every Row
+
+A function in `selectable` says which rows can be chosen. A draft was never sent, so nobody can be reminded of it.
+
+<Demo of="bulk-action-bar/some" wide />
+
+## Do and Don't
+
+**Say how many, then ask.** Before anything that can't be undone, open an [Alert Dialog](/components/alert-dialog) with the number: "Delete 12 invoices?"
+
+**Clear the choice at the end.** Call `clear()` when the work is done. Otherwise people do it twice.
+
+**Offer an undo.** For everything that can be taken back, a [Toast](/components/toast) with Undo is kinder than a question.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Space", "On a checkbox: takes the row, or leaves it out"], ["Shift+Space", "Takes all rows since the last one"]]} />
+
+- The number of chosen rows is announced when it changes.
+- The bar comes after the rows, and it stays at the lower edge of the screen while people scroll.
+
+## Settings
+
+<Props of="BulkActionBar" />
+
+<Props of="TableAction" title="An Action" />
+
+<Props of="TableSelection" title="What Your Action Gets" />
+
+## Related
+
+<Related pages={["row-actions", "data-table", "toast", "alert-dialog"]} />

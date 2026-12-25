@@ -1,0 +1,53 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Vera UI
+
+An open source, enterprise-grade design system for React: precise, bold and premium.
+It is made for any business app: KPI dashboards, HR and payroll, finance, ERP, education,
+vehicle bays and fleets, logistics and internal tools. Built on [Base UI](https://base-ui.com)
+for behavior and accessibility, styled with Tailwind CSS v4 and Vera design tokens.
+
+This is the **workshop**: every component, foundation and ready-made page, one state at a time.
+Use the toolbar to switch **light and dark** themes, **default and compact** density,
+**full or reduced** motion, and the **region**, which changes money, dates, clocks and units.
+
+## What Is in Here
+
+- **Foundations**: colors, text styles, space, corners, shadows, motion and icons, all drawn
+  from the design tokens.
+- **Components**: Actions, Forms, Feedback, Overlays, Navigation, Data Display, Data Table,
+  Charts and Metrics, Layout, Boards and Schedules, and Projects, People and Places. An app can
+  use all of them or a single group.
+- **Add-ons**, each a package of its own: Shipping, Maps (next to the places), Barcodes and
+  Labels, Signatures, Phone Numbers, Rich Text and Animation.
+- **Pages**: whole screens built from the parts, such as a dashboard, a record, a long form
+  and settings. **Examples** shows smaller screens drawn with the tokens alone.
+
+The documentation website explains when to use which part, with guides and writing advice.
+
+## Using Vera UI in an app
+
+```css
+/* app.css */
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/react/fonts.css";
+```
+
+```tsx
+import { Button } from "@vera-ui/react";
+
+<div className="bg-layer-01 p-inset-xl">
+  <h2 className="type-heading-03">Pending Approvals</h2>
+  <Button>Approve All</Button>
+</div>;
+```
+
+Utilities use token names: `bg-layer-01`, `text-text-secondary`, `type-body-01`,
+`rounded-control`, `shadow-overlay`, `h-control-md`, `p-inset-md`. Tailwind's own palette,
+text sizes, corners and shadows are replaced, so every class stays on-system.
+
+Every story is also a test: it runs in a real browser with Vitest and is checked with axe
+for accessibility problems, in light and dark.

@@ -1,0 +1,48 @@
+---
+title: Dashboards
+description: "A first page that says how things are in five seconds, and what to do about it."
+order: 10
+keywords: [kpi, overview, home page, widgets, reports, cards]
+---
+
+A dashboard answers one question: "Is everything all right, and if not, where?" Everything on it either answers that or leads to the place where people can do something.
+
+<Demo of="dashboards/morning" wide />
+
+## In This Order
+
+1. **What needs somebody.** A list of three to seven things, each with a link. Most dashboards forget it, and it's the part people use.
+2. **Three or four numbers** that people really watch. Each says whether it's good: against last month, or against a target.
+3. **One or two charts** that explain those numbers.
+4. Everything else is a report, on a page of its own.
+
+## One Number Isn't Enough
+
+"$92,800" means nothing alone. Add one thing: a comparison, a target, or a limit. And say which way is good. Fewer late invoices is good news, fewer orders isn't.
+
+<Compare>
+<Do of="dashboards/number-do">Better or worse, and than what.</Do>
+<Dont of="dashboards/number-dont">Is that a lot?</Dont>
+</Compare>
+
+## Rules
+
+**One period for the whole page.** Put a single [Period Picker](/components/period-picker) at the top. Two cards with different months side by side have started many arguments.
+
+**Say how old it is.** [Freshness](/components/freshness) belongs next to the title. "Updated 3 min ago" builds more trust than any chart.
+
+**Every number leads somewhere.** People see 14 late invoices and want to see those 14. Make it a link to the list, already filtered.
+
+**Don't surprise.** The same card is always in the same place. People find it with their eyes half closed.
+
+**Load the frame first.** Titles and places come at once, the numbers one after the other. One slow report must not hold up the others, and one broken card must not break the page. Put an [Error Boundary](/components/error-boundary) around each.
+
+## One for All, or Everybody Their Own?
+
+Start with one good page for each kind of work. Only when people ask for more, let them arrange it themselves with a [Dashboard Board](/components/dashboard-board). Most will never change it, so what you start them with matters most.
+
+## On a Wall
+
+For a screen that hangs in a control room, see the [Control Room](/examples/control-room) example. Everything is larger, nothing needs a click, and it says clearly when the connection is gone.
+
+<Related pages={["/patterns/choosing-a-chart", "/patterns/live-data", "/components/key-figure", "/examples/dashboard"]} />

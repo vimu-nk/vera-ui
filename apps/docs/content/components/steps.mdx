@@ -1,0 +1,57 @@
+---
+title: Steps
+description: "Where people are in something that goes in order."
+group: Navigation
+order: 10
+package: "@vera-ui/react"
+keywords: [stepper, wizard, progress, stages]
+---
+
+<LiveDemo of="steps/live" />
+
+## When to Use It
+
+Use them for a flow with three to seven steps, such as hiring somebody or moving a warehouse. They answer "how much is left?" and let people go back and check. The Wizard in the Layout group puts them together with the pages and the buttons.
+
+For a few steps in a [Dialog](/components/dialog), its own counter is enough.
+
+## Examples
+
+### From Top to Bottom
+
+Next to a long form, or when each step needs a line of its own.
+
+<Demo of="steps/vertical" />
+
+### Something to Fix
+
+A step with an `error` keeps its place and says so.
+
+<Demo of="steps/error" />
+
+## Do and Don't
+
+**Show what was chosen.** Use `description` on the steps that are done: "Monthly, bank transfer". People then don't go back only to check.
+
+**Don't change the number on the way.** "Step 2 of 4" that becomes "Step 3 of 6" breaks a promise.
+
+## Wording
+
+- Name the content, not the number: "Pay Details", not "Step 2".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes through the steps that can be chosen."], ["Enter", "Opens the step."]]} />
+
+- Each one says its place and state: "Pay Details, step 2 of 4, current".
+- On phones they shrink to one line with the name of the current step.
+
+## Settings
+
+<Props of="Steps" />
+
+<Props of="StepItem" title="Each Step" />
+
+## Related
+
+<Related pages={["tabs", "progress-bar", "dialog"]} />

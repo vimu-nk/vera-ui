@@ -1,0 +1,38 @@
+---
+title: Live Data
+description: "Numbers that change while people look at them, without making them dizzy."
+order: 18
+keywords: [real time, streaming, refresh, websocket, polling, stale, connection]
+---
+
+A number that changes is a promise that it's right. The page has to keep that promise, and say so when it can't.
+
+<Demo of="live-data/yard" wide late />
+
+## How Live Does It Have to Be?
+
+| It Changes | How | Example |
+| --- | --- | --- |
+| Every few seconds | It moves by itself | Where a van is, a temperature |
+| Every few minutes | It moves by itself, and says when | Orders today |
+| Once a day | It says from when it is, and has a button | Pay, stock value |
+
+Don't make everything live because you can. Nobody can read a report that moves.
+
+## Rules
+
+**Always show the age.** [Freshness](/components/freshness) says "Live", "3 min ago" or "Not updated for 50 min", and stands out when it's too old. This matters more than the number itself.
+
+**Say when the line is dead.** Old numbers that look alive are the worst thing a screen can show. Leave them, turn them gray, and write from when they are.
+
+**Never move what people are about to press.** New rows don't push the list down. Show "3 New Orders" at the top, and let people bring them in.
+
+**Mark what changed, briefly.** [Live Value](/components/live-value) lights up once. No blinking, and nothing for changes that don't matter.
+
+**Collect, then show.** Ten updates in a second are one update. Once a second is enough for any eye.
+
+**Don't read everything out.** A screen reader that says every number is worse than none. Vera reads out only what somebody has to act on.
+
+**Let people stop it.** Whoever is comparing two numbers needs them to stand still.
+
+<Related pages={["/components/freshness", "/components/live-value", "/components/alert-list", "/examples/control-room"]} />

@@ -1,0 +1,31 @@
+---
+title: Signature Field
+description: "A signature as one field in a form. It opens a large sheet to sign on."
+group: Signatures
+order: 2
+package: "@vera-ui/signature"
+parts: [SignatureField]
+keywords: [form, sign, driver, handover, input]
+---
+
+<LiveDemo of="signature-field/live" />
+
+## When to Use It
+
+Use it when a form has other questions too: the van, the kilometers, and then the driver signs.
+
+If signing is the whole step, use a [Sign-Off](/components/sign-off), which also keeps the words.
+
+## How It Works
+
+The button opens a sheet with room for a real signature. On a phone it takes the whole screen. After Done, the field shows the mark, and people can sign again.
+
+`statement` stands above the paper while they sign. `name` sends the signature with the form as JSON.
+
+## Settings
+
+<Props of="SignatureField" />
+
+## Related
+
+<Related pages={["sign-off", "signature-pad", "field", "form"]} />

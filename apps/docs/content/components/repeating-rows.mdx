@@ -1,0 +1,54 @@
+---
+title: Repeating Rows
+description: "Lines in a form that people add, copy, move and take out: an invoice, a list of passengers."
+group: Forms
+order: 24
+package: "@vera-ui/react"
+keywords: [line items, dynamic form, add row, invoice, order]
+---
+
+<LiveDemo of="repeating-rows/live" />
+
+## When to Use It
+
+Use it when a form has as many lines as people need. For data that is already there and gets changed in bulk, use the Data Grid in the Data Table group.
+
+## Examples
+
+### With Totals
+
+Amounts roll as people type, and the totals line up under them.
+
+<Demo of="repeating-rows/totals" />
+
+### What Is Wrong in Which Line
+
+<Demo of="repeating-rows/errors" />
+
+## Do and Don't
+
+<Compare>
+<Do of="repeating-rows/do-first">Start with one empty line, ready to type.</Do>
+<Dont of="repeating-rows/dont-first">Start with five. People wonder whether they have to fill them all.</Dont>
+</Compare>
+
+**Don't ask before you take out a line.** It is gone at once, with an Undo under the list.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Goes down to the next line, and starts a new one after the last."], ["Alt+Up or Alt+Down", "Moves the line."], ["Tab", "Goes through the fields, then to the line's own buttons."]]} />
+
+- "Line 3 added" and "Line 2 removed" are read out.
+- Without room for columns, every line becomes a small form with its own labels.
+
+## Settings
+
+<Props of="RepeatingRows" />
+
+<Props of="RepeatingColumn" title="Each Column" />
+
+<Props of="RepeatingTotal" title="Each Total" />
+
+## Related
+
+<Related pages={["form", "number-input", "field"]} />

@@ -1,0 +1,46 @@
+---
+title: Add-On Packages
+description: Larger tools that only some apps need, each in a package of its own.
+order: 8
+keywords: [maps, editor, barcode, signature, phone, shipping, rive, packages]
+---
+
+Maps, scanners and text editors bring a lot of code with them. They live in their own packages, so apps without them stay small.
+
+| Package | What Is in It | Adds About |
+| --- | --- | --- |
+| `@vera-ui/maps` | Places, routes and areas on a map, journeys that play again, a location picker | A map engine, loaded with the first map |
+| `@vera-ui/barcodes` | QR codes and barcodes: draw, print, scan and check off | A reader, loaded with the first scan |
+| `@vera-ui/signature` | Sign by finger or type a name, sign-off steps, signed records | Very little |
+| `@vera-ui/phone` | Phone numbers: type in any style, pick a country, check with a code | 31 kB |
+| `@vera-ui/editor` | Rich text, a message box, mentions, letters with blanks | 147 kB, or 3 kB to only show texts |
+| `@vera-ui/rive` | Rive files in your colors, and six animated scenes | 4 kB, and the engine with the first file |
+| `@vera-ui/shipping` | For shipping lines: bay, berth and crane plans, schedules, free time | Needs `@vera-ui/maps` for its map |
+
+## Add One
+
+```sh
+npm install @vera-ui/signature
+```
+
+Each has a small style file. Import it after Vera's own:
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/signature/theme.css";
+```
+
+They use the same tokens, so your brand, dark theme and density reach them without any work.
+
+## Two That Need a File
+
+The scanner and the Rive player load an engine file. Most build tools find it by themselves. If one says that it did not load, copy the file next to your own and tell the package where it is:
+
+```tsx title="main.tsx"
+import { configureScanner } from "@vera-ui/barcodes";
+import { configureRive } from "@vera-ui/rive";
+
+configureScanner({ readerFile: "/zxing_reader.wasm" });
+configureRive({ engineFile: "/rive.wasm" });
+```

@@ -1,0 +1,238 @@
+import { List, MagnifyingGlass, SidebarSimple } from "@phosphor-icons/react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { Badge } from "../badge/badge";
+import { Icon, type IconComponent } from "../icon/icon";
+import { Kbd } from "../kbd/kbd";
+import { cn } from "../lib/cn";
+import { NavAnchor } from "../lib/nav-link";
+import { useSideNavigation } from "../side-navigation/state";
+import { SkipLink } from "../skip-link/skip-link";
+import { Tooltip } from "../tooltip/tooltip";
+
+const control = [
+  "relative flex size-control-md shrink-0 cursor-pointer select-none items-center justify-center rounded-control text-app-header-icon",
+  "max-md:size-control-lg transition-colors duration-fast-02 ease-productive-standard outline-none",
+  "hover:bg-app-header-item-background-hover hover:text-app-header-text active:bg-app-header-item-background-active",
+  "data-[popup-open]:bg-app-header-item-background-active data-[popup-open]:text-app-header-text",
+  "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-app-header-focus",
+].join(" ");
+
+export interface AppHeaderActionProps extends ComponentProps<"button"> {
+  icon: IconComponent;
+  /** What it does, in Title Case: "Notifications". Shown as a tooltip. */
+  label: string;
+  /** How many are waiting, in red on its corner. */
+  count?: number;
+  /** What the count means, for screen readers: "unread notifications". */
+  countLabel?: string;
+  /** Keys to show in the tooltip: `["Ctrl", "K"]`. */
+  shortcut?: readonly string[];
+}
+
+/**
+ * An icon button for the App Header, such as Help or Notifications. It also works as the
+ * trigger of a menu or popover: `<MenuTrigger render={<AppHeaderAction … />} />`.
+ */
+export function AppHeaderAction({
+  icon,
+  label,
+  count,
+  countLabel,
+  shortcut,
+  className,
+  ...rest
+}: AppHeaderActionProps): ReactElement {
+  return (
+    <Tooltip content={label} shortcut={shortcut} side="bottom">
+      <button
+        type="button"
+        {...rest}
+        className={cn(
+          control,
+          // Room for a longer number, so it stays clear of the next action.
+          count !== undefined && count > 9 && (count > 99 ? "me-4" : "me-2"),
+          className,
+        )}
+      >
+        <Icon icon={icon} size="md" />
+        <span className="sr-only">{label}</span>
+        {Boolean(count) && (
+          <Badge
+            count={count}
+            tone="danger"
+            label={countLabel}
+            // Held by its left edge, so a longer number grows outwards and never covers the icon.
+            className="absolute top-0 left-1/2 ml-0.5 ring-2 ring-app-header-background"
+          />
+        )}
+      </button>
+    </Tooltip>
+  );
+}
+
+export interface AppHeaderProps {
+  /** Your logo, about 20px tall. Drawn on dark ink. */
+  logo?: ReactNode;
+  /** The app's name, beside the logo. */
+  product?: ReactNode;
+  /** Where the logo goes. @default "/" */
+  href?: string;
+  /**
+   * Marks a copy of the app that is not the real one, such as "Test" or "Training", with a
+   * colored label and a line along the header, so nobody enters real work there by mistake.
+   */
+  environment?: { label: string; tone?: "warning" | "info" | "danger" };
+  /**
+   * Adds the search box. It is a button that opens your search, normally the Command Palette,
+   * so give it `onOpen`. On phones it is an icon.
+   */
+  search?: { onOpen: () => void; placeholder?: string; shortcut?: readonly string[] };
+  /** Links across the header, such as a Navigation Menu. Hidden on phones. */
+  children?: ReactNode;
+  /** Help, notifications and other App Header Actions. */
+  actions?: ReactNode;
+  /** The Account Menu, last. */
+  account?: ReactNode;
+  /** Where the built-in Skip Link jumps. `null` leaves it out. @default "#main" */
+  skipTo?: string | null;
+  className?: string;
+}
+
+/**
+ * The bar across the top of every page, in dark ink on both themes. It holds the product, the
+ * search, a few actions and the account. Inside a SideNavigationProvider it also gets the
+ * button that opens and folds the Side Navigation.
+ */
+export function AppHeader({
+  logo,
+  product,
+  href = "/",
+  environment,
+  search,
+  children,
+  actions,
+  account,
+  skipTo = "#main",
+  className,
+}: AppHeaderProps): ReactElement {
+  const nav = useSideNavigation();
+  const tone = environment?.tone ?? "warning";
+  const folded = nav?.state !== "open";
+  return (
+    <>
+      {skipTo && <SkipLink href={skipTo} />}
+      <header
+        className={cn(
+          "relative flex h-layout-header-height w-full shrink-0 items-center gap-3 border-app-header-border border-b bg-app-header-background ps-2 pe-3 text-app-header-text",
+          "z-(--vera-z-nav) max-md:gap-1 max-md:pe-2",
+          className,
+        )}
+      >
+        {environment && (
+          <span
+            aria-hidden="true"
+            className={cn("absolute inset-x-0 -bottom-px h-0.5", ENVIRONMENT[tone])}
+          />
+        )}
+        {nav && (
+          <>
+            <Tooltip
+              content={folded ? "Open Navigation" : "Fold Navigation"}
+              shortcut={["mod", "b"]}
+              side="bottom"
+            >
+              <button
+                type="button"
+                aria-label="Navigation"
+                aria-expanded={!folded}
+                onClick={nav.toggle}
+                className={cn(control, "max-md:hidden")}
+              >
+                <Icon icon={SidebarSimple} size="md" />
+              </button>
+            </Tooltip>
+            <button
+              type="button"
+              aria-label="Menu"
+              aria-haspopup="dialog"
+              aria-expanded={nav.phoneOpen}
+              onClick={() => nav.setPhoneOpen(true)}
+              className={cn(control, "md:hidden")}
+            >
+              <Icon icon={List} size="md" />
+            </button>
+          </>
+        )}
+        <NavAnchor
+          href={href}
+          className={cn(
+            "flex min-w-0 items-center gap-2 rounded-control px-1 py-1 text-inherit no-underline outline-none",
+            "focus-visible:outline-2 focus-visible:outline-app-header-focus",
+            !nav && "ms-2",
+          )}
+        >
+          {logo}
+          {product && <span className="truncate type-heading-compact-01">{product}</span>}
+          {!product && <span className="sr-only">Home</span>}
+        </NavAnchor>
+        {environment && (
+          <span
+            className={cn(
+              "shrink-0 rounded-tag px-1.5 type-label-01 font-semibold text-app-header-environment-text",
+              ENVIRONMENT[tone],
+            )}
+          >
+            {environment.label}
+          </span>
+        )}
+        {children && <div className="flex h-full items-center max-md:hidden">{children}</div>}
+        <div className="flex min-w-0 flex-1 justify-center max-md:justify-end">
+          {search && (
+            <>
+              <button
+                type="button"
+                onClick={search.onOpen}
+                className={cn(
+                  "flex h-control-md w-full max-w-[26rem] cursor-pointer items-center gap-2 rounded-control border border-app-header-field-border bg-app-header-field-background px-2.5",
+                  "type-body-compact-01 text-app-header-text-muted transition-colors duration-fast-02 outline-none max-md:hidden",
+                  "hover:border-app-header-field-border-hover hover:text-app-header-text",
+                  "focus-visible:outline-2 focus-visible:outline-app-header-focus",
+                )}
+              >
+                <Icon icon={MagnifyingGlass} size="sm" />
+                <span className="min-w-0 flex-1 truncate text-start">
+                  {search.placeholder ?? "Search or Jump To"}
+                </span>
+                <Kbd
+                  keys={search.shortcut ?? ["mod", "k"]}
+                  tone="plain"
+                  className="shrink-0 [&_kbd]:text-app-header-text-muted"
+                />
+              </button>
+              <button
+                type="button"
+                aria-label="Search"
+                onClick={search.onOpen}
+                className={cn(control, "md:hidden")}
+              >
+                <Icon icon={MagnifyingGlass} size="md" />
+              </button>
+            </>
+          )}
+        </div>
+        {(actions || account) && (
+          <div className="flex shrink-0 items-center gap-1">
+            {actions}
+            {account && <div className="flex md:ms-1">{account}</div>}
+          </div>
+        )}
+      </header>
+    </>
+  );
+}
+
+const ENVIRONMENT = {
+  warning: "bg-app-header-environment-warning",
+  info: "bg-app-header-environment-info",
+  danger: "bg-app-header-environment-danger",
+} as const;

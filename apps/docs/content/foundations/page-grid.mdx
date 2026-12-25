@@ -1,0 +1,38 @@
+---
+title: Page Grid
+description: Sixteen columns on a laptop, four on a phone, and parts that look at their own room.
+order: 5
+keywords: [layout, columns, breakpoint, responsive, screen size]
+---
+
+import { PageGrid } from "@/components/foundations/page-grid";
+
+<PageGrid />
+
+## Screen Sizes
+
+The class names start with the size: `md:grid-cols-2` applies from a tablet up. Write the phone first and add to it.
+
+| Name | From | Usual Screen |
+| --- | --- | --- |
+| no name | 0 | Phones |
+| `md` | 672 px | Tablets, half a laptop screen |
+| `lg` | 1056 px | Laptops |
+| `xl` | 1312 px | Large laptops, monitors |
+| `2xl` | 1584 px | Wide monitors |
+
+<Note title="Smaller Than You Expect">
+Vera's `sm` starts at 320 px, so it is on for every phone. If you know Tailwind's own sizes, use `md` where you would write `sm`.
+</Note>
+
+## Shares Instead of Columns
+
+You rarely count columns. A Layout Grid gives each part a share of the row, and looks at the room it has and not at the screen. When a side panel opens, the parts beside it make way.
+
+<Demo of="foundations/layout-grid" wide />
+
+## How Wide a Page Gets
+
+- **Text and forms** stop at about 720 px. Longer lines tire the eyes.
+- **Tables, boards and dashboards** use the whole width.
+- **Nothing** is wider than 1584 px, except tables, maps and schedules that fill the screen on purpose.

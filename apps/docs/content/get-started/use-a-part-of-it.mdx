@@ -1,0 +1,53 @@
+---
+title: Use a Part of It
+description: Take only the buttons, only the charts, or any mix. Your app ships what it uses and nothing else.
+order: 3
+keywords: [bundle, size, tree shaking, import, subpath, group, css, small, partial]
+---
+
+Check what your app needs, and copy the lines.
+
+<PartPicker />
+
+Not sure yet? Start with everything. You can swap the one line for a few later, and nothing else changes.
+
+## Import from a Group
+
+Every group is an entry of its own, so your editor suggests charts when you want a chart:
+
+```tsx title="app.tsx"
+import { Button } from "@vera-ui/react/actions";
+import { DatePicker, TextInput } from "@vera-ui/react/forms";
+import { FormatProvider } from "@vera-ui/react/core";
+```
+
+`import { Button } from "@vera-ui/react"` gives you the very same Button. Mix them as you like.
+
+## What Reaches the Reader
+
+| What | How Much of It Your App Ships |
+| --- | --- |
+| Code | Only the parts that you import, whichever way you write it. A page with one Button never loads the charts. |
+| Styles | What you list in your CSS. This is where the groups make the difference. |
+| Fonts | The weights that a page uses, loaded by the browser when it needs them |
+
+<Note title="A Part Looks Undressed?">
+Then its group is missing in your CSS. Look at the top of its page here: the import says which group it is in.
+</Note>
+
+A part may need others. A Date Picker opens in a Popover, for example. You don't have to know that: the line for Forms brings the styles of everything that a form needs.
+
+## The Add-On Packages
+
+Maps, barcodes, the text editor and [the others](/get-started/add-on-packages) are packages of their own, so you install them only when you need them. Their style files bring the groups that they are built on.
+
+## Only the Look
+
+If you want Vera's colors, sizes and type for parts that you build yourself, take the base and no groups:
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme/base.css";
+```
+
+Not a Tailwind app? `@vera-ui/tokens/tokens.css` holds the same tokens as plain CSS variables.

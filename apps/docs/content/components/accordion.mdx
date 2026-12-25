@@ -1,0 +1,55 @@
+---
+title: Accordion
+description: "Sections that open and close, so that a long page starts short."
+group: Data Display
+order: 13
+package: "@vera-ui/react"
+parts: [Accordion, AccordionItem]
+keywords: [collapse, expand, faq, details]
+---
+
+<LiveDemo of="accordion/live" />
+
+## When to Use It
+
+Use it when people need one or two sections out of many, and different people need different ones: settings, questions and answers, rare parts of a form. If most people read all of it, leave it open. Hidden text isn't found by scanning the page.
+
+## Examples
+
+### Something to Fix
+
+When a field inside is wrong, give the section an `error`. It shows on the title, also while it is closed.
+
+<Demo of="accordion/error" />
+
+### One at a Time
+
+Sections stay the way people left them. With `multiple={false}`, opening one closes the others. That keeps a narrow panel short.
+
+<Demo of="accordion/single" />
+
+## Do and Don't
+
+**Say what is set.** `summary` at the end of a closed section, such as "Monthly, bank transfer", saves opening it.
+
+**Not for steps.** Things that go in order belong into [Steps](/components/steps).
+
+## Wording
+
+- The title is what people look for: "Working Hours". Never "More" or "Other".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from title to title."], ["Enter or Space", "Opens or closes the section."]]} />
+
+- Every title is a real heading. Set `headingLevel` to fit the page.
+
+## Settings
+
+<Props of="Accordion" />
+
+<Props of="AccordionItem" title="Each Section" />
+
+## Related
+
+<Related pages={["show-more", "container", "tabs"]} />

@@ -1,0 +1,55 @@
+---
+title: Page
+description: "The content of one screen, with the right width, even spacing and a place for its header and its buttons."
+group: Layout
+order: 2
+package: "@vera-ui/react"
+parts: [Page]
+keywords: [content, width, container, main, spacing]
+---
+
+<LiveDemo of="page/live" screen />
+
+## When to Use It
+
+Every screen of your app is a Page. It sets the space around and between the sections, so no screen has to guess.
+
+## How It Works
+
+Choose a width by what people do there, not by what looks good on your own screen.
+
+| Width | For |
+| --- | --- |
+| `full` | Tables, dashboards, boards |
+| `form` | Forms and settings |
+| `reading` | Policies, articles, help |
+
+Put your sections in as children. Each one gets the same space around it.
+
+## Examples
+
+### Something to Read
+
+Lines of about 70 letters are the easiest to read. That's what `reading` keeps to, however wide the screen is.
+
+<Demo of="page/reading" screen />
+
+### Exactly the Height That Is Left
+
+With `fill` the page doesn't scroll. The part inside does. Use it for a [Split View](/components/split-view), a board or a map.
+
+<Demo of="page/fill" screen />
+
+## Do and Don't
+
+**Don't build a page inside a page.** For a box around a section, use a [Container](/components/container).
+
+**One width per page.** Two widths under each other look like a mistake. A wide table in a form page may use `wide` on its section.
+
+## Settings
+
+<Props of="Page" />
+
+## Related
+
+<Related pages={["page-header", "app-shell", "action-bar", "layout-grid"]} />

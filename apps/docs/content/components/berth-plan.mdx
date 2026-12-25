@@ -1,0 +1,55 @@
+---
+title: Berth Plan
+description: "Who lies where on the quay, and when. Drag a vessel to move her."
+group: Shipping
+order: 7
+package: "@vera-ui/shipping"
+parts: [BerthPlan, findBerths]
+keywords: [quay, terminal, berth window, scheduler, tide]
+---
+
+<LiveDemo of="berth-plan/live" wide late />
+
+## When to Use It
+
+Use it for a quay where vessels of different length share the place. A [Resource Schedule](/components/resource-schedule) is right when every place takes exactly one.
+
+## How It Works
+
+The quay goes down in meters, and time goes across. A block is as tall as the vessel is long, and as wide as her stay.
+
+While people drag, the plan watches the rules: the distance to the next vessel, the depth of the berth, the tide in the channel, and closed parts of the quay. It says what is wrong before they let go.
+
+A vessel that is alongside can only leave earlier or later. A vessel without a `position` waits, for example in an [Unplanned List](/components/unplanned-list), and `findBerths` offers places for her.
+
+With `cranes`, a row says when more are needed than you have.
+
+## Do and Don't
+
+**Warn before you forbid.** `whenBusy="warn"` lets a planner try things. Use `"block"` only for what can never be.
+
+**Show where she was planned.** `planned` leaves an outline, and answers "why is she here?".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go from vessel to vessel."], ["Space", "Picks her up, and puts her down."], ["Escape", "Puts her back."], ["Enter", "Opens the details, with Move To."]]} />
+
+- On a phone the quay is a list.
+
+## Settings
+
+<Props of="BerthPlan" />
+
+<Props of="BerthVessel" title="Each Vessel" />
+
+<Props of="Quay" title="The Quay" />
+
+<Props of="Berth" title="Each Berth" />
+
+<Props of="Tide" title="The Tide" />
+
+<Props of="QuayClosure" title="Closed Parts" />
+
+## Related
+
+<Related pages={["crane-plan", "resource-schedule", "unplanned-list", "vessel-schedule"]} />

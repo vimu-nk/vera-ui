@@ -1,0 +1,48 @@
+---
+title: Avatar
+description: "A small picture or the initials of a person, a team or a company."
+group: Data Display
+order: 8
+package: "@vera-ui/react"
+keywords: [profile picture, photo, initials, logo]
+---
+
+<LiveDemo of="avatar/live" />
+
+## When to Use It
+
+Use it where the name is already known or stands close by. If you need the name as well, take [Person](/components/person), which keeps the two together.
+
+## Examples
+
+### People and Things
+
+People are round. Companies, teams and machines are square.
+
+<Demo of="avatar/kinds" />
+
+### Can They Be Reached?
+
+Each state has its own shape as well as its color.
+
+<Demo of="avatar/presence" />
+
+### Telling People Apart
+
+`accent="auto"` gives everybody a steady tint, made from the name.
+
+<Demo of="avatar/accent" />
+
+## Do and Don't
+
+**A name for every picture.** Not everybody knows the face, so show the name beside it or in a tooltip.
+
+**Set `decorative` when the name is there.** Otherwise screen readers say it twice.
+
+## Settings
+
+<Props of="Avatar" />
+
+## Related
+
+<Related pages={["person", "avatar-group"]} />

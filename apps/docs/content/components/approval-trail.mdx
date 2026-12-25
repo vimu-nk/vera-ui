@@ -1,0 +1,55 @@
+---
+title: Approval Trail
+description: "Who has said yes, who is next and how long it has been waiting."
+group: Data Display
+order: 19
+package: "@vera-ui/react"
+keywords: [workflow, sign off, authorization, request]
+---
+
+<LiveDemo of="approval-trail/live" />
+
+## When to Use It
+
+Use it on everything that needs a yes from somebody: leave, expenses, orders, contracts. The person who asked sees where it is and stops writing emails about it. The person who decides finds the buttons right there.
+
+## Examples
+
+### Any One of Several
+
+`needs` says how many must agree: everybody, any one, or a number.
+
+<Demo of="approval-trail/any" />
+
+### Declined
+
+<Demo of="approval-trail/declined" />
+
+## Do and Don't
+
+**Always ask why, on a no.** A note helps people do it right the next time.
+
+**Say who stood in.** `onBehalfOf` keeps it clear who decided, months later.
+
+**Few stages.** Each one adds a day. Two are enough for most things.
+
+## Wording
+
+- Stages are roles or teams: "Line Manager", "Finance".
+- The buttons are Approve and Decline. "Reject" sounds as if it was about the person.
+
+## Keyboard and Screen Readers
+
+- The line at the top says where the whole request stands, and it is read out when that changes.
+
+## Settings
+
+<Props of="ApprovalTrail" />
+
+<Props of="ApprovalStage" title="Each Stage" />
+
+<Props of="Approver" title="Each Person" />
+
+## Related
+
+<Related pages={["timeline", "change-list", "activity-feed"]} />

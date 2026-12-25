@@ -1,0 +1,427 @@
+{
+  "$description": "Vera UI space, layout and sizes (confirmed Dec 21, 2026): 8px grid with 2px and 4px half-steps, Carbon breakpoints with a 16-column grid, 32px default controls. Semantic spacing that changes with density lives in the density files.",
+  "space": {
+    "$type": "dimension",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "025": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "050": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "075": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "100": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "150": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "200": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "250": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "300": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "400": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "500": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "600": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "800": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "1000": {
+      "$value": {
+        "value": 80,
+        "unit": "px"
+      }
+    },
+    "1200": {
+      "$value": {
+        "value": 96,
+        "unit": "px"
+      }
+    },
+    "2000": {
+      "$value": {
+        "value": 160,
+        "unit": "px"
+      }
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "sm": {
+      "$value": {
+        "value": 320,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 672,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 1056,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 1312,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 1584,
+        "unit": "px"
+      }
+    }
+  },
+  "grid": {
+    "sm": {
+      "columns": {
+        "$type": "number",
+        "$value": 4
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      }
+    },
+    "md": {
+      "columns": {
+        "$type": "number",
+        "$value": 8
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      }
+    },
+    "lg": {
+      "columns": {
+        "$type": "number",
+        "$value": 16
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "xl": {
+      "columns": {
+        "$type": "number",
+        "$value": 16
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "2xl": {
+      "columns": {
+        "$type": "number",
+        "$value": 16
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "nav": {
+      "width": {
+        "$root": {
+          "$value": {
+            "value": 232,
+            "unit": "px"
+          }
+        },
+        "collapsed": {
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "header": {
+      "height": {
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      }
+    },
+    "panel": {
+      "width": {
+        "$value": {
+          "value": 360,
+          "unit": "px"
+        }
+      }
+    },
+    "content": {
+      "max": {
+        "$value": {
+          "value": 1584,
+          "unit": "px"
+        }
+      }
+    },
+    "reading": {
+      "max": {
+        "$value": {
+          "value": 720,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "xs": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      }
+    },
+    "icon": {
+      "xs": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "avatar": {
+      "xs": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "2xl": {
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      }
+    },
+    "touch": {
+      "min": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        }
+      }
+    },
+    "row": {
+      "compact": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "short": {
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "default": {
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "tall": {
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

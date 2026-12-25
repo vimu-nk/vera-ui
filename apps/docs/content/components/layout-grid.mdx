@@ -1,0 +1,47 @@
+---
+title: Layout Grid
+description: "Puts parts beside each other and lets them wrap when the room gets small."
+group: Layout
+order: 4
+package: "@vera-ui/react"
+parts: [LayoutGrid, GridItem]
+keywords: [columns, rows, responsive, cards, dashboard]
+---
+
+<LiveDemo of="layout-grid/live" wide />
+
+## When to Use It
+
+Use it for cards on a dashboard and for sections that belong side by side. For fields in a form use a [Form Layout](/components/form-layout), and for cards that people arrange themselves a [Dashboard Board](/components/dashboard-board).
+
+## How It Works
+
+There are two ways, and you choose one of them for each grid.
+
+**Shares.** Each part takes a share of the row: a quarter, a third, half. This is for pages you design.
+
+**As many as fit.** Give the grid `min` and it makes equal columns, each at least that wide. This is for lists of cards where you don't know how many there will be.
+
+Either way the grid looks at its own width and not at the window's. When a panel opens beside it, it wraps by itself.
+
+## Examples
+
+### As Many as Fit
+
+<Demo of="layout-grid/fit" wide />
+
+## Do and Don't
+
+**Put the most important part first.** On a phone everything stands in one column, in the order you wrote it.
+
+**Don't mix many shares.** A row of quarters and a row of two thirds and one third is calm. Five different widths are not.
+
+## Settings
+
+<Props of="LayoutGrid" />
+
+<Props of="GridItem" title="Grid Item" />
+
+## Related
+
+<Related pages={["page", "dashboard-board", "container", "key-figure"]} />

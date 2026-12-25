@@ -1,0 +1,56 @@
+---
+title: Split View
+description: "A list with the chosen record beside it. Close the record and the list is still where it was."
+group: Layout
+order: 7
+package: "@vera-ui/react"
+parts: [SplitView]
+keywords: [master detail, list detail, columns, inbox, two pane]
+---
+
+<LiveDemo of="split-view/live" screen />
+
+## When to Use It
+
+Use it when people go through many records one after the other: invoices to check, messages to answer, applications to read. They choose, look, and go on, without losing their place.
+
+If they open one record and stay there for half an hour, give it a [Page](/components/page) of its own. For a quick look now and then, a [Drawer](/components/drawer) is lighter.
+
+## How It Works
+
+You keep what is open, and hand over one column for each level: the list, the invoice, its customer. Add a column when people choose something. Take it away in `onClose`.
+
+Where there is no room for two columns, as on a phone, each one becomes a screen with a Back button. You don't have to do anything for that.
+
+## Examples
+
+### Three Levels
+
+From the invoice to its customer. Three is the most that people can follow.
+
+<Demo of="split-view/three" screen="desk" />
+
+## Do and Don't
+
+**Show what is open in the list.** Mark the chosen row with `selected`, or people lose track of where they are.
+
+**Say what to do while nothing is open.** The `empty` side is a good place for a short hint.
+
+**Put what is open in the address.** Then a link leads to the same invoice, and Back works.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "Closes the last column and goes back to the one before it."], ["Arrow Left or Arrow Right", "On the line between two columns, makes them wider or narrower."]]} />
+
+- Each column is a region with its title, so screen readers can jump between them.
+- When a column opens, the focus goes there. When it closes, it goes back to the row.
+
+## Settings
+
+<Props of="SplitView" />
+
+<Props of="SplitColumn" title="Each Column" />
+
+## Related
+
+<Related pages={["drawer", "resizable-panels", "record-pager", "item-list"]} />

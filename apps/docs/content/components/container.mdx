@@ -1,0 +1,57 @@
+---
+title: Container
+description: "The box that holds one part of a page, with a title and its actions."
+group: Data Display
+order: 10
+package: "@vera-ui/react"
+keywords: [panel, section, box, widget]
+---
+
+<LiveDemo of="container/live" />
+
+## When to Use It
+
+Use it to put together what belongs together: the pay details of an employee, the open orders on a dashboard. One title, one topic. For one thing in a collection, such as a room or a vehicle, use a [Card](/components/card).
+
+## Examples
+
+### While It Loads, and When It Can't
+
+`state` draws loading, empty and error in place of the content. The title stays, so the page doesn't jump.
+
+<Demo of="container/states" />
+
+### A List or a Table to the Edges
+
+`padding="none"` lets the rows run from side to side.
+
+<Demo of="container/edges" />
+
+### Sections
+
+<Demo of="container/sections" />
+
+## Do and Don't
+
+**Never a box in a box.** Two borders around the same thing say nothing. Use Container Sections inside.
+
+**Fold only what is extra.** `collapsible` is for things that most people don't need. What everybody opens should be open.
+
+## Wording
+
+- The title says what is inside: "Pay Details". A verb belongs on the button.
+
+## Keyboard and Screen Readers
+
+- It is a region with the name of its title, so people can jump there.
+- Choose `headingLevel` so that the headings of the page stay in order.
+
+## Settings
+
+<Props of="Container" />
+
+<Props of="ContainerSection" title="Container Section" />
+
+## Related
+
+<Related pages={["card", "accordion", "key-value-list"]} />

@@ -1,0 +1,59 @@
+---
+title: Editable Cells
+description: "Lets people change a value right where they see it."
+group: Tables
+order: 12
+package: "@vera-ui/react"
+parts: [useCellEditing, EditHistory]
+keywords: [edit, inline, save, undo, spreadsheet]
+---
+
+<LiveDemo of="editable-cells/live" wide />
+
+## When to Use It
+
+Use it when people correct a value here and there: a due date, a price, an owner. If they fill in a whole table, use the [Data Grid](/components/data-grid). If a change touches many fields, open the record.
+
+## How It Works
+
+Say which columns can change with `edit`, and save in `onSave`. A dotted line marks what can be typed, and an arrow what can be chosen. Values that are locked look plain.
+
+Enter saves, Escape puts the old value back. When saving fails, what people typed stays in the cell, with the reason under it. Throw an error with a sentence, and that is the reason.
+
+## Examples
+
+### Checks
+
+`required`, `min`, `max` and `validate` keep a wrong value in its cell and say how to fix it. `can` locks a cell row by row.
+
+<Demo of="editable-cells/checks" wide />
+
+### Save Together
+
+For many changes at once, `saving: "together"` collects them until somebody presses Save Changes. Changed cells have a small corner. `EditHistory` adds Undo and Redo.
+
+<Demo of="editable-cells/together" wide />
+
+## Do and Don't
+
+**Say how to fix it.** "Choose a day after December 24" is better than "Invalid date".
+
+**Save at once for single changes.** People expect it, and Undo is there. Collect them only when the numbers belong together, such as a payroll run.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Opens the cell, then saves and goes down"], ["Tab", "Saves and goes to the next one"], ["Escape", "Puts the old value back"], ["Ctrl+Z", "Undoes the last change, also after it was saved"]]} />
+
+- A problem is read out as soon as it appears.
+
+## Settings
+
+<Props of="UseCellEditingOptions" title="Options for useCellEditing" />
+
+<Props of="ColumnEdit" title="The Edit Setting of a Column" />
+
+<Props of="EditHistory" title="Edit History" />
+
+## Related
+
+<Related pages={["data-grid", "data-table", "column-types"]} />

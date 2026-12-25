@@ -1,0 +1,61 @@
+---
+title: Skeleton
+description: "Gray shapes in the place of what is coming."
+group: Feedback
+order: 10
+package: "@vera-ui/react"
+parts: [Skeleton, SkeletonText, SkeletonCircle, SkeletonGroup]
+keywords: [placeholder, loading, shimmer]
+---
+
+<LiveDemo of="skeleton/live" />
+
+## When to Use It
+
+Use it when a page or a card opens and you know its shape: a list of people, a chart, a row of figures. The page doesn't jump when the data comes, and the wait feels shorter.
+
+Don't use it for something people started themselves, such as saving. That is a job for a [Spinner](/components/spinner) in the button.
+
+## Examples
+
+### The Shape of the Content
+
+Copy the layout, not every detail. The same number of lines, at about the same height, is enough.
+
+<Demo of="skeleton/switch" />
+
+### One Pulse Down the Page
+
+Give each shape its place with `index`. The pulse then runs from top to bottom, and the shapes don't blink on their own.
+
+<Demo of="skeleton/order" />
+
+## Do and Don't
+
+<Compare>
+<Do of="skeleton/do-shape">Match the size of what is coming.</Do>
+<Dont of="skeleton/dont-shape">Show shapes that the page never has. Everything jumps.</Dont>
+</Compare>
+
+**Not for less than a third of a second.** Keep the old page on screen instead, with a [Loading Bar](/components/loading-bar) on top.
+
+## Wording
+
+- The group needs a `label` for screen readers: "Loading Employees". There is no text in sight.
+
+## Keyboard and Screen Readers
+
+- `SkeletonGroup` says what is loading once. The shapes themselves are silent.
+- The pulse rests for people who ask for less motion.
+
+## Settings
+
+<Props of="Skeleton" />
+
+<Props of="SkeletonText" title="Skeleton Text" />
+
+<Props of="SkeletonGroup" title="Skeleton Group" />
+
+## Related
+
+<Related pages={["spinner", "loading-bar", "empty-state"]} />

@@ -1,0 +1,49 @@
+---
+title: Unsaved Changes
+description: "Asks before people walk away from something they haven't saved."
+group: Overlays
+order: 6
+package: "@vera-ui/react"
+parts: [useUnsavedChanges, UnsavedChangesDialog]
+keywords: [leave page, guard, beforeunload, discard]
+---
+
+<LiveDemo of="unsaved-changes/live" />
+
+## When to Use It
+
+Use the hook on every page with a long form. It covers both ways out: closing the tab, where the browser asks in its own words, and a link inside your app, where Vera asks. A [Dialog](/components/dialog) and a [Drawer](/components/drawer) do it by themselves with `dirty`.
+
+## How It Works
+
+Tell the hook whether something is unsaved. Before your router leaves the page, call the function that it gives you.
+
+```tsx
+const confirmLeave = useUnsavedChanges(form.isDirty);
+
+if (await confirmLeave()) navigate("/orders");
+```
+
+It asks through `confirm()`, so your app needs [`<ConfirmHost />`](/components/alert-dialog) once.
+
+## Do and Don't
+
+**Better: save by itself.** A draft that is saved every few seconds needs no question. Ask only where saving changes something for others.
+
+**Only when something changed.** Being asked about a form that nobody touched teaches people to click it away.
+
+## Wording
+
+- The two buttons say what happens: "Keep Editing" and "Discard Changes". "OK" and "Cancel" would leave people guessing which is which.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "Stays on the page. Nothing is lost."]]} />
+
+## Settings
+
+<Props of="UnsavedChangesDialog" title="The Dialog Alone" />
+
+## Related
+
+<Related pages={["dialog", "alert-dialog", "form"]} />

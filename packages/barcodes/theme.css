@@ -1,0 +1,44 @@
+/*
+ * Vera UI Barcodes for Tailwind CSS v4 apps. Import it after Vera's own theme:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *   @import "@vera-ui/barcodes/theme.css";
+ *
+ * Codes and labels stay black on white in every theme, because scanners need the contrast. The
+ * camera picture is dark in every theme, so what lies over it has its own colors here.
+ */
+
+/* The groups that these parts are built on, for an app that takes only a part of Vera. */
+@import "@vera-ui/react/theme/actions.css";
+@import "@vera-ui/react/theme/charts.css";
+@import "@vera-ui/react/theme/feedback.css";
+@import "@vera-ui/react/theme/forms.css";
+@import "@vera-ui/react/theme/kit.css";
+@import "@vera-ui/react/theme/overlays.css";
+
+@source "./dist";
+
+:where(:root, [data-theme]) {
+  --vera-scanner-stage: #0b0f17;
+  --vera-scanner-shade: rgb(11 15 23 / 0.55);
+  --vera-scanner-chip: rgb(11 15 23 / 0.78);
+  --vera-scanner-text: #ffffff;
+  --vera-scanner-muted: #c3cad5;
+  --vera-scanner-frame: #ffffff;
+  --vera-scanner-good: #5fd39a;
+  --vera-scanner-bad: #ff9d94;
+  --vera-scanner-warn: #f4c95d;
+}
+
+@theme inline {
+  --color-scanner-stage: var(--vera-scanner-stage);
+  --color-scanner-shade: var(--vera-scanner-shade);
+  --color-scanner-chip: var(--vera-scanner-chip);
+  --color-scanner-text: var(--vera-scanner-text);
+  --color-scanner-muted: var(--vera-scanner-muted);
+  --color-scanner-frame: var(--vera-scanner-frame);
+  --color-scanner-good: var(--vera-scanner-good);
+  --color-scanner-bad: var(--vera-scanner-bad);
+  --color-scanner-warn: var(--vera-scanner-warn);
+}

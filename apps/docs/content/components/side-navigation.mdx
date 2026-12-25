@@ -1,0 +1,68 @@
+---
+title: Side Navigation
+description: "The way around a whole app, down the left side."
+group: Navigation
+order: 1
+package: "@vera-ui/react"
+parts: [SideNavigation, SideNavigationProvider, useSideNavigation]
+keywords: [sidebar, menu, rail, tree, drawer]
+---
+
+<LiveDemo of="side-navigation/live" />
+
+## When to Use It
+
+Use it as the main way around an app with more than four areas. It keeps every area in sight, folds to icons when people want the room, and becomes a panel on phones. For an app with two or three areas, links in the [App Header](/components/app-header) are enough.
+
+## Set It Up
+
+`SideNavigationProvider` remembers whether it is open. Put it around your page. The App Shell from the Layout group does all of this for you.
+
+Tell it which page people are on with `current`, usually from your router. The marker glides there by itself.
+
+## Examples
+
+### Folded to Icons
+
+Ctrl B, or ⌘ B on a Mac, folds it to a rail and back. Every item at the top level needs an icon for that. Counts become dots.
+
+<Demo of="side-navigation/rail" wide />
+
+### Long Lists
+
+`filter` adds a box that narrows the list. Letters are found anywhere in the name.
+
+<Demo of="side-navigation/filter" wide />
+
+## Do and Don't
+
+**Five to nine areas at the top.** Put the rest under them, one level deep. If you need two levels, the area is an app of its own and wants a [Secondary Navigation](/components/secondary-navigation).
+
+**Order by use, not by alphabet.** What people open every morning goes first. Settings go last.
+
+**Never move things around.** After a week, hands know the way. A list that changes its order by itself takes that away.
+
+## Wording
+
+- Name the things, not the tools: "Orders", not "Order Management".
+- One or two words in Title Case. Long names are cut, and the whole one shows on hover.
+- `countLabel` says what a number means: "waiting for approval".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from item to item."], ["Enter", "Opens the page."], ["Right or Left", "Opens and closes the pages under an item."], ["Ctrl+B or Cmd+B", "Folds and unfolds the whole navigation."], ["G, then a letter", "Goes straight to the item with that `goTo` letter."]]} />
+
+- It is a landmark with a name, and the current page is marked for screen readers as well.
+- On phones the panel keeps the focus until it is closed.
+
+## Settings
+
+<Props of="SideNavigation" />
+
+<Props of="NavItem" title="Each Item" />
+
+<Props of="SideNavigationProvider" title="Around Your Page" />
+
+## Related
+
+<Related pages={["secondary-navigation", "app-header", "bottom-navigation"]} />

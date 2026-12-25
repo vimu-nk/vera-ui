@@ -1,0 +1,45 @@
+---
+title: Gauge
+description: "A dial for a reading that people know from a machine."
+group: Charts
+order: 7
+package: "@vera-ui/react"
+parts: [Gauge]
+keywords: [dial, speedometer, temperature, pressure, sensor]
+---
+
+<LiveDemo of="gauge/live" />
+
+## When to Use It
+
+Use it for a reading that comes from a dial in real life: temperature, pressure, speed. People who work with the machine know where the needle should be, and see it from across the room.
+
+For anything else, a [Meter](/components/meter) says the same in a quarter of the space.
+
+## Examples
+
+### What the Parts Mean
+
+`zones` split the dial. Each has a name in plain words, shown under the reading. "Too Warm" helps more than a red number.
+
+<Demo of="gauge/zones" />
+
+### No Reading
+
+A sensor that went silent is not at zero. Give `null`, and the needle disappears.
+
+<Demo of="gauge/silent" />
+
+## Do and Don't
+
+**Two or three on a wall.** A page of twenty dials looks like a cockpit and is as hard to read. Use a [Data Table](/components/data-table) with meters.
+
+## Settings
+
+<Props of="Gauge" />
+
+<Props of="GaugeZone" title="A Zone" />
+
+## Related
+
+<Related pages={["meter", "control-chart", "key-figure"]} />

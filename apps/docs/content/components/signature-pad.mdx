@@ -1,0 +1,54 @@
+---
+title: Signature Pad
+description: "The paper to sign on, with a finger, a pen, a mouse or the keyboard."
+group: Signatures
+order: 3
+package: "@vera-ui/signature"
+parts: [SignaturePad, SignatureImage, signaturePng, signatureSvg]
+keywords: [draw, canvas, ink, handwriting, typed name]
+---
+
+<LiveDemo of="signature-pad/live" />
+
+## When to Use It
+
+Use it to build a signing step of your own. In most apps [Sign-Off](/components/sign-off) and [Signature Field](/components/signature-field) already do what you need.
+
+## How It Works
+
+Quick lines get thin and slow ones get firm, as with a pen. Undo takes back one stroke.
+
+**The value is plain data,** not a picture. You can save it as JSON, and it stays sharp at every size. `signaturePng` and `signatureSvg` make files of it, in dark ink on every theme:
+
+```tsx
+const file = await signaturePng(value);
+```
+
+Show it again with `SignatureImage`. With `play` it writes itself once, in the rhythm it was signed in.
+
+## Examples
+
+### Show a Signature
+
+<Demo of="signature-pad/image" />
+
+## Do and Don't
+
+**Keep both ways.** Not everybody can draw with a mouse, and some can't draw at all. Take away typing only if your rules demand it.
+
+**Give it room.** Under 300 pixels wide, a signature turns into a scribble.
+
+## Keyboard and Screen Readers
+
+- Type is a tab beside Draw. It needs only the keyboard.
+- Screen readers hear when the paper is signed or empty.
+
+## Settings
+
+<Props of="SignaturePad" />
+
+<Props of="SignatureImage" title="Signature Image" />
+
+## Related
+
+<Related pages={["signature-field", "sign-off", "signed-record"]} />

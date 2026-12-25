@@ -1,0 +1,47 @@
+---
+title: Port Rotation
+description: "The ports of one voyage in a line, with where she is now."
+group: Shipping
+order: 2
+package: "@vera-ui/shipping"
+parts: [PortRotation]
+keywords: [voyage, route, eta, etd, calls, itinerary]
+---
+
+<LiveDemo of="port-rotation/live" wide />
+
+## When to Use It
+
+Use it at the top of a voyage or a booking. It answers "where is she?" in one look.
+
+For all vessels of a service, use a [Vessel Schedule](/components/vessel-schedule). For steps that aren't ports, use a [Timeline](/components/timeline).
+
+## How It Works
+
+Each call has the time it was `planned`, the latest `expected` one, and the `actual` one after it happened. Vera works out what is late.
+
+Two hours early or late still count as on time. Change that with `onTimeWithin`.
+
+## Examples
+
+### The Plan and What Happened
+
+`view="time"` puts both on one clock. You see where the hours were lost.
+
+<Demo of="port-rotation/clock" wide />
+
+## Do and Don't
+
+**Show skipped ports.** A port that is simply gone looks like a mistake. `skipped` with a `reason` explains it.
+
+## Settings
+
+<Props of="PortRotation" />
+
+<Props of="PortCall" title="Each Call" />
+
+<Props of="CallTime" title="The Times of a Call" />
+
+## Related
+
+<Related pages={["vessel-schedule", "vessel-map", "timeline"]} />

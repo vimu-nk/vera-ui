@@ -1,0 +1,45 @@
+---
+title: Session Timeout Warning
+description: "Warns people before they are signed out, and lets them stay."
+group: Overlays
+order: 17
+package: "@vera-ui/react"
+keywords: [sign out, idle, security, countdown, expire]
+---
+
+<LiveDemo of="session-timeout-warning/live" />
+
+## When to Use It
+
+Use it in every app that signs people out by itself: payroll, health, banking. Without a warning, somebody who took a phone call comes back to a sign-in page, and the form is gone.
+
+## How It Works
+
+Tell it when the session ends. It shows itself two minutes before, counts down, and calls `onTimeout` at the end. Stay Signed In asks your server for more time. Then you give it the new `expiresAt`.
+
+It also counts correctly when the laptop was closed in between.
+
+## Do and Don't
+
+**Keep what people wrote.** After signing in again, they should find the form as they left it.
+
+**Not after five minutes.** Reading a long page is not being away. For most work, thirty minutes to an hour is safe enough.
+
+## Wording
+
+- Say what happens to their work: "You'll be signed out in 1:45. Save your work now."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Stays signed in. The focus starts there."]]} />
+
+- The time is read at the start, at one minute and near the end, not every second.
+- Two minutes is more than the 20 seconds that the accessibility rules ask for.
+
+## Settings
+
+<Props of="SessionTimeoutWarning" />
+
+## Related
+
+<Related pages={["alert-dialog", "unsaved-changes"]} />

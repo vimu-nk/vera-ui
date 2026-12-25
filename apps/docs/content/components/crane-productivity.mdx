@@ -1,0 +1,37 @@
+---
+title: Crane Productivity
+description: "How fast each crane works, and if the vessel will leave on time."
+group: Shipping
+order: 9
+package: "@vera-ui/shipping"
+parts: [CraneProductivity]
+keywords: [moves per hour, gmph, quay crane, performance]
+---
+
+<LiveDemo of="crane-productivity/live" wide />
+
+## When to Use It
+
+Use it while the work goes on. It answers the one question that counts: will she leave on time?
+
+To plan the work before, use a [Crane Plan](/components/crane-plan).
+
+## How It Works
+
+Each bar is how much of its work a crane has done. The number is moves an hour, beside the `target`. From both, Vera works out when the last crane will be done, and compares it with `plannedFinish`.
+
+A crane that stands still says why: `stopped="Spreader fault"`.
+
+## Do and Don't
+
+**Watch the last crane, not the slowest.** A slow crane with little work hurts nobody. The part names the one that holds the vessel.
+
+## Settings
+
+<Props of="CraneProductivity" />
+
+<Props of="QuayCrane" title="Each Crane" />
+
+## Related
+
+<Related pages={["crane-plan", "target-bar", "berth-plan"]} />

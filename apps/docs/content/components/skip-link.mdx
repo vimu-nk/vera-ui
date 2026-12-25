@@ -1,0 +1,46 @@
+---
+title: Skip Link
+description: "The first thing the Tab key reaches: straight to the content."
+group: Navigation
+order: 19
+package: "@vera-ui/react"
+keywords: [accessibility, keyboard, bypass, main]
+---
+
+<LiveDemo of="skip-link/live" />
+
+## When to Use It
+
+Always, as the very first link in the page. People who use the keyboard would otherwise go through the whole navigation on every single page. The [App Header](/components/app-header) brings one along, so you only need this with a header of your own.
+
+Try it on this website: press Tab right after a page has opened.
+
+## How It Works
+
+It is invisible until it gets the focus. Then it slides in at the top left, and Enter goes to the element with the id in `href`.
+
+```tsx
+<SkipLink href="#main" />
+<Navigation />
+<main id="main">…</main>
+```
+
+## Do and Don't
+
+**Really the first one.** A logo in front of it already costs a key press on every page.
+
+## Wording
+
+- "Skip to Content". It is what people know from other websites.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Shows it, right after the page has opened."], ["Enter", "Goes to the content."]]} />
+
+## Settings
+
+<Props of="SkipLink" />
+
+## Related
+
+<Related pages={["app-header", "back-to-top"]} />

@@ -1,0 +1,37 @@
+---
+title: Heatmap
+description: "Two lists that cross, with a color for how much."
+group: Charts
+order: 26
+package: "@vera-ui/react"
+parts: [Heatmap]
+keywords: [matrix, density, hour, week, grid]
+---
+
+<LiveDemo of="heatmap/live" wide />
+
+## When to Use It
+
+Use it when the question is "when is it busiest?" or "where do these two meet?": hours and days, skills and teams, routes and months. The eye finds the dark patch before it reads a single number.
+
+## Examples
+
+### Above and Below
+
+`scale="diverging"` colors both ways from a middle: more than last year, or less.
+
+<Demo of="heatmap/diverging" wide />
+
+## Do and Don't
+
+**Keep the natural order.** Monday to Sunday, 7:00 AM to 6:00 PM. Sorted by size, the pattern is gone.
+
+**Empty isn't zero.** Closed on Sunday afternoon is `null`, and the place stays open.
+
+## Settings
+
+<Props of="Heatmap" />
+
+## Related
+
+<Related pages={["calendar-heatmap", "color-rules", "scatter-chart"]} />

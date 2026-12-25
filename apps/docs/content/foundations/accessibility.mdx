@@ -1,0 +1,49 @@
+---
+title: Accessibility
+description: What Vera takes care of, what stays with you, and how to check a page in five minutes.
+order: 9
+keywords: [a11y, wcag, screen reader, keyboard, focus, contrast]
+---
+
+Vera aims for WCAG 2.2, level AA. That is what laws in Europe and elsewhere ask for, and it is also simply a page that works better: large targets, clear words, no surprises.
+
+No library can promise an accessible app. It can make sure that the parts are right, so that your time goes into the rest.
+
+## Who Does What
+
+| Vera Takes Care Of | You Take Care Of |
+| --- | --- |
+| Keyboard control of every part | An order on the page that makes sense |
+| Where focus goes when a dialog opens and closes | A title for every dialog, one that says what it is about |
+| Names and states for screen readers | Labels: what a field, a button or a chart is called |
+| Contrast of its own colors | Contrast of yours, and of text on pictures |
+| Less motion for those who ask | Meaning that doesn't hang on motion or color alone |
+| Error messages tied to their field | Error messages that say how to fix it |
+
+## Keyboard
+
+Everything that a mouse can do, a keyboard can too. That includes dragging a card on a board and drawing a range in a calendar.
+
+<Keys rows={[["Tab", "Goes to the next control. A whole toolbar, menu or table counts as one."], ["Shift+Tab", "Goes back."], ["Left or Right", "Moves inside that one."], ["Enter or Space", "Presses, opens or chooses."], ["Escape", "Closes the top thing, and goes back to what opened it."]]} />
+
+The ring around the control that has focus is never hidden, and it keeps clear of the control so that it shows on any color.
+
+## Errors That Help
+
+Leave both fields empty and press the button. The list at the top takes focus, says how many problems there are, and leads to each.
+
+<Demo of="foundations/form" />
+
+## Check a Page in Five Minutes
+
+1. **Put the mouse away.** Do the main task with Tab, Enter, Space, the arrow keys and Escape.
+2. **Zoom to 200%.** Nothing may be cut off or lie on top of something else.
+3. **Look at it in gray.** On most phones and computers there is a setting for it. Can you still tell late from on time?
+4. **Turn on the screen reader.** VoiceOver is on every Mac and iPhone, Narrator on Windows, TalkBack on Android. Listen to the list of headings and links.
+5. **Run an automatic check**, such as axe or Lighthouse. It finds about a third of the problems, and always the boring ones.
+
+## Words
+
+- "Choose a date", not "Click the calendar". Not everybody clicks.
+- "Delete Invoice", not a red button that says "OK".
+- "Enter a date after January 1", not "Invalid input".

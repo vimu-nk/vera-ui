@@ -1,0 +1,35 @@
+---
+title: Menubar
+description: "File, Edit, View: a row of menus for a tool people work in all day."
+group: Overlays
+order: 10
+package: "@vera-ui/react"
+parts: [Menubar, MenubarTrigger]
+keywords: [file menu, desktop, editor]
+---
+
+<LiveDemo of="menubar/live" />
+
+## When to Use It
+
+Use it in a tool with many actions, such as a report builder or an editor, where people know menus from their desk. For getting from page to page, use the [Side Navigation](/components/side-navigation). For fewer than about ten actions, a [Toolbar](/components/toolbar) is quicker.
+
+## Do and Don't
+
+**Stay with the order people know.** File, Edit, View, and then your own, with Help at the end.
+
+**Put the daily ones in sight as well.** A menubar is for finding things. What people use every hour belongs in a toolbar.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Left or Right", "Goes from menu to menu, open or closed."], ["Down or Enter", "Opens the menu."], ["Escape", "Closes it."]]} />
+
+- It is one stop for Tab, whatever the number of menus.
+
+## Settings
+
+<Props of="Menubar" />
+
+## Related
+
+<Related pages={["menu", "toolbar"]} />

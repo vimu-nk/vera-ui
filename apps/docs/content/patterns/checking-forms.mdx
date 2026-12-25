@@ -1,0 +1,57 @@
+---
+title: Checking Forms
+description: "When to say that something is wrong, where to say it, and how to help people put it right."
+order: 3
+keywords: [validation, errors, required, invalid, form]
+---
+
+Press the button without filling anything in. Then repair the first field, and watch how soon the message goes.
+
+<Demo of="checking-forms/form" />
+
+## When to Check
+
+| Moment | What Happens |
+| --- | --- |
+| While people type | Nothing. Half an email address isn't a mistake. |
+| When they leave a field | The field says what is wrong, if there is something in it |
+| When they repair it | The message goes at once, with the first correct letter |
+| When they send | Every field is checked, and the list at the top takes the focus |
+| When the server answers | Its message stands at the field it is about |
+
+[Form](/components/form) and [Field](/components/field) work like this by themselves.
+
+The two exceptions are passwords and names that may be taken. There it helps to know while typing, so say it in a neutral voice: "8 more characters".
+
+## How to Say It
+
+Say what to do, in the words of the label.
+
+<Compare>
+<Do of="checking-forms/say-do">It says how to fix it.</Do>
+<Dont of="checking-forms/say-dont">"Invalid" is true and helps nobody.</Dont>
+</Compare>
+
+More in [Error Messages](/writing/error-messages).
+
+## Rules
+
+**Never turn off the button.** A gray button doesn't say what is missing. Let people press it and tell them.
+
+**Take what they give you.** Spaces in a card number, capitals in an email, a leading zero in a phone number: clean it up yourself.
+
+**Say it in words when a field is optional.** `optional` does that, and `required` adds a small star. Most fields should be required, or they wouldn't be there.
+
+**Never empty a form.** Not after a mistake, not after a lost connection, not after signing in again.
+
+**Say rules before people break them.** "At least 12 characters" belongs under the label, not into the error.
+
+## Several Fields That Disagree
+
+"End date before start date" belongs to two fields. Show it at the second one, because that is where people are when it happens, and name the other: "Choose a date after January 4, when the leave starts."
+
+## Warnings
+
+Some things are odd without being wrong: 90 hours in one week, an invoice for $1. Say so, and let people go on. Use an [Inline Message](/components/inline-message) and don't block the button.
+
+<Related pages={["/components/form", "/components/field", "/components/inline-message", "/writing/error-messages"]} />

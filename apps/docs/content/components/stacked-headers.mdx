@@ -1,0 +1,61 @@
+---
+title: Stacked Headers
+description: "Headers that stay in view while people scroll, so a long page always says where they are."
+group: Layout
+order: 16
+package: "@vera-ui/react"
+parts: [StackedHeaders, StackedSection]
+keywords: [sticky, scroll, sections, outline, nested]
+---
+
+<LiveDemo of="stacked-headers/live" wide />
+
+## When to Use It
+
+Use them for long lists with levels: people by branch and team, parts by shelf, chapters of a handbook. After the third screen of names, "Albany, Warehouse" is still at the top.
+
+For rows and columns, a [Data Table](/components/data-table) with [Group By](/components/group-by) does the same.
+
+## How It Works
+
+Sections can hold sections, up to three levels. `mode` decides how their headers behave.
+
+| Mode | What Happens | Good For |
+| --- | --- | --- |
+| `nested` | Each header waits under the ones around it, until its section ends | Lists with levels |
+| `pile` | Headers that have gone by stay as slim tabs behind each other | The days of a week |
+| `ends` | Those gone by wait at the top, those to come at the bottom | The parts of one record |
+| `path` | One slim line says where people are | Text, and phones |
+
+In every mode a press on a header leads to the start of its section.
+
+## Examples
+
+### All Parts of a Record in View
+
+<Demo of="stacked-headers/ends" wide />
+
+### One Line for a Long Text
+
+<Demo of="stacked-headers/path" wide />
+
+## Do and Don't
+
+**Leave room for the content.** Three headers at once take a third of a small laptop. On phones, `path` is the better choice.
+
+**Keep the titles short.** A header is one line. What doesn't fit is cut off and shows on hover.
+
+## Keyboard and Screen Readers
+
+- The headers are real headings, one level under the other, so people can jump from one to the next.
+- With `maxHeight`, the box scrolls by itself and needs a `label`.
+
+## Settings
+
+<Props of="StackedHeaders" />
+
+<Props of="StackedSection" title="Stacked Section" />
+
+## Related
+
+<Related pages={["group-by", "on-this-page", "accordion", "scroll-area"]} />

@@ -1,0 +1,36 @@
+---
+title: File List
+description: "The files of a record, to open, download or remove."
+group: Data Display
+order: 21
+package: "@vera-ui/react"
+keywords: [attachments, documents, downloads]
+---
+
+<LiveDemo of="file-list/live" />
+
+## When to Use It
+
+Use it for files that are already there. To let people add some, put a [File Upload](/components/file-upload) above it. For photos that people recognize by looking, use an [Image Gallery](/components/image-gallery).
+
+## Do and Don't
+
+**Good names.** "Contract Arthur Reed 2026.pdf" is found again. "scan_00317.pdf" isn't. Suggest a name on upload.
+
+**Ask before removing.** The list does that by itself, with one short question.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from file to file, and to its buttons."], ["Enter", "Opens the file."]]} />
+
+- Kind and size are read with the name, so nobody opens a film by mistake.
+
+## Settings
+
+<Props of="FileList" />
+
+<Props of="FileListItem" title="Each File" />
+
+## Related
+
+<Related pages={["file-upload", "image-gallery", "item-list"]} />

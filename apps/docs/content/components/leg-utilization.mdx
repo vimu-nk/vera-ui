@@ -1,0 +1,43 @@
+---
+title: Leg Utilization
+description: "How full the vessel is between ports, and what runs out first."
+group: Shipping
+order: 13
+package: "@vera-ui/shipping"
+parts: [LegUtilization]
+keywords: [capacity, teu, load factor, plugs, slots]
+---
+
+<LiveDemo of="leg-utilization/live" wide />
+
+## When to Use It
+
+Use it to see where you can still sell space, and where a leg is full although there are free slots.
+
+For one number against its limit, use a [Capacity Row](/components/capacity-row).
+
+## How It Works
+
+A vessel can be full in three ways: no slots, too heavy, or no plugs for reefers. The strong bar is the one that runs out first on that leg.
+
+If a port is shallow, less fits on the way there. Give that leg a `capacity` of its own.
+
+## Examples
+
+### In Rows
+
+Rows give long port names more room, and suit a phone.
+
+<Demo of="leg-utilization/rows" wide />
+
+## Settings
+
+<Props of="LegUtilization" />
+
+<Props of="VesselLeg" title="Each Leg" />
+
+<Props of="LegAmounts" title="What Is Used" />
+
+## Related
+
+<Related pages={["vessel-profile", "capacity-row", "bar-chart"]} />

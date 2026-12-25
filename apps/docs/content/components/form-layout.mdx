@@ -1,0 +1,50 @@
+---
+title: Form Layout
+description: "Sections and rows for a long form, with the explanation beside the fields it is about."
+group: Layout
+order: 10
+package: "@vera-ui/react"
+parts: [FormLayout, FormSection, FormRow]
+keywords: [settings, sections, fields, grid, form]
+---
+
+<LiveDemo of="form-layout/live" wide />
+
+## When to Use It
+
+Use it as soon as a form has more than one subject. Sections with a title let people skip what they know and find what they came to change.
+
+For three or four fields a [Form](/components/form) alone is enough. For a task with a clear order, use a [Wizard](/components/wizard).
+
+## How It Works
+
+- **Form Section** has a title and a line that says why you ask.
+- **Form Row** puts two or three short fields beside each other. On a phone they stand under each other.
+
+Where there is room, the words stand beside the fields. Where there isn't, they move above them.
+
+## Examples
+
+### Words Above the Fields
+
+<Demo of="form-layout/above" wide />
+
+## Do and Don't
+
+**Only pair what belongs together.** First and last name, start and end, city and ZIP code. A phone number beside a job title only saves space, and people read past it.
+
+**Tell people what happens with the answer.** "Used on invoices and pay stubs" helps more than "Enter your company details".
+
+**One column of fields.** Eyes go straight down. Two columns make them jump, and people miss fields.
+
+## Settings
+
+<Props of="FormLayout" />
+
+<Props of="FormSection" title="Form Section" />
+
+<Props of="FormRow" title="Form Row" />
+
+## Related
+
+<Related pages={["form", "field", "fieldset", "wizard", "save-bar"]} />

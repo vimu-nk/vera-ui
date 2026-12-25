@@ -1,0 +1,53 @@
+---
+title: Status Indicator
+description: "An icon and a word for a state that can change any moment."
+group: Feedback
+order: 14
+package: "@vera-ui/react"
+keywords: [live, health, running, online, state]
+---
+
+<LiveDemo of="status-indicator/live" />
+
+## When to Use It
+
+Use it for machines, jobs and connections: things that run, stop and fail by themselves. Each state has an icon of its own shape, so it works without color too. For the state of a document, such as Approved, use a [Lozenge](/components/lozenge).
+
+## Examples
+
+### All States
+
+<Demo of="status-indicator/all" />
+
+### Live
+
+`pulse` draws a breathing ring around what is running right now. When a state changes, it flashes once, so people see it out of the corner of their eye.
+
+<Demo of="status-indicator/change" />
+
+## Do and Don't
+
+<Compare>
+<Do of="status-indicator/do-word">Always write the state.</Do>
+<Dont of="status-indicator/dont-word">Show a colored dot and let people guess.</Dont>
+</Compare>
+
+**Pulse sparingly.** One or two breathing rings show where the life is. Thirty are a disco.
+
+## Wording
+
+- The state in one to three words, in Title Case: "Running", "Out of Service".
+- Use the words of the people who work there. "Down for Service" tells a mechanic more than "Inactive".
+
+## Keyboard and Screen Readers
+
+- The word is read, and the icon is not.
+- A change isn't announced by itself. If somebody must act on it, show a [Toast](/components/toast) as well.
+
+## Settings
+
+<Props of="StatusIndicator" />
+
+## Related
+
+<Related pages={["lozenge", "freshness", "priority-indicator"]} />

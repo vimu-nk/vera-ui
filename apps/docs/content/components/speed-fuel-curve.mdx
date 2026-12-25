@@ -1,0 +1,41 @@
+---
+title: Speed and Fuel Curve
+description: "What one knot more or less costs, in fuel, money and hours."
+group: Shipping
+order: 6
+package: "@vera-ui/shipping"
+parts: [SpeedFuelCurve, fuelCurve]
+keywords: [bunker, slow steaming, consumption, knots, economy]
+---
+
+<LiveDemo of="speed-fuel-curve/live" wide />
+
+## When to Use It
+
+Use it to choose a speed. Fuel grows much faster than speed, so one knot less often saves a tenth or more.
+
+## How It Works
+
+Point at the curve to try another speed. With `distance` and `price`, it adds how long the way takes and what is saved.
+
+Do you have measurements of this vessel? Give them as `curve`. If you know only one point, `fuelCurve` draws a good guess from it:
+
+```tsx
+const curve = fuelCurve({ speed: 21, fuel: 150 }, { from: 12, to: 24 });
+```
+
+`actualFuel` marks what she really burns. If the mark is far above the curve, her hull may need cleaning.
+
+## Do and Don't
+
+**Say what the curve is for.** "Main engine only, calm sea" belongs in the footer. In a storm nothing on it is true.
+
+## Settings
+
+<Props of="SpeedFuelCurve" />
+
+<Props of="FuelPoint" title="Each Point" />
+
+## Related
+
+<Related pages={["schedule-recovery", "carbon-rating", "line-chart"]} />

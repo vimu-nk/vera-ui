@@ -1,0 +1,47 @@
+---
+title: Tag Input
+description: "Many short texts in one field, such as email addresses or keywords."
+group: Forms
+order: 11
+package: "@vera-ui/react"
+keywords: [chips, tokens, emails, keywords, labels]
+---
+
+<LiveDemo of="tag-input/live" />
+
+## When to Use It
+
+Use it when people type several short answers that you can't list in advance. If you can list them, use a [Combobox](/components/combobox) with `multiple`.
+
+## Examples
+
+### Checking Each One
+
+`validate` looks at a tag before it goes in. What is wrong stays in the field, so people can fix it.
+
+<Demo of="tag-input/validate" />
+
+### Not Too Many
+
+<Demo of="tag-input/max" />
+
+## Do and Don't
+
+<Compare>
+<Do of="tag-input/do-help">Say how to add the next one.</Do>
+<Dont of="tag-input/dont-help">Leave people to find out that Enter is the key.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or comma", "Adds what was typed."], ["Backspace", "Takes out the last tag, when nothing is typed."], ["Ctrl+V or Cmd+V", "Adds a whole list, split at commas and new lines."]]} />
+
+- Screen readers hear "Added" and "Removed" with the text of the tag.
+
+## Settings
+
+<Props of="TagInput" />
+
+## Related
+
+<Related pages={["combobox", "tag", "text-input"]} />

@@ -1,0 +1,58 @@
+---
+title: QR Code
+description: "Opens a link, joins a network or saves a contact on a phone."
+group: Barcodes
+order: 1
+package: "@vera-ui/barcodes"
+parts: [QrCode, qrText]
+keywords: [qr, link, wifi, vcard, ticket, share]
+---
+
+<LiveDemo of="qr-code/live" />
+
+## When to Use It
+
+Use it when people should go on with their phone: a ticket at the door, a page that is long to type, the guest network.
+
+If they already read this on their phone, they can't scan it. Show a [Link](/components/link) there.
+
+## How It Works
+
+`value` is what is inside. `label` says what it's for, to screen readers and in the name of the downloaded file. `caption` tells people what will happen. Never leave it out: nobody likes to scan a riddle.
+
+The code is always dark on white, also in the dark theme, because many phones can't read it the other way round.
+
+## Examples
+
+### More Than Links
+
+Phones understand a few texts by themselves. `qrText` writes them for you.
+
+<Demo of="qr-code/kinds" wide />
+
+### With a Logo
+
+The code repairs itself around the picture, and the picture never covers too much.
+
+<Demo of="qr-code/logo" />
+
+## Do and Don't
+
+**Keep the link short.** Every letter makes the squares smaller. A short address can be read from further away.
+
+**Print it large enough.** One tenth of the distance is a good rule: 3 cm for a phone held at 30 cm, 20 cm for a poster across a room.
+
+**Write the address below it too.** Some people have no phone with them, and some don't trust a code.
+
+## Keyboard and Screen Readers
+
+- The code is a picture with the name from `label`.
+- With `actions`, people can copy the content or download the picture.
+
+## Settings
+
+<Props of="QrCode" />
+
+## Related
+
+<Related pages={["barcode", "code-label", "code-scanner", "link"]} />

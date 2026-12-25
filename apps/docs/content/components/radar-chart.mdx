@@ -1,0 +1,31 @@
+---
+title: Radar Chart
+description: "Several scores of one thing, as a shape."
+group: Charts
+order: 32
+package: "@vera-ui/react"
+parts: [RadarChart]
+keywords: [spider, scores, profile, skills, supplier]
+---
+
+<LiveDemo of="radar-chart/live" wide />
+
+## When to Use It
+
+Use it for a profile: a supplier, a person's skills, a product. All scores must run on the same scale, say 0 to 5. The shape shows where something is strong and where it caves in.
+
+It is a chart for a first impression. When people have to decide, put a [Comparison Table](/components/comparison-table) below it.
+
+## Do and Don't
+
+**Two shapes, three at most.** A fourth covers the others.
+
+**Not for different units.** Price in dollars and speed in hours can't share a ring. Turn them into scores first, or use another chart.
+
+## Settings
+
+<Props of="RadarChart" />
+
+## Related
+
+<Related pages={["comparison-table", "dot-plot", "scorecard"]} />

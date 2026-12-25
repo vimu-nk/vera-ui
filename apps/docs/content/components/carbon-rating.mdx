@@ -1,0 +1,37 @@
+---
+title: Carbon Rating
+description: "The rating of a vessel from A to E, and where the year will end."
+group: Shipping
+order: 18
+package: "@vera-ui/shipping"
+parts: [CarbonRating, carbonLetter]
+keywords: [cii, imo, emissions, co2, environment]
+---
+
+<LiveDemo of="carbon-rating/live" wide />
+
+## When to Use It
+
+Use it for the Carbon Intensity Indicator (CII) of the IMO, the shipping agency of the United Nations. Every year each large vessel gets a letter, and the limits get stricter.
+
+## How It Works
+
+Give the size of the vessel, what she emitted and how far she sailed this year. Vera works out the letter and shows the limits of the coming years, so you see when a C turns into a D without any change.
+
+With `yearDistance`, it adds how much she may still emit this year and keep her letter.
+
+The rules are those for container ships. Other types of vessel have other numbers: give them as `rules`.
+
+## Do and Don't
+
+**Check the rules once a year.** The IMO sets the limits, and they change. The numbers in Vera are a help, not the official rating.
+
+## Settings
+
+<Props of="CarbonRating" />
+
+<Props of="CarbonRules" title="The Rules" />
+
+## Related
+
+<Related pages={["speed-fuel-curve", "scorecard", "target-bar"]} />

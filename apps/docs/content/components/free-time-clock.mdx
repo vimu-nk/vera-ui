@@ -1,0 +1,51 @@
+---
+title: Free Time Clock
+description: "How many free days are left, and what it costs after them."
+group: Shipping
+order: 17
+package: "@vera-ui/shipping"
+parts: [FreeTimeClock]
+keywords: [demurrage, detention, storage, charges, free days]
+---
+
+<LiveDemo of="free-time-clock/live" wide />
+
+## When to Use It
+
+Use it for demurrage and detention, and for anything else that is free for some days and then costs more and more, such as storage or a rented machine.
+
+## How It Works
+
+Every day is one piece of the bar: free, not counted, or charged at the price of its step. The words above say what matters today, "2 free days left" or what is due so far.
+
+Contracts count in different ways. `start` is the first day that counts, `workingDays` leaves out weekends, and `skip` leaves out holidays. Work out `start` from your contract.
+
+`freeTimeOn` and `lastFreeDay` give the same numbers to your invoices, so page and invoice never differ.
+
+## Examples
+
+### In a List
+
+`size="sm"` is one line and a bar.
+
+<Demo of="free-time-clock/list" />
+
+### Working Days Only
+
+Weekends and Christmas Day don't use up free time here.
+
+<Demo of="free-time-clock/working" wide />
+
+## Do and Don't
+
+**Tell people before it costs.** Send a message on the last but one free day. It's the kindest thing on this page.
+
+## Settings
+
+<Props of="FreeTimeClock" />
+
+<Props of="PriceStep" title="Each Price Step" />
+
+## Related
+
+<Related pages={["countdown", "cut-off-times", "aging-bar"]} />

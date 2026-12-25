@@ -1,0 +1,51 @@
+---
+title: Comment
+description: "A conversation right beside the thing it is about."
+group: Data Display
+order: 20
+package: "@vera-ui/react"
+parts: [Comment, CommentThread, CommentComposer]
+keywords: [thread, discussion, notes, reply, chat]
+---
+
+<LiveDemo of="comment/live" />
+
+## When to Use It
+
+Use a thread on records that people talk about: an invoice with a question, a repair, an application. The talk stays with the record, and the next person can read it. For formatted text and mentions, put the Message Box from the editor package inside.
+
+## Examples
+
+### Sending, and What If It Fails
+
+Return a promise from `onAdd`, and the button shows that it is on its way. When it fails, the text stays, and people can try again.
+
+<Demo of="comment/failed" />
+
+## Do and Don't
+
+**Say who can read it.** Write "Visible to everybody in Finance" above the box, if it isn't obvious.
+
+**Let people fix a mistake.** Everybody can edit and delete their own. An edited one says so.
+
+## Wording
+
+- The hint in the box asks for something: "Ask about this invoice".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Ctrl+Enter or Cmd+Enter", "Sends the comment."], ["Escape", "Leaves a reply or an edit."]]} />
+
+- The thread is a list with a name, and answers are lists inside it.
+
+## Settings
+
+<Props of="CommentThread" />
+
+<Props of="CommentData" title="Each Comment" />
+
+<Props of="CommentComposer" title="Comment Composer" />
+
+## Related
+
+<Related pages={["activity-feed", "text-area"]} />

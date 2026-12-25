@@ -1,0 +1,58 @@
+---
+title: Location Picker
+description: "Lets people choose a spot: search an address, press the map, or drag the pin."
+group: Maps
+order: 4
+package: "@vera-ui/maps"
+parts: [LocationPicker]
+keywords: [address, pin, geolocation, delivery, coordinates, my location]
+---
+
+<LiveDemo of="location-picker/live" wide late />
+
+## When to Use It
+
+Use it when an address isn't enough: a gate at the back, a meeting point in a field, the place of an accident.
+
+If an address is enough, ask for the address. [Text Inputs](/components/text-input) with autocomplete are faster, and nobody needs a map to say where they live.
+
+## How It Works
+
+The search is yours. `onSearch` gets the words and gives back addresses, from your own data or from an address service. `onDescribe` goes the other way: it names a spot after somebody moved the pin.
+
+Vera waits until people stop typing before it asks, and drops an old answer that comes too late.
+
+Try "lake" in the example above. It knows six addresses.
+
+## Examples
+
+### Only the Map
+
+Without `onSearch` there is no search box. That suits places without an address.
+
+<Demo of="location-picker/only" wide late />
+
+## Do and Don't
+
+**Start the map where your people are.** Set `center` and `zoom` to your city, not to the whole world.
+
+**Ask for their location only when they press the button.** `useMyLocation` does it this way. A page that asks on arrival gets a no.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "With the pin in focus, move it a little."], ["Escape", "While you move the pin, puts it back."]]} />
+
+- The address search works without the map.
+- After every move, the name of the new spot is read out.
+
+## Settings
+
+<Props of="LocationPicker" />
+
+<Props of="LocationMatch" title="Each Address Found" />
+
+<Props of="PickedLocation" title="The Value" />
+
+## Related
+
+<Related pages={["map-view", "combobox", "search-input", "floor-plan"]} />

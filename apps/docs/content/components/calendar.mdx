@@ -1,0 +1,49 @@
+---
+title: Calendar
+description: "A month that is always open, for pages where the day is the main thing."
+group: Forms
+order: 22
+package: "@vera-ui/react"
+keywords: [month, day, inline, booking]
+---
+
+<LiveDemo of="calendar/live" />
+
+## When to Use It
+
+Use it when the calendar is the page: booking a room, looking at days off. In a form, a [Date Picker](/components/date-picker) does the same in the space of one line. For meetings and events with times, use the Event Calendar from the Planning group.
+
+## Examples
+
+### Two Months
+
+<Demo of="calendar/two" />
+
+### Days That Can't Be Chosen
+
+<Demo of="calendar/closed" />
+
+### Jump by Years
+
+Press the name of the month to choose another month or year.
+
+## Do and Don't
+
+<Compare>
+<Do of="calendar/do-say">Say what the gray days mean, next to the calendar.</Do>
+<Dont of="calendar/dont-say">Leave people to work out why they can't have Tuesday.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Move by a day or a week."], ["Page Up or Page Down", "Move by a month."], ["Home or End", "The first or the last day of the week."], ["Enter or Space", "Chooses the day."]]} />
+
+- One day is a tab stop, so the calendar doesn't hold people up with 31 of them.
+
+## Settings
+
+It is built on [React DayPicker](https://daypicker.dev) and takes all of its settings, such as `mode`, `selected`, `onSelect`, `disabled` and `numberOfMonths`.
+
+## Related
+
+<Related pages={["date-picker", "date-range-picker"]} />

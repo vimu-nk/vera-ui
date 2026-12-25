@@ -1,0 +1,67 @@
+---
+title: Event Calendar
+description: "A month, a week, a day or a list of what is coming. Drag an event to move it."
+group: Planning
+order: 2
+package: "@vera-ui/react"
+parts: [EventCalendar]
+keywords: [calendar, agenda, meetings, schedule, month view, week view]
+---
+
+<LiveDemo of="event-calendar/live" wide late />
+
+## When to Use It
+
+Use it when the question is "what happens when?": meetings, exams, holidays, training.
+
+If the question is "who or what is busy?", use a [Resource Schedule](/components/resource-schedule), which has a row for each. To choose one date in a form, use a [Date Picker](/components/date-picker).
+
+## How It Works
+
+People drag an event to move it and drag its end to make it longer. With `onCreate`, dragging over an empty spot adds something new.
+
+An event with moments has a time. An event with plain days, such as `"2026-12-27"`, lasts all day and runs as a bar.
+
+`timeZone` is the clock of the place it is about. A visit in Boston is at nine in Boston, whoever looks at the calendar. Leave it out and everybody sees their own time.
+
+## Examples
+
+### A Week
+
+Closed hours are shaded, once you hand over `workingHours`.
+
+<Demo of="event-calendar/week" wide late />
+
+### A List
+
+The best view on a phone, and the best one to print.
+
+<Demo of="event-calendar/agenda" wide late />
+
+### Your Own Rules
+
+`check` looks at every place while people drag. A text forbids it and says why. `{ warning }` only tells them. Try to move Safety Training to the afternoon.
+
+<Demo of="event-calendar/rules" wide late />
+
+## Do and Don't
+
+**Few colors, with a meaning.** One for each kind of event. Red and yellow are better kept for what needs attention.
+
+**Start with the view people need.** `defaultView="week"` for a team that plans its week, `agenda` for people who only look.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go from one day to the next."], ["Space", "Picks an event up, and puts it down."], ["Escape", "Puts it back where it was."], ["Enter", "Opens the details, with a small form to move it."]]} />
+
+- Each event is read with its day and its time.
+
+## Settings
+
+<Props of="EventCalendar" />
+
+<Props of="ScheduleItem" title="Each Event" />
+
+## Related
+
+<Related pages={["resource-schedule", "repeat-picker", "date-picker", "view-switcher"]} />

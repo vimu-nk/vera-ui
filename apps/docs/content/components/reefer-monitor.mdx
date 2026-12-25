@@ -1,0 +1,41 @@
+---
+title: Reefer Monitor
+description: "Every cooled container, the ones that need somebody first."
+group: Shipping
+order: 12
+package: "@vera-ui/shipping"
+parts: [ReeferMonitor]
+keywords: [refrigerated, temperature, alarm, cold chain, plug]
+---
+
+<LiveDemo of="reefer-monitor/live" wide />
+
+## When to Use It
+
+Use it on board or in the yard, to find the few containers that are too warm among many that are fine.
+
+For one temperature over time, use a [Line Chart](/components/line-chart) with a limit. For other things that can go wrong, use an [Alert List](/components/alert-list).
+
+## How It Works
+
+A tile shows what the container reads now and what it's set to. One degree away is a warning, three degrees are an alarm. A cargo that is more sensitive has its own `tolerance`.
+
+No power and no signal are shown differently, because they need different people.
+
+## Examples
+
+### Hundreds
+
+With `size="sm"` a whole vessel fits on one screen. The numbers are degrees away from where they should be.
+
+<Demo of="reefer-monitor/many" wide />
+
+## Settings
+
+<Props of="ReeferMonitor" />
+
+<Props of="ReeferReading" title="Each Container" />
+
+## Related
+
+<Related pages={["alert-list", "control-chart", "bay-plan"]} />

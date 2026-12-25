@@ -1,0 +1,45 @@
+---
+title: Proportion Bar
+description: "One whole, split into its parts, in a single line."
+group: Charts
+order: 8
+package: "@vera-ui/react"
+parts: [ProportionBar]
+keywords: [share, split, stacked, composition, breakdown]
+---
+
+<LiveDemo of="proportion-bar/live" />
+
+## When to Use It
+
+Use it for two to five parts of one whole, when there is not much room. It fits above a table or in a side panel. A [Donut Chart](/components/donut-chart) says the same with more presence, when the split is what the page is about.
+
+## Examples
+
+### With Room Left
+
+`total` is the whole when the parts don't fill it. The rest is drawn empty, and `restLabel` names it.
+
+<Demo of="proportion-bar/room" />
+
+### Parts With a Meaning
+
+Passed, resit, failed: here the colors mean something, so set them. For parts that are only different, leave them to Vera.
+
+<Demo of="proportion-bar/meaning" />
+
+## Do and Don't
+
+**Keep the order.** If the same bar comes back next month, the parts should be in the same place.
+
+**Not for many small parts.** A sliver of 1% can't be seen and can't be touched. Put the small ones together, or use a [Bar List](/components/bar-list).
+
+## Settings
+
+<Props of="ProportionBar" />
+
+<Props of="ProportionPart" title="A Part" />
+
+## Related
+
+<Related pages={["donut-chart", "meter", "bar-list"]} />

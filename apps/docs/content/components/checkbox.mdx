@@ -1,0 +1,73 @@
+---
+title: Checkbox
+description: "Yes or no for one thing, or any number of choices from a short list."
+group: Forms
+order: 12
+package: "@vera-ui/react"
+parts: [Checkbox, CheckboxGroup]
+keywords: [tick, check, multiple choice, select all, agree]
+---
+
+<LiveDemo of="checkbox/live" />
+
+## When to Use It
+
+| If You Need | Use |
+| --- | --- |
+| Any number of choices, or none | A Checkbox Group |
+| One yes or no that is sent with the form | A single Checkbox |
+| Something that changes the moment people click | [Switch](/components/switch) |
+| Exactly one choice | [Radio Group](/components/radio-group) |
+
+## Examples
+
+### All of Them at Once
+
+`selectAll` adds a box on top that checks the rest. It shows a dash while only some are checked.
+
+<Demo of="checkbox/all" />
+
+### One Box
+
+A single box confirms one thing. Write it so that a check mark means yes.
+
+<Demo of="checkbox/one" />
+
+### Side by Side
+
+Short choices can share a line. They wrap on a phone.
+
+<Demo of="checkbox/row" />
+
+## Do and Don't
+
+<Compare>
+<Do of="checkbox/do-positive">Say what a check mark does.</Do>
+<Dont of="checkbox/dont-positive">Ask people to check a box so that something doesn't happen.</Dont>
+</Compare>
+
+**Never check a box for somebody** when it is about their data, their money or a promise. They have to do that themselves.
+
+## Wording
+
+- The group's name is the question: "Remind Me About".
+- Every choice reads well after it: "New Pay Stubs", "Shift Changes".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Space", "Checks or clears the box."], ["Tab", "Goes to the next box. Every box is a stop of its own."]]} />
+
+- The words are part of the target, so people can tap them too.
+- Screen readers hear the group's name first, then the box and its state.
+
+## Settings
+
+<Props of="Checkbox" />
+
+<Props of="CheckboxGroup" title="The Group" />
+
+<Props of="ChoiceOption" title="Each Choice" />
+
+## Related
+
+<Related pages={["switch", "radio-group", "choice-tiles"]} />

@@ -1,0 +1,43 @@
+---
+title: Area Chart
+description: "How a total and its parts grew or shrank over time."
+group: Charts
+order: 13
+package: "@vera-ui/react"
+parts: [AreaChart]
+keywords: [stacked, share, volume, composition]
+---
+
+<LiveDemo of="area-chart/live" wide />
+
+## When to Use It
+
+Use it when the parts add up to something, and people care about both: all the energy, and how much of it is solar. The top edge is the total. If the parts don't add up to anything, use a [Line Chart](/components/line-chart).
+
+## Examples
+
+### Shares of 100%
+
+With `layout="percent"` the top is always 100%. People then see how the mix changes, and no longer how much there was.
+
+<Demo of="area-chart/percent" wide />
+
+### One Area
+
+One area says "amount" more loudly than a line does.
+
+<Demo of="area-chart/one" wide />
+
+## Do and Don't
+
+**The steadiest part goes at the bottom.** Everything above it moves with it. If the bottom one jumps, all of them seem to.
+
+**Three or four parts.** Thin layers in the middle can't be read. Put them together as "Other".
+
+## Settings
+
+<Props of="AreaChart" />
+
+## Related
+
+<Related pages={["line-chart", "bar-chart", "proportion-bar"]} />

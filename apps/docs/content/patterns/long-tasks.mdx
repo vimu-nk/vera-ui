@@ -1,0 +1,42 @@
+---
+title: Long Tasks
+description: "What to show while something takes a second, a minute or an hour."
+order: 4
+keywords: [progress, loading, background job, import, export, waiting]
+---
+
+Waiting feels shorter when people know how long it takes, and shorter still when they don't have to sit there.
+
+| It Takes | Show | Part |
+| --- | --- | --- |
+| Less than a second | Nothing. A flash of a spinner makes it feel slower. | |
+| A few seconds | The button says what it's doing | [Button](/components/button) with `loading` |
+| Up to a minute | How far it is, in things people know | [Progress Bar](/components/progress-bar) |
+| Longer | The same in a corner, so people can go on | [Task Tray](/components/task-tray) |
+| An hour, or overnight | A message when it's done | [Notification Panel](/components/notification-panel), and an email |
+
+## People Can Leave
+
+Start the import and keep working. When it's done, it says what happened, and what didn't.
+
+<Demo of="long-tasks/import" wide />
+
+## Rules
+
+**Count in things.** "1,200 of 2,400 rows" says more than "50%". Add the time only when you know it.
+
+**Never a bar that lies.** If you can't tell how far it is, show that something moves, and say what it is doing now.
+
+**Say what is safe.** "You can close this window. We'll email you." Without it, people stay and watch.
+
+**Partly done is the normal case.** Of 2,400 rows, 12 are always wrong. Keep the good ones, say which ones are missing and why, and offer them as a file.
+
+**Stopping is allowed.** Say what happens to the part that is done: "Stop. The 1,200 employees so far stay."
+
+**Trying again doesn't do it twice.** Give every task its own number on your server, so a second press isn't a second payment.
+
+## The Same in Code
+
+With `toast.promise`, one line covers waiting, success and failure for tasks of a few seconds. See [Toast](/components/toast).
+
+<Related pages={["/components/task-tray", "/components/progress-bar", "/components/import-steps", "/components/result"]} />

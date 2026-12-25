@@ -1,0 +1,54 @@
+---
+title: Scan List
+description: "Checks a delivery against its order: what is here, what is missing, what doesn't belong."
+group: Barcodes
+order: 7
+package: "@vera-ui/barcodes"
+parts: [ScanList, useScanList]
+keywords: [receiving, picking, inventory, stock count, checklist, order]
+---
+
+<LiveDemo of="scan-list/live" wide />
+
+## When to Use It
+
+Use it when people compare real things with a list: goods that arrive, a tool box that comes back, seats before a flight.
+
+For tasks without codes, a [Setup Checklist](/components/setup-checklist) or a [Table](/components/table) is enough.
+
+## How It Works
+
+`useScanList` keeps the count. Give its `scan` to a [Code Scanner](/components/code-scanner), and every code lands in its row. A handheld scanner works without any more code.
+
+Each small mark in a row is one piece. Above the list, people choose to see only what is missing, what is found, or what is extra.
+
+The same product on a different kind of code still matches, and a wrong scan can be taken back with Undo.
+
+## Examples
+
+### In the Middle of an Order
+
+<Demo of="scan-list/halfway" wide />
+
+## Do and Don't
+
+**Let people finish with something missing.** Trucks drive off while a lamp is still not found. Save the count, and say what is open.
+
+**Correct by hand.** Six pairs of gloves in one closed bag have one code outside. People press + for the rest.
+
+## Keyboard and Screen Readers
+
+- Each scan is read out with its answer: "Drill Bits, 2 of 4".
+- Counts can be changed with the keyboard.
+
+## Settings
+
+<Props of="ScanList" />
+
+<Props of="ScanItem" title="Each Item" />
+
+<Props of="ScanListState" title="What useScanList Gives You" />
+
+## Related
+
+<Related pages={["code-scanner", "scan-field", "item-list", "sign-off"]} />

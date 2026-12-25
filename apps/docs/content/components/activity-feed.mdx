@@ -1,0 +1,44 @@
+---
+title: Activity Feed
+description: "Who did what to a record, the newest first."
+group: Data Display
+order: 17
+package: "@vera-ui/react"
+keywords: [history, audit log, events, changes]
+---
+
+<LiveDemo of="activity-feed/live" />
+
+## When to Use It
+
+Use it on the page of a record where several people work: an invoice, an application, an order. It answers "who changed this?" without asking around. For news from all over the app, use the [Notification Panel](/components/notification-panel).
+
+## How It Works
+
+- Three or more of the same kind by one person fold into one line.
+- What the system did by itself is quieter, and a switch hides it.
+- With `lastSeen`, a line marks what is new since the last visit.
+
+## Do and Don't
+
+**Say what changed, not only that.** Put a [Change List](/components/change-list) into the event: before and after.
+
+**Don't edit history.** Correct a mistake with a new event, or nobody trusts the old ones.
+
+## Wording
+
+- `action` goes on after the name, in the past: "approved", "added 2 files to".
+
+## Keyboard and Screen Readers
+
+- It is a list with a name. Each event is read as one sentence.
+
+## Settings
+
+<Props of="ActivityFeed" />
+
+<Props of="ActivityItem" title="Each Event" />
+
+## Related
+
+<Related pages={["change-list", "timeline", "comment"]} />

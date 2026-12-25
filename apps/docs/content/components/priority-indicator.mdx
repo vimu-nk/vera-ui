@@ -1,0 +1,53 @@
+---
+title: Priority Indicator
+description: "Four small bars that show how urgent something is."
+group: Feedback
+order: 17
+package: "@vera-ui/react"
+keywords: [urgency, severity, critical, high, low]
+---
+
+<LiveDemo of="priority-indicator/live" />
+
+## When to Use It
+
+Use it for how urgent something is, in tables, on cards and in lists. The bars grow with the urgency, so a column of them can be scanned like a chart. For how it is going, use a [Status Indicator](/components/status-indicator).
+
+## Examples
+
+### All Four
+
+<Demo of="priority-indicator/all" />
+
+### In a Narrow Column
+
+Without the word, the bars get a tooltip, and screen readers still hear it.
+
+<Demo of="priority-indicator/narrow" />
+
+### Your Own Words
+
+<Demo of="priority-indicator/words" />
+
+## Do and Don't
+
+**Write down what critical means.** "Somebody can get hurt" or "A customer can't work" is a rule. "Important" is not, and soon everything is.
+
+**Four are enough.** With more levels, people argue about the number instead of starting.
+
+## Wording
+
+- One word, in Title Case: "Critical", "High", "Medium", "Low".
+
+## Keyboard and Screen Readers
+
+- The word is always read, in sight or not.
+- The bars differ in number as well as in color.
+
+## Settings
+
+<Props of="PriorityIndicator" />
+
+## Related
+
+<Related pages={["status-indicator", "lozenge"]} />

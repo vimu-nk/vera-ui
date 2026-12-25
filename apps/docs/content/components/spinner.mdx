@@ -1,0 +1,58 @@
+---
+title: Spinner
+description: "A small turning ring for a short wait."
+group: Feedback
+order: 9
+package: "@vera-ui/react"
+keywords: [loading, busy, wait, loader]
+---
+
+<LiveDemo of="spinner/live" />
+
+## When to Use It
+
+Use it for waits of one to three seconds without a length: a list that opens, a value that is checked. Under one second show nothing, because a flash of a spinner makes a quick app feel slow.
+
+For a whole page use a [Skeleton](/components/skeleton). A [Button](/components/button) has a spinner of its own, through `loading`.
+
+## Examples
+
+### Sizes
+
+<Demo of="spinner/sizes" />
+
+### With Words
+
+Say what is loading when nothing nearby does.
+
+<Demo of="spinner/words" />
+
+### On a Color
+
+`inherit` takes the color of the text around it.
+
+<Demo of="spinner/inherit" />
+
+## Do and Don't
+
+<Compare>
+<Do of="spinner/do-one">Show one spinner for the whole card.</Do>
+<Dont of="spinner/dont-one">Show one for every line.</Dont>
+</Compare>
+
+## Wording
+
+- Name the thing: "Loading Employees". Without words around it, give the same text as `label`.
+
+## Keyboard and Screen Readers
+
+- With a `label`, screen readers hear what is busy. Leave it out when the text beside it says so, or they hear it twice.
+- It keeps turning, slower, for people who ask for less motion. A spinner that stands still looks broken.
+
+## Settings
+
+<Props of="Spinner" />
+
+## Related
+
+<Related pages={["skeleton", "progress-bar", "loading-bar"]} />

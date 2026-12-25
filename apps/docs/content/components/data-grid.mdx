@@ -1,0 +1,53 @@
+---
+title: Data Grid
+description: "For typing in a lot of values, the way a spreadsheet works."
+group: Tables
+order: 13
+package: "@vera-ui/react"
+parts: [DataGrid]
+keywords: [spreadsheet, excel, paste, fill, entry]
+---
+
+<LiveDemo of="data-grid/live" wide />
+
+## When to Use It
+
+Use it for heavy work with the keyboard: a payroll run, a price list, a stock count. It takes what people know from Excel: arrow keys, ranges, fill down, copy and paste.
+
+It is a tool for people who do this every week. For everybody else, [Editable Cells](/components/editable-cells) in a normal table are easier to understand.
+
+## How It Works
+
+Swap `DataTable` for `DataGrid`. Rows, columns and editing stay exactly the same. The whole grid is one stop for Tab, and inside it the arrow keys move from cell to cell.
+
+## Examples
+
+### Ten Thousand Rows
+
+Only the rows in view are drawn, so it stays quick.
+
+<Demo of="data-grid/many" wide />
+
+## Paste from a Spreadsheet
+
+People copy a block in Excel or Google Sheets and paste it at the first cell. Vera reads each value the way its column wants it: "$1,200.50" becomes a number, "Yes" becomes a check mark. What it can't read stays as it was typed, marked in red, with the reason. Nothing disappears.
+
+## Do and Don't
+
+**Collect the changes.** Use `saving: "together"`, so people can check everything before it counts.
+
+**Show the result beside the numbers.** A column that is worked out, such as Net Pay, follows at once. People see a wrong zero there first.
+
+**Not on a phone.** It works, but nobody enters 400 numbers with a thumb. Give phones a form for one row.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["↑ ↓ ← →", "Moves to the next cell"], ["Shift+↓", "Makes the chosen range larger"], ["Ctrl+↓", "Jumps to the last row"], ["Enter or F2", "Opens the cell"], ["Any letter", "Starts typing in the cell"], ["Ctrl+D", "Fills the range from its first row"], ["Delete", "Empties the chosen cells"], ["Ctrl+C or Ctrl+V", "Copies and pastes, also from a spreadsheet"], ["Ctrl+Z", "Undoes one step: a cell, a paste or a fill"]]} />
+
+## Settings
+
+<Props of="DataGrid" />
+
+## Related
+
+<Related pages={["editable-cells", "data-table", "import-steps"]} />

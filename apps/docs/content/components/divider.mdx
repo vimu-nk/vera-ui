@@ -1,0 +1,46 @@
+---
+title: Divider
+description: "A thin line between two things, with a word in it when the choice needs one."
+group: Layout
+order: 5
+package: "@vera-ui/react"
+parts: [Divider]
+keywords: [line, separator, rule, hr]
+---
+
+<LiveDemo of="divider/live" />
+
+## When to Use It
+
+Try space first. A gap of 24px says "something new" without drawing anything. Add a line when the two sides look alike, or when people have to choose between them.
+
+## Examples
+
+### A Heading on the Line
+
+In a long list of days, the line can say which day comes next.
+
+<Demo of="divider/day" />
+
+### Between Facts in a Row
+
+<Demo of="divider/upright" />
+
+## Do and Don't
+
+**Don't fence everything in.** A line under every row and around every section makes a page look busy, and then no line means anything.
+
+**Never next to a border.** A card already ends where it ends.
+
+## Keyboard and Screen Readers
+
+- A plain line is read as a separator. If it is only decoration, leave it out of the way with space instead.
+- The words on a line are read like any other text.
+
+## Settings
+
+<Props of="Divider" />
+
+## Related
+
+<Related pages={["container", "card", "layout-grid"]} />

@@ -1,0 +1,48 @@
+---
+title: Tree
+description: "Things inside of things: departments, folders, places in a warehouse."
+group: Data Display
+order: 15
+package: "@vera-ui/react"
+keywords: [hierarchy, folders, nested, explorer]
+---
+
+<LiveDemo of="tree/live" />
+
+## When to Use It
+
+Use it when the way things sit inside each other matters, and people know their way around it. If they rather know the name, give them a search, which `search` narrows the tree with. For choosing one value in a form, use a [Combobox](/components/combobox).
+
+## Examples
+
+### Checking Whole Branches
+
+A check mark on a branch checks everything inside. When only some are chosen, the branch shows a line.
+
+<Demo of="tree/check" />
+
+### Load as People Go
+
+For large trees, mark a branch with `hasChildren` and fetch the rest in `loadChildren`.
+
+<Demo of="tree/load" />
+
+## Do and Don't
+
+**Three or four levels.** Deeper than that, people lose track of where they are.
+
+**Open the first level.** A tree that is closed all the way looks empty.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Up or Down", "Goes from item to item."], ["Right", "Opens a branch, then goes inside."], ["Left", "Closes it, then goes to the branch above."], ["Home or End", "Goes to the first or the last."], ["A letter", "Jumps to a name."], ["Enter or Space", "Chooses or checks the item."]]} />
+
+## Settings
+
+<Props of="Tree" />
+
+<Props of="TreeItem" title="Each Item" />
+
+## Related
+
+<Related pages={["combobox", "side-navigation", "accordion"]} />

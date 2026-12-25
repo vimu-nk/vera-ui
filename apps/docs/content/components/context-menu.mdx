@@ -1,0 +1,37 @@
+---
+title: Context Menu
+description: "The menu that opens with a right-click or a long press."
+group: Overlays
+order: 9
+package: "@vera-ui/react"
+parts: [ContextMenu, ContextMenuTrigger, ContextMenuContent]
+keywords: [right click, long press, secondary]
+---
+
+<LiveDemo of="context-menu/live" />
+
+## When to Use It
+
+Use it as a shortcut for people who work with the same list all day: rows, files, days in a schedule. It must never be the only way. Many people never right-click, so show the same actions in a [Menu](/components/menu) as well.
+
+It takes the same items as a Menu, so write them once and use them in both.
+
+## Do and Don't
+
+**Keep the browser's own menu where people need it.** In text and on links they want Copy and Open in New Tab.
+
+**The same order everywhere.** People learn the place of an action and stop reading.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Shift+F10", "Opens it, on what has the focus."], ["Up or Down", "Goes through it."], ["Escape", "Closes it."]]} />
+
+- On phones a long press opens it as a sheet from the bottom.
+
+## Settings
+
+<Props of="ContextMenuContent" />
+
+## Related
+
+<Related pages={["menu", "menubar"]} />

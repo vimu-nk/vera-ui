@@ -1,0 +1,52 @@
+---
+title: Timeline
+description: "What happened and what comes next, in order."
+group: Data Display
+order: 16
+package: "@vera-ui/react"
+keywords: [history, milestones, tracking, stages]
+---
+
+<LiveDemo of="timeline/live" />
+
+## When to Use It
+
+Use it for the life of one thing: an order on its way, a repair, somebody's first weeks. It holds the past and the future in one picture. For who did what in a record, use the [Activity Feed](/components/activity-feed). For something that people fill in, use [Steps](/components/steps).
+
+## Examples
+
+### Across
+
+Four to six short steps fit side by side. In narrow places it turns by itself.
+
+<Demo of="timeline/across" wide />
+
+### Something Went Wrong
+
+<Demo of="timeline/late" />
+
+## How It Works
+
+Give each step a `due` date, and a `date` once it has happened. Done, planned and late follow from the two. A line marks where now is.
+
+## Do and Don't
+
+**Only what matters to the reader.** A customer wants to know when the parcel comes, and not which scanner read it.
+
+## Wording
+
+- The titles read like facts: "Left the Depot", "Contract Signed".
+
+## Keyboard and Screen Readers
+
+- It is a list in order. Every step is read with its state and time.
+
+## Settings
+
+<Props of="Timeline" />
+
+<Props of="TimelineItem" title="Each Step" />
+
+## Related
+
+<Related pages={["activity-feed", "steps", "relative-time"]} />

@@ -1,0 +1,59 @@
+---
+title: Tag
+description: "A category that people can filter by, open or take away."
+group: Feedback
+order: 15
+package: "@vera-ui/react"
+keywords: [chip, label, category, filter, pill]
+---
+
+<LiveDemo of="tag/live" />
+
+## When to Use It
+
+Use it to sort things: a team, a skill, a kind of cargo. A tag has no good or bad side. For a state such as Overdue, use a [Lozenge](/components/lozenge). To let people type tags, use a [Tag Input](/components/tag-input).
+
+## Examples
+
+### Colors
+
+Ten colors, all easy to read in light and dark. `tagColorFor` always gives the same text the same color, for categories that people make up themselves.
+
+<Demo of="tag/colors" />
+
+### As a Filter
+
+With `onClick` a tag becomes a button, and `selected` shows that it is on.
+
+<Demo of="tag/filter" />
+
+### Taking One Away
+
+<Demo of="tag/remove" />
+
+## Do and Don't
+
+<Compare>
+<Do of="tag/do-few">Show the two or three that help, and count the rest.</Do>
+<Dont of="tag/dont-few">Show them all in every row.</Dont>
+</Compare>
+
+## Wording
+
+- The category in Title Case: "Night Shift", "Finance".
+- No full sentences, and no colons such as "Team: Finance". The place says that it is a team.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to a tag that can be clicked, or to its remove button."], ["Enter or Space", "Does what a click does."]]} />
+
+- A filter tag says whether it is pressed.
+- The remove button says what goes: "Remove Finance".
+
+## Settings
+
+<Props of="Tag" />
+
+## Related
+
+<Related pages={["lozenge", "badge", "tag-input"]} />

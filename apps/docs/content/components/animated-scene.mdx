@@ -1,0 +1,46 @@
+---
+title: Animated Scene
+description: "Six small scenes for empty pages, finished tasks and first steps."
+group: Animation
+order: 1
+package: "@vera-ui/rive/scenes"
+parts: [AnimatedScene]
+keywords: [illustration, empty state, success, onboarding, svg]
+---
+
+<LiveDemo of="animated-scene/live" />
+
+## When to Use It
+
+Use one in an [Empty State](/components/empty-state) or a [Result](/components/result), where a page would otherwise be bare.
+
+## How It Works
+
+A scene plays once and then stands still. Pointing at it plays it again. The colors are those of your theme.
+
+The scenes need neither Rive nor its engine. Import them from `@vera-ui/rive/scenes` and they stay small.
+
+## Examples
+
+### All Six
+
+<Demo of="animated-scene/all" wide />
+
+## Do and Don't
+
+**One on a page.** Two moving pictures compete, and the words lose.
+
+**Words first.** The title says what happened. The scene only makes it friendlier.
+
+## Keyboard and Screen Readers
+
+- Beside a title that says the same, it's only decoration, and screen readers skip it. On its own, give it a `label`.
+- With less motion, people see the finished picture right away.
+
+## Settings
+
+<Props of="AnimatedScene" />
+
+## Related
+
+<Related pages={["empty-state", "result", "rive-player"]} />

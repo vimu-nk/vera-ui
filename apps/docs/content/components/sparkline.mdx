@@ -1,0 +1,43 @@
+---
+title: Sparkline
+description: "A chart as small as a word, for the shape of things."
+group: Charts
+order: 4
+package: "@vera-ui/react"
+parts: [Sparkline]
+keywords: [mini chart, trend, inline, history]
+---
+
+<LiveDemo of="sparkline/live" />
+
+## When to Use It
+
+Use it beside a number, in a table or a [Key Figure](/components/key-figure), when "how did we get here?" can be answered by a shape. It has no axis and no numbers, so it answers nothing else. When people need to read a value, use a [Line Chart](/components/line-chart).
+
+## Examples
+
+### Shapes
+
+<Demo of="sparkline/shapes" />
+
+### In a Table
+
+A column with `history` draws one before each number. See [Column Types](/components/column-types).
+
+## Do and Don't
+
+**Same length, same scale of time.** Under each other, each one must cover the same months, or people compare what can't be compared.
+
+**Keep the number next to it.** A shape without a number is decoration.
+
+## Keyboard and Screen Readers
+
+- `label` and the latest, lowest and highest values are read out. When the numbers are beside it already, set `decorative` and it stays quiet.
+
+## Settings
+
+<Props of="Sparkline" />
+
+## Related
+
+<Related pages={["key-figure", "line-chart", "column-types", "small-multiples"]} />

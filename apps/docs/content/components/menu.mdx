@@ -1,0 +1,65 @@
+---
+title: Menu
+description: "A list of actions that opens from a button."
+group: Overlays
+order: 8
+package: "@vera-ui/react"
+parts: [Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator]
+keywords: [dropdown, options, submenu, actions, more]
+---
+
+<LiveDemo of="menu/live" />
+
+## When to Use It
+
+Use it for actions that people need now and then, such as Copy, Export and Delete behind a button with three dots. To choose a value in a form, use a [Select](/components/select). For one main action with a few variants, there is the [Menu Button](/components/menu-button).
+
+## Examples
+
+### Groups, Icons and Shortcuts
+
+Group what belongs together, and put what deletes at the end with `tone="danger"`. Shortcuts are shown so that people learn them. Your app has to listen for them.
+
+<Demo of="menu/groups" />
+
+### Choices That Stay Open
+
+Checkboxes and radio items keep the menu open, so people can set several things in one go.
+
+<Demo of="menu/view" />
+
+### A Menu in a Menu
+
+One level is fine. With two, people lose their way.
+
+<Demo of="menu/sub" />
+
+## Do and Don't
+
+<Compare>
+<Do of="menu/do-verb">Start with a verb and say what happens.</Do>
+<Dont of="menu/dont-verb">Use single nouns, and leave people guessing.</Dont>
+</Compare>
+
+**About seven at most.** With more, group them, or ask yourself which ones nobody has used for a year.
+
+**Gray out, don't hide.** An action that is missing makes people search. One that is gray tells them it exists.
+
+## Wording
+
+- Verb first, in Title Case: "Copy Link", "Move to Archive".
+- Three dots at the end are not needed. If more questions follow, people will see them.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space or Down", "Opens the menu."], ["Up or Down", "Goes through it."], ["A letter", "Jumps to the next item that starts with it."], ["Right or Left", "Opens and closes a submenu."], ["Escape", "Closes it and goes back to the button."]]} />
+
+- A button with three dots needs a name of its own: "More for Order 4471".
+
+## Settings
+
+<Props of="MenuContent" />
+
+## Related
+
+<Related pages={["context-menu", "menu-button", "popover"]} />

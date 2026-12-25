@@ -1,0 +1,68 @@
+---
+title: App Shell
+description: "The frame of a whole app: header, navigation, page and panels, each in its place."
+group: Layout
+order: 1
+package: "@vera-ui/react"
+parts: [AppShell]
+keywords: [frame, layout, template, scaffold, sidebar layout]
+---
+
+<LiveDemo of="app-shell/live" screen="desk" />
+
+## When to Use It
+
+Use it once, around everything, in the file where your app starts. The pages change inside it and the frame stays still.
+
+A website that people only read doesn't need it. Neither does the sign-in page.
+
+## How It Works
+
+You hand over the parts and the shell puts them where people expect them. It also takes care of what is easy to forget:
+
+- Only the page scrolls. The header and the navigation stay.
+- On phones the side navigation slides in from the edge, and a Bottom Navigation comes up if you give it one.
+- A new page starts at the top. Back returns to where people had scrolled.
+- Printing leaves out the frame and prints the page.
+
+Give it `pageKey`, usually the address, or it can't know that the page has changed.
+
+```tsx
+<AppShell pageKey={pathname} storageKey="vera-works" header={…} navigation={…}>
+  <Outlet />
+</AppShell>
+```
+
+## Examples
+
+### With Panels and Tabs
+
+Help and comments sit in [Side Panels](/components/side-panels) at the end. [Workspace Tabs](/components/workspace-tabs) keep several records open at once.
+
+<Demo of="app-shell/panels" screen="desk" />
+
+### A Message for Everybody
+
+`banner` stands above everything. Keep it for news that concerns the whole app, such as planned maintenance.
+
+<Demo of="app-shell/banner" screen />
+
+## Do and Don't
+
+**Keep the same frame on every page.** People find their way by place. A menu that moves is a menu they have to look for.
+
+**Not everything at once.** Header, navigation and page are enough for most apps. Add panels when people really work with two things side by side.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "The first press shows Skip to Content, which jumps over the header and the navigation."], ["Ctrl B", "Folds and opens the side navigation."]]} />
+
+- The page is the `main` landmark. After a change of page, screen readers start reading there.
+
+## Settings
+
+<Props of="AppShell" />
+
+## Related
+
+<Related pages={["app-header", "side-navigation", "bottom-navigation", "side-panels", "page"]} />

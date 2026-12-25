@@ -1,0 +1,45 @@
+---
+title: Phone Numbers
+description: "Type, show, call and check phone numbers from every country."
+group: Phone Numbers
+order: 0
+overview: true
+keywords: [telephone, mobile, country code, install, overview, libphonenumber]
+---
+
+People write their number in ten different ways, and all of them are right. These parts understand them, and give you one way to store it.
+
+```sh
+npm install @vera-ui/phone
+```
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/phone/theme.css";
+```
+
+## Which One?
+
+| You Want To | Use |
+| --- | --- |
+| Ask for a number | [Phone Input](/components/phone-input) |
+| Be sure that the number is theirs | [Phone Verification](/components/phone-verification) |
+| Show a number and let people call it | [Phone Number](/components/phone-number) |
+| Ask for a country, in an address | [Country Picker](/components/country-picker) |
+
+## How Numbers Are Stored
+
+Always with the country code and without spaces: `+12125550123`. An extension comes after it: `+13125550123;ext=204`. The parts read and write this form, so you never have to clean a number yourself.
+
+To read numbers from an old list, use `readPhone`:
+
+```tsx
+import { readPhone } from "@vera-ui/phone";
+
+readPhone("(212) 555-0123", "US")?.value; // "+12125550123"
+```
+
+## No Flags
+
+Countries have two letters here, GB or US, and no flags. A flag stands for a state, not for a language or a person, and for some places people disagree about which one is right.

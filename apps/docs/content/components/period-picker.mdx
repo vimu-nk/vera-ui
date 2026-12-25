@@ -1,0 +1,43 @@
+---
+title: Period Picker
+description: "Which days the numbers are about, and what they are compared with."
+group: Charts
+order: 40
+package: "@vera-ui/react"
+parts: [PeriodPicker]
+keywords: [date range, compare, last month, quarter, filter]
+---
+
+<LiveDemo of="period-picker/live" />
+
+## When to Use It
+
+Put one at the top of a report or a dashboard, and let every chart on the page follow it. For a date range in a form, use a [Date Range Picker](/components/date-range-picker).
+
+## How It Works
+
+People take a period that has a name, step to the one before, or pick their own days. `onValueChange` hands you the days and the days to compare with, already worked out, ready for a query.
+
+Comparing is where most reports go wrong. On December 10, "this month" is compared with the first ten days of November and not with all of it.
+
+## Examples
+
+### Without a Comparison
+
+<Demo of="period-picker/plain" />
+
+### What You Get
+
+<Demo of="period-picker/result" />
+
+## Do and Don't
+
+**One for the whole page.** A picker on each chart lets people compare March with May without noticing.
+
+## Settings
+
+<Props of="PeriodPicker" />
+
+## Related
+
+<Related pages={["date-range-picker", "trend", "chart-frame"]} />

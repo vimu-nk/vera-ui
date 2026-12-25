@@ -1,0 +1,42 @@
+---
+title: Accessibility Statement
+description: "What we aim for, how we check it, and what doesn't work well yet."
+order: 3
+keywords: [a11y, wcag, conformance, compliance, vpat, en 301 549, section 508]
+---
+
+We want everybody to be able to do their work with Vera, whatever they use to read, type or point.
+
+The goal is WCAG 2.2, level AA. That's our own aim and our own check. Nobody from outside has audited Vera yet, so this isn't a certificate.
+
+## How We Check
+
+- **Every story runs through an automatic check,** axe, in light and in dark, each time the code changes. It finds about a third of all problems.
+- **Every page of this website** goes through the same check, in light, in dark and at the width of a phone.
+- **Key tests** go through parts with the keyboard only: menus, tables, calendars, boards, dialogs.
+- **The contrast of every color for text** was measured when the colors were chosen, in both themes.
+
+## What Doesn't Work Well Yet
+
+We would rather tell you than let you find out.
+
+| What | What It Means | What to Do for Now |
+| --- | --- | --- |
+| No test with people yet | Nobody who uses a screen reader every day has tried all parts | Test your most important tasks with real people |
+| Not tested on Apple devices | The tests run in Chromium, Firefox and Safari's engine, but on Linux. VoiceOver and a real iPhone aren't part of them | Try your main pages there |
+| High contrast in Windows | Nothing is made for it yet. Colors that carry a meaning can get lost | Keep the words beside the color, as Vera does |
+| Maps | The picture of a map says nothing to a screen reader | Use [Map with List](/components/map-with-list), where every place is also in a list |
+| Rive files | Vera can't know what an animation shows | Give it a `label` that says it |
+| From right to left | Arabic and Hebrew aren't supported yet | |
+
+## Your App Is More Than Its Parts
+
+An app made of accessible parts can still be hard to use. The titles, the order of things and the words are yours. [Accessibility](/foundations/accessibility) has a list of who does what, and a check that takes five minutes.
+
+If you write a statement for your own app, don't copy this one. Say what you have tested, what doesn't work, and how people can reach you.
+
+## Tell Us
+
+If something keeps you from doing your work, that's a bug, and it goes to the front. The public address for reports comes with the first release. See [Contributing](/resources/contributing).
+
+<Related pages={["/foundations/accessibility", "/foundations/phones-and-touch", "/resources/contributing"]} />

@@ -1,0 +1,48 @@
+---
+title: Color
+description: Names that say what a color is for, checked for contrast in light and in dark.
+order: 2
+keywords: [color, palette, contrast, semantic, status]
+---
+
+import { Ladder, Roles, Tones } from "@/components/foundations/color";
+
+In your app you never pick a blue. You say what the thing is, a surface, a label, a line, and Vera knows the color in both themes.
+
+## Pick by Role
+
+<Roles />
+
+Use the name in a class: `bg-layer-01`, `text-text-secondary`, `border-border-subtle-01`. The word repeats in the last two, once for what CSS sets and once for the name of the token.
+
+## Colors with a Meaning
+
+Six tones carry news. They are the same in every part, so people learn them once.
+
+<Tones />
+
+Color never works alone. About one man in twelve can't tell red from green, so each tone comes with a word or an icon of its own shape.
+
+## Contrast
+
+- Text has at least 4.5 to 1 against its background. That is level AA of WCAG 2.2.
+- Icons, the edge of a field and the focus ring have at least 3 to 1.
+- All pairs that Vera uses have been checked, in both themes, and the tests check them again on every part.
+
+The check covers Vera's own pairs. When you put text on a photo or on a color of your own, check it yourself.
+
+## The Palette Underneath
+
+Eleven hues with eleven steps each. Every hue has the same lightness at the same step, so a red 700 and a green 700 look equally strong. That is why [your brand color](/get-started/your-brand) can take the place of blue.
+
+<Ladder />
+
+Use the palette for pictures and drawings. For everything else use a role, because a step of the palette doesn't change in dark.
+
+## Do and Don't
+
+| Do | Don't |
+| --- | --- |
+| Use blue for what people can click | Paint a title blue because the page looks plain |
+| Keep red for problems and for deleting | Use red to make something look important |
+| Let most of the screen be white and gray | Give every card a color of its own |

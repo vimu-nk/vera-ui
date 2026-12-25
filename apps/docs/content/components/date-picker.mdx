@@ -1,0 +1,56 @@
+---
+title: Date Picker
+description: "A day that people type or pick from a calendar."
+group: Forms
+order: 17
+package: "@vera-ui/react"
+keywords: [calendar, day, birthday, due date]
+---
+
+<LiveDemo of="date-picker/live" />
+
+## When to Use It
+
+Use it for one day. For a first and a last day use the [Date Range Picker](/components/date-range-picker), and for a day with a time the [Date Time Picker](/components/date-time-picker).
+
+## Examples
+
+### Type It Your Way
+
+It reads "24/12/2026", "24.12.26" and "Dec 24, 2026". When people leave the field, the month is written out, so nobody mixes up the 4th of March and the 3rd of April.
+
+<Demo of="date-picker/typed" />
+
+### Limits and Closed Days
+
+Days that can't be chosen are gray in the calendar, and typing one shows why it doesn't work.
+
+<Demo of="date-picker/limits" />
+
+## Do and Don't
+
+<Compare>
+<Do of="date-picker/do-far">Let people type a date that is far away. A birthday is thirty clicks from here.</Do>
+<Dont of="date-picker/dont-far">Split a date into three lists. It takes six clicks, and offers the 31st of February.</Dont>
+</Compare>
+
+**A day isn't a moment.** Save "2027-01-15", not midnight in some time zone. [Dates, Times and Units](/foundations/dates-times-and-units) says why.
+
+## Wording
+
+- Name the event: "Due Date", "First Day at Work".
+- The placeholder shows the order of day, month and year. Vera writes it for you in the language of the page.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Alt+Down", "Opens the calendar."], ["Arrow keys", "Move by a day or a week."], ["Page Up or Page Down", "Move by a month."], ["Enter", "Takes the day."], ["Escape", "Closes the calendar."]]} />
+
+- Each day is read in full: "Thursday, December 24, 2026".
+
+## Settings
+
+<Props of="DatePicker" />
+
+## Related
+
+<Related pages={["date-range-picker", "date-time-picker", "calendar", "time-input"]} />

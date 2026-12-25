@@ -1,0 +1,69 @@
+---
+title: Section Message
+description: "A message in the page, beside the thing it is about."
+group: Feedback
+order: 1
+package: "@vera-ui/react"
+keywords: [alert, callout, notice, info box, warning]
+---
+
+<LiveDemo of="section-message/live" />
+
+## When to Use It
+
+Use it when one part of a page needs a word: a deadline, a problem with what is shown here, a tip before a big step. It stays until people close it or the reason is gone.
+
+| If the Message | Use |
+| --- | --- |
+| Is about the whole app | [Banner](/components/banner) |
+| Says that something just worked | [Toast](/components/toast) |
+| Belongs to one field | The `error` of [Field](/components/field) |
+| Is the only thing to show | [Empty State](/components/empty-state) or [Result](/components/result) |
+
+## Examples
+
+### Tones
+
+The tone sets the icon and the color. Pick it by what people should do: nothing (`info`), be careful (`warning`), or fix something (`danger`).
+
+<Demo of="section-message/tones" wide />
+
+### With a Way Forward
+
+One button for the step that helps, and a quieter one for people who want to know more.
+
+<Demo of="section-message/actions" wide />
+
+### After an Action
+
+Add `live` when the message appears because of something people did. Screen readers then read it out at once.
+
+<Demo of="section-message/live-region" wide />
+
+## Do and Don't
+
+<Compare>
+<Do of="section-message/do-next">Say what it means for people and what to do.</Do>
+<Dont of="section-message/dont-next">Say only that there is a problem.</Dont>
+</Compare>
+
+**One per part of the page.** Three messages in a row are a list of excuses. Put them into one, or show the one that matters most.
+
+## Wording
+
+- The title says what happened: "Payroll Closes in 2 Days", not "Notice".
+- The text says what to do about it, in one or two sentences.
+- Don't write the tone as a word. The icon already says "Warning", for screen readers too.
+
+## Keyboard and Screen Readers
+
+- The title is a real heading. Set `headingLevel` so that it fits the page around it.
+- With `live`, dangers and warnings interrupt, and everything else waits for a pause.
+
+## Settings
+
+<Props of="SectionMessage" />
+
+## Related
+
+<Related pages={["banner", "toast", "inline-message"]} />

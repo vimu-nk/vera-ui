@@ -1,0 +1,52 @@
+---
+title: Text Editor
+description: "Rich text for notices, messages and letters, and a small viewer to show it."
+group: Text Editor
+order: 0
+overview: true
+keywords: [wysiwyg, tiptap, rich text, install, overview, markdown]
+---
+
+People write notices, comments, reports and letters. These parts give them bold, lists and tables, and give you clean data instead of messy HTML.
+
+```sh
+npm install @vera-ui/editor
+```
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/editor/theme.css";
+```
+
+## Which One?
+
+| People Want To | Use |
+| --- | --- |
+| Write a longer text with headings, lists and pictures | [Rich Text Editor](/components/rich-text-editor) |
+| Send a message or a comment | [Message Box](/components/message-box) |
+| Name a person or a record while they write | [Mentions](/components/mentions), in either of them |
+| Write one letter for many people | [Template Editor](/components/template-editor) |
+| Read what somebody wrote | [Rich Text View](/components/rich-text-view) |
+
+Do they need formatting at all? For a reason or a short note, a [Text Area](/components/text-area) is calmer and much smaller.
+
+## The Text Is Data
+
+A text is a plain object, `RichText`. Save it as JSON. It holds only what your tools allow, so nobody can paste a script into your app.
+
+```tsx
+import { type RichText, toPlainText } from "@vera-ui/editor/view";
+
+const text: RichText = {
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "See you on Monday." }] }],
+};
+toPlainText(text); // "See you on Monday."
+```
+
+`fromPlainText` turns ordinary text into one, and `isEmptyText` tells you if there is anything in it.
+
+## Reading Costs Almost Nothing
+
+The editor is large, about 147 kB. Showing a text needs 3 kB. Import the viewer from `@vera-ui/editor/view`, and pages that only show texts never load the editor.

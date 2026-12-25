@@ -1,0 +1,49 @@
+---
+title: Relative Time
+description: "How long ago something happened, with the exact time one step away."
+group: Data Display
+order: 2
+package: "@vera-ui/react"
+keywords: [date, ago, timestamp, moment]
+---
+
+<LiveDemo of="relative-time/live" />
+
+## When to Use It
+
+Use it for things that happened a short while ago, where the distance matters more than the date: messages, updates, the last scan. For birthdays, due dates and payments, show the date itself with `format="exact"`.
+
+## How It Works
+
+For the last week it says how long ago. Before that it shows the date, because nobody can do anything with "43 days ago". It keeps itself up to date while the page is open. Pointing at it, or a tap, shows the exact time.
+
+## Examples
+
+### Four Ways
+
+<Demo of="relative-time/formats" />
+
+### In One Place's Time
+
+A departure is at 2:30 PM in Boston, wherever people read it. Give the place, not "GMT-5", so that summer time is right as well.
+
+<Demo of="relative-time/zone" />
+
+## Do and Don't
+
+**Send UTC from your server.** Dates with a Z at the end mean the same moment for everybody.
+
+**Turn off `interactive` inside links.** One thing to press inside another confuses everybody.
+
+## Keyboard and Screen Readers
+
+- It is a real `time` element with the exact moment in it.
+- With the keyboard, the focus shows the exact time.
+
+## Settings
+
+<Props of="RelativeTime" />
+
+## Related
+
+<Related pages={["formatted-value", "timeline", "activity-feed"]} />

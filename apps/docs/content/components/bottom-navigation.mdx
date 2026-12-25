@@ -1,0 +1,39 @@
+---
+title: Bottom Navigation
+description: "The few places people go to most, near the thumb."
+group: Navigation
+order: 17
+package: "@vera-ui/react"
+keywords: [mobile, tab bar, phone, app bar]
+---
+
+<LiveDemo of="bottom-navigation/live" phone />
+
+## When to Use It
+
+Use it on phones, for the three to five places that people open many times a day: drivers, nurses, people on a site. Everything else stays behind More, which opens the panel of the [Side Navigation](/components/side-navigation). Hide it on wide screens.
+
+## Do and Don't
+
+**Places, not actions.** Create, Scan and Call belong to a [Floating Action Button](/components/floating-action-button) or to the page.
+
+**Always the same ones.** Don't swap them from page to page.
+
+## Wording
+
+- One short word each: "Home", "Stops", "Hours". Icons alone are not enough.
+
+## Keyboard and Screen Readers
+
+- It is a landmark with the name in `label`. The current place is marked.
+- Every target is 48 pixels tall or more and keeps clear of the line at the bottom of newer phones.
+
+## Settings
+
+<Props of="BottomNavigation" />
+
+<Props of="BottomNavigationItem" title="Each Place" />
+
+## Related
+
+<Related pages={["side-navigation", "floating-action-button", "bottom-sheet"]} />

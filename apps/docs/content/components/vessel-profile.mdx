@@ -1,0 +1,41 @@
+---
+title: Vessel Profile
+description: "The vessel from the side, with how full every bay is."
+group: Shipping
+order: 10
+package: "@vera-ui/shipping"
+parts: [VesselProfile]
+keywords: [side view, stowage, bay, draft, trim]
+---
+
+<LiveDemo of="vessel-profile/live" wide />
+
+## When to Use It
+
+Use it as the way into the stowage of one vessel. People find a bay here and open its [Bay Plan](/components/bay-plan).
+
+## How It Works
+
+Every bay is drawn on deck and in the hold, as high as it's loaded. When the loads are given for each port, the colors show where the containers get off.
+
+`draft` writes how deep she lies at the front and at the back. If one end is deeper than it may be, it stands out.
+
+## Examples
+
+### Opens a Bay
+
+Press a bay to see it below.
+
+<Demo of="vessel-profile/bay" wide />
+
+## Settings
+
+<Props of="VesselProfile" />
+
+<Props of="ProfileBay" title="Each Bay" />
+
+<Props of="BayLoad" title="How Full It Is" />
+
+## Related
+
+<Related pages={["bay-plan", "leg-utilization", "crane-plan"]} />

@@ -1,0 +1,31 @@
+---
+title: Form Page
+description: "A purchase order with lines, a total and an upload, in parts that people can finish one by one."
+order: 5
+keywords: [long form, order, line items, sections, validation]
+---
+
+Press Send Order without choosing a supplier. The page goes to what is missing.
+
+<ReadyMade of="form" start="orders" name="New Purchase Order" />
+
+## Why It's Built Like This
+
+**Four parts, each with a name and a reason.** "Who you buy from, and who pays for it." The left column can be read alone, like a table of contents.
+
+**The total and the buttons stay in sight** at the bottom. Whoever adds a line sees what it costs.
+
+**Lines like in a spreadsheet.** Enter goes to the next line and starts a new one after the last. No window opens for each item.
+
+**What is optional says so in words,** and a sentence at the top explains the rest: "Everything is needed unless it says optional".
+
+**It says when a second person has to agree,** as soon as the total goes above $5,000, and not only after sending.
+
+**Send is never grayed out.** People press it, and hear what is missing.
+
+## Make It Yours
+
+- Up to eight fields fit into a [Dialog](/components/dialog). This layout is for more.
+- If one answer changes all the following questions, use a [Wizard](/components/wizard).
+
+<Related pages={["/patterns/checking-forms", "/components/form-layout", "/components/repeating-rows", "/components/action-bar"]} />

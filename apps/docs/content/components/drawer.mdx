@@ -1,0 +1,55 @@
+---
+title: Drawer
+description: "A panel from the side, to look at one record without leaving the list."
+group: Overlays
+order: 2
+package: "@vera-ui/react"
+parts: [Drawer, DrawerTrigger, DrawerContent, DrawerClose]
+keywords: [side panel, sheet, slide over, details]
+---
+
+<LiveDemo of="drawer/live" />
+
+## When to Use It
+
+Use it for the details of one row in a list. People open one, read, and go on to the next, and the list never moves. For a task with an end, such as adding an employee, a [Dialog](/components/dialog) is calmer.
+
+## Examples
+
+### From Record to Record
+
+Give it `onPrevious`, `onNext` and a `position`, and people walk through the list with the drawer open.
+
+<Demo of="drawer/walk" />
+
+### Beside the Page
+
+With `modal={false}` the page can still be used, for comparing. `resizable` lets people drag the edge, and `storageKey` remembers how wide they like it.
+
+<Demo of="drawer/beside" />
+
+## Do and Don't
+
+**Always from the same side.** Details come from the right. Keep the left for navigation.
+
+**Give it an address.** Put the id of the record into the URL, so people can share what they see and the Back button closes it.
+
+## Wording
+
+- The title is the name of the record: "Order 4471", with its state in `description`.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "Closes it."], ["Alt+Up or Alt+Down", "Goes to the record above or below."], ["Left or Right", "Changes the width, on the edge."]]} />
+
+- When it closes, the focus is back on the row that opened it.
+
+## Settings
+
+<Props of="DrawerContent" />
+
+<Props of="Drawer" title="Around It" />
+
+## Related
+
+<Related pages={["dialog", "bottom-sheet", "popover"]} />

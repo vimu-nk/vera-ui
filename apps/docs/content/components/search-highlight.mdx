@@ -1,0 +1,41 @@
+---
+title: Search Highlight
+description: "Marks the words that people searched for."
+group: Tables
+order: 18
+package: "@vera-ui/react"
+parts: [SearchHighlight]
+keywords: [mark, find, match, results]
+---
+
+<LiveDemo of="search-highlight/live" />
+
+## When to Use It
+
+Use it in search results of your own, so people see why something was found. Tables and lists from Vera do it by themselves.
+
+## How It Works
+
+Every word is marked wherever it appears. Capitals and accents don't matter: "cafe" finds "Café".
+
+## Examples
+
+### In a List
+
+<Demo of="search-highlight/results" />
+
+## Do and Don't
+
+**Show the sentence with the match.** The first line of a page rarely says why it was found.
+
+## Keyboard and Screen Readers
+
+- It uses the HTML element `<mark>`. Screen readers read the text without a break.
+
+## Settings
+
+<Props of="SearchHighlight" />
+
+## Related
+
+<Related pages={["search-input", "data-table", "command-palette"]} />

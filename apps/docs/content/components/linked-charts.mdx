@@ -1,0 +1,29 @@
+---
+title: Linked Charts
+description: "Charts that point at the same day together."
+group: Charts
+order: 35
+package: "@vera-ui/react"
+parts: [LinkedCharts, useChartLinks]
+keywords: [sync, crosshair, brush, zoom, dashboard]
+---
+
+<LiveDemo of="linked-charts/live" wide />
+
+## When to Use It
+
+Use it for two charts of the same days with different units: orders and problems, temperature and energy. Point at one, and the other shows the same day. Look closer at three weeks in one, and the other follows.
+
+It is the honest way to do what a second scale promises. See [Combined Chart](/components/combined-chart).
+
+## How It Works
+
+Put `LinkedCharts` around them. Anything can stand in between, and the charts find each other by their time.
+
+## Settings
+
+<Props of="LinkedCharts" />
+
+## Related
+
+<Related pages={["line-chart", "chart-frame", "dashboard-board"]} />

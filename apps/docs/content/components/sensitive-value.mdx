@@ -1,0 +1,52 @@
+---
+title: Sensitive Value
+description: "A salary or an account number, covered until somebody asks for it."
+group: Data Display
+order: 4
+package: "@vera-ui/react"
+keywords: [mask, hidden, reveal, privacy, personal data]
+---
+
+<LiveDemo of="sensitive-value/live" />
+
+## When to Use It
+
+Use it for what the person next to you on the train shouldn't read: salaries, account numbers, health notes. It covers itself again after a while. For secrets that people type, use a [Password Input](/components/password-input).
+
+## Examples
+
+### From the Server, Only When Asked
+
+With `load`, the value isn't in the page at all until somebody presses the button. Use `onReveal` to write down who looked.
+
+<Demo of="sensitive-value/load" />
+
+### Not for Everybody
+
+With `canReveal={false}` people see that there is a value, and that it isn't for them.
+
+<Demo of="sensitive-value/locked" />
+
+## Do and Don't
+
+**A cover is not a lock.** Decide on your server who may see it. This part only keeps it from people passing by.
+
+**Show the ending.** `ending` lets people tell two accounts apart without opening either.
+
+## Wording
+
+- `label` names it for the button: "Show Salary".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Shows or hides the value."]]} />
+
+- Covered values are read as hidden, never as eight dots.
+
+## Settings
+
+<Props of="SensitiveValue" />
+
+## Related
+
+<Related pages={["formatted-value", "key-value-list", "password-input"]} />

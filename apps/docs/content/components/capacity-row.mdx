@@ -1,0 +1,33 @@
+---
+title: Capacity Row
+description: "How much is planned against how much there is, day by day."
+group: Charts
+order: 39
+package: "@vera-ui/react"
+parts: [CapacityRow]
+keywords: [workload, utilization, staffing, load, overbooked]
+---
+
+<LiveDemo of="capacity-row/live" wide />
+
+## When to Use It
+
+Use it above or under a plan: mechanic hours for the week, seats, bays. It turns red where more is promised than there is, days before anybody notices on the floor.
+
+## How It Works
+
+Each column has what is `used` and the `capacity`. A capacity of zero means closed. In a [Resource Schedule](/components/resource-schedule), `place` puts the columns exactly under the days of the schedule.
+
+## Do and Don't
+
+**Quiet days count too.** Under half full gets a softer color, because an empty Wednesday is a chance to move something from Friday.
+
+## Settings
+
+<Props of="CapacityRow" />
+
+<Props of="CapacitySpan" title="A Column" />
+
+## Related
+
+<Related pages={["resource-schedule", "meter", "bar-chart"]} />

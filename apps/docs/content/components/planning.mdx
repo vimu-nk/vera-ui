@@ -1,0 +1,43 @@
+---
+title: Planning
+description: "Boards, calendars, schedules and plans, for deciding who does what and when."
+group: Planning
+order: 0
+overview: true
+keywords: [which one, scheduling, boards, calendar, guide, compare]
+---
+
+import { WhichPlanning } from "@/components/which-planning";
+
+These are the biggest parts of Vera. Each one answers one question very well and the others badly, so the question comes first.
+
+<WhichPlanning />
+
+## All at a Glance
+
+| Part | The Question It Answers |
+| --- | --- |
+| [Kanban Board](/components/kanban-board) | Where does everything stand? |
+| [Event Calendar](/components/event-calendar) | What happens when? |
+| [Resource Schedule](/components/resource-schedule) | Who or what is free? |
+| [Unplanned List](/components/unplanned-list) | What still needs a time? |
+| [Draft Plan](/components/draft-plan) | What if we did it like this? |
+| [Shift Schedule](/components/shift-schedule) | Who works this week? |
+| [Working Hours](/components/working-hours) | When are we open? |
+| [Gantt Chart](/components/gantt-chart) | When will the project be done? |
+| [Work Queue](/components/work-queue) | What should I do next? |
+| [Alert List](/components/alert-list) | What is wrong right now? |
+| [Floor Plan](/components/floor-plan) | Where is a free place? |
+| [Org Chart](/components/org-chart) | Who reports to whom? |
+| [Process Diagram](/components/process-diagram) | Where is my request? |
+| [View Switcher](/components/view-switcher) | The same things, asked differently |
+
+## What They Share
+
+**Nobody has to drag.** Everything that can be dragged can also be moved with the keyboard, and with a small form. That helps people who can't use a mouse, and everybody on a phone.
+
+**They answer at once.** A move shows right away. If saving fails, things glide back and the reason stays on the page. You only return a promise from `onChange`.
+
+**The clock is that of the place.** Give them a `timeZone`, and nine o'clock in Boston is nine o'clock in Boston for everybody who looks. The nights when the clocks change are taken care of.
+
+**Your rules, in your words.** `check` gets every place while people drag, and answers with a sentence.

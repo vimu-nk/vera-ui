@@ -1,0 +1,60 @@
+---
+title: Barcode
+description: "Every common kind of code, drawn sharp and checked before you print it."
+group: Barcodes
+order: 2
+package: "@vera-ui/barcodes"
+parts: [Barcode, checkCode]
+keywords: [ean, code 128, data matrix, gs1, pdf417, itf]
+---
+
+<LiveDemo of="barcode/live" />
+
+## When to Use It
+
+Use it for things that have a number: machines, badges, shelves, boxes. For something that people open with their own phone, use a [QR Code](/components/qr-code).
+
+To print it with a title and a few facts, use a [Code Label](/components/code-label).
+
+## How It Works
+
+`kind` is how it's written, `value` is what is in it. Vera works out the check digit rules of each kind. If the number is wrong, it says so instead of drawing a code that nobody can read.
+
+## Examples
+
+### Kinds
+
+<Demo of="barcode/kinds" wide />
+
+### Several Facts in One Code
+
+GS1 codes hold the product, the expiry date and the batch. Each one starts with a number in brackets: 01 is the product, 17 the day it expires, 10 the batch. `readGs1` takes them apart again.
+
+<Demo of="barcode/gs1" wide />
+
+### A Wrong Digit
+
+The last digit of a product number proves the others. `checkCode` gives you the sentence for your form. Change the last digit to 3.
+
+<Demo of="barcode/wrong" />
+
+## Do and Don't
+
+**Keep the number under the bars.** One day the code will be scratched, and somebody has to type it.
+
+**Don't make the bars thinner than 2 pixels,** or 0.25 mm on paper. They run into each other.
+
+**Leave white around it.** The scanner needs the empty edge to find where the code begins.
+
+## Keyboard and Screen Readers
+
+- The code is a picture with its name and its number.
+- With `actions`, people can copy the number or download the picture.
+
+## Settings
+
+<Props of="Barcode" />
+
+## Related
+
+<Related pages={["qr-code", "code-label", "scan-field", "code-scanner"]} />

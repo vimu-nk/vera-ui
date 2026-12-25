@@ -1,0 +1,38 @@
+---
+title: Phones and Touch
+description: What changes by itself on a small screen, and what to plan for.
+order: 10
+keywords: [mobile, responsive, thumb, bottom sheet, gesture, tablet]
+---
+
+A driver signs for a delivery with one thumb. A manager approves leave in a queue. The phone isn't a smaller desk: people do less on it, more often, with one hand.
+
+## What Changes by Itself
+
+Open this example, then switch your browser to the width of a phone, or read this page on one.
+
+<Demo of="foundations/phone" />
+
+| Part | On a Phone |
+| --- | --- |
+| Menus, popovers, lists of choices | Rise from the bottom edge, within reach of the thumb |
+| Large dialogs and drawers | Fill the screen |
+| Side Navigation | Becomes a panel behind the menu button |
+| Tables | Turn each row into a card, or scroll sideways if you prefer |
+| Action Bar | Stays at the bottom, with buttons that share the width |
+| Tooltips | Don't show, as there is nothing to rest on |
+
+## Big Enough to Hit
+
+A fingertip covers about 44 pixels. Use `lg` or `xl` for what people tap, and keep 8 pixels between two targets. WCAG asks for at least 24.
+
+## Plan for the Thumb
+
+- Put the main action at the bottom, and the way back at the top.
+- Don't rely on swiping. Whatever a swipe does, a button does too.
+- Ask for the right keyboard: `type="email"`, `inputMode="numeric"`. The Phone Input and Number Input do.
+- Text in Vera's fields grows to 16 px on touch screens. Below that, an iPhone zooms in when people tap a field. Keep it in mind for fields of your own.
+
+## Plan for the Place
+
+Sun on the screen, gloves, a slow line in the warehouse. Keep the contrast high, say when something is saved, and let people go on while it is sent.

@@ -1,0 +1,32 @@
+---
+title: Sign In
+description: "Password, passkey, a code from the phone, and which company to open. One question at a time."
+order: 1
+keywords: [login, authentication, password, otp, passkey, forgot password]
+---
+
+Any email and password will do. Type "wrong" as the password to see what happens, and 000000 as the code.
+
+<ReadyMade of="sign-in" start="sign-in" name="Sign In" />
+
+## Why It's Built Like This
+
+**One question on the screen.** Password, then code, then company. A form with everything at once makes people look for the field they need.
+
+**The quick ways are there, but not first.** Most people come with a password. A passkey is one press below it.
+
+**A wrong password says how often they can still try.** "4 more times" is fair. Being locked out without a warning isn't.
+
+**It doesn't say which of the two is wrong.** "We don't know this email" would tell a stranger who has an account here.
+
+**"Check your email" also when there is no account.** For the same reason.
+
+**The right side is about the company, not about us.** Three offices and their clocks. It moves by itself, and it's gone on a phone.
+
+## Make It Yours
+
+- Leave out the ways you don't have. One button is better than three grayed out ones.
+- The code page can use [One-Time Code](/components/one-time-code) for email, text message or an app.
+- After it, go where people wanted to go, not always to Home.
+
+<Related pages={["/components/form", "/components/password-input", "/components/one-time-code", "/components/phone-verification"]} />

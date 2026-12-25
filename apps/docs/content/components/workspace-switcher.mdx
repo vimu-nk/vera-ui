@@ -1,0 +1,48 @@
+---
+title: Workspace Switcher
+description: "Goes from one company, branch or site to another."
+group: Navigation
+order: 5
+package: "@vera-ui/react"
+keywords: [tenant, organization, company, branch, project]
+---
+
+<LiveDemo of="workspace-switcher/live" />
+
+## When to Use It
+
+Use it when people work in more than one place with the same app: an accountant with three companies, a manager with two depots. Put it on top of the [Side Navigation](/components/side-navigation), because everything under it changes with it.
+
+To narrow one page to a depot, use a filter on that page instead.
+
+## Examples
+
+### Many Places
+
+With more than seven, a search box appears by itself. `group` puts them under headings.
+
+<Demo of="workspace-switcher/many" />
+
+## Do and Don't
+
+**Make the change obvious.** After switching, people should see at once that the numbers are different. Go to the start page if the old page doesn't exist in the new place.
+
+**Hide it for one.** Who has only one company doesn't need a switch.
+
+## Wording
+
+- `label` says what these are in your app: "Company", "Branch", "Site".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Opens the list."], ["Up or Down", "Goes through it."], ["A letter", "Searches, or jumps to a name."], ["Escape", "Closes it."]]} />
+
+## Settings
+
+<Props of="WorkspaceSwitcher" />
+
+<Props of="Workspace" title="Each Place" />
+
+## Related
+
+<Related pages={["side-navigation", "account-menu", "select"]} />

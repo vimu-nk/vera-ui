@@ -1,0 +1,54 @@
+---
+title: Typography
+description: Thirty text styles in one family. Pick one by its job, and size, weight and spacing come along.
+order: 3
+keywords: [font, text, ibm plex, heading, title case, numbers]
+---
+
+import { TypeStyles } from "@/components/foundations/type";
+
+Vera uses IBM Plex Sans, drawn for screens full of numbers and names: the capital I, the small l and the figure 1 can't be confused. IDs and code use Plex Mono.
+
+## Text Styles
+
+<TypeStyles />
+
+One class sets everything: `type-heading-03`. Don't add a size, a weight or a line height to it.
+
+## Which One
+
+| For | Use |
+| --- | --- |
+| The title of a page | `type-heading-04` |
+| The title of a card or a panel | `type-heading-02` |
+| Text in an app | `type-body-01`, 14 px |
+| Text that people read at length, or on a phone | `type-body-02`, 16 px |
+| Cells, menus and buttons | `type-body-compact-01` |
+| A number that matters | `type-metric-02` |
+
+## Numbers
+
+Every figure in IBM Plex has the same width, so in a column of amounts thousands stand under thousands. With a font of your own, add `tabular-nums` to the column. Line amounts up at the end, so the longest is the largest.
+
+## Capitals
+
+- **Title Case** for names of things: titles, buttons, labels, tabs, menu items, column headers. Small words stay small: "Docks and Yards".
+- **Normal case** for sentences: descriptions, help, errors, messages.
+- **Units stay as they are**: "Delayed 25 min", "1,250 kg".
+- **Never all capitals.** They are slower to read, and some screen readers spell them out.
+
+## Length of a Line
+
+Keep running text under about 70 characters a line. `max-w-reading` does that.
+
+## Another Font
+
+Set the variable, and leave out `fonts.css`:
+
+```css title="app.css"
+:root {
+  --vera-font-family-sans: "Inter Variable", sans-serif;
+}
+```
+
+Look at a full table and at a form afterward. A wider font makes labels wrap that used to fit.

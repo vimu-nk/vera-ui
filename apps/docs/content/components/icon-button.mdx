@@ -1,0 +1,71 @@
+---
+title: Icon Button
+description: A square button with only an icon, for tight places such as tables and toolbars.
+group: Actions
+order: 2
+package: "@vera-ui/react"
+parts: [IconButton, CloseButton]
+keywords: [close, dismiss, x, tooltip, toolbar]
+---
+
+<LiveDemo of="icon-button/live" />
+
+## When to Use It
+
+Use it where a label would not fit and the icon is one that people already know: a trash can, a pencil, a printer. The label is still there. It shows as a tooltip, and screen readers say it.
+
+| If You Need | Use |
+| --- | --- |
+| The main action on a page | [Button](/components/button), with words |
+| Three or more extra actions on a row | An Overflow Menu, see [Menu Button](/components/menu-button) |
+| An icon that stays on, such as a pin | [Toggle Button](/components/toggle-button) with `iconOnly` |
+
+## Examples
+
+### How Much It Stands Out
+
+It is quiet by default, because it usually sits beside many others. Give it more weight when it stands alone.
+
+<Demo of="icon-button/variants" />
+
+### In a List
+
+When the same button repeats, its label says which row it belongs to. Give the tooltip a shorter text of its own.
+
+<Demo of="icon-button/row" />
+
+### Close Button
+
+A ready-made ✕ for panels and messages of your own. Vera's dialogs, drawers and toasts already have one.
+
+<Demo of="icon-button/close" />
+
+## Do and Don't
+
+<Compare>
+<Do of="icon-button/do-known">Use icons that people have seen in every other app.</Do>
+<Dont of="icon-button/dont-known">Ask people to learn a new picture. These three need words.</Dont>
+</Compare>
+
+## Wording
+
+- The label is an action, the same as on a Button: "Edit Class Schedule", not "Pencil" and not "Edit icon".
+- In a list, add the name: "Remove BCL-9021".
+- Pass `shortcut` when there is one. The tooltip is a good place to learn it.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Presses the button."], ["Tab", "Moves to the button. The tooltip shows, the same as when a mouse rests on it."], ["Escape", "Hides the tooltip."]]} />
+
+- `label` is required. TypeScript stops you when it is missing.
+- On touch screens there is no tooltip, so one more reason to use only icons that everybody knows.
+
+## Settings
+
+<Props of="IconButton" />
+
+<Props of="CloseButton" title="Close Button" />
+
+## Related
+
+<Related pages={["button", "toolbar", "toggle-button", "menu-button"]} />

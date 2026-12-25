@@ -1,0 +1,50 @@
+---
+title: Dashboard Board
+description: "A dashboard that people arrange themselves: add a card, make it bigger, move it."
+group: Layout
+order: 17
+package: "@vera-ui/react"
+parts: [DashboardBoard]
+keywords: [widgets, tiles, customize, drag, home]
+---
+
+<LiveDemo of="dashboard-board/live" wide />
+
+## When to Use It
+
+Use it for the page people see first in the morning, when different people need different things there. The person in the warehouse and the one in finance share one app and not one dashboard.
+
+If everybody should see the same, for example in a meeting, use a [Layout Grid](/components/layout-grid) and decide for them.
+
+## How It Works
+
+You bring the cards and the first layout. People press Arrange and move things around. Cards never overlap and never leave holes. On a phone they stand in one column, in the same order.
+
+Each card has the `sizes` that make sense for it. `content` can be a function that gets the size, so a card shows a number when it's small and a chart when it's large.
+
+`storageKey` remembers the board on this device. To follow people to their next computer, save `onLayoutChange` on your server.
+
+## Do and Don't
+
+**Make the first layout good.** Most people never change it. Choose the five cards that help most of them.
+
+**Every card answers a question.** "How much is in the bank?" is one. "Welcome Back" is not.
+
+**Show less when it's small.** A chart with twelve labels in a small card is only a texture.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "On the handle of a card while arranging, move it."], ["Escape", "While dragging, puts the card back."]]} />
+
+- Every move and every size is also in the menu of the card, so nobody has to drag.
+- Each step is read out.
+
+## Settings
+
+<Props of="DashboardBoard" />
+
+<Props of="BoardCard" title="Each Card" />
+
+## Related
+
+<Related pages={["layout-grid", "key-figure", "linked-charts", "period-picker"]} />

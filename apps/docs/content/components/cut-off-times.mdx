@@ -1,0 +1,43 @@
+---
+title: Cut-Off Times
+description: "The last moments for papers and containers, the nearest one on top."
+group: Shipping
+order: 4
+package: "@vera-ui/shipping"
+parts: [CutOffTimes]
+keywords: [deadline, closing, vgm, booking, countdown]
+---
+
+<LiveDemo of="cut-off-times/live" wide />
+
+## When to Use It
+
+Use it for customers and for your own booking desk. One missed cut-off costs a week.
+
+For a single moment, use a [Countdown](/components/countdown).
+
+## How It Works
+
+The nearest cut-off is on top. Each row uses the clock of its own port, and says how long is left.
+
+A cut-off stands out one day before, and gets urgent four hours before. When a terminal moves one, give the old time as `was`, so people see that it changed.
+
+`done` says what is taken care of. With `false`, a cut-off that has passed says Missed. Without it, only Closed, because you don't know.
+
+## Do and Don't
+
+**Offer the next step.** With `renderEnd`, a row can hold a button such as Send Documents.
+
+## Settings
+
+<Props of="CutOffTimes" />
+
+<Props of="CutOffSailing" title="Each Sailing" />
+
+<Props of="CutOff" title="Each Cut-Off" />
+
+<Props of="CutOffKind" title="Your Own Kinds" />
+
+## Related
+
+<Related pages={["countdown", "vessel-schedule", "free-time-clock"]} />

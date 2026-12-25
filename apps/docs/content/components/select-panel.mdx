@@ -1,0 +1,51 @@
+---
+title: Select Panel
+description: "A button that opens a list to check, with a search on top."
+group: Tables
+order: 17
+package: "@vera-ui/react"
+parts: [SelectPanel]
+keywords: [picker, assignees, labels, multi select]
+---
+
+<LiveDemo of="select-panel/live" />
+
+## When to Use It
+
+Use it in a toolbar or a side panel, where people add and take away several things at once: who works on it, which labels it has. Inside a form, a [Combobox](/components/combobox) shows what was chosen better.
+
+## How It Works
+
+The panel stays open while people check. What was chosen before comes first when it opens. With more than seven things there is a search box.
+
+## Examples
+
+### Choose One
+
+`multiple={false}` closes the panel after the first press. `count` says how many are behind each choice.
+
+<Demo of="select-panel/one" />
+
+### Your Own Rows
+
+`renderItem` draws each one, for example with a face.
+
+<Demo of="select-panel/people" />
+
+## Do and Don't
+
+**Title on the button, not a verb.** "Assignees", and beside it the number of those chosen.
+
+**Long lists search on your server.** Use `onSearch`, and give the matches back as `items`.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["↑ ↓", "Moves through the list, also from the search box"], ["Enter", "Checks, or takes the check away"], ["Escape", "Closes the panel and keeps what was chosen"]]} />
+
+## Settings
+
+<Props of="SelectPanel" />
+
+## Related
+
+<Related pages={["combobox", "filter-bar", "menu-button"]} />

@@ -1,0 +1,55 @@
+---
+title: Scan Field
+description: "A text field that you can also fill with the camera or a handheld scanner."
+group: Barcodes
+order: 6
+package: "@vera-ui/barcodes"
+parts: [ScanField, useHandheldScanner]
+keywords: [input, handheld scanner, keyboard wedge, asset number, form]
+---
+
+<LiveDemo of="scan-field/live" />
+
+## When to Use It
+
+Use it wherever people type a number that is also printed as a code: an asset, an order, a product.
+
+If they scan one thing after the other, use a [Code Scanner](/components/code-scanner) or a [Scan List](/components/scan-list).
+
+## How It Works
+
+There are three ways to fill it:
+
+- **Type** the number and press Enter.
+- **Press the button** to scan with the camera.
+- **Use a handheld scanner.** To a computer it's a very fast keyboard. The field notices that, and replaces the old number instead of adding to it.
+
+## Examples
+
+### With a Check
+
+`check` gives back a sentence when a code doesn't fit. Type any 13 digits and press Enter.
+
+<Demo of="scan-field/checked" />
+
+### Scan Without a Field
+
+`useHandheldScanner` hears a scan anywhere on the page, while no field has the cursor. A warehouse screen can open the right order the moment somebody scans its label.
+
+```tsx
+useHandheldScanner(({ value }) => openOrder(value));
+```
+
+## Do and Don't
+
+**Say where the code is.** "It is on the sticker, under the square code" saves a walk around the machine.
+
+**Let people type it.** Codes tear, get dirty, and are sometimes on the other side of the wall.
+
+## Settings
+
+<Props of="ScanField" />
+
+## Related
+
+<Related pages={["code-scanner", "scan-list", "text-input", "field"]} />

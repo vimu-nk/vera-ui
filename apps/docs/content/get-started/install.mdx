@@ -1,0 +1,82 @@
+---
+title: Install
+description: Add the package, three lines of CSS, and you can use every part.
+order: 2
+keywords: [setup, npm, pnpm, yarn, vite, next, tailwind]
+---
+
+You need an app with React 19.2 or newer and Tailwind CSS 4. If you start from nothing, Vite gives you one in a minute:
+
+```sh
+npm create vite@latest my-app -- --template react-ts
+```
+
+Then add [Tailwind CSS to it](https://tailwindcss.com/docs/installation/using-vite).
+
+## 1. Add the Package
+
+```sh
+npm install @vera-ui/react @phosphor-icons/react
+```
+
+<Note title="Not on npm Yet">
+Vera UI has not had its first release. This command works from version 0.1 on. The release is ready and tried in a new Vite app and a new Next.js app.
+</Note>
+
+## 2. Add the Styles
+
+```css title="src/app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/react/fonts.css";
+```
+
+Only need a few parts? [Take just those](/get-started/use-a-part-of-it) and ship about half the styles.
+
+The second line brings Vera's colors, sizes and class names. The third brings IBM Plex, served from your own domain and not from Google. Leave it out if you use [another font](/foundations/typography#another-font).
+
+## 3. Use a Part
+
+```tsx title="src/app.tsx"
+import { Button } from "@vera-ui/react";
+import "./app.css";
+
+export default function App() {
+  return <Button>Approve Payroll</Button>;
+}
+```
+
+A blue button means that all is well. If it looks like plain text, the styles from step 2 are missing.
+
+## With Next.js
+
+It's the same three steps, with [Tailwind for Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs) and the styles in `app/globals.css`. Every part that needs the browser says so itself, so you can use it in a server component.
+
+Functions are the exception, because a server can't send one to the browser. Put a part with `onValueChange` or `onClick` in a file of your own that starts with `"use client"`.
+
+## Once for the Whole App
+
+Put these around your app when you need them. None of them is required for a first try.
+
+```tsx title="src/main.tsx"
+import { FormatProvider, ToastProvider, TooltipProvider } from "@vera-ui/react";
+
+<FormatProvider locale="en-US" currency="USD" timeZone="America/New_York">
+  <TooltipProvider>
+    <ToastProvider>
+      <App />
+    </ToastProvider>
+  </TooltipProvider>
+</FormatProvider>
+```
+
+| Part | What It Does |
+| --- | --- |
+| Format Provider | One currency, language and time zone for [all numbers and dates](/foundations/regions-and-formats) |
+| Tooltip Provider | After one tooltip has shown, the next ones come at once |
+| Toast Provider | A place for short messages such as "Leave Approved" |
+| Link Provider | Sends every link through [your router](/components/link#with-your-router) |
+
+## What Changes in Tailwind
+
+Vera replaces Tailwind's own colors, text sizes, corners and shadows with its own, so nobody can pick a blue that is nearly right. `bg-layer-01` works and `bg-blue-500` is Vera's blue. Spacing such as `p-4` and layout such as `flex` stay as you know them.

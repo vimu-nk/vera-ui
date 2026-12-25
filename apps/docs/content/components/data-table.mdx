@@ -1,0 +1,123 @@
+---
+title: Data Table
+description: "Many rows that people sort, filter, choose and open."
+group: Tables
+order: 2
+package: "@vera-ui/react"
+parts: [DataTable, useDataTable]
+keywords: [grid, list, sort, rows, columns, table, pages]
+---
+
+<LiveDemo of="data-table/live" wide />
+
+## When to Use It
+
+Use it when people look for something among many rows, compare numbers, or work through a list. For a handful of fixed facts, a [Table](/components/table) is enough. For things people recognize by a picture, use a [Card](/components/card).
+
+## How It Works
+
+Two pieces work together. `useDataTable` looks after the rows, the columns and what people do with them. `DataTable` draws it.
+
+You describe each column once, and say what it holds. Vera then knows how to write the value, which side it goes to, how to sort it, which questions a filter asks and how it is exported. [Column Types](/components/column-types) shows all of them.
+
+Keep `columns` outside your component, so they stay the same from one render to the next.
+
+## Examples
+
+### Open a Row
+
+`onOpenRow` makes the whole row clickable, and its first cell a real button. After people close the record, the row they were on is still marked.
+
+<Demo of="data-table/open" wide />
+
+If each record has a page of its own, use `rowHref` instead. Then people can open three of them in new tabs.
+
+### More Under a Row
+
+`renderDetail` adds an arrow to each row that unfolds what doesn't deserve a column. Several can be open at once.
+
+<Demo of="data-table/detail" wide />
+
+### Rows Inside Rows
+
+Accounts, parts lists and departments are trees. `getChildren` says what is inside a row. Sorting stays inside each level, and a search keeps the rows above a match, so people see where it belongs.
+
+<Demo of="data-table/nested" wide />
+
+### Choose One Row
+
+With `selectable`, rows get checkboxes. With `selectionMode="one"` they get circles. A function decides which rows can be chosen at all.
+
+<Demo of="data-table/one" wide />
+
+### Put Rows in Order
+
+`onMoveRow` adds a handle. People drag it, or press it for Move Up and Move Down. Save the order you get back.
+
+<Demo of="data-table/order" wide />
+
+### Loading, Empty and Broken
+
+`loading` draws the shape of the rows. `empty` is for a table that never had any. `error` says what went wrong and offers another try. When a filter hides everything, the table says which one, and offers to drop only that.
+
+<Demo of="data-table/empty" wide />
+
+## Large Tables
+
+| Rows | What to Do |
+| --- | --- |
+| Up to about 100 | `paging="none"`: show them all |
+| Up to some thousands | Leave it as it is. The browser sorts and filters, 25 on each page |
+| Tens of thousands, all needed at once | `paging="scroll"` with a `maxHeight`. Only the rows in view are drawn |
+| More than the browser should hold | `server`: your server searches, sorts and pages |
+
+With `server`, the table calls `onQuery` at the start and at every change, with everything it needs to know. Fetch those rows and hand them back.
+
+```tsx title="invoices.tsx"
+const [page, setPage] = useState({ rows: [], total: 0 });
+
+const table = useDataTable({
+  rows: page.rows,
+  columns,
+  server: {
+    total: page.total,
+    onQuery: async ({ search, filters, sort, page, pageSize }) => {
+      setPage(await fetchInvoices({ search, filters, sort, page, pageSize }));
+    },
+  },
+});
+```
+
+## On a Phone
+
+Each row becomes a card. The first column is its title, the first status sits beside it, the first amount is at the end, and up to three more facts go below. The rest is one tap away. Give a column `phone: "detail"` or `phone: "more"` to decide yourself.
+
+When people compare numbers across rows, choose `phone="scroll"`. It stays a table, and the first column stays in place.
+
+## Do and Don't
+
+**Put the name first.** The first column names the row. It can't be hidden, it becomes the link and the title of the card.
+
+**Start with few columns.** Five or six that everybody needs. Hide the others in `initialView`, and let people add them with [Table Settings](/components/table-settings).
+
+**Leave the actions quiet.** Buttons in every row make a wall. They come up on the row that people are on, see [Row Actions](/components/row-actions).
+
+**Say what the rows are.** `noun: ["invoice", "invoices"]` is used in many places: "3 invoices selected", "No invoices match".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Moves through headers, checkboxes, links and buttons"], ["Enter or Space", "On a header: sorts up, then down, then not at all"], ["Shift+Enter", "On a header: sorts by this one as well"], ["Shift+Space", "On a checkbox: takes all rows since the last one"], ["Shift+F10", "Opens the menu of the row"]]} />
+
+- Each header says how its column is sorted.
+- When a search or filter changes the rows, the new number of rows is announced.
+- The header stays in view while the page scrolls, and never covers the row with the focus.
+
+## Settings
+
+<Props of="DataTable" />
+
+<Props of="DataTableOptions" title="Options for useDataTable" />
+
+## Related
+
+<Related pages={["column-types", "table-toolbar", "filter-bar", "data-grid", "table"]} />

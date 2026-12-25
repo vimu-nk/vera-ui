@@ -1,0 +1,50 @@
+---
+title: Big Tables
+description: "Hundreds or thousands of rows that people can still find their way in."
+order: 9
+keywords: [data table, grid, many rows, columns, performance, bulk actions]
+---
+
+A big table is a tool, and people sit in front of it all day. It has to be fast, calm, and remember how they like it.
+
+<Demo of="big-tables/table" wide />
+
+## In This Order
+
+1. **Fewer columns.** Start with five to seven. Everybody can add the others in [Table Settings](/components/table-settings), and the table remembers.
+2. **The first column is the name.** It leads to the record and stays when people scroll sideways.
+3. **Numbers to the right,** with the same number of decimals, so they can be compared at a glance. [Column Types](/components/column-types) do that.
+4. **A useful order at the start.** What is late, new or large. Never the number in the database.
+5. **Totals that know about the filter.** The sum counts what is shown, and says so.
+
+## How Many Rows?
+
+| Rows | How |
+| --- | --- |
+| Up to 100 | All at once |
+| Up to 10,000 | All in the browser, in pages or scrolling. The table draws only what is in sight. |
+| More | The server sorts, filters and counts. See [Data Table](/components/data-table). |
+
+Pages are better when people say "it was on page 3". Scrolling is better when they compare.
+
+## One, Many, All
+
+- **One row:** the most common action in sight, the rest in the menu at the end. [Row Actions](/components/row-actions).
+- **Many rows:** check them, and the actions come up from the bottom. [Bulk Action Bar](/components/bulk-action-bar).
+- **All rows:** checking the box at the top means this page. Offer "All 2,140" as a second step, so nobody emails everybody by accident.
+
+## Rules
+
+**Compact for those who live in it.** Offer the choice and remember it. Don't force it on somebody who comes once a month.
+
+**Color is for exceptions.** If every row has a colored label, none stands out. See [Color Rules](/components/color-rules).
+
+**Edit in place only if it's the job.** Entering scores for 200 students: yes, with a [Data Grid](/components/data-grid). A list that people mostly read: no.
+
+**Take it with them.** Somebody will always want it in a spreadsheet. The [Export Menu](/components/export-menu) exports what is shown, or everything.
+
+## On a Phone
+
+A table with nine columns isn't a phone page. The rows turn into cards with the four most important facts. Choose which ones.
+
+<Related pages={["/components/tables", "/components/data-table", "/patterns/search-and-filters", "/examples/list-page"]} />

@@ -1,0 +1,58 @@
+---
+title: Floor Plan
+description: "A drawing of the office, the parking lot or the workshop, where people book a free place."
+group: Planning
+order: 11
+package: "@vera-ui/react"
+parts: [FloorPlan]
+keywords: [desk booking, seat map, parking, rooms, hot desk]
+---
+
+<LiveDemo of="floor-plan/live" wide late />
+
+## When to Use It
+
+Use it when it matters where a place is: a desk near the window, a parking space near the door, a bay with a lift. If all places are the same, a [Select](/components/select) is quicker.
+
+## How It Works
+
+People choose the time first, on the ruler, and the plan shows what is free then. A place that is only free for a part of it says so, and offers that part.
+
+You draw the floor with numbers. Walls are lines of points, and a gap between two lines is a door. The unit is up to you: pixels of an old drawing, or centimeters.
+
+```ts
+walls: [
+  [[0, 0], [640, 0], [640, 340]],
+],
+places: [
+  { id: "d1", name: "D1", kind: "Desk", x: 40, y: 190, width: 56, height: 32 },
+],
+```
+
+The same places are also there as a list, and phones start with it.
+
+## Do and Don't
+
+**Leave out what doesn't help.** Walls, doors and the kitchen are enough to find the way. Plants and printers aren't needed.
+
+**Say why a place is closed.** `closed: "Lamp under repair"` saves somebody the walk.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Left or Arrow Right", "On the ruler, choose another time."], ["Enter", "Opens a place, with who is there and a button to book it."]]} />
+
+- Every place is a button with its name, its kind and whether it's free. The colors aren't needed.
+
+## Settings
+
+<Props of="FloorPlan" />
+
+<Props of="Floor" title="Each Floor" />
+
+<Props of="FloorPlace" title="Each Place" />
+
+<Props of="FloorBooking" title="Each Booking" />
+
+## Related
+
+<Related pages={["resource-schedule", "map-view", "select"]} />

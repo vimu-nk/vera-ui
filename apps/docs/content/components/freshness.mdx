@@ -1,0 +1,58 @@
+---
+title: Freshness
+description: "How old the data on the page is, and whether it still arrives."
+group: Feedback
+order: 18
+package: "@vera-ui/react"
+parts: [Freshness, SyncStatus]
+keywords: [updated, last sync, stale, live, offline, saved]
+---
+
+<LiveDemo of="freshness/live" />
+
+## When to Use It
+
+Use it wherever people decide from data that changes: a dashboard, a stock list, a map with vehicles. "Updated 2 min ago" answers the question that everyone has and nobody asks.
+
+`SyncStatus` is for the other direction. It says whether what people wrote has been sent.
+
+## Examples
+
+### Live, Fresh and Out of Date
+
+After five minutes without news it says Out of Date. Set `staleAfter` to what fits your data.
+
+<Demo of="freshness/states" />
+
+### Refresh
+
+<Demo of="freshness/refresh" />
+
+### What People Wrote
+
+<Demo of="freshness/sync" />
+
+## Do and Don't
+
+**Never show old numbers without saying so.** A figure that looks live and is an hour old is worse than none.
+
+**Don't stop the work.** Out of date is a note, not an error. People can still read and filter.
+
+## Wording
+
+- Say it the way people do: "2 min ago", not a time stamp. The exact moment is in the tooltip.
+
+## Keyboard and Screen Readers
+
+- The minutes tick quietly. Only Live, Out of Date and offline are read out when they change.
+- Refresh is a button with a name.
+
+## Settings
+
+<Props of="Freshness" />
+
+<Props of="SyncStatus" title="Sync Status" />
+
+## Related
+
+<Related pages={["inline-message", "status-indicator", "banner"]} />

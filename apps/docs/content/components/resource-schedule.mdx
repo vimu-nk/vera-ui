@@ -1,0 +1,82 @@
+---
+title: Resource Schedule
+description: "A row for each person, vehicle or room, with what they do along the day."
+group: Planning
+order: 3
+package: "@vera-ui/react"
+parts: [ResourceSchedule, PlaceForm]
+keywords: [scheduler, timeline, dispatch, booking, bays, dispatcher]
+---
+
+<LiveDemo of="resource-schedule/live" wide late />
+
+## When to Use It
+
+Use it when things share something that can only do one job at a time: bays in a workshop, vans, nurses, meeting rooms. People see the gaps and fill them.
+
+For shifts with a pattern, use a [Shift Schedule](/components/shift-schedule). For tasks that wait for each other, a [Gantt Chart](/components/gantt-chart).
+
+## How It Works
+
+- A light bar is still to come, a solid one is under way or done.
+- An outline shows where it was planned, once it is somewhere else.
+- People drag a bar to another time or another row, or drag its end.
+- A bar with `locked` stays where it is.
+
+### When Two Overlap
+
+`whenBusy` decides what happens when something lands on something else.
+
+| Value | What Happens |
+| --- | --- |
+| `warn` | It stays there, and both are marked |
+| `push` | The others move along to make room |
+| `block` | It goes back, and says why |
+| `allow` | Nothing. Some things can overlap |
+
+## Examples
+
+### Others Move Along
+
+Drag Full Service to the right and watch Brake Check.
+
+<Demo of="resource-schedule/push" wide late />
+
+### People and the Way Between
+
+`travel` adds the minutes on the road before and after a visit. Two visits that only touch on the road count as an overlap as well.
+
+<Demo of="resource-schedule/travel" wide late />
+
+### A Whole Week
+
+<Demo of="resource-schedule/week" wide late />
+
+## Do and Don't
+
+**Fold the night away.** `hours={[7, 18]}` leaves more room for the day.
+
+**Say what is forbidden, and why.** `check` gets every place while people drag. "Bay 3 has no lift" helps. A bar that jumps back without a word doesn't.
+
+**Put things that wait beside it.** An [Unplanned List](/components/unplanned-list) holds what has no time yet, and people drag from it.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go from one bar to the next."], ["Space", "Picks a bar up, and puts it down."], ["Escape", "Puts it back where it was."], ["Enter", "Opens the details, with a form to move it."]]} />
+
+- The form in the details does everything that dragging does. `PlaceForm` is the same form for your own page.
+- Only the rows in sight are drawn, so three hundred vans are as quick as three.
+
+## Settings
+
+<Props of="ResourceSchedule" />
+
+<Props of="ScheduleItem" title="Each Item" />
+
+<Props of="ScheduleResource" title="Each Row" />
+
+<Props of="PlaceForm" title="Place Form" />
+
+## Related
+
+<Related pages={["unplanned-list", "draft-plan", "shift-schedule", "event-calendar", "capacity-row"]} />

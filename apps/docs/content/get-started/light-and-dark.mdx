@@ -1,0 +1,56 @@
+---
+title: Light and Dark
+description: Both themes are built in. Follow the device, let people choose, or mix them on one page.
+order: 6
+keywords: [theme, dark mode, prefers-color-scheme, night]
+---
+
+One attribute decides:
+
+```html
+<html data-theme="dark">
+```
+
+Without it, the page is light. You don't write dark versions of anything, because the names stay and their values change: `bg-layer-01` is white in light and a deep gray in dark.
+
+## Follow the Device
+
+Set the attribute before the page draws, or people who prefer dark get a white flash. Put this in the head of your HTML, before anything else:
+
+```html title="index.html"
+<script>
+  const saved = localStorage.getItem("theme");
+  const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+</script>
+```
+
+## Let People Choose
+
+Offer three choices: Device, Light and Dark. Many people work in a bright office by day and at home in the evening, so "Device" is the best start. The settings at the top of this website do it that way.
+
+## A Part in the Other Theme
+
+The attribute works on any element. A sheet of paper stays white in a dark app, and a wall display stays dark in a light office:
+
+```tsx
+<div data-theme="light" className="bg-background text-text-primary">
+  <InvoicePreview />
+</div>
+```
+
+Give that element a background and a text color, as above. Text takes its color from the page around it until something says otherwise.
+
+## In Your Own Styles
+
+Use names from the tokens and you are done. For the rare case, there is a `dark:` variant:
+
+```tsx
+<img className="dark:brightness-90" src="/map.png" alt="Map of the depot" />
+```
+
+## Check Before You Ship
+
+- Pictures with a white background glare in dark. Give them a border, or a version with no background.
+- Shadows are hard to see in dark. Vera makes raised surfaces lighter instead, so use its layers and not your own shadows.
+- Logos in black vanish. Ask for a light one.

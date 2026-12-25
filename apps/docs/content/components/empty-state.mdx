@@ -1,0 +1,70 @@
+---
+title: Empty State
+description: "What people see when there is nothing to show, and what they can do about it."
+group: Feedback
+order: 5
+package: "@vera-ui/react"
+keywords: [no results, blank, first use, zero, no data]
+---
+
+<LiveDemo of="empty-state/live" />
+
+## When to Use It
+
+Always, wherever a list, a table, a chart or a page can be empty. A blank space looks broken. People wonder if it is still loading, if they did something wrong, or if they may see it at all.
+
+## Examples
+
+### Five Kinds of Empty
+
+Say which kind it is. `kind` picks an icon and words to start from, and you replace what you know better.
+
+| Kind | When |
+| --- | --- |
+| `first-use` | Nobody has added anything yet |
+| `no-results` | A search or a filter found nothing |
+| `all-done` | Everything is dealt with, which is good news |
+| `no-access` | It is there, but not for this person |
+| `error` | It should be there, and could not be loaded |
+
+<Demo of="empty-state/kinds" wide />
+
+### Nothing Matches
+
+Repeat the word that people searched for, and give them the way back.
+
+<Demo of="empty-state/no-results" wide />
+
+### Sizes
+
+Small for a card or a table, medium for a panel, large for a whole page.
+
+<Demo of="empty-state/sizes" wide />
+
+## Do and Don't
+
+<Compare>
+<Do of="empty-state/do-help">Say why it is empty and offer the next step.</Do>
+<Dont of="empty-state/dont-help">Say only that there is nothing.</Dont>
+</Compare>
+
+**Celebrate gently.** An empty list of problems is a good day. "All Done" says so, and needs no confetti.
+
+## Wording
+
+- The title names what is missing: "No Vehicles Yet".
+- The text says how it fills up: "Add the first one, or import a list."
+- The button repeats the step: "Add Vehicle".
+
+## Keyboard and Screen Readers
+
+- The title is a heading. Set `headingLevel` so that it fits the page.
+- The icon is decoration and is not read.
+
+## Settings
+
+<Props of="EmptyState" />
+
+## Related
+
+<Related pages={["result", "error-boundary", "skeleton"]} />

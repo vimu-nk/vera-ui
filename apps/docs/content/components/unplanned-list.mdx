@@ -1,0 +1,54 @@
+---
+title: Unplanned List
+description: "What still needs a time, beside the schedule. Drag it over, or let it find a free place."
+group: Planning
+order: 4
+package: "@vera-ui/react"
+parts: [UnplannedList, findTimes]
+keywords: [backlog, queue, to schedule, find a time, drag]
+---
+
+<LiveDemo of="unplanned-list/live" wide late />
+
+## When to Use It
+
+Use it next to a [Resource Schedule](/components/resource-schedule), for work that has come in and has no time yet. The list gets shorter, and that feels good.
+
+## How It Works
+
+There are two ways to plan something. Dragging it onto the schedule goes to the schedule's `onPlan`. Pressing Find a Time offers the first free places, and choosing one goes to the list's own `onPlan`.
+
+`findTimes` works those places out. It knows how long the job takes, what is planned already and when you're open.
+
+```ts
+findTimes({
+  minutes: 90,
+  items,
+  resources: bays,
+  from: new Date(),
+  workingHours,
+});
+```
+
+## Do and Don't
+
+**Say when it's due.** `due` puts a day on the item, and marks it once it's late.
+
+**Offer three or four times, not twenty.** The first one is nearly always right.
+
+## Keyboard and Screen Readers
+
+- Find a Time is a button on every item, so nobody has to drag.
+- When something gets its place, it is read out and the focus goes to the next one.
+
+## Settings
+
+<Props of="UnplannedList" />
+
+<Props of="UnplannedItem" title="Each Item" />
+
+<Props of="FindTimesOptions" title="What findTimes Takes" />
+
+## Related
+
+<Related pages={["resource-schedule", "capacity-row", "work-queue"]} />

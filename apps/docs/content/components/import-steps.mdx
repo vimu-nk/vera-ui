@@ -1,0 +1,53 @@
+---
+title: Import Steps
+description: "Brings a spreadsheet into your app: upload it, match the columns, fix what is wrong, done."
+group: Layout
+order: 19
+package: "@vera-ui/react"
+parts: [ImportSteps]
+keywords: [csv, excel, upload, migrate, bulk, spreadsheet]
+---
+
+<LiveDemo of="import-steps/live" wide />
+
+## When to Use It
+
+Use it when people already have a list somewhere else, and there are more than ten rows in it. Moving to a new app usually starts with this.
+
+## How It Works
+
+You describe what a row can hold. The rest is done for you:
+
+- **Upload.** A CSV file, or rows pasted from a spreadsheet. People can also download a template with the right columns.
+- **Match the columns.** "Staff No" is found to be the Employee ID, by its name or by its values. People only correct what was guessed wrong.
+- **Fix problems.** Each wrong cell says what is wrong. A word that is misspelled in forty rows is fixed once.
+- **Import.** `onImport` gets clean rows and reports how far it is. Rows that people leave out can be downloaded, with the reason.
+
+Nothing reaches your server before the last step.
+
+To try it, press Copy Four Rows and then Ctrl V. One name is missing and one department is misspelled.
+
+## Do and Don't
+
+**Tell it other names for a column.** `aliases: ["Staff No", "Payroll Number"]`. The more you list, the less people have to match.
+
+**Require only what you can't do without.** Every required column is a reason to give up.
+
+**Say what is known already.** `findExisting` finds records that are in the system. People then update them or leave them out, and never import somebody twice.
+
+## Keyboard and Screen Readers
+
+- The wrong cells are fields in a table and can be fixed from the keyboard, one after the other.
+- The problem is read together with its cell.
+
+## Settings
+
+<Props of="ImportSteps" />
+
+<Props of="ImportField" title="Each Field" />
+
+<Props of="ImportOutcome" title="What onImport Returns" />
+
+## Related
+
+<Related pages={["file-upload", "data-table", "export-menu", "wizard"]} />

@@ -1,0 +1,56 @@
+---
+title: Journey Playback
+description: "Plays a trip again, with its stops, its speed and where it lost time."
+group: Maps
+order: 3
+package: "@vera-ui/maps"
+parts: [JourneyPlayback]
+keywords: [trip, replay, history, gps, route, telematics, delivery]
+---
+
+<LiveDemo of="journey-playback/live" wide late />
+
+## When to Use It
+
+Use it when somebody asks what happened: why a delivery came late, or where a van stood for an hour.
+
+For where things are now, use a [Map View](/components/map-view). For the steps of an order without a map, a [Timeline](/components/timeline) is enough.
+
+## How It Works
+
+Give it `points`, each with a position and a time. Vera works out the speed from the distance. A tracker that sends a point every minute or two is plenty.
+
+People press Play, pull the flag along the ruler, or press a stop to go there. The bars under the map are the speed. A red line before a stop shows how much later than planned it came.
+
+## Examples
+
+### Planned and Driven
+
+The dotted line is how it should have gone. Speeds over `speedLimit` are marked.
+
+<Demo of="journey-playback/planned" wide late />
+
+## Do and Don't
+
+**Tell people that you record them.** A driver should know that trips are kept, who can see them and for how long.
+
+**Set the time zone of the trip.** The office in Boston should read 8:05 in Worcester as 8:05.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Left or Arrow Right", "On the ruler, go through the trip."], ["Home or End", "Goes to the start or the end."]]} />
+
+- Every stop is a button with its times and how late it was.
+- With less motion, Play goes from stop to stop instead of driving.
+
+## Settings
+
+<Props of="JourneyPlayback" />
+
+<Props of="JourneyPoint" title="Each Point" />
+
+<Props of="JourneyStop" title="Each Stop" />
+
+## Related
+
+<Related pages={["map-view", "timeline", "live-value"]} />

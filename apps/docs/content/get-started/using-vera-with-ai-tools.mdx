@@ -1,0 +1,41 @@
+---
+title: Using Vera with AI Tools
+description: This whole website as plain text, so an assistant can build with Vera and get it right.
+order: 9
+keywords: [llm, llms.txt, claude, cursor, copilot, prompt]
+---
+
+Assistants write good code when they know the names of things. Without that they invent a `color="blue"` that Vera doesn't have. So every page here has a twin in plain text.
+
+| Address | What It Holds |
+| --- | --- |
+| `/llms.txt` | A list of all pages with one line on each. Start here |
+| `/llms-full.txt` | Every page in one file |
+| `/components/button.md` | One page. Add `.md` to the address of any page |
+
+The settings tables and the code in these files come from the same source as the pages, so they are never behind.
+
+## Tell Your Assistant
+
+Put a few lines in the file that your tool reads for each project, such as `CLAUDE.md`, `AGENTS.md` or your editor's rules:
+
+```md title="AGENTS.md"
+This app uses Vera UI (@vera-ui/react) with Tailwind CSS 4.
+
+- Before you use a part, read its page: <docs address>/components/<name>.md
+- Look for a part first. Write your own only if none fits, and say so.
+- Use token names for looks: bg-layer-01, text-text-secondary, type-body-01, p-inset-md.
+  Never use hex colors or arbitrary values such as text-[13px].
+- Titles, labels and buttons use Title Case. Sentences use normal case. Nothing is in all capitals.
+- One primary button on a screen. Buttons say what happens: "Approve Payroll", not "Submit".
+- Show what loading, empty and failed look like for every list and table.
+```
+
+## Check What It Made
+
+An assistant gets the code right more often than the judgment. Look for these:
+
+- Three filled buttons in a row.
+- A dialog that asks "Are you sure?" where an Undo would be kinder.
+- Icon buttons without a real label.
+- Made-up colors beside Vera's own.

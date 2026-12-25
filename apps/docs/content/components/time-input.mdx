@@ -1,0 +1,55 @@
+---
+title: Time Input
+description: "A time of day that people type or pick from a list."
+group: Forms
+order: 19
+package: "@vera-ui/react"
+keywords: [clock, hour, minute, shift, appointment]
+---
+
+<LiveDemo of="time-input/live" />
+
+## When to Use It
+
+Use it for the start of a shift, a meeting, a delivery slot. For a length of time, such as 45 minutes, use a [Number Input](/components/number-input) with a unit.
+
+## Examples
+
+### Type It Your Way
+
+"930", "9.30" and "9:30 pm" all work.
+
+<Demo of="time-input/typed" />
+
+### A Shorter List
+
+The list goes in half hours through the whole day. Narrow it to the hours that make sense. People can still type any other time.
+
+<Demo of="time-input/list" />
+
+### 12 or 24 Hours
+
+It follows the reader's country. Set `hourCycle` when the whole company uses one of them.
+
+<Demo of="time-input/cycle" />
+
+## Do and Don't
+
+<Compare>
+<Do of="time-input/do-zone">Say whose clock it is when people sit in different places.</Do>
+<Dont of="time-input/dont-zone">Leave it open. Somebody will be five hours late.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the field, then to the button with the list."], ["Up or Down", "Moves through the list when it is open."], ["Enter", "Takes the time."]]} />
+
+- A time that can't be read shows an example of one that can.
+
+## Settings
+
+<Props of="TimeInput" />
+
+## Related
+
+<Related pages={["date-time-picker", "date-picker", "number-input"]} />

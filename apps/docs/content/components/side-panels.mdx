@@ -1,0 +1,59 @@
+---
+title: Side Panels
+description: "Help, comments or details beside the page. The page moves over, so both can be used at once."
+group: Layout
+order: 8
+package: "@vera-ui/react"
+parts: [SidePanels, SidePanelsProvider, useSidePanels]
+keywords: [aside, inspector, dock, help, comments, details]
+---
+
+<LiveDemo of="side-panels/live" screen="desk" />
+
+## When to Use It
+
+Use them for things that go with every page: help, comments, history, notes. People open one, leave it open, and keep working.
+
+A [Drawer](/components/drawer) comes over the page for a moment and then leaves. A side panel stays.
+
+## How It Works
+
+The icons stand in a slim strip at the edge. One panel is open at a time. Its width can be dragged, and `storageKey` remembers it.
+
+On a phone there is no room beside the page, so a panel covers it, and closing it brings the page back.
+
+Inside an [App Shell](/components/app-shell) hand them to `panels` and you're done. Anywhere else, put a `SidePanelsProvider` around the page and the panels.
+
+## Examples
+
+### Open One from the Page
+
+`useSidePanels` opens a panel from any button on the page.
+
+<Demo of="side-panels/button" screen="desk" />
+
+## Do and Don't
+
+**Two to five panels, always in the same order.** People learn the place, not the icon.
+
+**Nothing that must be done.** A step that people have to take belongs on the page, where it can't be folded away.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "On an icon, opens its panel and goes there, or closes it."], ["Escape", "Closes the panel and goes back to its icon."], ["Arrow Left or Arrow Right", "On the edge of the panel, makes it wider or narrower."]]} />
+
+- Each icon has its name and says how much is waiting: "Comments, 2 unread comments".
+
+## Settings
+
+<Props of="SidePanels" />
+
+<Props of="SidePanelItem" title="Each Panel" />
+
+<Props of="SidePanelsProvider" title="Side Panels Provider" />
+
+<Props of="SidePanelsControls" title="What useSidePanels Gives You" />
+
+## Related
+
+<Related pages={["app-shell", "drawer", "comment", "split-view"]} />

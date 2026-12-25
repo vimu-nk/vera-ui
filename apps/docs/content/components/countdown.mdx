@@ -1,0 +1,49 @@
+---
+title: Countdown
+description: "How much time is left, and whether that is enough."
+group: Charts
+order: 10
+package: "@vera-ui/react"
+parts: [Countdown]
+keywords: [timer, deadline, sla, due, clock]
+---
+
+<LiveDemo of="countdown/live" late />
+
+## When to Use It
+
+Use it when people have to finish something by a moment, and the time that is left changes what they do next: an answer that was promised within a day, a cut-off, a break that ends. For a date that is weeks away, a date is calmer.
+
+## How It Works
+
+`from` adds the chips that show how much of the time is gone. In the last quarter it turns yellow and says it is running short. Afterward it counts how late it is. `doneAt` stops the clock, and `paused` holds it while somebody else has to act.
+
+## Examples
+
+### Every State
+
+<Demo of="countdown/states" wide late />
+
+### With Steps on the Way
+
+<Demo of="countdown/steps" wide late />
+
+## Do and Don't
+
+**Don't press people for no reason.** A countdown on an offer that comes back tomorrow is a trick, and people notice.
+
+**Pause it when they have to wait.** If the customer is silent for two days, your team shouldn't turn red for it.
+
+## Keyboard and Screen Readers
+
+- It is not read out every minute. Screen readers hear it when the time is running short, and when it is up.
+
+## Settings
+
+<Props of="Countdown" />
+
+<Props of="CountdownStage" title="A Step on the Way" />
+
+## Related
+
+<Related pages={["timeline", "meter", "status-history"]} />

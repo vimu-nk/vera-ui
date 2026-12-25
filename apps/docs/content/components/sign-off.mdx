@@ -1,0 +1,54 @@
+---
+title: Sign-Off
+description: "The words, a clear yes, the name and the mark, in one step."
+group: Signatures
+order: 1
+package: "@vera-ui/signature"
+parts: [SignOff]
+keywords: [agreement, consent, approve, contract, accept, decline]
+---
+
+<LiveDemo of="sign-off/live" />
+
+## When to Use It
+
+Use it when somebody agrees to something and you have to show it later: a laptop that is lent out, goods that arrive, new rules at work.
+
+If a manager only says yes or no to a request, use an [Approval Trail](/components/approval-trail).
+
+## How It Works
+
+Nothing is checked beforehand. People check the box, look over their name, and sign by hand or by typing. `onSign` gets the record: the mark, the name, the time and the exact statement.
+
+Save it on your server and give the record back with the server's time, because the clock of a phone can be wrong. When it's saved, the form turns into a [Signed Record](/components/signed-record). If saving fails, it says so and nothing is lost.
+
+## Examples
+
+### People Can Say No
+
+With `onDecline` there is a second button beside Sign. It asks why, and the reason is kept.
+
+<Demo of="sign-off/decline" />
+
+## Do and Don't
+
+**Write the statement in plain words.** "I received a laptop and a charger in working order" is better than a paragraph that nobody reads.
+
+**Show the thing itself.** Put the list of goods above the statement as `children`, so people know what they sign.
+
+**Don't hide the no.** If saying no isn't possible, it's not a question, and you don't need a signature.
+
+## Keyboard and Screen Readers
+
+- Typing the name counts as much as drawing it, so nobody needs a mouse.
+- When something is missing, everything open is named at once, and the first one gets the cursor.
+
+## Settings
+
+<Props of="SignOff" />
+
+<Props of="SignRecord" title="The Record" />
+
+## Related
+
+<Related pages={["signature-field", "signed-record", "approval-trail", "checkbox"]} />

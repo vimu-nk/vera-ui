@@ -1,0 +1,57 @@
+---
+title: Barcodes
+description: "Draw, print, scan and check off barcodes and QR codes."
+group: Barcodes
+order: 0
+overview: true
+keywords: [qr, barcode, scanner, label, install, overview, ean, gs1]
+---
+
+Codes save typing. Somebody points a phone at a box, and the right record opens.
+
+```sh
+npm install @vera-ui/barcodes
+```
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/barcodes/theme.css";
+```
+
+## Which One?
+
+| You Want To | Use |
+| --- | --- |
+| Open a link on somebody's phone | [QR Code](/components/qr-code) |
+| Give a thing a number that machines read | [Barcode](/components/barcode) |
+| Stick that number on the thing | [Code Label](/components/code-label), and [Label Sheet](/components/label-sheet) to print many |
+| Read a code with the camera | [Code Scanner](/components/code-scanner) |
+| Fill one field of a form with a scan | [Scan Field](/components/scan-field) |
+| Check a delivery against its order | [Scan List](/components/scan-list) |
+
+## Which Kind of Code?
+
+If you're free to choose, take a QR code. Every phone reads it, and it still works when a corner is torn. Take another kind when somebody else decides:
+
+| Kind | Where You Meet It |
+| --- | --- |
+| `ean13`, `ean8` | On products in stores. The number comes from GS1, you can't make one up. |
+| `itf14` | On the box around those products |
+| `gs1-128`, `gs1-datamatrix` | On pallets, parcels and medicine, with the batch and the expiry date inside |
+| `code128` | Your own numbers, for scanners that only read lines |
+| `code39` | Older scanners, badges and cars |
+| `datamatrix` | Parts that are too small for a QR code |
+| `pdf417` | Boarding passes and waybills |
+
+## The Reader
+
+Scanning needs one extra file, the engine that finds codes in a picture. It loads with the first scan. Most build tools find it by themselves. If yours doesn't, copy it next to your own files and say where it is:
+
+```tsx title="main.tsx"
+import { configureScanner } from "@vera-ui/barcodes";
+
+configureScanner({ readerFile: "/zxing_reader.wasm" });
+```
+
+Pictures from the camera stay on the device. Nothing is sent anywhere.

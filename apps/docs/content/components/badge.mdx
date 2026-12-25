@@ -1,0 +1,59 @@
+---
+title: Badge
+description: "A small number that says how many are waiting."
+group: Feedback
+order: 16
+package: "@vera-ui/react"
+keywords: [count, notification, dot, unread, counter]
+---
+
+<LiveDemo of="badge/live" />
+
+## When to Use It
+
+Use it to count: unread messages, open tasks, rows behind a tab. It sits on or beside the thing that opens them. For words, use a [Lozenge](/components/lozenge).
+
+## Examples
+
+### On an Icon Button
+
+Give the badge children and it sits on their corner.
+
+<Demo of="badge/pinned" />
+
+### Beside a Word
+
+<Demo of="badge/beside" />
+
+### Only a Dot
+
+Use `dot` when the number doesn't matter, only that there is something new.
+
+<Demo of="badge/dot" />
+
+## Do and Don't
+
+<Compare>
+<Do of="badge/do-red">Keep red for what needs somebody today.</Do>
+<Dont of="badge/dont-red">Make every count red. People learn to look past it.</Dont>
+</Compare>
+
+**Zero is nothing.** The badge goes away at 0. Show it with `showZero` only where people check that it really is zero.
+
+## Wording
+
+- `label` says what is counted, for people who can't see where the badge sits: "unread messages".
+- Above 99 it says 99+. Set `max` when the exact number matters.
+
+## Keyboard and Screen Readers
+
+- It reads "12 unread messages" and not just "12".
+- The number rolls when it changes. Vera doesn't read out every change.
+
+## Settings
+
+<Props of="Badge" />
+
+## Related
+
+<Related pages={["lozenge", "status-indicator", "icon-button"]} />

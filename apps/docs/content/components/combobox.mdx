@@ -1,0 +1,60 @@
+---
+title: Combobox
+description: "A list that people search by typing, for long lists of people, places or products."
+group: Forms
+order: 10
+package: "@vera-ui/react"
+keywords: [autocomplete, typeahead, search select, lookup, chips]
+---
+
+<LiveDemo of="combobox/live" />
+
+## When to Use It
+
+Use it when a list is too long to read: employees, customers, cities. Up to about 15 choices, a [Select](/components/select) is quicker, because nobody has to type.
+
+## Examples
+
+### Several at Once
+
+Each choice becomes a small chip in the field. Backspace takes the last one out.
+
+<Demo of="combobox/multiple" />
+
+### From the Server
+
+For thousands of entries, fetch the matches while people type. Set `filter` to `null`, because your server has already filtered, and `loading` while you wait.
+
+<Demo of="combobox/server" />
+
+### When Nothing Matches
+
+Say what to try next.
+
+<Demo of="combobox/empty" />
+
+## Do and Don't
+
+<Compare>
+<Do of="combobox/do-second">Add a line that tells similar entries apart.</Do>
+<Dont of="combobox/dont-second">Offer the same name three times and let people pick one.</Dont>
+</Compare>
+
+## Wording
+
+- The placeholder says what to type: "Type a Name".
+- For no matches, name the next step: "Nobody with this name. Try the employee ID."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["A letter", "Opens the list with the matches."], ["Up or Down", "Moves through the matches."], ["Enter", "Takes the match."], ["Backspace", "Takes out the last chip, when the field is empty."], ["Escape", "Closes the list."]]} />
+
+- The number of matches is read out while people type.
+
+## Settings
+
+<Props of="Combobox" />
+
+## Related
+
+<Related pages={["select", "tag-input", "search-input"]} />

@@ -1,0 +1,38 @@
+---
+title: Actions
+description: Eleven parts that people click or tap, and a short guide to picking the right one.
+group: Actions
+overview: true
+order: 0
+keywords: [which one, guide, compare, pick]
+---
+
+import { WhichAction } from "@/components/which-action";
+
+Answer one to three questions. The guide shows the part that fits, working, with a link to its page.
+
+<WhichAction />
+
+## All Eleven at a Glance
+
+| Part | People Use It To |
+| --- | --- |
+| [Button](/components/button) | Start something: save, send, approve |
+| [Icon Button](/components/icon-button) | Start something in a tight space, with an icon everybody knows |
+| [Button Group](/components/button-group) | Pick between two or three actions that belong together |
+| [Menu Button](/components/menu-button) | Open a short list of actions |
+| [Link](/components/link) | Go to another page or place |
+| [Toggle Button](/components/toggle-button) | Turn one thing on or off, right away |
+| [Segmented Control](/components/segmented-control) | Switch between two to five views |
+| [Toolbar](/components/toolbar) | Work on the thing in front of them with many small tools |
+| [Copy Button](/components/copy-button) | Take an ID, link or code with them |
+| [Keyboard Shortcut](/components/keyboard-shortcut) | Learn a faster way |
+| [Floating Action Button](/components/floating-action-button) | Do the one main thing on a phone screen |
+
+## Three Questions That Settle Most Doubts
+
+**Does the address change?** Then it is a Link, even when the design calls for something that looks like a button. Give a Button an `href` and it becomes a real link with a button's looks, so people can still open it in a new tab.
+
+**Does it stay on afterward?** A Button starts something and is done. If the thing stays on, such as a filter or a pinned column, use a Toggle Button.
+
+**Is it a choice or an action?** "Week" is a choice between views, so it goes in a Segmented Control. "Export" is an action, so it goes on a Button.

@@ -1,0 +1,66 @@
+---
+title: Number Input
+description: "A number that people type or step up and down, with its unit."
+group: Forms
+order: 5
+package: "@vera-ui/react"
+keywords: [quantity, amount, stepper, currency, spin]
+---
+
+<LiveDemo of="number-input/live" />
+
+## When to Use It
+
+Use it for amounts: hours, boxes, money, kilometers. It reads "1,200.50" the way people in each country write it.
+
+| If You Need | Use |
+| --- | --- |
+| A number that is a name, such as an ID or a card number | [Text Input](/components/text-input) |
+| A rough value where the feeling counts more than the digit | [Slider](/components/slider) |
+| A phone number | Phone Input from `@vera-ui/phone` |
+
+## Examples
+
+### Money
+
+Set the currency in `format`. People type "1250" and see "$1,250.00" when they leave the field.
+
+<Demo of="number-input/money" />
+
+### With a Unit
+
+`unit` writes the unit after the number and screen readers say it in full.
+
+<Demo of="number-input/unit" />
+
+### Without the Buttons
+
+The minus and plus buttons help with small numbers. For large ones they only take space, so turn them off.
+
+<Demo of="number-input/plain" />
+
+## Do and Don't
+
+<Compare>
+<Do of="number-input/do-limits">Say the limits in the help before anybody meets them.</Do>
+<Dont of="number-input/dont-limits">Let people find the limit by hitting it.</Dont>
+</Compare>
+
+## Wording
+
+- Name what is counted: "Overtime Hours", "Number of Boxes".
+- Write a limit as a sentence: "Up to 12 hours a week."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Up or Down", "One step more or less."], ["Shift+Up or Shift+Down", "Ten steps."], ["Alt+Up or Alt+Down", "A tenth of a step, for fine work."], ["Home or End", "The lowest or the highest value, if there is one."]]} />
+
+- Rolling the mouse wheel over the page never changes a number by accident.
+
+## Settings
+
+<Props of="NumberInput" />
+
+## Related
+
+<Related pages={["text-input", "slider", "field"]} />

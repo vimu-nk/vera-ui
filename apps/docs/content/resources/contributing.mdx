@@ -1,0 +1,63 @@
+---
+title: Contributing
+description: "How to report a problem, ask for a part, or build one yourself."
+order: 2
+keywords: [pull request, issue, bug, feature request, development, setup, open source]
+---
+
+Vera is open source, and parts from other people are welcome. Most of it began with somebody who needed it at work.
+
+## Found a Problem?
+
+Say three things: what you did, what you expected, and what happened. Add the browser, and whether it was light or dark. The best report is a small example that shows it.
+
+A part that somebody can't use with a keyboard or a screen reader is always a problem and never a wish.
+
+<Note title="No Public Address Yet">
+
+The code moves to a public repository with the first release. Until then there is no place to send issues or changes. This page is already true for everybody who has the code.
+
+</Note>
+
+## Set It Up
+
+You need Node 22 or newer, and pnpm.
+
+```sh
+pnpm install
+pnpm build      # builds the packages
+pnpm storybook  # the workshop, where you build and look
+pnpm website    # this website
+```
+
+| Folder | What Is in It |
+| --- | --- |
+| `packages/tokens` | The design decisions, as JSON |
+| `packages/react` | The parts, one folder for each |
+| `packages/maps`, `barcodes` and others | The add-ons |
+| `apps/storybook` | Every part in every state. These are also the tests |
+| `apps/docs` | This website |
+
+## Before You Build a New Part
+
+Ask three questions first:
+
+1. **Can two parts that exist do it together?** Then it's a [pattern](/patterns), and an example is worth more than a new part.
+2. **Would a second app need it too?** If not, it belongs in yours. Vera's [tokens](/foundations/all-tokens) make it fit.
+3. **Does it need a big library?** Then it becomes an add-on, so nobody else has to carry it.
+
+## A New Part, Step by Step
+
+<Checklist items={["Create a folder in packages/react/src, with the part in one file", "Use tokens for every color, size and duration, and never a number of your own", "Write a comment above each setting. The table on this website is made from them", "Export it from one file in src/groups, so an app can take only that group", "Write a story for each state: empty, full, loading, wrong, long words, small screen", "Try it with only the keyboard, then with less motion turned on, then in dark", "Add a size budget in .size-limit.js", "Write its page in apps/docs/content/components, with one Do and one Don't", "Say in suits.yaml who it matters to", "Run pnpm check, then pnpm changeset"]} />
+
+`pnpm check` looks at the style of the code, the types, the packages and their sizes, and runs every story as a test, in light and in dark, with an accessibility check on each.
+
+## What a Good Part Has
+
+- **A name that people say.** If you have to explain it, look for another one.
+- **Few settings.** Each one is a question that somebody has to answer.
+- **A finished look in every state,** also in the one that never happens.
+- **No text that can't be changed.** Other apps speak other languages.
+- **Vera's looks.** Read the [Design Principles](/foundations/design-principles) first. If it could come from any library, it isn't done.
+
+<Related pages={["/foundations/design-principles", "/foundations/all-tokens", "/writing/voice-and-tone", "/resources/accessibility-statement"]} />

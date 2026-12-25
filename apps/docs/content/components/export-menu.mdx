@@ -1,0 +1,43 @@
+---
+title: Export Menu
+description: "Takes the rows out of the app, as a file or a copy."
+group: Tables
+order: 14
+package: "@vera-ui/react"
+parts: [ExportMenu]
+keywords: [download, csv, excel, copy]
+---
+
+<LiveDemo of="export-menu/live" wide />
+
+## When to Use It
+
+Use it where people work on with the numbers elsewhere: a report, a tax form, a list for somebody without access. If they export every day, find out why. Often the answer is a missing column or a missing [Saved View](/components/saved-views).
+
+## How It Works
+
+People choose between the rows they checked, the table as they see it, and everything. Each choice says how many rows it takes. The file has the words and dates that people see, in a form that a spreadsheet can add up.
+
+Two things happen without you. Sensitive columns stay out, and the menu says so. Text that a spreadsheet could run as a formula is made harmless.
+
+## Examples
+
+### Files from Your Server
+
+For rows that the browser doesn't hold, `onExport` hands the job to your server. Return a promise, and the button shows that it is working. Add other formats as menu items.
+
+<Demo of="export-menu/server" wide />
+
+## Do and Don't
+
+**Name the file after the thing.** `fileName="payroll"` becomes payroll-2026-12-23.csv.
+
+**Write down who exported pay or health data.** A file has no lock.
+
+## Settings
+
+<Props of="ExportMenu" />
+
+## Related
+
+<Related pages={["table-toolbar", "saved-views", "import-steps"]} />

@@ -1,0 +1,44 @@
+---
+title: Saving and Unsaved Changes
+description: "Save at once, save with a button, or keep a draft: how to choose, and how people know it worked."
+order: 5
+keywords: [autosave, draft, dirty, save bar, leave page]
+---
+
+People should never wonder whether something is saved. There are three honest ways. Pick one for each page, and say which one it is.
+
+| Way | When | How People Know |
+| --- | --- | --- |
+| **At once** | One switch, one field, easy to change back | "Saved" beside it |
+| **With a button** | Fields that belong together, or that other people see | A [Save Bar](/components/save-bar) says how many changes wait |
+| **As a draft** | Long texts, long forms, work of several days | "Draft saved at 2:20 PM", and a second button to send it |
+
+## At Once
+
+<Demo of="saving-and-unsaved-changes/at-once" />
+
+## With a Button
+
+Change something. The bar comes when there is something to save and leaves when there isn't.
+
+<Demo of="saving-and-unsaved-changes/with-button" />
+
+## Rules
+
+**Don't mix them on one page.** If the switch saves at once and the field next to it doesn't, people will guess wrong half of the time.
+
+**A switch acts at once.** If it has to wait for a button, use a [Checkbox](/components/checkbox).
+
+**Ask before people lose something,** and only then. [Unsaved Changes](/components/unsaved-changes) asks when they leave, close the tab or press Back. Without changes, it stays quiet.
+
+**Keep what couldn't be saved.** When the connection is gone, leave everything where it is, say so, and try again by yourself.
+
+**Somebody else may have saved first.** Compare before you overwrite. See [Working Together](/patterns/working-together).
+
+## Drafts
+
+- Save a few seconds after the last letter, and when people leave the page.
+- Show when: "Draft saved at 2:20 PM". A check alone could be from yesterday.
+- Only sending has consequences, so only sending is checked. A draft may be half empty.
+
+<Related pages={["/components/save-bar", "/components/unsaved-changes", "/components/inline-message", "/components/draft-plan"]} />

@@ -1,0 +1,48 @@
+{
+  "name": "@vera-ui/tokens",
+  "version": "0.0.0",
+  "description": "Design tokens for Vera UI in the W3C DTCG format: more than 2,000 CSS variables with light, dark and compact modes, and a Tailwind CSS v4 theme.",
+  "license": "MIT",
+  "homepage": "https://github.com/vimu-nk/vera-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vimu-nk/vera-ui.git",
+    "directory": "packages/tokens"
+  },
+  "bugs": "https://github.com/vimu-nk/vera-ui/issues",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "tailwind.css"
+  ],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./tailwind.css",
+    "./resolver.json": "./src/vera.resolver.json",
+    "./tokens/*.json": "./src/*.tokens.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tz build && node scripts/tailwind.mjs",
+    "check:package": "publint"
+  },
+  "keywords": [
+    "design-tokens",
+    "dtcg",
+    "tailwindcss",
+    "design-system",
+    "vera-ui"
+  ],
+  "devDependencies": {
+    "@terrazzo/cli": "^2.11.0",
+    "@terrazzo/plugin-css": "^2.11.0",
+    "publint": "^0.3.25"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,57 @@
+---
+title: Vessel Schedule
+description: "Every sailing of a service, port by port, with who is late and why."
+group: Shipping
+order: 1
+package: "@vera-ui/shipping"
+parts: [VesselSchedule]
+keywords: [schedule, eta, sailing, service, liner, class schedule]
+---
+
+<LiveDemo of="vessel-schedule/live" wide />
+
+## When to Use It
+
+Use it for a whole service: several vessels that call at the same ports, one week after the other.
+
+For one voyage, use a [Port Rotation](/components/port-rotation). For the quay of one port, use a [Berth Plan](/components/berth-plan).
+
+## How It Works
+
+Ports are the columns and vessels are the rows. A line shows how far each one has come. Press a time to see what was planned, what is expected and what happened.
+
+`stops` are the ports of the service in order. A vessel may skip one, add an extra one, or join halfway. The row says so.
+
+People can switch to one clock, where all vessels stand on the same time scale.
+
+## Examples
+
+### On One Clock
+
+Outlines are the plan, solid blocks are what happened.
+
+<Demo of="vessel-schedule/clock" wide />
+
+## Do and Don't
+
+**Give the reason.** "Late by 14 h" makes people call you. "Fog in Los Angeles" often saves the call.
+
+**Keep the plan visible.** Never write a new time over the old one. People have made plans with it.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go from call to call."], ["Enter", "Opens the times of a call."]]} />
+
+## Settings
+
+<Props of="VesselSchedule" />
+
+<Props of="ServiceStop" title="Each Port of the Service" />
+
+<Props of="Sailing" title="Each Sailing" />
+
+<Props of="SailingCall" title="Each Call" />
+
+## Related
+
+<Related pages={["port-rotation", "vessel-map", "schedule-recovery", "cut-off-times"]} />

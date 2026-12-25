@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/react/fonts.css";
+@import "@vera-ui/maps/theme.css";
+@import "@vera-ui/barcodes/theme.css";
+@import "@vera-ui/signature/theme.css";
+@import "@vera-ui/signature/fonts.css";
+@import "@vera-ui/editor/theme.css";
+@import "@vera-ui/phone/theme.css";
+@import "@vera-ui/rive/theme.css";
+@import "@vera-ui/shipping/theme.css";
+
+@source "../";
+@source "../../content";
+@source "../../../storybook/src";
+
+/* The type table builds these names from the token list. */
+@source inline("type-{label-01,label-02,label-condensed-01,helper-01,helper-02,legal-01,legal-02,body-compact-01,body-compact-02,body-01,body-02,code-01,code-02,heading-compact-01,heading-compact-02,heading-01,heading-02,heading-03,heading-04,heading-05,heading-06,heading-07,display-01,display-02,display-03,display-04,metric-01,metric-02,metric-03,metric-04}");
+
+/* Text keeps to a width that reads well. Examples, tables and code use the whole column. */
+.docs-prose > :is(p, ul, ol, h2, h3) {
+  max-width: 68ch;
+}
+.docs-prose > h2 {
+  margin-top: 3.5rem;
+}
+
+/* Code in the accent colors of the theme, so it changes with light and dark. */
+[data-code="comment"] {
+  color: var(--vera-color-text-secondary);
+}
+[data-code="keyword"] {
+  color: var(--vera-color-accent-purple-text);
+}
+:is([data-code^="string"], [data-code="link"]) {
+  color: var(--vera-color-accent-green-text);
+}
+[data-code="constant"] {
+  color: var(--vera-color-accent-orange-text);
+}
+:is([data-code="function"], [data-code="parameter"]) {
+  color: var(--vera-color-accent-blue-text);
+}
+
+/* A name in the first column of a table stays in one piece where there is room for it. */
+@media (width >= 42rem) {
+  .docs-prose td:first-child > code {
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,54 @@
+---
+title: Browsers and Servers
+description: Where Vera UI runs, how it is rendered on a server, and what it needs from you.
+order: 10
+keywords: [support, ssr, next.js, compatibility, react, server components]
+---
+
+## Browsers
+
+Vera UI supports the last two versions of Chrome, Edge, Firefox and Safari, on computers and phones. All parts are tested in Chromium (the base of Chrome and Edge), Firefox and WebKit (the engine of Safari), with an automatic accessibility check on each. The tests run on Linux computers. They don't replace a look at your main pages on a real iPhone or Mac.
+
+It doesn't support Internet Explorer, and browsers from before 2024 may miss colors.
+
+## React and Tailwind
+
+| Needs | Version |
+| --- | --- |
+| React | 19.2 or newer |
+| Tailwind CSS | 4.3 or newer |
+
+## On a Server
+
+Every part renders on a server. This website is made that way: each page is a ready HTML file, and React takes over when it arrives.
+
+Two things need care, in any library:
+
+- **Times.** A server and a reader may be in different time zones. Give the Format Provider a `timeZone`, or show the time after the page has loaded.
+- **The theme.** A server doesn't know whether the reader prefers dark. Use the [small script](/get-started/light-and-dark#follow-the-device) in the head.
+
+### Next.js
+
+Every part that needs the browser says so itself, so a server component can show it:
+
+```tsx title="app/leave/page.tsx"
+import { FormattedValue, KeyValueList } from "@vera-ui/react";
+
+export default async function Page() {
+  const { days, cost } = await loadLeave();
+  return (
+    <KeyValueList
+      items={[
+        { label: "Days Left", value: days },
+        { label: "Cost", value: <FormattedValue value={cost} type="currency" currency="USD" /> },
+      ]}
+    />
+  );
+}
+```
+
+A server can't send a function to the browser. As soon as a part gets `onClick`, `onValueChange` or a function for a table column, put it in a file of your own that starts with `"use client"`. The page loads the data and hands it to that file.
+
+## Security Rules
+
+If your app renders on a server and sends a Content Security Policy, allow style attributes: `style-src-attr 'unsafe-inline'`. Parts such as progress bars set their size that way. No scripts need an exception.

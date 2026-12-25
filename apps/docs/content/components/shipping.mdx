@@ -1,0 +1,54 @@
+---
+title: Shipping
+description: "For shipping lines and terminals: stowage, berths, cranes, schedules and free time."
+group: Shipping
+order: 0
+overview: true
+keywords: [container, vessel, port, terminal, liner, install, overview, glossary]
+---
+
+These parts are for one trade. If you don't move containers, you don't need them, and the rest of Vera never mentions them.
+
+```sh
+npm install @vera-ui/shipping
+```
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/shipping/theme.css";
+```
+
+The [Vessel Map](/components/vessel-map) also needs `@vera-ui/maps`, with its own style file.
+
+## Which One?
+
+| The Question | Use |
+| --- | --- |
+| Where is she, and when does she arrive? | [Vessel Schedule](/components/vessel-schedule), [Port Rotation](/components/port-rotation), [Vessel Map](/components/vessel-map) |
+| By when do my containers have to be there? | [Cut-Off Times](/components/cut-off-times) |
+| She is late. What now? | [Schedule Recovery](/components/schedule-recovery), [Speed and Fuel Curve](/components/speed-fuel-curve) |
+| Where does she lie, and which cranes work? | [Berth Plan](/components/berth-plan), [Crane Plan](/components/crane-plan), [Crane Productivity](/components/crane-productivity) |
+| What is on board, and where? | [Vessel Profile](/components/vessel-profile), [Bay Plan](/components/bay-plan), [Reefer Monitor](/components/reefer-monitor) |
+| Is there room? | [Leg Utilization](/components/leg-utilization), [Yard Map](/components/yard-map) |
+| Where are our containers, and what do they cost? | [Container Journey](/components/container-journey), [Equipment Balance](/components/equipment-balance), [Free Time Clock](/components/free-time-clock) |
+| How clean is she? | [Carbon Rating](/components/carbon-rating) |
+
+## The Words of the Trade
+
+| Word | What It Means |
+| --- | --- |
+| TEU | One container of 20 feet. A 40 ft container is two TEU. |
+| Bay, row, tier | Where a container stands on board: how far from the bow, how far from the middle, how high |
+| Reefer | A container that cools. It needs a plug. |
+| Voyage | One trip of one vessel, with a number such as 612W |
+| Demurrage | What a customer pays when a full container stays in the port too long |
+| Detention | What they pay when they keep the empty one too long |
+| Cut-off | The last moment to hand in papers or containers |
+| Stow | To put the containers on board in a safe order |
+
+Vera calls a vessel "she", as the trade does.
+
+## Times
+
+Ports live in different time zones, so a schedule has many clocks. Give each port its `timeZone`, and every time is written on the clock of that port. For a plan on one quay, one clock is right.

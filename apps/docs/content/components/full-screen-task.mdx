@@ -1,0 +1,37 @@
+---
+title: Full-Screen Task
+description: "One big job over the whole window, with nothing around it that could distract."
+group: Layout
+order: 14
+package: "@vera-ui/react"
+parts: [FullScreenTask]
+keywords: [takeover, focus mode, modal, fullscreen, editor]
+---
+
+<LiveDemo of="full-screen-task/live" />
+
+## When to Use It
+
+Use it when a job is too big for a [Dialog](/components/dialog) and people should finish it or leave it: a new booking with eight fields, a wizard, a letter to write. The navigation is gone on purpose.
+
+If people need to look something up while they work, use a normal page.
+
+## Do and Don't
+
+**Always say what is lost.** Set `dirty` while something isn't saved. Closing then asks: Keep Editing or Discard Changes.
+
+**Never one on top of another.** It covers everything, so there's nothing left to go back to.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "Closes it, or asks first when something is not saved."], ["Tab", "Stays inside until it is closed."]]} />
+
+- The title is read when it opens. Afterward the focus goes back to the button that opened it.
+
+## Settings
+
+<Props of="FullScreenTask" />
+
+## Related
+
+<Related pages={["dialog", "wizard", "action-bar", "unsaved-changes"]} />

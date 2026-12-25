@@ -1,0 +1,57 @@
+---
+title: Template Editor
+description: "A letter that is written once, with blanks that your app fills in for each person."
+group: Text Editor
+order: 4
+package: "@vera-ui/editor"
+parts: [TemplateEditor, fillTemplate]
+keywords: [mail merge, letter, placeholder, variable, contract, email template]
+---
+
+<LiveDemo of="template-editor/live" wide />
+
+## When to Use It
+
+Use it for texts that go out again and again: offers, reminders, contracts, the email after an order.
+
+## How It Works
+
+`fields` are the blanks. People type `{` or press Insert Field, and choose from the list. A blank is one piece, so nobody can break it by deleting half of it.
+
+**Preview** fills in the blanks for a real person from `samples`. Blanks without a value stand out there, before the letter goes out and says "Dear ,".
+
+To send it, fill it in yourself:
+
+```tsx
+const { text, missing } = fillTemplate(letter, {
+  name: "Alice Shaw",
+  role: "Payroll Assistant",
+});
+if (missing.length > 0) askFor(missing);
+```
+
+## Examples
+
+### Something Is Missing
+
+Two blanks have no value for this person.
+
+<Demo of="template-editor/preview" wide />
+
+## Do and Don't
+
+**Name blanks as people would.** "Employee Name", not "emp_full_name". Put them in groups when there are more than eight.
+
+**Use difficult samples.** Somebody with a very long name, and somebody without a manager. They show what will go wrong.
+
+## Settings
+
+<Props of="TemplateEditor" />
+
+<Props of="TemplateField" title="Each Blank" />
+
+<Props of="TemplateSample" title="Each Sample" />
+
+## Related
+
+<Related pages={["rich-text-editor", "rich-text-view", "print-sheet"]} />

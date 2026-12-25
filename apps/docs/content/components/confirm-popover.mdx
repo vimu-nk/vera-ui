@@ -1,0 +1,42 @@
+---
+title: Confirm Popover
+description: "A small question right at the button."
+group: Overlays
+order: 5
+package: "@vera-ui/react"
+keywords: [confirm, delete row, inline, popconfirm]
+---
+
+<LiveDemo of="confirm-popover/live" />
+
+## When to Use It
+
+Use it for small things that can't be undone: one row, one file, one member of a team. The question appears where people are looking, and the page stays bright. If more than one record is lost, ask with an [Alert Dialog](/components/alert-dialog).
+
+## Examples
+
+### With More Detail
+
+<Demo of="confirm-popover/detail" />
+
+## Do and Don't
+
+**Undo is better still.** If your app can bring the row back, don't ask at all. Show a [Toast](/components/toast) with Undo.
+
+## Wording
+
+- The title asks: "Remove This Row?" The button answers: "Remove".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "Closes it, and nothing happens."], ["Tab", "Goes between Cancel and the action."]]} />
+
+- The focus goes into the question and back to the button afterward.
+
+## Settings
+
+<Props of="ConfirmPopover" />
+
+## Related
+
+<Related pages={["alert-dialog", "popover", "toast"]} />

@@ -1,0 +1,39 @@
+---
+title: Vessel Map
+description: "The fleet on the sea, with the way each vessel came and the way ahead."
+group: Shipping
+order: 3
+package: "@vera-ui/shipping/map"
+parts: [VesselMap]
+keywords: [ais, tracking, fleet, position, route, sea]
+---
+
+<LiveDemo of="vessel-map/live" wide late />
+
+## When to Use It
+
+Use it when distance matters: which vessel could take over a load, who sails into the storm.
+
+For arrival times, a [Vessel Schedule](/components/vessel-schedule) is better. Nobody reads a time from a map.
+
+## How It Works
+
+It's a [Map with List](/components/map-with-list) that knows vessels. Choose one to see the way she came as a solid line, and the way ahead as dots.
+
+At sea, positions come every few hours. After three hours a vessel turns gray and says how old her position is. Change that with `staleAfter`.
+
+It has an entry of its own, `@vera-ui/shipping/map`, so the other parts work without the map package.
+
+## Do and Don't
+
+**Bend the way ahead around the land.** A straight line from Los Angeles to New York goes through Texas. Give `ahead` the points of the real sea route.
+
+## Settings
+
+<Props of="VesselMap" />
+
+<Props of="TrackedVessel" title="Each Vessel" />
+
+## Related
+
+<Related pages={["map-with-list", "vessel-schedule", "port-rotation", "live-value"]} />

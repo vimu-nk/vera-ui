@@ -1,0 +1,50 @@
+---
+title: Error Messages
+description: "What happened, what is safe, and what to do now. In that order, and without blame."
+order: 4
+keywords: [errors, validation, failure, problem, copy, 404, 500]
+---
+
+A good error message has up to three parts. Take one away and see which question comes back.
+
+<Demo of="error-messages/build" wide />
+
+## The Three Parts
+
+1. **What happened,** in words from the work and not from the machine. "The bank didn't answer", not "Gateway timeout".
+2. **What is safe.** This is the part that everybody forgets and that people worry about most: is my work gone, has the money left?
+3. **What to do now.** One thing, and best of all a button that does it.
+
+Beside a field there is room for one sentence, and it's always the third part: "Choose a date after January 4."
+
+## Before and After
+
+| Before | After |
+| --- | --- |
+| Invalid input | Enter a number between 1 and 40. |
+| This field is required | Enter the name on the invoice. |
+| Error 403: Forbidden | Only payroll can open this. Ask Grace Oakley for access. |
+| Upload failed | This file is 28 MB, and 20 MB is the limit. Send it as two files. |
+| Something went wrong | We couldn't save this. Your text is still here. Try again. |
+| Session expired | You were away for an hour, so we signed you out. Everything is saved. |
+| Duplicate entry | Badge 0417 belongs to Harry Whitfield. Choose another number. |
+
+## Rules
+
+**The label is part of the sentence.** Under "Start Date", "Choose a day after today" is enough. In the list at the top of a form it stands alone, so name the field there.
+
+**Use what you know.** The limit, the number that is taken, the person who can help. A message with a fact in it is nearly always a good one.
+
+**Say "we" when it's your fault and nothing when it's theirs.** "We couldn't reach the server." "Enter a date after January 1."
+
+**No "please", no "sorry", no "oops"** in small messages. People meet them ten times a day. Say sorry once, when something serious is your fault.
+
+**Never blame the person or their computer.** "Illegal character" sounds like a crime.
+
+**Codes at the end, small, and only if somebody will ask for them.** "Tell support this number: 4F-2291".
+
+## If You Really Don't Know
+
+It happens. Then say that, and don't make something up: "Something on our side stopped, and we don't know what yet. Your order is saved. Try again, or call us on 0117 496 0418."
+
+<Related pages={["/patterns/checking-forms", "/components/section-message", "/components/error-boundary", "/patterns/empty-loading-and-error-states"]} />

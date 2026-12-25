@@ -1,0 +1,33 @@
+---
+title: Range Bar
+description: "From the lowest to the highest, with where it is now."
+group: Charts
+order: 22
+package: "@vera-ui/react"
+parts: [RangeBar]
+keywords: [min max, span, pay band, period, season]
+---
+
+<LiveDemo of="range-bar/live" wide />
+
+## When to Use It
+
+Use it when each name has a lowest and a highest: pay grades, price ranges, the temperatures of a day. `mark` puts one more value on it, inside or outside. The grade whose average is above its band is the one to talk about.
+
+## Examples
+
+### Over Days
+
+`from` and `to` can be days too. For a plan with tasks that wait for each other, use a [Gantt Chart](/components/gantt-chart).
+
+<Demo of="range-bar/days" wide />
+
+## Settings
+
+<Props of="RangeBar" />
+
+<Props of="RangeBarItem" title="A Row" />
+
+## Related
+
+<Related pages={["dot-plot", "box-plot", "gantt-chart"]} />

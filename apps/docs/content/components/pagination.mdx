@@ -1,0 +1,61 @@
+---
+title: Pagination
+description: "Goes through a long list page by page."
+group: Navigation
+order: 11
+package: "@vera-ui/react"
+keywords: [pages, next, previous, rows per page]
+---
+
+<LiveDemo of="pagination/live" />
+
+## When to Use It
+
+Use it under a long list or table where people come back to a place: "it was on page 3". For a feed that people only read from the top, a Load More button is easier.
+
+The Data Table brings its own, so you need this for lists of your own.
+
+## Examples
+
+### Rows on a Page
+
+<Demo of="pagination/sizes" />
+
+### When Nobody Knows the Total
+
+Counting a million rows can take longer than showing them. Leave out `total` and say whether there `hasNext`.
+
+<Demo of="pagination/unknown" />
+
+### Pages with an Address
+
+With `hrefFor` every page is a link that can be shared.
+
+<Demo of="pagination/links" />
+
+## Do and Don't
+
+**Say how many there are.** "21 to 40 of 1,284" tells people whether to go on or to filter.
+
+**Go back to the top.** After changing the page, the first row should be in sight.
+
+**Start at 25 rows or more.** Scrolling is easier than clicking.
+
+## Wording
+
+- `noun` says what is listed, in lowercase: "invoices".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from page to page."], ["Enter or Space", "Opens the page."]]} />
+
+- The new page is read out: "Page 3 of 52".
+- With several on one page, give each an `aria-label`.
+
+## Settings
+
+<Props of="Pagination" />
+
+## Related
+
+<Related pages={["record-pager", "on-this-page"]} />

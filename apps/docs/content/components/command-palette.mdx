@@ -1,0 +1,51 @@
+---
+title: Command Palette
+description: "Every page and action of the app, a few letters away."
+group: Overlays
+order: 14
+package: "@vera-ui/react"
+keywords: [search, ctrl k, cmd k, quick, launcher, jump]
+---
+
+<LiveDemo of="command-palette/live" />
+
+## When to Use It
+
+Use it in every app that people work in all day. Those who know what they want type three letters and are there. It adds to the navigation and never replaces it, because new people don't know what to type.
+
+## Examples
+
+### A Second Step
+
+An item with `children` asks one more question instead of doing something: Assign To, and then who.
+
+<Demo of="command-palette/steps" />
+
+## Do and Don't
+
+**Fill it with verbs.** Pages are a start. "New Order" and "Assign to Me" are what makes people stay on the keyboard.
+
+**Teach the words.** Add `keywords` for what else people call it: "holiday" and "vacation" for Leave.
+
+**Recent things first.** Most of the time people want what they had open an hour ago.
+
+## Wording
+
+- Items read like the buttons in your app, in Title Case. The same thing has the same name.
+- `hint` tells two alike apart: "Order, Albany".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Ctrl+K or Cmd+K", "Opens it from anywhere."], ["Up or Down", "Goes through what was found."], ["Enter", "Takes it."], ["Backspace", "Goes back one step, when the field is empty."], ["Escape", "Closes it."]]} />
+
+- The number of results is read out while people type.
+
+## Settings
+
+<Props of="CommandPalette" />
+
+<Props of="CommandItem" title="Each Item" />
+
+## Related
+
+<Related pages={["keyboard-shortcuts", "search-input", "menu"]} />

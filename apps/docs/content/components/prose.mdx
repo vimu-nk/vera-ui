@@ -1,0 +1,32 @@
+---
+title: Prose
+description: "Gives long text its rhythm: news, policies, help pages."
+group: Data Display
+order: 24
+package: "@vera-ui/react"
+keywords: [article, markdown, rich text, typography]
+---
+
+<LiveDemo of="prose/live" />
+
+## When to Use It
+
+Use it around text that comes as plain HTML or Markdown, from your own pages or from an editor. Headings, lists, quotes and tables get Vera's sizes and distances. The text of this website is Prose as well.
+
+## How It Works
+
+Put normal HTML elements inside, without classes. Vera's own parts keep their look, so a table or a banner can stand between two paragraphs.
+
+## Do and Don't
+
+**Keep the lines short.** Around 68 characters read best, and that is what it does by itself. Turn `readable` off only when something else sets the width.
+
+**Clean text from people.** HTML that somebody typed can contain scripts. Clean it on your server first, or use the Rich Text View of the editor package, which takes no HTML at all.
+
+## Settings
+
+<Props of="Prose" />
+
+## Related
+
+<Related pages={["show-more", "code-snippet"]} />

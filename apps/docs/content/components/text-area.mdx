@@ -1,0 +1,54 @@
+---
+title: Text Area
+description: "Several lines of text that grow with what people write."
+group: Forms
+order: 4
+package: "@vera-ui/react"
+keywords: [multiline, comment, notes, reason, characters left]
+---
+
+<LiveDemo of="text-area/live" />
+
+## When to Use It
+
+Use it for an answer in sentences: a reason, a note, a description. For one line, use a [Text Input](/components/text-input). For text with headings and lists, use the Rich Text Editor from `@vera-ui/editor`.
+
+## Examples
+
+### It Grows
+
+The field starts small and grows as people write, so they always see all of their text. After `maxRows` it scrolls.
+
+<Demo of="text-area/grows" />
+
+### With a Limit
+
+`maxCount` counts down, and lets people write past the end. They can then shorten their own sentence, instead of losing the end of it.
+
+<Demo of="text-area/limit" />
+
+## Do and Don't
+
+<Compare>
+<Do of="text-area/do-rows">Start with about as many rows as a usual answer needs.</Do>
+<Dont of="text-area/dont-rows">Offer one row for a long answer. People write less, and later somebody has to ask.</Dont>
+</Compare>
+
+## Wording
+
+- Ask for the thing itself: "Reason for Leave", "What Happened?".
+- If only some details matter, say which in the help: "Name the van and the place."
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Starts a new line. It never sends the form."], ["Tab", "Leaves the field."]]} />
+
+- Near the limit, screen readers hear how many characters are left, and not after every letter.
+
+## Settings
+
+<Props of="TextArea" />
+
+## Related
+
+<Related pages={["text-input", "field", "form"]} />

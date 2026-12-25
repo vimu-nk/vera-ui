@@ -1,0 +1,50 @@
+---
+title: Rolling Number
+description: "A number whose digits roll when it changes."
+group: Charts
+order: 2
+package: "@vera-ui/react"
+parts: [RollingNumber]
+keywords: [animated, counter, odometer, live, count up]
+---
+
+<LiveDemo of="rolling-number/live" />
+
+## When to Use It
+
+Use it when a number changes while people look at it, and they should notice. The digits roll the way the number went: up for more, down for less. Only the digits that changed move, so people see at once how big the change was.
+
+For a number that stands still, a [Formatted Value](/components/formatted-value) is enough. Nothing rolls when the page opens, because nothing changed.
+
+## Examples
+
+### Money
+
+It takes the same settings as [Formatted Value](/components/formatted-value).
+
+<Demo of="rolling-number/money" />
+
+### A Moment Worth It
+
+`startFrom` rolls the number up the first time people see it. Once a year, for the result everybody waited for. Not on a page that people open every morning.
+
+<Demo of="rolling-number/first" />
+
+## Do and Don't
+
+**Give people a way to stop it.** A number that changes by itself, again and again, needs a pause button near it.
+
+**One or two on a page.** Ten rolling numbers are a slot machine.
+
+## Keyboard and Screen Readers
+
+- Screen readers hear the whole number, never the single digits.
+- People who asked their device for less motion see the new number at once.
+
+## Settings
+
+<Props of="RollingNumber" />
+
+## Related
+
+<Related pages={["key-figure", "formatted-value", "/get-started/density-and-motion"]} />

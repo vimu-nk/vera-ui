@@ -1,0 +1,27 @@
+---
+title: Calendar Heatmap
+description: "A color for every day, laid out like a calendar."
+group: Charts
+order: 27
+package: "@vera-ui/react"
+parts: [CalendarHeatmap]
+keywords: [days, year, absence, activity, contribution]
+---
+
+<LiveDemo of="calendar-heatmap/live" wide />
+
+## When to Use It
+
+Use it for one number a day over months, when weekdays and holidays may play a part. Dark Mondays are easy to spot here and invisible in a [Line Chart](/components/line-chart).
+
+## How It Works
+
+Days you leave out, or give `null`, have no data and stay empty. `marked` names days that stand out for another reason, so nobody wonders about December 25.
+
+## Settings
+
+<Props of="CalendarHeatmap" />
+
+## Related
+
+<Related pages={["heatmap", "status-history", "line-chart"]} />

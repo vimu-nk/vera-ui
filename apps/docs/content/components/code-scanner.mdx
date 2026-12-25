@@ -1,0 +1,66 @@
+---
+title: Code Scanner
+description: "Reads codes with the camera, and shows your app's answer right on the picture."
+group: Barcodes
+order: 5
+package: "@vera-ui/barcodes"
+parts: [CodeScanner]
+keywords: [camera, scan, reader, qr, check in, warehouse]
+---
+
+<LiveDemo of="code-scanner/live" />
+
+## When to Use It
+
+Use it when scanning is the task: boxes on a table, tickets at a door, shelves in a store.
+
+For one code in a form, use a [Scan Field](/components/scan-field). With a list to check off, put it beside a [Scan List](/components/scan-list).
+
+## How It Works
+
+The example above uses a made-up camera, so you can watch it without one. Yours needs only `label` and `onScan`.
+
+`onScan` gets every code once. Give back what it means, and the frame around the code says it:
+
+| Tone | It Means |
+| --- | --- |
+| `good` | It counts |
+| `warn` | Look again |
+| `bad` | It doesn't belong here |
+
+Your answer may take a moment. Return a promise, and the scanner waits.
+
+No camera, a dark hall, a torn label? People can type the code or read it from a photo. When the browser blocks the camera, the scanner explains how to allow it.
+
+## Examples
+
+### One Code Only
+
+With `once` it stops at the first code, for a visitor pass or a login.
+
+<Demo of="code-scanner/once" />
+
+## Do and Don't
+
+**Answer in a few words.** "Drill Bits, 2 of 4" can be read at arm's length. A sentence can't.
+
+**Ask only for the kinds you need.** With `kinds` it reads faster, and the code of the parcel service on the same box doesn't get in.
+
+**Don't start with the camera.** People should press Scan first. A page that asks for the camera on arrival gets a no, and the browser remembers it.
+
+## Keyboard and Screen Readers
+
+- Every answer is read out, so it works without looking at the picture.
+- Typing the code is always possible.
+
+## Settings
+
+<Props of="CodeScanner" />
+
+<Props of="ScannedCode" title="What Was Scanned" />
+
+<Props of="ScanVerdict" title="Your Answer" />
+
+## Related
+
+<Related pages={["scan-list", "scan-field", "barcode", "qr-code"]} />

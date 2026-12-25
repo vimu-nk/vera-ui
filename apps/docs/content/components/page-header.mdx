@@ -1,0 +1,64 @@
+---
+title: Page Header
+description: "Says where people are and holds the actions of the page. It settles into one slim line when they scroll."
+group: Layout
+order: 3
+package: "@vera-ui/react"
+parts: [PageHeader]
+keywords: [title, heading, toolbar, actions, record header]
+---
+
+<LiveDemo of="page-header/live" screen />
+
+## When to Use It
+
+At the top of every page. A page of a record can use all of it. A plain list needs only a title and an action.
+
+## How It Works
+
+Scroll the example. The title, the status, the main action and the tabs stay in view on one slim line. The rest goes away and comes back.
+
+`action` is the one thing people come here to do, and it never folds away. `actions` are the others, most used first. Those that don't fit move into a More menu, one by one. Mark the ones you want there anyway with `menuOnly`, such as Delete.
+
+## Examples
+
+### A List
+
+<Demo of="page-header/list" screen="low" />
+
+### A Record
+
+Facts are what people look up most: an owner, a date, a total. Three to six are enough.
+
+<Demo of="page-header/record" screen="low" />
+
+## Do and Don't
+
+<Compare>
+<Do of="page-header/one">One main action. Everybody knows where to look.</Do>
+<Dont of="page-header/many">Three main actions. Nobody knows which one matters.</Dont>
+</Compare>
+
+**Don't repeat the breadcrumbs in the title.** "Employees" comes from the path. The title says "Scott Foster".
+
+## Wording
+
+- The title is a name and not a sentence: "Employees", "Order 4471", "Scott Foster".
+- Actions start with a verb and name the thing: "New Order", "Edit Employee".
+
+## Keyboard and Screen Readers
+
+- The title is the `h1` of the page, so screen readers find it first. There is only one.
+- Actions that moved into the More menu are reached the same way as in any [Menu](/components/menu).
+
+## Settings
+
+<Props of="PageHeader" />
+
+<Props of="PageAction" title="Each Action" />
+
+<Props of="PageFact" title="Each Fact" />
+
+## Related
+
+<Related pages={["page", "breadcrumbs", "record-pager", "tab-navigation", "action-bar"]} />

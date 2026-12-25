@@ -1,0 +1,45 @@
+---
+title: Numbers and Dates
+description: "How to write amounts, dates, times and ranges so that nobody has to ask twice."
+order: 6
+keywords: [format, currency, percent, date format, time, units, plural]
+---
+
+Vera writes numbers and dates for you, in the way your reader is used to. This page is for the words around them, and for the times when you write one by hand.
+
+<Demo of="numbers-and-dates/sentences" />
+
+## Dates
+
+- **With the name of the month:** "January 4, 2027". In "04/01/2027", Americans read April 1 and Europeans January 4.
+- **Leave out what is clear:** "January 4" this year, and "Today" for today.
+- **"3 hours ago" while it's fresh, the date once it isn't.** After about a week nobody can count back. [Relative Time](/components/relative-time) switches by itself and shows the exact time on hover.
+- **For deadlines, always the date.** "Due in 3 days" is fine beside it, but not alone: people print pages, and forward emails.
+- **"By January 4" includes the day.** "Before" doesn't. If money hangs on it, write "by the end of January 4".
+
+## Times
+
+- **Am and pm for the US, 24 hours for most of Europe.** The language of the reader decides, not you.
+- **Say which clock** as soon as two places are involved: "2:30 PM in Seattle".
+- **Durations in words people use:** "2 h 15 min", not "2.25 h" and not "135 minutes".
+
+## Amounts
+
+- **The currency goes with the number,** every time: "$4,505". In a table it may be in the column header instead.
+- **Pennies where they matter.** On a pay stub yes, in a headline no.
+- **Say what "about" means.** "About 40 minutes" is honest. "38 minutes" sounds as if you knew.
+- **Percent changes need a "than what":** "12% more than in November".
+- **From 3% to 5% is two points,** not two percent.
+
+## Counting
+
+- **"1 order", "2 orders", never "order(s)".** With `Intl.PluralRules` or a simple check it costs one line.
+- **"No orders" instead of "0 orders"** in a sentence. In a column, the zero stays.
+- **Figures, not words:** "3 vans", not "three vans". Eyes find figures faster. At the start of a sentence, either is fine.
+
+## Ranges
+
+- **With "to":** "January 9 to 17", "$20 to $40". A small line between them is easy to miss, and some screen readers skip it.
+- **The unit once,** at the end: "5 to 7 days".
+
+<Related pages={["/foundations/dates-times-and-units", "/components/formatted-value", "/components/relative-time", "/components/countdown"]} />

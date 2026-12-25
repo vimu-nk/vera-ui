@@ -1,0 +1,251 @@
+/*
+ * Vera UI Rich Text for Tailwind CSS v4 apps. Import it after Vera's own theme:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *   @import "@vera-ui/editor/theme.css";
+ *
+ * The text itself looks like Vera's Prose, both while people write and once it is saved. Here is
+ * only what Prose does not have: checklists, pictures, blanks and what an editor needs.
+ */
+
+/* The groups that these parts are built on, for an app that takes only a part of Vera. */
+@import "@vera-ui/react/theme/actions.css";
+@import "@vera-ui/react/theme/data-display.css";
+@import "@vera-ui/react/theme/feedback.css";
+@import "@vera-ui/react/theme/forms.css";
+@import "@vera-ui/react/theme/kit.css";
+@import "@vera-ui/react/theme/overlays.css";
+
+@source "./dist";
+
+@layer components {
+  .vera-rich {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    :where(li, li > div, td, th) > p {
+      margin-block: 0;
+    }
+    :where(li, li > div, td, th) > p + p {
+      margin-block-start: 0.375em;
+    }
+    /* The last word of a line of its own keeps its place while people write. */
+    > :first-child,
+    > :first-child > .vera-rich-picture {
+      margin-top: 0;
+    }
+    > :last-child,
+    > :last-child > .vera-rich-picture {
+      margin-bottom: 0;
+    }
+
+    /* Checklists: a square that fills in, and words that step back once they are done. */
+    ul[data-type="taskList"] {
+      list-style: none;
+      padding-inline-start: 0;
+    }
+    ul[data-type="taskList"] > li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding-inline-start: 0;
+    }
+    ul[data-type="taskList"] > li > div {
+      flex: 1;
+      min-width: 0;
+      transition: color var(--vera-duration-moderate-01);
+    }
+    ul[data-type="taskList"] > li[data-checked="true"] > div > p {
+      color: var(--color-text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: var(--color-border-strong-01);
+    }
+    ul[data-type="taskList"] > li > label {
+      display: flex;
+      height: 1lh;
+      align-items: center;
+      user-select: none;
+    }
+    ul[data-type="taskList"] > li > label > span {
+      display: none;
+    }
+    .vera-rich-tick,
+    ul[data-type="taskList"] input[type="checkbox"] {
+      appearance: none;
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      border: 1px solid var(--color-border-strong-01);
+      border-radius: 3px;
+      background: var(--color-layer-01) center / 12px no-repeat;
+      color: var(--color-text-on-color);
+    }
+    .vera-rich-tick {
+      margin-block-start: calc((1lh - 1rem) / 2);
+    }
+    /* The square looks 16px, and takes a press on 24px: the clear border belongs to it. */
+    ul[data-type="taskList"] input[type="checkbox"] {
+      width: 1.5rem;
+      height: 1.5rem;
+      margin: -0.25rem;
+      border: 0.25rem solid transparent;
+      border-radius: calc(0.25rem + 3px);
+      background-clip: padding-box;
+      box-shadow: inset 0 0 0 1px var(--color-border-strong-01);
+      cursor: pointer;
+      transition: background-color var(--vera-duration-fast-02);
+    }
+    li[data-checked="true"] > .vera-rich-tick {
+      border-color: var(--color-interactive);
+      background-color: var(--color-interactive);
+    }
+    ul[data-type="taskList"] input[type="checkbox"]:checked {
+      background-color: var(--color-interactive);
+      box-shadow: none;
+      background-image: var(--vera-rich-check);
+    }
+    ul[data-type="taskList"] input[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: -3px;
+    }
+
+    .tableWrapper {
+      overflow-x: auto;
+      margin-block: 1em;
+    }
+    .tableWrapper > table {
+      width: 100%;
+      margin: 0;
+      border-collapse: collapse;
+      font-size: 0.9375em;
+    }
+    .tableWrapper :is(th, td) {
+      position: relative;
+      min-width: 4rem;
+      border: 1px solid color-mix(in srgb, currentcolor 24%, transparent);
+      padding: 0.375rem 0.625rem;
+      text-align: start;
+      vertical-align: top;
+    }
+    .tableWrapper th {
+      background-color: var(--color-layer-sunken);
+      font-weight: 600;
+      color: var(--color-prose-heading);
+    }
+    .tableWrapper .selectedCell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-color: color-mix(in srgb, var(--color-interactive) 14%, transparent);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-container);
+    }
+    > img {
+      margin-block: 1em;
+    }
+    :is(img, .vera-rich-picture)[data-size="small"] {
+      width: min(100%, 14rem);
+    }
+    :is(img, .vera-rich-picture)[data-size="medium"] {
+      width: min(100%, 26rem);
+    }
+    .vera-rich-picture {
+      position: relative;
+      width: fit-content;
+      max-width: 100%;
+      margin-block: 1em;
+      transition: width var(--vera-duration-moderate-01) var(--vera-easing-productive-standard);
+    }
+    .vera-rich-picture:not([data-size="full"]) img {
+      width: 100%;
+    }
+
+    /* A blank in a letter: a plate with a dashed edge, waiting for its words. */
+    .vera-rich-field {
+      display: inline;
+      border: 1px dashed var(--color-border-strong-01);
+      border-radius: 4px;
+      background-color: var(--color-layer-sunken);
+      padding: 0.05em 0.35em;
+      font-size: 0.9em;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* Only while people write. */
+  .vera-rich.ProseMirror {
+    position: relative;
+    white-space: break-spaces;
+    font-variant-ligatures: none;
+
+    p[data-placeholder].is-empty::before {
+      content: attr(data-placeholder);
+      float: left;
+      height: 0;
+      pointer-events: none;
+      color: var(--color-text-placeholder);
+    }
+    .vera-rich-query {
+      border-radius: 4px;
+      background-color: var(--color-interactive-subtle);
+      padding-inline: 0.2em;
+      color: var(--color-link-text);
+    }
+    .vera-rich-selection {
+      background-color: var(--color-interactive-subtle-hover);
+    }
+    .ProseMirror-gapcursor::after {
+      content: "";
+      display: block;
+      position: absolute;
+      top: -2px;
+      width: 20px;
+      border-top: 2px solid var(--color-interactive);
+    }
+    .ProseMirror-gapcursor {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+    }
+    &.ProseMirror-focused .ProseMirror-gapcursor {
+      display: block;
+    }
+    hr.ProseMirror-selectednode {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 4px;
+    }
+    a {
+      cursor: text;
+    }
+    img.ProseMirror-separator {
+      display: inline;
+      width: 0;
+      height: 0;
+      margin: 0;
+      border: none;
+    }
+  }
+  .vera-rich-drop {
+    background-color: var(--color-interactive);
+  }
+}
+
+:where(:root) {
+  --vera-rich-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 6.5 2.5 2.5 4.5-5.5'/%3E%3C/svg%3E");
+}
+/* The blue is light in the dark theme, so the check mark is dark. */
+[data-theme="dark"] {
+  --vera-rich-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2310141c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 6.5 2.5 2.5 4.5-5.5'/%3E%3C/svg%3E");
+}

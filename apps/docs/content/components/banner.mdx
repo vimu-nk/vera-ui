@@ -1,0 +1,56 @@
+---
+title: Banner
+description: "One line across the top, about the whole app."
+group: Feedback
+order: 2
+package: "@vera-ui/react"
+parts: [Banner, OfflineBanner]
+keywords: [announcement, offline, maintenance, system message]
+---
+
+<LiveDemo of="banner/live" />
+
+## When to Use It
+
+Use it for things that touch everyone who is signed in: planned maintenance, a trial that ends, a lost connection. For a part of one page, use a [Section Message](/components/section-message).
+
+## Examples
+
+### Tones
+
+<Demo of="banner/tones" wide />
+
+### Without a Connection
+
+`OfflineBanner` shows itself when the browser loses its connection, counts what is waiting to be sent, and says so when everything is through. Put it at the top of your app once.
+
+<Demo of="banner/offline" wide />
+
+## Do and Don't
+
+<Compare>
+<Do of="banner/do-once">Show one banner, the most serious one.</Do>
+<Dont of="banner/dont-once">Stack them. The page starts halfway down, and people read none of them.</Dont>
+</Compare>
+
+**Let people close what they can't change.** A danger that needs somebody to act stays. A new feature does not.
+
+## Wording
+
+- One sentence with the time and what it means: "Vera Works is offline on Sunday from 2:00 to 4:00 AM."
+- Start with a short `title` when the text is long. It is what people read first.
+
+## Keyboard and Screen Readers
+
+- The banner comes first in the page, so it is also the first thing that is read.
+- `live` reads it out when it appears while people are working.
+
+## Settings
+
+<Props of="Banner" />
+
+<Props of="OfflineBanner" title="Offline Banner" />
+
+## Related
+
+<Related pages={["section-message", "toast", "freshness"]} />

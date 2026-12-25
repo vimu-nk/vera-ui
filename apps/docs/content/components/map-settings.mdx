@@ -1,0 +1,72 @@
+---
+title: Map Settings
+description: "One setting for every map in your app: Vera's plain world, or streets from a map service."
+group: Maps
+order: 5
+package: "@vera-ui/maps"
+parts: [MapSettings]
+keywords: [streets, tiles, openfreemap, maplibre, provider, base map]
+---
+
+## When to Use It
+
+Use it once, near the root of your app, when people need streets: for deliveries in a city, or to find a door.
+
+For regions, countries and long routes the plain map is better. It loads at once, works without internet, and nothing on it competes with your data.
+
+## Turn On Streets
+
+```tsx title="app.tsx"
+import { MapSettings } from "@vera-ui/maps";
+import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+<MapSettings base="streets" source={{ worker }}>
+  <App />
+</MapSettings>;
+```
+
+Streets come from [OpenFreeMap](https://openfreemap.org), in Vera's colors, light and dark. It's free and needs no key, but it promises no uptime.
+
+`worker` is a file of the map engine that your app has to serve. The line above does that with Vite. Other build tools have their own way to get the address of a file.
+
+If the service can't be reached, people see the plain map, one sentence that says so, and Try Again.
+
+## Use Another Service
+
+For a busy app, choose a service that you have a contract with. Any service with vector tiles in the OpenMapTiles layout works:
+
+```tsx title="app.tsx"
+<MapSettings
+  base="streets"
+  source={{
+    worker,
+    tiles: "https://maps.example.com/planet.json?key=YOUR_KEY",
+    glyphs: "https://maps.example.com/fonts/{fontstack}/{range}.pbf",
+    credit: [{ text: "Example Maps", href: "https://maps.example.com" }],
+  }}
+>
+```
+
+## One Map That Differs
+
+A `base` on the map itself wins. Here every map has streets, and the overview stays plain:
+
+```tsx
+<MapView label="All Regions" base="plain" places={regions} />
+```
+
+## Good to Know
+
+**Privacy.** With streets, the reader's browser asks the map service for tiles, so the service sees their internet address and roughly where they look. Say so in your privacy notes. The plain map sends nothing to anybody.
+
+**The credit stays.** Map services ask to be named, so their name shows in the corner of every map.
+
+## Settings
+
+<Props of="MapSettings" />
+
+<Props of="StreetSource" title="The Map Service" />
+
+## Related
+
+<Related pages={["map-view", "map-with-list", "location-picker"]} />

@@ -1,0 +1,71 @@
+---
+title: Regions and Formats
+description: Change the currency, the language of numbers and dates, units, the clock, the first day of the week, paper and time zone, once for the whole app.
+order: 12
+keywords: [currency, dollar, euro, pound, locale, language, region, internationalization, i18n, units, metric, imperial, time zone, 24 hour clock, week, paper, letter, a4]
+---
+
+Vera's own examples are American: US dollars, US dates, a week that starts on Sunday. Your app decides for itself.
+
+<Demo of="regions/live" wide />
+
+## Set It Once
+
+```tsx title="src/main.tsx"
+import { FormatProvider } from "@vera-ui/react";
+
+<FormatProvider
+  locale={company.locale}
+  currency={company.currency}
+  timeZone={company.timeZone}
+  units={person.units}
+>
+  <App />
+</FormatProvider>
+```
+
+Put it around your app, with values from the settings of the company or of the person who is signed in. Tables, charts, key figures, calendars, schedules, fields and printed pages all follow it.
+
+| Setting | What It Changes | If You Leave It Out |
+| --- | --- | --- |
+| `currency` | The sign and the decimals of every amount: `"USD"`, `"EUR"`, `"JPY"` | Name it on each amount |
+| `locale` | How numbers and dates are written, and what the country is used to | The `lang` of the page, or else `en-US` |
+| `units` | `"metric"` or `"imperial"`. You always give metric, and Vera converts | Metric |
+| `timeZone` | Whose clock the times are on: `"America/New_York"` | The reader's own |
+| `hourCycle` | `12` for AM and PM, `24` for 14:30 | What the country is used to |
+| `weekStartsOn` | `0` for Sunday, `1` for Monday, `6` for Saturday | What the country is used to |
+| `paper` | `"letter"` or `"a4"`, for the [Print Sheet](/components/print-sheet) | What the country is used to |
+
+All of them are optional. For most apps `locale`, `currency` and `timeZone` are enough.
+
+## Another Setting for One Place
+
+A Format Provider inside another one changes only what it names. The rest stays.
+
+```tsx
+<FormatProvider currency="EUR">
+  <SupplierInvoice />
+</FormatProvider>
+```
+
+One amount can name its own currency as well, and a table column can take it from each row:
+
+```tsx
+<FormattedValue value={950} type="currency" currency="CAD" />
+
+{ id: "amount", header: "Amount", type: "money", currency: (row) => row.currency }
+```
+
+Vera never adds up two currencies. The total then says "Mixed Currencies".
+
+## What Vera Doesn't Do
+
+- **It doesn't exchange money.** 100 stays 100 when the currency changes. Rates belong to your server, with the day they are from.
+- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. One place to translate them all isn't there yet.
+- **It doesn't mirror the page.** Languages that are written from right to left aren't supported yet.
+
+## See It on This Website
+
+Open Look and Feel at the top of the page and choose another region. Every example changes, also the [ready-made pages](/examples).
+
+<Related pages={["/foundations/dates-times-and-units", "/components/formatted-value", "/components/print-sheet", "/writing/numbers-and-dates"]} />

@@ -1,0 +1,51 @@
+---
+title: Choice Tiles
+description: "Large choices with room for an icon, a line of text and a price."
+group: Forms
+order: 15
+package: "@vera-ui/react"
+keywords: [radio cards, option cards, plan, pick]
+---
+
+<LiveDemo of="choice-tiles/live" />
+
+## When to Use It
+
+Use them when a choice needs more than a word, and matters enough to take the space: a plan, a kind of shipment, a shift. Two to six tiles work well. For plain words, a [Radio Group](/components/radio-group) is calmer.
+
+## Examples
+
+### With a Price or a Count
+
+`meta` sits at the bottom of every tile, so people can compare from tile to tile.
+
+<Demo of="choice-tiles/meta" />
+
+### More than One
+
+<Demo of="choice-tiles/multiple" />
+
+## Do and Don't
+
+<Compare>
+<Do of="choice-tiles/do-same">Give every tile the same kind of facts, in the same order.</Do>
+<Dont of="choice-tiles/dont-same">Mix them. People can't compare a price with an adjective.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the chosen tile. With several choices, every tile is a stop."], ["Arrow keys", "Choose the next tile, when only one can be chosen."], ["Space", "Chooses the tile, or clears it when several can be chosen."]]} />
+
+- The whole tile is the target, and the mark in its corner shows the choice without relying on color.
+
+## Settings
+
+<Props of="SingleChoiceTiles" title="One Choice" />
+
+<Props of="MultipleChoiceTiles" title="Several Choices" />
+
+<Props of="ChoiceTile" title="Each Tile" />
+
+## Related
+
+<Related pages={["radio-group", "checkbox", "card"]} />

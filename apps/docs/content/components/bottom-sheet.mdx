@@ -1,0 +1,43 @@
+---
+title: Bottom Sheet
+description: "A panel that people pull up from the bottom of a phone."
+group: Overlays
+order: 3
+package: "@vera-ui/react"
+parts: [BottomSheet, BottomSheetContent]
+keywords: [mobile, sheet, swipe, snap]
+---
+
+<LiveDemo of="bottom-sheet/live" />
+
+## When to Use It
+
+Use it on phones for choices and details, within reach of the thumb. Menus and popovers already become one on a small screen, so you seldom need it by itself. On a desk use a [Drawer](/components/drawer).
+
+## Heights It Rests At
+
+`snapPoints` are parts of the screen. With `[0.5, 1]` it opens half way, and a pull takes it to the top.
+
+<Demo of="bottom-sheet/snap" />
+
+## Do and Don't
+
+**Show that there is more.** Let half a line stick out at the bottom, so people know that they can pull.
+
+**Never the only way out.** Swiping down closes it, and so does the button. Not everybody can swipe.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "Closes it."], ["Tab", "Stays inside until it is closed."]]} />
+
+- Screen readers treat it as a dialog with the name in `title`.
+
+## Settings
+
+<Props of="BottomSheetContent" />
+
+<Props of="BottomSheet" title="Around It" />
+
+## Related
+
+<Related pages={["drawer", "dialog", "menu"]} />

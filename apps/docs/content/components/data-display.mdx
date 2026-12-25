@@ -1,0 +1,48 @@
+---
+title: Data Display
+description: "Showing people, values, lists, files and history."
+group: Data Display
+order: 0
+overview: true
+keywords: [which one, list, card, guide, compare]
+---
+
+import { WhichDisplay } from "@/components/which-display";
+
+Most of an app is not buttons. It is people looking things up. These parts show one value, one person, one record or its whole history, always in the same way.
+
+## Which One?
+
+<WhichDisplay />
+
+## The Same Thing, Seen Three Ways
+
+| People Want To | Use |
+| --- | --- |
+| Recognize it by looking | [Card](/components/card) |
+| Find it by name and open it | [Item List](/components/item-list) |
+| Compare numbers, sort and filter | [Data Table](/components/data-table) |
+
+## Values
+
+**Numbers go through Vera.** [Formatted Value](/components/formatted-value) for numbers and money, [Relative Time](/components/relative-time) for moments. Then the whole app changes at once when somebody picks another language or unit.
+
+**Nothing is not zero.** An empty value is a dash, everywhere.
+
+**What moves should show it.** Values that change while people look belong into a [Live Value](/components/live-value).
+
+## What Happened to It?
+
+| Question | Part |
+| --- | --- |
+| Where is it now, and what comes next? | [Timeline](/components/timeline) |
+| Who did what? | [Activity Feed](/components/activity-feed) |
+| What exactly changed? | [Change List](/components/change-list) |
+| Who still has to agree? | [Approval Trail](/components/approval-trail) |
+| What do people say about it? | [Comment](/components/comment) |
+
+## All Together
+
+An employee's page, made of six of these parts.
+
+<Demo of="data-display/together" wide />

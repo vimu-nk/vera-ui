@@ -1,0 +1,409 @@
+/*
+ * What every Vera UI app needs: the tokens, the variants, the shared motions and the page defaults.
+ * Add the groups that the app uses:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme/base.css";
+ *   @import "@vera-ui/react/theme/actions.css";
+ *   @import "@vera-ui/react/theme/forms.css";
+ *
+ * An app that uses most of Vera imports "@vera-ui/react/theme.css" instead, which has them all.
+ */
+@import "@vera-ui/tokens/tailwind.css";
+@import "../dist/theme/core.css";
+
+/* Reduced motion: the OS setting, or data-motion="reduced" set by an in-app switch. */
+@custom-variant reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-motion="reduced"], [data-motion="reduced"] *) {
+    @slot;
+  }
+}
+
+/* Segmented meter style: the app (or a user preference) sets data-meter-style="segmented" on
+   <html> or any container, and progress bars inside draw as segments. Solid is the default. */
+@custom-variant segmented {
+  &:where([data-meter-style="segmented"] *) {
+    @slot;
+  }
+}
+
+/* Small motions shared by components. Reduced motion turns them off where they are used. */
+@theme {
+  /* A quick pop with a little overshoot: confirmations such as "Copied". */
+  --animate-pop: vera-pop var(--vera-duration-moderate-01) var(--vera-easing-expressive-enter);
+
+  /* Content that appears in place, such as an error summary or a new file row: fade and drop in. */
+  --animate-enter: vera-enter var(--vera-duration-moderate-01) var(--vera-easing-productive-enter);
+
+  /* Calendar views changing in place: up a level (days to months to years) settles inward,
+     down a level grows outward, like zooming a map. */
+  --animate-zoom-out: vera-zoom-out var(--vera-duration-moderate-01)
+    var(--vera-easing-productive-enter);
+  --animate-zoom-in: vera-zoom-in var(--vera-duration-moderate-01)
+    var(--vera-easing-productive-enter);
+
+  /* Feedback and status. */
+  /* Skeleton: a slow, calm pulse; each line starts a little later, so it runs down the page in
+     reading order. A skeleton only appears after 300 ms, so quick loads never flash. */
+  --animate-skeleton:
+    vera-skeleton-in 1ms linear 300ms both,
+    vera-skeleton-pulse 1.6s ease-in-out calc(300ms + var(--skeleton-index, 0) * 120ms) infinite;
+  --animate-skeleton-still: vera-skeleton-in 1ms linear 300ms both;
+  /* Loading Bar: a short bar that travels across, easing in and out like a scanner. */
+  --animate-loading-bar: vera-loading-bar 1.4s var(--vera-easing-productive-standard) infinite;
+  /* A status that changed on live data flashes its row once. */
+  --animate-flash: vera-flash 1.2s var(--vera-easing-productive-exit);
+  /* The same behind words in a sentence, a little wider than the words, without moving them. */
+  --animate-flash-words: vera-flash-words 1.2s var(--vera-easing-productive-exit);
+  /* A live dot breathes; reduced motion keeps it still. */
+  --animate-live: vera-live 2s ease-out infinite;
+  /* Check and cross strokes that draw themselves on a Result or finished task. */
+  --animate-draw: vera-draw var(--vera-duration-slow-01) var(--vera-easing-expressive-enter) both;
+  /* Bars that rise from the bottom edge, such as the Save Bar. */
+  --animate-rise: vera-rise var(--vera-duration-moderate-02) var(--vera-easing-expressive-enter);
+
+  /* Data display. */
+  /* The ring around a Sensitive Value runs down until it hides again. */
+  --animate-drain: vera-drain var(--drain, 20s) linear both;
+
+  /* A chip or a mark in a chart lands in its place. */
+  --animate-chip: vera-chip 260ms var(--vera-easing-expressive-enter) backwards;
+
+  @keyframes vera-chip {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  @keyframes vera-drain {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes vera-skeleton-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes vera-skeleton-pulse {
+    0%,
+    100% {
+      background-color: var(--color-loading-skeleton);
+    }
+    50% {
+      background-color: var(--color-loading-skeleton-pulse);
+    }
+  }
+
+  @keyframes vera-loading-bar {
+    0% {
+      translate: -100% 0;
+    }
+    100% {
+      translate: 250% 0;
+    }
+  }
+
+  @keyframes vera-flash {
+    from {
+      background-color: var(--color-status-flash);
+    }
+  }
+
+  @keyframes vera-flash-words {
+    from {
+      background-color: var(--color-status-flash);
+      box-shadow:
+        -4px 0 0 var(--color-status-flash),
+        4px 0 0 var(--color-status-flash);
+    }
+  }
+
+  @keyframes vera-live {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+
+  @keyframes vera-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes vera-rise {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+
+  @keyframes vera-zoom-out {
+    from {
+      opacity: 0;
+      scale: 1.06;
+    }
+  }
+
+  @keyframes vera-zoom-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+
+  @keyframes vera-enter {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes vera-pop {
+    0% {
+      scale: 0.5;
+      opacity: 0;
+    }
+    60% {
+      scale: 1.15;
+      opacity: 1;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--vera-type-body-01-font-family);
+    font-size: 100%;
+    line-height: var(--vera-type-body-01-line-height);
+    color: var(--color-text-primary);
+    background-color: var(--color-background);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: var(--vera-type-body-01-font-size);
+  }
+
+  :where(code, kbd, samp, pre) {
+    font-family: var(--font-mono);
+  }
+
+  /* One focus ring everywhere: 2px, Vera's focus color, offset from the edge. */
+  :where(:focus-visible) {
+    outline: var(--vera-border-width-focus) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-interactive-subtle-hover);
+  }
+}
+
+/*
+ * Prose: plain HTML in long text. Only elements without a class are styled, so Vera components
+ * inside keep their own look, and it sits in the components layer, so utilities win over it.
+ */
+@layer components {
+  .vera-prose {
+    @apply type-body-02 text-prose-text break-words;
+
+    &[data-size="sm"] {
+      @apply type-body-01;
+    }
+
+    :where(:is(h1, h2, h3, h4):not([class])) {
+      color: var(--color-prose-heading);
+      text-wrap: balance;
+      scroll-margin-top: 5rem;
+    }
+    :where(h1:not([class])) {
+      @apply type-heading-05 mb-4;
+    }
+    :where(h2:not([class])) {
+      @apply type-heading-04 mt-10 mb-3;
+    }
+    :where(h3:not([class])) {
+      @apply type-heading-03 mt-8 mb-2;
+    }
+    :where(h4:not([class])) {
+      @apply type-heading-compact-02 mt-6 mb-1;
+    }
+    &[data-size="sm"] :where(h1:not([class])) {
+      @apply type-heading-03;
+    }
+    &[data-size="sm"] :where(h2:not([class])) {
+      @apply type-heading-compact-02 mt-6 mb-2;
+    }
+    &[data-size="sm"] :where(:is(h3, h4):not([class])) {
+      @apply type-heading-compact-01 mt-5 mb-1;
+    }
+
+    :where(:is(p, ul, ol, dl, blockquote, table, pre, figure, details):not([class])) {
+      margin-block: 1em;
+    }
+    :where(:is(ul, ol):not([class], [role])) {
+      padding-inline-start: 1.5em;
+    }
+    :where(ul:not([class], [role])) {
+      list-style: disc;
+    }
+    :where(ol:not([class], [role])) {
+      list-style: decimal;
+    }
+    :where(li:not([class])) {
+      margin-block: 0.375em;
+      padding-inline-start: 0.25em;
+    }
+    :where(li:not([class]))::marker {
+      color: var(--color-prose-marker);
+    }
+    :where(li:not([class]) > :is(ul, ol, p):not([class])) {
+      margin-block: 0.375em;
+    }
+    :where(a:not([class])) {
+      color: var(--color-prose-link);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    :where(a:not([class])):hover {
+      color: var(--color-prose-link-hover);
+    }
+    :where(:is(strong, b):not([class])) {
+      font-weight: 600;
+      color: var(--color-prose-heading);
+    }
+    :where(blockquote:not([class])) {
+      border-inline-start: 3px solid var(--color-prose-quote-line);
+      padding-inline-start: 1rem;
+      color: var(--color-prose-muted);
+    }
+    :where(hr:not([class])) {
+      margin-block: 2em;
+      border: 0;
+      border-top: 1px solid var(--color-prose-rule);
+    }
+    :where(code:not([class])) {
+      border-radius: var(--radius-tag);
+      background-color: var(--color-snippet-inline-background);
+      padding: 0.125rem 0.25rem;
+      font-size: 0.9em;
+      color: var(--color-snippet-inline-text);
+    }
+    :where(pre:not([class])) {
+      @apply type-code-01;
+      overflow-x: auto;
+      border: 1px solid var(--color-snippet-border);
+      border-radius: var(--radius-snippet);
+      background-color: var(--color-snippet-background);
+      padding: 0.75rem 1rem;
+      color: var(--color-snippet-text);
+    }
+    :where(pre:not([class]) code) {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    :where(table:not([class])) {
+      @apply type-body-01;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    :where(table:not([class]) :is(th, td)) {
+      border-bottom: 1px solid var(--color-prose-rule);
+      padding: 0.5rem 1rem 0.5rem 0;
+      text-align: start;
+      vertical-align: top;
+    }
+    :where(table:not([class]) th) {
+      font-weight: 600;
+      color: var(--color-prose-heading);
+    }
+    :where(img:not([class])) {
+      border-radius: var(--radius-container);
+    }
+    :where(figcaption:not([class])) {
+      @apply type-helper-01 mt-2;
+      color: var(--color-prose-muted);
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+@layer base {
+  /*
+   * Where scrollbars take up room, a locked page keeps an empty strip in their place, and only
+   * the page's own background reaches it. Under the dark Image Viewer it would stay light.
+   */
+  :root {
+    transition: background-color var(--vera-duration-moderate-02)
+      var(--vera-easing-productive-standard);
+  }
+  :root:has([data-vera-viewer]:not([data-ending-style], [data-closed])) {
+    background-color: var(--vera-viewer-background);
+  }
+  /*
+   * Behind a dialog the strip gets the page's color under the scrim. Browsers draw nothing but
+   * the plain background color there, so an image in the old color keeps the page as it was.
+   */
+  :root:has(.vera-scrim:not([data-ending-style], [data-closed])) {
+    background-color: color-mix(
+      in srgb,
+      rgb(from var(--color-modal-scrim) r g b / 1) var(--vera-scrim-strength, 50%),
+      var(--color-background)
+    );
+    background-image: linear-gradient(var(--color-background), var(--color-background));
+    background-repeat: repeat-y;
+    background-size: 100% 100%;
+  }
+  /* As strong as the color.overlay token in each theme. */
+  :root[data-theme="dark"] {
+    --vera-scrim-strength: 65%;
+  }
+}
+
+/*
+ * Chips: a bar cut into rounded pieces, lying flat or standing up. They are a mask over one bar,
+ * so its fill still moves smoothly underneath, and a whole number of chips always fits the width.
+ * Set --vera-chip to a share of the width, such as calc(100% / 12), for an exact number of them.
+ */
+@utility chips-flat {
+  --vera-chip-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect style='width:calc(100%25 - 3px);height:100%25' rx='2.5'/%3E%3C/svg%3E");
+  margin-inline-end: -3px;
+  mask: var(--vera-chip-shape) 0 0 / var(--vera-chip, 23px) 100% round no-repeat;
+}
+@utility chips-upright {
+  --vera-chip-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect style='width:calc(100%25 - 3px);height:100%25' rx='2'/%3E%3C/svg%3E");
+  margin-inline-end: -3px;
+  mask: var(--vera-chip-shape) 0 0 / var(--vera-chip, 9px) 100% round no-repeat;
+}

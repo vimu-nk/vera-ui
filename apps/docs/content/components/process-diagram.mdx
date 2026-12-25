@@ -1,0 +1,63 @@
+---
+title: Process Diagram
+description: "The steps something goes through, and where this one is now."
+group: Planning
+order: 13
+package: "@vera-ui/react"
+parts: [ProcessDiagram]
+keywords: [workflow, flowchart, bpmn, approval, procedure, swimlane]
+---
+
+<LiveDemo of="process-diagram/live" wide late />
+
+## When to Use It
+
+Use it when a case can take different ways and people ask "where is my request?" or "what happens next?". It also explains a procedure, without a case in it.
+
+If everything always goes through the same steps, [Steps](/components/steps) are simpler. To show who approved, an [Approval Trail](/components/approval-trail) is enough.
+
+## How It Works
+
+You list the steps and the links between them. The diagram finds its own layout, so nobody has to place boxes.
+
+Give it a `trail`, the steps this case has been through, and `current`. Then the way it took is a dark line, and the step where it waits stands out. `since` says for how long.
+
+## Examples
+
+### Who Does What
+
+Steps with the same `lane` share a row with its name.
+
+<Demo of="process-diagram/lanes" wide late />
+
+### Stopped on the Way
+
+What can no longer happen is dashed.
+
+<Demo of="process-diagram/stopped" wide late />
+
+## Do and Don't
+
+**Up to about twelve steps.** For more, draw the big steps and link to the rest.
+
+**Ask a real question at each fork.** "Over $1,000?" with Yes and No. "Check" with two ways out leaves people guessing.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go from step to step, the way the case goes."], ["Home or End", "Goes to the first or the last step."], ["Enter", "Opens the details: who did it, when, and what they wrote."]]} />
+
+- Each step is read with its state: "Finance Approves, waiting here for 5 days".
+
+## Settings
+
+<Props of="ProcessDiagram" />
+
+<Props of="ProcessStep" title="Each Step" />
+
+<Props of="ProcessLink" title="Each Link" />
+
+<Props of="ProcessVisit" title="Each Step of the Trail" />
+
+## Related
+
+<Related pages={["steps", "approval-trail", "flow-diagram", "timeline"]} />

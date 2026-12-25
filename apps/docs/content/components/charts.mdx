@@ -1,0 +1,56 @@
+---
+title: Charts
+description: "Numbers that people can read, check and act on, and a guide to picking the right chart."
+group: Charts
+order: 0
+overview: true
+keywords: [which one, graph, kpi, dashboard, guide, visualization]
+---
+
+import { WhichChart } from "@/components/which-chart";
+
+A chart answers a question. If you can't say the question in one sentence, no chart will help. Start there, and the guide will find the chart.
+
+## Which One?
+
+<WhichChart />
+
+## What Every Chart Does by Itself
+
+- **It says what it means.** A sentence above it, written from your data: what is highest, where it went, what isn't over yet.
+- **It can be checked.** One button shows the same numbers as a table. Another saves them.
+- **It works without a mouse.** Tab goes in, the arrow keys go from point to point.
+- **It works without colors.** Names, shapes and dashes say the same, for the one man in twelve who mixes up red and green.
+- **It leaves gaps open.** Missing isn't zero.
+- **It knows when a month isn't over.** Say `unfinished`, and nobody panics about December.
+
+You only have to put it into a [Chart Frame](/components/chart-frame).
+
+## How a Chart Reads Its Data
+
+All charts over time or names take the same four things. Change `LineChart` to `BarChart`, and the rest stays.
+
+```tsx
+<LineChart
+  data={rows}                                  // one row for each place along the chart
+  x="month"                                    // the field with the place
+  series={[{ key: "pay", name: "Net Pay" }]}   // the fields with the numbers
+  format={{ type: "currency" }}                // how they are written
+/>
+```
+
+A month is `"2026-12"`, a day is `"2026-12-27"`, and a moment is a full date with its time zone. Vera spaces them by time and writes them the way people do.
+
+## Use Only This Group
+
+It has an entry of its own. The chart engine is loaded only by apps that use it:
+
+```tsx
+import { ChartFrame, LineChart } from "@vera-ui/react/charts";
+```
+
+## All Together
+
+What a payroll team sees on the first of the month.
+
+<Demo of="charts/together" wide />

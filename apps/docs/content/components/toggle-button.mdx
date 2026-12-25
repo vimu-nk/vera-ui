@@ -1,0 +1,59 @@
+---
+title: Toggle Button
+description: A button that stays pressed, for something that is on or off right away.
+group: Actions
+order: 6
+package: "@vera-ui/react"
+keywords: [pressed, on, off, bold, pin, filter]
+---
+
+<LiveDemo of="toggle-button/live" />
+
+## When to Use It
+
+Use it when people turn something on in the thing they are looking at, and see the result at once: show a map, pin a column, make text bold.
+
+| If You Need | Use |
+| --- | --- |
+| A setting that people keep, such as notifications | A Switch, with its label beside it |
+| One choice out of a few | [Segmented Control](/components/segmented-control) |
+| An action that is done after one click | [Button](/components/button) |
+
+## Examples
+
+### On, Off, Quiet and Unavailable
+
+<Demo of="toggle-button/variants" />
+
+### Icons Only
+
+In a toolbar the label becomes the tooltip. Write it as plain text between the tags, and Vera does the rest.
+
+<Demo of="toggle-button/icons" />
+
+## Do and Don't
+
+<Compare>
+<Do of="toggle-button/do-label">Keep the label the same. The filled look says that it is on.</Do>
+<Dont of="toggle-button/dont-label">Change the label as well. "Unmute, pressed" leaves people wondering whether they can be heard.</Dont>
+</Compare>
+
+## Wording
+
+- Name the thing that is on: "Show Map", "Bold", "Pin Column".
+- Don't add "on", "off", "enable" or "toggle".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Turns it on or off."]]} />
+
+- Screen readers say "Show Map, toggle button, pressed".
+- On and off differ in background, border and text, so the state is clear without color.
+
+## Settings
+
+<Props of="ToggleButton" />
+
+## Related
+
+<Related pages={["segmented-control", "toolbar", "button"]} />

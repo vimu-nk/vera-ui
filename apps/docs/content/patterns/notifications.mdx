@@ -1,0 +1,46 @@
+---
+title: Notifications
+description: "Who has to know, how soon, and the quietest way to tell them."
+order: 13
+keywords: [alerts, toast, bell, email, push, messages, interrupt]
+---
+
+Every message costs somebody their thought. Send the ones that are worth it, and put the others where people find them when they look.
+
+## How Loud?
+
+| It Is | Use | It Goes |
+| --- | --- | --- |
+| The answer to what people just did | [Toast](/components/toast) | By itself, after a few seconds |
+| News for later | [Notification Panel](/components/notification-panel) behind the bell | When people have read it |
+| True for the whole page | [Section Message](/components/section-message) | When it's no longer true |
+| True for the whole app | [Banner](/components/banner) | The same |
+| Urgent, and somebody has to act | [Alert List](/components/alert-list), and a phone that rings | When somebody takes it |
+
+A message that people have to act on is never only a toast. It would be gone before they are back with their coffee.
+
+## Good News Can Wait
+
+Three things happened below. Only one of them wants an answer, and it can be given right there.
+
+<Demo of="notifications/bell" />
+
+## Rules
+
+**One place for each message.** Not a toast and a bell and an email for the same thing.
+
+**Put the same ones together.** "Diana and 4 others commented" instead of five lines.
+
+**Say what happened, not that something did.** "Order 4471 is late" and not "You have a new notification".
+
+**Everything can be turned off,** by kind, except what is about money or safety. Offer it right at the message, where people get annoyed.
+
+**Nothing at night.** Respect the [Working Hours](/components/working-hours) of the reader, not those of the server.
+
+**The number on the bell counts what is new to them.** After opening it, it's gone, even if they haven't read everything.
+
+## Alarms Are Different
+
+In a control room, somebody is paid to look. There, every alarm needs an owner, can sleep for a while, and never disappears without a trace. That is what the [Alert List](/components/alert-list) is made for. The first job is to have fewer: if an alarm rings every day and nobody does anything, delete it.
+
+<Related pages={["/components/toast", "/components/notification-panel", "/components/banner", "/components/alert-list"]} />

@@ -1,0 +1,47 @@
+---
+title: Deleting and Undo
+description: "Let people take it back. Ask first only when nobody can."
+order: 6
+keywords: [delete, remove, confirm, destructive, undo, bin, archive]
+---
+
+A question before every delete protects nobody. After the third time, people press Yes without reading. A way back protects everybody.
+
+Archive an order. Nothing asks, and nothing is lost.
+
+<Demo of="deleting-and-undo/undo" />
+
+## How Much to Ask
+
+| What Is Lost | What to Do | Part |
+| --- | --- | --- |
+| Nothing, it can come back | Do it, and offer Undo | [Toast](/components/toast) |
+| A line of a list, quick to type again | A small question at the button | [Confirm Popover](/components/confirm-popover) |
+| Something for good | A window that says what goes with it | [Alert Dialog](/components/alert-dialog) |
+| A lot, for many people | The same, and people type its name | [Alert Dialog](/components/alert-dialog) with `confirmText` |
+
+<Demo of="deleting-and-undo/three" />
+
+## Rules
+
+**Name it.** "Delete the Depot in Camden?", never "Are you sure?". People read the title and the button, and skip the rest.
+
+**Say what goes with it.** "Its 14 vehicles and 380 orders go with it." This is the one thing they may not know.
+
+**The button repeats the verb.** "Delete Depot" and "Cancel". Not "Yes" and "No".
+
+**Red only for what is final.** If everything is red, nothing is.
+
+**Keep it away from the others.** Delete goes to the end of a menu, with a line above it. On a page it stands at the very bottom, in a section of its own.
+
+**Undo has to be real.** Bring back the comments, the files and the place in the list as well.
+
+## Archive, Trash or Delete?
+
+- **Archive**: finished, and somebody may look at it. It leaves the list, not the search.
+- **Trash**: a mistake can still be put right. It empties itself, and says when: "30 days".
+- **Delete**: gone. For drafts, test data, and when the law says so.
+
+Offer two of the three at most. People can't tell all three apart, and shouldn't have to.
+
+<Related pages={["/components/toast", "/components/confirm-popover", "/components/alert-dialog", "/components/row-actions"]} />

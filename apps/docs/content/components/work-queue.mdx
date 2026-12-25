@@ -1,0 +1,49 @@
+---
+title: Work Queue
+description: "One thing at a time. Decide, and the next one comes up."
+group: Planning
+order: 9
+package: "@vera-ui/react"
+parts: [WorkQueue]
+keywords: [inbox, approvals, review, triage, tasks, focus]
+---
+
+<LiveDemo of="work-queue/live" wide late />
+
+## When to Use It
+
+Use it when people have many small decisions of the same kind: leave requests, expenses, photos to check. They don't have to choose what comes next, and nobody picks only the easy ones.
+
+If they need to compare the items with each other, use a [Data Table](/components/data-table) with a [Bulk Action Bar](/components/bulk-action-bar).
+
+## How It Works
+
+You bring the items in the order they should be done, and draw one with `children`: everything people need to decide, without opening another page.
+
+The next item opens at once, while the last one is being saved. If saving fails, it comes back with what went wrong. `onUndo` lets people take the last step back.
+
+People can also pass an item on to somebody else, or put it off until later.
+
+## Do and Don't
+
+**Two or three ways to finish.** Approve, Decline, and maybe Ask Back. With more, people stop and think about the buttons.
+
+**Show what they always look up.** If everybody opens the calendar before they approve leave, put it into the item: "Tom is away on both days".
+
+**New items may arrive at the end, never in front.** What people are reading stays where it is.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["A or D", "Your own shortcut for an action, while the focus is in the queue."]]} />
+
+- After each decision, screen readers hear what was done, how many are left and which item is next.
+
+## Settings
+
+<Props of="WorkQueue" />
+
+<Props of="QueueAction" title="Each Action" />
+
+## Related
+
+<Related pages={["kanban-board", "approval-trail", "split-view", "bulk-action-bar"]} />

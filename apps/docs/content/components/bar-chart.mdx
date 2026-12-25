@@ -1,0 +1,57 @@
+---
+title: Bar Chart
+description: "Amounts next to each other, to compare."
+group: Charts
+order: 14
+package: "@vera-ui/react"
+parts: [BarChart]
+keywords: [column, stacked, grouped, percent, chips]
+---
+
+<LiveDemo of="bar-chart/live" wide />
+
+## When to Use It
+
+Use it to compare amounts: by month, by department, by subject. It is the safest chart there is. Everybody can read the length of a bar. When you aren't sure which chart to take, take this one.
+
+## Examples
+
+### Long Names Lie Down
+
+`direction="rows"` turns the bars on their side, so names stay level and readable. On `auto` Vera does it when the names don't fit. `highlight` keeps the color on the one you talk about.
+
+<Demo of="bar-chart/names" wide />
+
+### Side by Side
+
+Several series stand next to each other. Two or three, no more.
+
+<Demo of="bar-chart/sides" wide />
+
+### On Top of Each Other
+
+`stacked` shows the total and its parts. `percent` shows only the shares, which is fairer when the totals differ a lot.
+
+<Demo of="bar-chart/stacked" wide />
+
+### Made of Chips
+
+With `bars="chips"` each chip stands for the same round amount, so people can count as well as compare.
+
+<Demo of="bar-chart/chips" wide />
+
+## Do and Don't
+
+**Always from zero.** A bar that starts at 400 makes a small difference look like a landslide. Vera doesn't let you.
+
+**Months go left to right, everything else from high to low.** Unless the order means something, like grades or sizes.
+
+**One color for one series.** A color for each bar says nothing and makes people look for a reason.
+
+## Settings
+
+<Props of="BarChart" />
+
+## Related
+
+<Related pages={["bar-list", "combined-chart", "waterfall-chart", "histogram"]} />

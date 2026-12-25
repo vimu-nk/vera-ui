@@ -1,0 +1,45 @@
+---
+title: Status History
+description: "One block for each day or run, and whether it went well."
+group: Charts
+order: 9
+package: "@vera-ui/react"
+parts: [StatusHistory]
+keywords: [uptime, runs, blocks, reliability, builds]
+---
+
+<LiveDemo of="status-history/live" wide />
+
+## When to Use It
+
+Use it for something that either works or doesn't, again and again: a nightly import, a payroll run, a fire drill. The last block says how it is now. The row says whether today is unusual.
+
+## How It Works
+
+Each entry has a `tone`, a `label` that says when, and a `text` that says what happened. People see it when they point at a block or reach it with the keys. When there is no room for all, the latest stay.
+
+## Examples
+
+### Several Under Each Other
+
+<Demo of="status-history/several" wide />
+
+## Do and Don't
+
+**Write what happened.** "Bank link down for 3 hours" is worth a hundred red blocks.
+
+**Give the verdict.** `summary` saves people from counting.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Left or Right", "The block before or after"], ["Home or End", "The first or the last block"]]} />
+
+## Settings
+
+<Props of="StatusHistory" />
+
+<Props of="HistoryEntry" title="An Entry" />
+
+## Related
+
+<Related pages={["timeline", "control-chart", "lozenge"]} />

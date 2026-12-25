@@ -1,0 +1,53 @@
+---
+title: Shift Schedule
+description: "Who works when this week, with their hours, their leave and the shifts that nobody has yet."
+group: Planning
+order: 6
+package: "@vera-ui/react"
+parts: [ShiftSchedule]
+keywords: [roster, shifts, staff, class schedule, hours, workforce]
+---
+
+<LiveDemo of="shift-schedule/live" wide late />
+
+## When to Use It
+
+Use it for teams that work in shifts: a ward, a warehouse, a store. For appointments during a day, use a [Resource Schedule](/components/resource-schedule).
+
+## How It Works
+
+Every row is a person and every column a day. The schedule watches three things while people plan:
+
+- **Hours.** What somebody has this week against their contract.
+- **Rest.** Two shifts with less than eleven hours between them are marked. `minRest` changes that.
+- **Needs.** `needs` says how many people a day takes. Under the days it says "1 short" or "Covered".
+
+There are three quick ways to fill it. Choose a shift like a brush and press the days. Drag a shift to somebody else. Or take over last week, which leaves out the days people are away.
+
+## Do and Don't
+
+**Few patterns.** Early, Late and Night cover most weeks. Five kinds of early are hard to tell apart.
+
+**Leave comes first.** Hand over `leave`, and nobody is planned on their vacation by accident.
+
+**Show open shifts.** A shift with `person: null` stands in a row of its own, so it isn't forgotten.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go through the days and the people."], ["Space", "Picks a shift up, and puts it down."], ["Delete", "Takes the shift away."], ["Escape", "Puts the shift back, or puts the brush away."], ["Enter", "Opens the shift, with a form for the same moves."]]} />
+
+## Settings
+
+<Props of="ShiftSchedule" />
+
+<Props of="PlannedShift" title="Each Shift" />
+
+<Props of="ShiftPattern" title="Each Pattern" />
+
+<Props of="ShiftPerson" title="Each Person" />
+
+<Props of="ShiftLeave" title="Leave" />
+
+## Related
+
+<Related pages={["resource-schedule", "working-hours", "event-calendar"]} />

@@ -1,0 +1,187 @@
+import {
+  Button,
+  ChoiceTiles,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTrigger,
+  Field,
+  Select,
+  TextInput,
+  useDialog,
+} from "@vera-ui/react";
+import { useState } from "react";
+import { expect, screen, waitFor } from "storybook/test";
+import preview from "../../.storybook/preview";
+import { departments } from "../forms/data";
+
+const meta = preview.meta({
+  title: "Overlays/Dialog",
+  component: DialogContent,
+});
+
+function EmployeeForm() {
+  const [name, setName] = useState("Kevin Jefferson");
+  const saved = "Kevin Jefferson";
+  return (
+    <Dialog dirty={name !== saved}>
+      <DialogTrigger render={<Button />}>Edit Employee</DialogTrigger>
+      <DialogContent
+        title="Edit Employee"
+        description="Changes apply from the next payroll run."
+        footer={<Footer />}
+      >
+        <div className="flex flex-col gap-4">
+          <Field label="Full Name">
+            <TextInput value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field label="Department">
+            <Select items={departments} defaultValue="finance" />
+          </Field>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Footer() {
+  const { close } = useDialog();
+  return (
+    <>
+      <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+      <Button onClick={close}>Save Changes</Button>
+    </>
+  );
+}
+
+export const Default = meta.story({
+  name: "Form with unsaved-changes guard",
+  render: () => <EmployeeForm />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Employee" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit Employee" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await userEvent.type(screen.getByRole("textbox", { name: "Full Name" }), " Jr");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    // Unsaved changes: it asks first instead of closing.
+    const ask = await screen.findByRole("alertdialog", { name: "Discard Unsaved Changes?" });
+    await waitFor(() => expect(ask).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Keep Editing" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await expect(screen.getByRole("dialog", { name: "Edit Employee" })).toBeVisible();
+  },
+});
+
+function Steps() {
+  const [step, setStep] = useState(1);
+  const titles = ["Choose a Vehicle", "Pick a Time", "Confirm Booking"];
+  return (
+    <Dialog onOpenChange={(open) => open && setStep(1)}>
+      <DialogTrigger render={<Button variant="secondary" />}>Book a Bay</DialogTrigger>
+      <DialogContent
+        title={titles[step - 1]}
+        step={step}
+        stepCount={3}
+        footer={
+          <>
+            {step > 1 && (
+              <Button variant="secondary" onClick={() => setStep(step - 1)}>
+                Back
+              </Button>
+            )}
+            {step < 3 ? (
+              <Button onClick={() => setStep(step + 1)}>Next</Button>
+            ) : (
+              <DialogClose render={<Button />}>Book Bay</DialogClose>
+            )}
+          </>
+        }
+      >
+        {step === 1 && (
+          <ChoiceTiles
+            label="Vehicle"
+            defaultValue="van"
+            columns={2}
+            options={[
+              { value: "van", title: "Van", description: "Up to 3.5 t" },
+              { value: "truck", title: "Truck", description: "Needs a heavy bay" },
+            ]}
+          />
+        )}
+        {step === 2 && (
+          <Field label="Arrival Time" description="For example, 2:30 PM.">
+            <TextInput width={8} defaultValue="9:00 AM" />
+          </Field>
+        )}
+        {step === 3 && (
+          <p className="text-text-primary">Van in Bay 2, New York Depot, tomorrow at 9:00 AM.</p>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export const WithSteps = meta.story({
+  name: "Steps",
+  render: () => <Steps />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Book a Bay" }));
+    await waitFor(() => expect(screen.getByText("Step 1 of 3")).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Pick a Time" })).toBeVisible());
+    await expect(screen.getByText("Step 2 of 3")).toBeVisible();
+    // Let the slide finish before the accessibility check measures contrast.
+    await Promise.all(
+      screen
+        .getByRole("dialog")
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished),
+    );
+  },
+});
+
+const sizes = ["sm", "md", "lg", "full"] as const;
+
+export const Sizes = meta.story({
+  render: () => (
+    <div className="flex gap-2">
+      {sizes.map((size) => (
+        <Dialog key={size}>
+          <DialogTrigger render={<Button variant="secondary" />}>
+            {size.toUpperCase()}
+          </DialogTrigger>
+          <DialogContent title={`Size ${size.toUpperCase()}`} size={size}>
+            <p className="text-text-primary">
+              Small for short questions, Medium for most forms, Large for wide content, Full for big
+              jobs. Large and Full fill the screen on phones.
+            </p>
+          </DialogContent>
+        </Dialog>
+      ))}
+    </div>
+  ),
+});
+
+export const LongContent = meta.story({
+  name: "Long content scrolls",
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Read Policy</DialogTrigger>
+      <DialogContent
+        title="Leave Policy"
+        footer={<DialogClose render={<Button />}>I’ve Read This</DialogClose>}
+      >
+        {Array.from({ length: 14 }, (_, i) => `Section ${i + 1}`).map((section) => (
+          <p key={section} className="mb-3 text-text-primary">
+            {section}. Vacation builds up at 1.75 days a month and can be carried over up to ten
+            days into the next year, with your manager’s approval.
+          </p>
+        ))}
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Read Policy" }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: "Leave Policy" })).toBeVisible());
+  },
+});

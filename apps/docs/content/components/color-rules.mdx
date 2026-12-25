@@ -1,0 +1,64 @@
+---
+title: Color Rules
+description: "Colors rows and cells when something is true."
+group: Tables
+order: 9
+package: "@vera-ui/react"
+parts: [ColorRules, HighlightKey]
+keywords: [conditional formatting, highlight, heatmap, bars, key]
+---
+
+<LiveDemo of="color-rules/live" wide />
+
+## When to Use It
+
+Use a color for what needs a person: stock that ran out, a passport that expires next week, a number far away from the others. If a third of the table is colored, nothing stands out any more.
+
+## How It Works
+
+You pass rules in `highlights`. Every rule has a name, a color and a question. The question is a function, or anything the [Filter Bar](/components/filter-bar) can ask. `column` colors one cell, and without it the whole row.
+
+Color is never alone. Each rule has an icon of its own as well, and `HighlightKey` in the footer explains them.
+
+## Kinds of Rules
+
+| Kind | Shows |
+| --- | --- |
+| A test | A color when something is true |
+| `stands` | The highest, the lowest, above or below average, or what is there twice |
+| `show: "shade"` | A darker color for a higher number |
+| `show: "bars"` | A bar under each number. Numbers below zero run the other way |
+| `show: "arrows"` | Up, level or down |
+| `show: "values"` | A color for each value, such as a region |
+
+## Examples
+
+### The Highest and the Lowest
+
+<Demo of="color-rules/standing" wide />
+
+### Bars and Shades
+
+<Demo of="color-rules/bars" wide />
+
+### Rules That People Make
+
+Put a `ColorRules` button into the toolbar and people make their own, as they know it from spreadsheets. Their rules belong to the view, so [Saved Views](/components/saved-views) keep them.
+
+<Demo of="color-rules/own" wide />
+
+## Do and Don't
+
+**Red for danger only.** For groups that are neither good nor bad, there are ten colors without a meaning, such as `teal` or `purple`.
+
+**Name the reason.** "Reorder Soon" helps. "Stock Under 10" makes people work it out.
+
+## Settings
+
+<Props of="ColorRules" />
+
+<Props of="HighlightKey" title="Highlight Key" />
+
+## Related
+
+<Related pages={["data-table", "filter-bar", "saved-views", "column-types"]} />

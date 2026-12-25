@@ -1,0 +1,58 @@
+---
+title: Tooltip
+description: "A few words that name an icon, on hover and on focus."
+group: Overlays
+order: 11
+package: "@vera-ui/react"
+parts: [Tooltip, TooltipProvider]
+keywords: [hint, title, hover, label]
+---
+
+<LiveDemo of="tooltip/live" />
+
+## When to Use It
+
+Use it to name a button that has only an icon, or to show its shortcut. An [Icon Button](/components/icon-button) brings one along by itself.
+
+People on phones can't hover, so nothing important goes into a tooltip. For an explanation, use an [Info Tip](/components/info-tip), which opens with a tap.
+
+## Examples
+
+### With a Shortcut
+
+<Demo of="tooltip/shortcut" />
+
+### Quick in a Row
+
+Put `TooltipProvider` around your app. The first tooltip waits half a second, and the ones after it open at once.
+
+<Demo of="tooltip/row" />
+
+## Do and Don't
+
+<Compare>
+<Do of="tooltip/do-name">Name what the button does.</Do>
+<Dont of="tooltip/dont-repeat">Repeat the text that is already there.</Dont>
+</Compare>
+
+**No links and no buttons inside.** It closes before people reach them.
+
+## Wording
+
+- One to four words, in Title Case for an action: "Copy Link". No period.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Shows it when the button gets the focus."], ["Escape", "Hides it, and the button keeps the focus."]]} />
+
+- What it says must also be the name of the button. An Icon Button does that for you.
+
+## Settings
+
+<Props of="Tooltip" />
+
+<Props of="TooltipProvider" title="Around Your App" />
+
+## Related
+
+<Related pages={["info-tip", "popover", "icon-button"]} />

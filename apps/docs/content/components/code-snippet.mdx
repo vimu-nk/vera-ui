@@ -1,0 +1,49 @@
+---
+title: Code Snippet
+description: "Code, keys and commands, ready to copy."
+group: Data Display
+order: 25
+package: "@vera-ui/react"
+parts: [CodeSnippet, Code]
+keywords: [code block, pre, terminal, api key]
+---
+
+<LiveDemo of="code-snippet/live" />
+
+## When to Use It
+
+Use it for text that must be copied to the letter: commands, API examples, settings. Inside a sentence, use `Code`. For what people did wrong, use words.
+
+## Examples
+
+### In a Sentence
+
+<Demo of="code-snippet/inline" />
+
+### Only the Important Lines
+
+`maxLines` shows the start, and `highlightLines` points at what matters.
+
+<Demo of="code-snippet/lines" />
+
+## How It Works
+
+Vera brings no highlighter, because the good ones are large. `highlight` gets one line at a time and returns it with colors, so any of them fits. This website does it with Shiki.
+
+## Do and Don't
+
+**Must work as it is.** People copy first and read later. Mark what they have to change: `YOUR_KEY`.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the code, when it scrolls, and to Copy."], ["Enter", "Copies all of it."]]} />
+
+## Settings
+
+<Props of="CodeSnippet" />
+
+<Props of="Code" title="Code" />
+
+## Related
+
+<Related pages={["copy-button", "prose"]} />

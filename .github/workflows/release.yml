@@ -1,0 +1,36 @@
+name: Release
+
+# Started by hand, on the Actions tab. It puts every version that npm doesn't have yet on npm.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    name: Put It on npm
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: write # for the tags
+      id-token: write # npm trusts this workflow, so there is no secret to keep
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run release
+      - run: git push --tags

@@ -1,0 +1,59 @@
+---
+title: Key Figure
+description: "One number that matters, with how it moved."
+group: Charts
+order: 1
+package: "@vera-ui/react"
+parts: [KeyFigure, KeyFigureRow]
+keywords: [kpi, stat, metric, number, dashboard]
+---
+
+<LiveDemo of="key-figure/live" />
+
+## When to Use It
+
+Use it for the two to six numbers that people come for first. Everything else on the page explains them. If a number never makes anybody do something, it isn't a key figure. Put it in a [Key-Value List](/components/key-value-list) instead.
+
+## Examples
+
+### Several in a Row
+
+`KeyFigureRow` puts them side by side and names the group for screen readers. Under each number there is room for one small chart. One, not all of them.
+
+<Demo of="key-figure/row" wide />
+
+### Zero, No Data, Failed, Loading
+
+Four different things, and people must be able to tell them apart. A zero is good news about accidents. An empty value only means that nobody has counted yet.
+
+<Demo of="key-figure/states" wide />
+
+### Opens Its Detail
+
+With `href` or `onClick` the whole figure is the link. The number says how many, and the page behind it says which.
+
+<Demo of="key-figure/opens" />
+
+### A Number People Watch
+
+`live` rolls the digits when the number changes. Use it for totals that change while somebody looks, and leave it off for the rest.
+
+<Demo of="key-figure/watched" />
+
+## Do and Don't
+
+**Say what it is compared with.** "+4.7%" on its own is a riddle. "+4.7% on last month" is an answer.
+
+**Say what is good.** Late payments going down is good news. Set `goodWhen: "down"`, or Vera paints it red.
+
+**Don't add a frame.** A key figure has its own. In a card it becomes a box in a box.
+
+## Settings
+
+<Props of="KeyFigure" />
+
+<Props of="KeyFigureRow" title="The Row" />
+
+## Related
+
+<Related pages={["trend", "sparkline", "target-bar", "scorecard"]} />

@@ -1,0 +1,66 @@
+---
+title: Alert Dialog
+description: "The question before something that can't be taken back."
+group: Overlays
+order: 4
+package: "@vera-ui/react"
+parts: [AlertDialog, AlertDialogTrigger, AlertDialogContent, confirm, ConfirmHost]
+keywords: [confirm, delete, warning, are you sure, destructive]
+---
+
+<LiveDemo of="alert-dialog/live" />
+
+## When to Use It
+
+Use it before people lose something for good: a payroll that goes out, a record that is deleted for everybody. It interrupts, so it should be rare. People who see it ten times a day click without reading.
+
+| If It | Use |
+| --- | --- |
+| Can be undone | Just do it, and offer Undo in a [Toast](/components/toast) |
+| Is small, and only for one row | [Confirm Popover](/components/confirm-popover) |
+
+## Examples
+
+### While It Runs
+
+Return a promise from `onAction`. The button shows that it is working, and the question stays until it is done.
+
+<Demo of="alert-dialog/runs" />
+
+### The Riskiest Ones
+
+With `confirmText` people type the name of what they delete. Nobody does that by accident.
+
+<Demo of="alert-dialog/typed" />
+
+### From Code
+
+`confirm()` asks from anywhere and gives you the answer. Put `<ConfirmHost />` into your app once.
+
+<Demo of="alert-dialog/code" />
+
+## Do and Don't
+
+**Say what is lost.** "This deletes 12 pay stubs. Employees can't open them any more" is something people can decide on. "Are you sure?" is not.
+
+**The safe answer is the easy one.** With `tone="danger"` the focus starts on Cancel, so a stray Enter does nothing.
+
+## Wording
+
+- The title is the question with the verb in it: "Delete 12 Pay Stubs?"
+- The button repeats the verb: "Delete Pay Stubs". Never "Yes" or "OK", because people read the buttons first.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Escape", "The safe answer: nothing happens."], ["Tab", "Goes between the two buttons."]]} />
+
+- The question and what is lost are read out at once.
+- A click beside it doesn't close it, because that isn't an answer.
+
+## Settings
+
+<Props of="AlertDialogContent" />
+
+## Related
+
+<Related pages={["confirm-popover", "dialog", "toast"]} />

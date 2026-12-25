@@ -1,0 +1,62 @@
+---
+title: Button Group
+description: Lines up buttons that belong together, or joins them into one control.
+group: Actions
+order: 3
+package: "@vera-ui/react"
+keywords: [joined, attached, pair, actions]
+---
+
+<LiveDemo of="button-group/live" />
+
+## When to Use It
+
+Use it for two or three actions on the same thing. The spacing is right, the buttons wrap on narrow screens, and screen readers hear that they form a group.
+
+| If You Need | Use |
+| --- | --- |
+| A choice between views, where one stays on | [Segmented Control](/components/segmented-control) |
+| More than three actions | [Menu Button](/components/menu-button) for the extra ones |
+| Many small tools | [Toolbar](/components/toolbar) |
+
+## Examples
+
+### Joined
+
+`attached` joins the buttons into one control. It suits steps back and forth, where the buttons mean nothing without each other.
+
+<Demo of="button-group/attached" />
+
+### Full Width
+
+On phones and in narrow cards, share the width. Big targets are easier to hit, and the two choices look equal.
+
+<Demo of="button-group/full-width" />
+
+## Do and Don't
+
+<Compare>
+<Do of="button-group/do-order">Put the main action first and keep the group short.</Do>
+<Dont of="button-group/dont-order">Line up everything a page can do. The one that matters is lost at the end.</Dont>
+</Compare>
+
+In dialogs and forms the main action goes last, at the end of the row. Vera's Dialog and Form Layout do that for you.
+
+## Wording
+
+- Read the labels together. They should differ in their first word: "Approve", "Decline", "Ask a Question".
+- `aria-label` names what the actions are about: "Leave Request", not "Buttons".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Moves through the buttons one by one."], ["Enter or Space", "Presses the button."]]} />
+
+- A joined button that has focus is drawn on top of its neighbors, so its ring is never cut off.
+
+## Settings
+
+<Props of="ButtonGroup" />
+
+## Related
+
+<Related pages={["button", "segmented-control", "toolbar"]} />

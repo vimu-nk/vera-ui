@@ -1,0 +1,52 @@
+---
+title: Record Presence
+description: "Who else has this record open, and what to do when two people changed it."
+group: Feedback
+order: 19
+package: "@vera-ui/react"
+parts: [RecordPresence, EditConflict]
+keywords: [collaboration, who is here, conflict, locking, merge]
+---
+
+<LiveDemo of="record-presence/live" />
+
+## When to Use It
+
+Use it on every page that several people can edit: an employee, an order, a price list. Seeing "Arthur is editing Pay Details" stops most clashes before they start. For the ones that happen anyway, `EditConflict` puts both versions side by side.
+
+## Examples
+
+### Two People, One Record
+
+Show the conflict when your server says that the record has changed since it was opened. What only one person changed is kept without a question.
+
+<Demo of="record-presence/conflict" />
+
+## Do and Don't
+
+**Don't lock the record.** People go to lunch with a record open. Let everybody in and sort out the rare clash.
+
+**Never let the last one win in silence.** Somebody's work is gone, and nobody knows.
+
+## Wording
+
+- Say what people do and where: "Editing Pay Details".
+- In a conflict, name the person and the time. "Somebody else" makes people suspicious.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the faces, which open the list of people."], ["Escape", "Closes the list, or the conflict without saving."]]} />
+
+- People who arrive and leave are not read out. The list says who is there.
+
+## Settings
+
+<Props of="RecordPresence" />
+
+<Props of="EditConflict" title="Edit Conflict" />
+
+<Props of="ConflictField" title="Each Field" />
+
+## Related
+
+<Related pages={["freshness", "section-message"]} />

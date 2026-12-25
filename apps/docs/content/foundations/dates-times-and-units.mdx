@@ -1,0 +1,46 @@
+---
+title: Dates, Times and Units
+description: One setting for the whole app, and every number, date and distance is written the way its reader expects.
+order: 11
+keywords: [time zone, utc, daylight saving, currency, metric, imperial, format, locale]
+---
+
+The same shipment, read in three countries:
+
+<Demo of="foundations/formats" />
+
+## Set It Once
+
+```tsx title="main.tsx"
+<FormatProvider locale="en-US" units="metric" currency="USD" timeZone="America/New_York">
+  <App />
+</FormatProvider>
+```
+
+Every part inside follows it: tables, charts, date pickers, key figures. [Regions and Formats](/foundations/regions-and-formats) has all the settings.
+
+## Moments and Days Are Different Things
+
+This is where most date mistakes come from.
+
+| Question | A Moment | A Day |
+| --- | --- | --- |
+| What is it? | The van arrived at 9:42 AM | The invoice is due on January 15 |
+| How do you write it? | `2026-12-18T09:42:00Z` | `2027-01-15` |
+| And in another time zone? | Shows another clock time | Stays the same day |
+
+Never turn a day into midnight somewhere. In Chicago it becomes the day before, and somebody pays late.
+
+## Time Zones
+
+- Store moments in UTC. Show them in the time of the reader, or of the place it is about: a flight lands in local time.
+- Name a zone by its place, `America/New_York`, and never by its offset. Offsets change with daylight saving.
+- When an exact time matters, in a contract or an audit record, show the offset: "December 18, 2026 at 4:42 AM (UTC-5)".
+- A day isn't always 24 hours. Twice a year in many countries it has 23 or 25. Vera's calendar and schedules count that in.
+
+## Numbers
+
+- Give Vera the plain number, in metric. It converts, rounds and adds the unit.
+- Money keeps its decimals in a table and may lose them in a headline.
+- Shorten only where space is tight: "$1.2M" in a chart, the whole amount in a pay stub.
+- Nothing isn't zero. A missing value shows as a dash, and screen readers hear "Not set".

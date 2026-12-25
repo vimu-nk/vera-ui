@@ -1,0 +1,19 @@
+/*
+ * Vera UI Maps for Tailwind CSS v4 apps. Import it after Vera's own theme:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *   @import "@vera-ui/maps/theme.css";
+ *
+ * The colors of a map are tokens of the theme itself (--vera-map-*), so they follow light, dark
+ * and any rebrand.
+ */
+
+/* The groups that these parts are built on, for an app that takes only a part of Vera. */
+@import "@vera-ui/react/theme/actions.css";
+@import "@vera-ui/react/theme/data-display.css";
+@import "@vera-ui/react/theme/feedback.css";
+@import "@vera-ui/react/theme/forms.css";
+@import "@vera-ui/react/theme/kit.css";
+
+@source "./dist";

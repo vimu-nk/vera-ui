@@ -1,0 +1,59 @@
+---
+title: Rich Text Editor
+description: "Writes longer texts with headings, lists, links, tables and pictures."
+group: Text Editor
+order: 1
+package: "@vera-ui/editor"
+parts: [RichTextEditor]
+keywords: [wysiwyg, tiptap, format, bold, table, paste from word]
+---
+
+<LiveDemo of="rich-text-editor/live" wide />
+
+## When to Use It
+
+Use it for texts that need a shape: a notice, a policy, a report, a course description.
+
+For messages use a [Message Box](/components/message-box). For a few plain lines use a [Text Area](/components/text-area).
+
+## How It Works
+
+- **Typing makes the shape.** `- ` starts a list, `1. ` a numbered one, `[] ` a checklist and `## ` a heading.
+- **Pasting stays clean.** From Word and web pages only the structure comes along, never their fonts and colors.
+- **Pictures** show at once and are sent in the background. Give `onUpload` a function that saves one and returns its address. Without it, there is no picture button.
+
+Start with [Mentions](/components/mentions) if people should be able to name each other.
+
+## Examples
+
+### In a Form
+
+In a [Field](/components/field) it takes the label, the help and the error from there. With `name` it's sent with the form.
+
+<Demo of="rich-text-editor/form" wide />
+
+### Fewer Tools
+
+Give only the tools that fit the text. `maxCount` shows what is left, and never cuts anything off.
+
+<Demo of="rich-text-editor/small" />
+
+## Do and Don't
+
+**Take away tools, not freedom.** A short bio needs bold, italic and lists. With tables and headings it only gets louder.
+
+**Start headings where the page is.** The viewer has `headingLevel`, so their largest heading fits under yours.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Ctrl+B", "Bold. Ctrl I is italic, Ctrl U underlines."], ["Ctrl+K", "Adds or changes a link."], ["Ctrl+Alt+2", "A heading. 3 and 4 make smaller ones, 0 makes plain text again."], ["Ctrl+Shift+8", "A list. 7 makes a numbered one, 9 a checklist."], ["Alt+F10", "Goes to the tools."], ["Escape", "Then Tab leaves the text, also from inside a list."]]} />
+
+## Settings
+
+<Props of="RichTextEditor" />
+
+<Props of="PictureUpload" title="Your Upload" />
+
+## Related
+
+<Related pages={["rich-text-view", "message-box", "mentions", "text-area", "prose"]} />

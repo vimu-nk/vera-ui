@@ -1,0 +1,57 @@
+---
+title: Inline Edit
+description: "Click a value and change it right there. Enter saves it."
+group: Layout
+order: 15
+package: "@vera-ui/react"
+parts: [InlineEdit]
+keywords: [edit in place, click to edit, editable text, quick edit]
+---
+
+<LiveDemo of="inline-edit/live" />
+
+## When to Use It
+
+Use it for a small correction on a page that people mostly read: a phone number, a job title, the name of a board.
+
+If people usually change three things at once, a [Drawer](/components/drawer) with a form is quicker. In a table, use [Editable Cells](/components/editable-cells).
+
+## How It Works
+
+The value looks like text, and like a field when people point at it. A click opens the field with the text selected. `onSave` gets the new value. While it runs, the new value is already there. If it fails, the field comes back with your sentence under it, and nothing people typed is lost.
+
+## Examples
+
+### Choose from a List
+
+With `options` it opens a list instead of a field.
+
+<Demo of="inline-edit/choose" />
+
+### Your Own Editor
+
+`display` says how the value reads, and `editor` how it is changed.
+
+<Demo of="inline-edit/money" />
+
+## Do and Don't
+
+**Don't use it for things that matter to others.** Pay, or a bank account, deserves a form with a Save button and a moment to think.
+
+**Say what an empty one is for.** "Add a Phone Number" invites. An empty line doesn't.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter", "Opens the field, and saves what is in it."], ["Escape", "Leaves everything as it was."], ["Tab", "Saves and moves on."]]} />
+
+- Screen readers hear "Edit Job Title: Driver", so they know it can be changed.
+
+## Settings
+
+<Props of="InlineEdit" />
+
+<Props of="InlineEditorProps" title="What Your Own Editor Gets" />
+
+## Related
+
+<Related pages={["editable-cells", "field", "drawer"]} />

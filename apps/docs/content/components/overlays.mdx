@@ -1,0 +1,53 @@
+---
+title: Overlays
+description: "Things that open above the page, from a tooltip to a whole dialog, and how to pick the lightest one."
+group: Overlays
+order: 0
+overview: true
+keywords: [which one, modal, popup, guide, compare, dialog]
+---
+
+import { WhichOverlay } from "@/components/which-overlay";
+
+Everything that covers the page takes something away from people for a moment. So pick the lightest one that does the job. The guide helps.
+
+<WhichOverlay />
+
+## All at a Glance
+
+From the lightest to the heaviest:
+
+| Part | What It Is For |
+| --- | --- |
+| [Tooltip](/components/tooltip) | Naming an icon |
+| [Preview Card](/components/preview-card) | A look at what is behind a link |
+| [Info Tip](/components/info-tip) | Explaining a word |
+| [Menu](/components/menu) | A few actions |
+| [Context Menu](/components/context-menu) | The same actions, with a right-click |
+| [Menubar](/components/menubar) | All actions of a big tool |
+| [Popover](/components/popover) | A few settings |
+| [Confirm Popover](/components/confirm-popover) | A small question at the button |
+| [Command Palette](/components/command-palette) | Getting anywhere by typing |
+| [Keyboard Shortcuts](/components/keyboard-shortcuts) | All shortcuts in one list |
+| [Feature Tour](/components/feature-tour) | What is new |
+| [Drawer](/components/drawer) | One record beside the list |
+| [Bottom Sheet](/components/bottom-sheet) | The same on a phone |
+| [Dialog](/components/dialog) | One task |
+| [Unsaved Changes](/components/unsaved-changes) | Leaving a form that isn't saved |
+| [Session Timeout Warning](/components/session-timeout-warning) | Being signed out soon |
+| [Alert Dialog](/components/alert-dialog) | Something that can't be taken back |
+
+## What They All Do for You
+
+- They open where there is room and turn over at the edge of the screen.
+- Escape closes them, and the focus goes back to where it was.
+- They leave as smoothly as they came. For people who ask for less motion, they only fade.
+- On phones, menus and popovers come up from the bottom, near the thumb.
+
+## Three Rules
+
+**People open them, not you.** Nothing jumps up while somebody is working. Only a session that ends may do that.
+
+**One at a time.** An overlay on an overlay is a page that wants to exist.
+
+**Nothing essential on hover only.** Phones have no hover, and neither do many people.

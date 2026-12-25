@@ -1,0 +1,43 @@
+---
+title: Empty, Loading and Error States
+description: "The three moments when a page has nothing to show, and what it can say instead."
+order: 12
+keywords: [skeleton, spinner, no data, offline, 404, blank]
+---
+
+Every list, card and page has four states, and only one of them is in most designs. Try all four.
+
+<Demo of="empty-loading-and-error-states/four" wide />
+
+## Loading
+
+- **Draw the shape of what is coming.** A [Skeleton](/components/skeleton) makes the page stand still when the data arrives.
+- **Wait a moment first.** Under a third of a second, show nothing at all.
+- **Keep the old numbers when you load new ones.** Fade them a little. An empty page between two full ones is a flicker.
+- **After ten seconds, say something.** "This takes longer than usual."
+
+## Empty
+
+Four things look the same and mean something else:
+
+| Why is it empty? | What to Say |
+| --- | --- |
+| Nobody has started yet | What will be here, and the button to begin |
+| Everything is done | That it is, and nothing more. Enjoy it. |
+| The search found nothing | What was searched for, and how to clear it |
+| They may not see it | That there is something, and who can open it |
+
+[Empty State](/components/empty-state) has a `kind` for each. How to write them: [Empty States](/writing/empty-states).
+
+## Broken
+
+- **Break as little as possible.** One card fails, the others stay. That is what an [Error Boundary](/components/error-boundary) around each card does.
+- **Try once more by yourself,** quietly. Most failures last a second.
+- **Then say what happened, what is safe and what to do.** "The bank didn't answer. No money has moved. Try again."
+- **Never show the message of the machine.** Keep it for your team, and give people a short number they can read out on the phone.
+
+## No Connection
+
+Say it once at the top with an [Offline Banner](/components/banner), and leave the page as it is. People can still read. What they write is kept and sent later, and [Freshness](/components/freshness) says how many changes wait.
+
+<Related pages={["/components/skeleton", "/components/empty-state", "/components/error-boundary", "/examples/error-pages"]} />

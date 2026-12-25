@@ -1,0 +1,45 @@
+---
+title: Crane Plan
+description: "Which crane works on which bay, hour by hour."
+group: Shipping
+order: 8
+package: "@vera-ui/shipping"
+parts: [CranePlan]
+keywords: [quay crane, split, sequence, stevedore, gantt]
+---
+
+<LiveDemo of="crane-plan/live" wide late />
+
+## When to Use It
+
+Use it to share the work on one vessel between the cranes, and to see which one ends last.
+
+For cranes that work right now, use [Crane Productivity](/components/crane-productivity).
+
+## How It Works
+
+The vessel lies on the left with her bays, and time goes to the right. A line follows every crane from bay to bay. Press a crane to see its day alone.
+
+Cranes share one rail and can't pass each other. If a move would make two of them cross, the plan says so. It also keeps one bay free between them, or as many as you set with `apart`.
+
+`leaves` is when she should sail. If the last crane is later than that, it stands above the plan.
+
+## Do and Don't
+
+**Mark breaks and repairs.** With `away`, nobody plans a job on a crane that isn't there.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Go from job to job."], ["Space", "Picks a job up, and puts it down."], ["Escape", "Puts it back."], ["Enter", "Opens the details, with Move To."]]} />
+
+## Settings
+
+<Props of="CranePlan" />
+
+<Props of="CraneJob" title="Each Job" />
+
+<Props of="PlannedCrane" title="Each Crane" />
+
+## Related
+
+<Related pages={["crane-productivity", "berth-plan", "bay-plan", "gantt-chart"]} />

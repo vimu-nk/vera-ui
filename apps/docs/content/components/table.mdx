@@ -1,0 +1,49 @@
+---
+title: Table
+description: "A plain table for a few fixed facts."
+group: Tables
+order: 1
+package: "@vera-ui/react"
+parts: [Table, TableHead, TableBody, TableFoot, TableRow, TableHeaderCell, TableCell]
+keywords: [table, rows, columns, static]
+---
+
+<LiveDemo of="table/live" />
+
+## When to Use It
+
+Use it for a handful of rows that people only read: prices, limits, opening hours. There is nothing to sort and nothing to search, so nothing is in the way.
+
+As soon as people look for one row among many, use a [Data Table](/components/data-table).
+
+## Examples
+
+### With a Total
+
+`TableFoot` sets the last line apart. Numbers go to the end, so their digits stand under each other.
+
+<Demo of="table/total" wide />
+
+### Inside a Card
+
+A card has a frame already. Turn the table's own one off with `framed={false}`.
+
+<Demo of="table/bare" wide />
+
+## Do and Don't
+
+**Name it.** `label` stands above the table. When a heading right above says the same, hide it with `hideLabel`. Screen readers still hear it.
+
+**Numbers at the end, words at the start.** Headers follow the side of their column.
+
+**Say each row's name in a header cell.** `<TableHeaderCell scope="row">` lets a screen reader say "Albany, The next day" instead of only "The next day".
+
+## Settings
+
+<Props of="Table" />
+
+<Props of="TableHeaderCell" title="Table Header Cell" />
+
+## Related
+
+<Related pages={["data-table", "key-value-list", "comparison-table"]} />

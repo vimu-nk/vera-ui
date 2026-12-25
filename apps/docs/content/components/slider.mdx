@@ -1,0 +1,56 @@
+---
+title: Slider
+description: "Picks a value or a range by dragging, when the feeling counts more than the digit."
+group: Forms
+order: 16
+package: "@vera-ui/react"
+keywords: [range, drag, volume, min max, filter]
+---
+
+<LiveDemo of="slider/live" />
+
+## When to Use It
+
+Use it for rough values that people adjust while they look at the result: a filter, a zoom, a mix. If somebody has to hit $1,250 exactly, use a [Number Input](/components/number-input), or show both with `inputs`.
+
+## Examples
+
+### A Range
+
+Give it two numbers, and it has two thumbs. They can't pass each other.
+
+<Demo of="slider/range" />
+
+### With Exact Numbers
+
+<Demo of="slider/inputs" />
+
+### With Marks
+
+Marks show values that mean something. Names at the ends say which way is which.
+
+<Demo of="slider/marks" />
+
+## Do and Don't
+
+<Compare>
+<Do of="slider/do-result">Change the result while people drag, so they feel what it does.</Do>
+<Dont of="slider/dont-result">Ask for a phone number, a year or anything else with one right answer.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Left or Right", "One step less or more."], ["Page Up or Page Down", "A bigger step."], ["Home or End", "The lowest or the highest value."]]} />
+
+- Screen readers hear the value with its unit, such as "8 hours".
+- `onValueCommitted` runs once at the end, so you don't ask the server at every pixel.
+
+## Settings
+
+<Props of="Slider" />
+
+<Props of="SliderMark" title="Each Mark" />
+
+## Related
+
+<Related pages={["number-input", "field"]} />

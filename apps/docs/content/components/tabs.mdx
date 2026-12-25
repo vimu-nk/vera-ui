@@ -1,0 +1,62 @@
+---
+title: Tabs
+description: "Several views of one thing, one at a time, in the same place."
+group: Navigation
+order: 8
+package: "@vera-ui/react"
+keywords: [tab, panel, switch view, sections]
+---
+
+<LiveDemo of="tabs/live" />
+
+## When to Use It
+
+Use them when people look at one view at a time and don't need to compare: details, pay and leave of the same employee. If each view has an address of its own, use [Tab Navigation](/components/tab-navigation), which looks the same and is made of links.
+
+| If People | Use |
+| --- | --- |
+| Compare the views | Show them below each other |
+| Change how the same data looks | [Segmented Control](/components/segmented-control) |
+| Go through them in order | [Steps](/components/steps) |
+
+## Examples
+
+### Counts
+
+<Demo of="tabs/counts" />
+
+### Down the Side
+
+<Demo of="tabs/vertical" />
+
+### Keeping What People Typed
+
+`keepMounted` leaves every panel in the page, so half a form is still there when they come back.
+
+## Do and Don't
+
+**Two to seven.** When they don't fit, the row scrolls, and the ones at the end are seldom found.
+
+**The first one is the one most people need.** Many never open another.
+
+**Nothing important on a hidden tab.** If a field there is wrong, show it on the tab as well.
+
+## Wording
+
+- One or two words, nouns, in Title Case: "Pay History".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the chosen tab, and then into its panel."], ["Left or Right", "Goes from tab to tab."], ["Home or End", "Goes to the first or the last."]]} />
+
+- The row needs a name: `aria-label="Employee Details"`.
+
+## Settings
+
+<Props of="Tabs" />
+
+<Props of="TabItem" title="Each Tab" />
+
+## Related
+
+<Related pages={["tab-navigation", "segmented-control", "steps"]} />

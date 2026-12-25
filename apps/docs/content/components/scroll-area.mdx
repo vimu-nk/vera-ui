@@ -1,0 +1,47 @@
+---
+title: Scroll Area
+description: "A box that scrolls by itself, with slim bars and soft edges where there is more."
+group: Layout
+order: 6
+package: "@vera-ui/react"
+parts: [ScrollArea]
+keywords: [overflow, scrollbar, fade, list]
+---
+
+<LiveDemo of="scroll-area/live" />
+
+## When to Use It
+
+Use it when a list has to stay small because something else needs the room, such as a list in a card or a menu of filters.
+
+Most of the time the page should do the scrolling. Two things that scroll at once are hard to control, above all with a thumb.
+
+## How It Works
+
+The bars look the same on every computer and show themselves on hover and while people scroll. The edges fade where more is hidden, so nobody mistakes the last visible row for the last row.
+
+## Examples
+
+### Sideways
+
+<Demo of="scroll-area/sideways" />
+
+## Do and Don't
+
+**Let a row be cut in half.** If the box ends exactly between two rows, it looks complete. A half row says "there is more".
+
+**Don't put the important button inside.** It belongs under the box, where it is always in view.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Down or Arrow Up", "Scrolls, once the focus is on the box."], ["Page Down or Page Up", "Scrolls by one boxful."]]} />
+
+- Give it a `label`, so screen readers can say what is scrolling.
+
+## Settings
+
+<Props of="ScrollArea" />
+
+## Related
+
+<Related pages={["container", "stacked-headers", "show-more"]} />

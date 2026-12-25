@@ -1,0 +1,62 @@
+---
+title: Kanban Board
+description: "Cards in columns, from waiting to done. Drag one when it moves on."
+group: Planning
+order: 1
+package: "@vera-ui/react"
+parts: [KanbanBoard]
+keywords: [board, cards, columns, trello, workflow, tasks]
+---
+
+<LiveDemo of="kanban-board/live" wide late />
+
+## When to Use It
+
+Use it for work that goes through a few stages, where people want to see at a glance where everything is and where it gets stuck: tasks, repairs, applications.
+
+If a card has a date and a place, a [Resource Schedule](/components/resource-schedule) says more. For three hundred cards, a [Data Table](/components/data-table) with a status column is easier to search.
+
+## How It Works
+
+You keep the cards and their order. When somebody moves one, `onMove` gets the card and the whole new list. The board moves it right away. If saving fails, the card goes back and the reason is shown.
+
+- `limit` on a column says how many cards it should hold. The notches fill up, and one too many is allowed but nobody can miss it. `whenFull="block"` doesn't let it in.
+- A card that hasn't moved for five days says so. Give it `since`.
+- `blocked` says in a few words why a card can't go on.
+
+## Examples
+
+### Lanes
+
+Lanes split the board into rows, for example one for each team. They fold away, and so do columns.
+
+<Demo of="kanban-board/lanes" wide late />
+
+## Do and Don't
+
+**Three to six columns.** Each one is a place where work can wait. If nothing ever waits there, it isn't a column.
+
+**Set a limit where work piles up.** That's the point of a board: finish something before you start the next thing.
+
+**Not everything on the card.** A title, a line, and who does it. The rest opens with the card.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Space", "Picks a card up, and puts it down."], ["Arrow keys", "While you hold it, move it between places and columns."], ["Escape", "Puts it back where it was."], ["Enter", "Opens the card."]]} />
+
+- Each card has a menu with the same moves, so nobody has to drag.
+- Every step is read out: "In Progress, 2 of 4".
+
+## Settings
+
+<Props of="KanbanBoard" />
+
+<Props of="KanbanCard" title="Each Card" />
+
+<Props of="KanbanColumn" title="Each Column" />
+
+<Props of="KanbanMove" title="What onMove Gets" />
+
+## Related
+
+<Related pages={["resource-schedule", "view-switcher", "work-queue", "data-table"]} />

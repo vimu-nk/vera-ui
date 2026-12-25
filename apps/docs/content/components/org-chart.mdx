@@ -1,0 +1,48 @@
+---
+title: Org Chart
+description: "Who reports to whom. Opens level by level, and finds anybody."
+group: Planning
+order: 12
+package: "@vera-ui/react"
+parts: [OrgChart]
+keywords: [organization, hierarchy, team, manager, structure, people]
+---
+
+<LiveDemo of="org-chart/live" wide />
+
+## When to Use It
+
+Use it to show how a company or a department is built, and to find out who somebody's manager is. For a tree of folders or categories, use a [Tree](/components/tree). For numbers that add up, a [Measure Tree](/components/measure-tree).
+
+## How It Works
+
+Everybody has an `id`, and names their `manager` with it. That's all the chart needs to draw itself.
+
+- The number under a card says how many people are in that team. Press it to open them.
+- A position without a `name` is vacant, and drawn with an open border.
+- `alsoReportsTo` draws a dotted line to a second manager.
+- The search opens the way to a person and shows their line to the top.
+
+On a phone the same teams open in a list.
+
+## Do and Don't
+
+**Open two levels, not all of them.** Two hundred cards at once are a wallpaper. People open the part they came for.
+
+**Show the vacant ones.** They explain why one team is slower than the other.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Down or Arrow Up", "Goes from one person to the next."], ["Arrow Right or Arrow Left", "Opens a team, or folds it."], ["Home or End", "Goes to the first or the last person."], ["Enter", "Opens the details of a person."]]} />
+
+- Screen readers hear a tree: "Nicole Parker, Payroll Officer, level 3, 1 of 3".
+
+## Settings
+
+<Props of="OrgChart" />
+
+<Props of="OrgPerson" title="Each Person" />
+
+## Related
+
+<Related pages={["tree", "person", "measure-tree"]} />

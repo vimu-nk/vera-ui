@@ -1,0 +1,47 @@
+---
+title: Print Sheet
+description: "A document exactly as it comes out of the printer, on screen first: an invoice, a pay stub, a report."
+group: Layout
+order: 20
+package: "@vera-ui/react"
+parts: [PrintSheet, PrintTable, PageBreak]
+keywords: [pdf, paper, a4, invoice, export, letter]
+---
+
+<LiveDemo of="print-sheet/live" wide />
+
+## When to Use It
+
+Use it for documents that leave the app: invoices, pay stubs, packing lists, reports. People see every page before they print it or save it as a PDF.
+
+Normal pages can be printed too. The [App Shell](/components/app-shell) leaves out its frame by itself.
+
+## How It Works
+
+You write the parts one under the other and the sheet decides where a page ends. A part is never cut in two. Only a `PrintTable` goes on over several pages, with its header on each of them and its totals kept with the last row.
+
+Every page gets its number. The PDF is made by the browser's own Print window, so nothing has to run on your server.
+
+## Do and Don't
+
+**Think in millimeters.** The widths of a print table are what people can measure on the paper.
+
+**Don't rely on color.** Many printers only have black. A red total needs the word "Overdue" too.
+
+**Repeat the number.** With `runningHeader`, a loose second page still says which invoice it belongs to.
+
+## Keyboard and Screen Readers
+
+- The preview can be scrolled from the keyboard, and it's read as text and not as a picture.
+
+## Settings
+
+<Props of="PrintSheet" />
+
+<Props of="PrintTable" title="Print Table" />
+
+<Props of="PrintColumn" title="Each Column" />
+
+## Related
+
+<Related pages={["export-menu", "table", "preview-card", "app-shell"]} />

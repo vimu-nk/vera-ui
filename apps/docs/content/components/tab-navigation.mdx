@@ -1,0 +1,40 @@
+---
+title: Tab Navigation
+description: "Tabs that are links, for the pages of one record."
+group: Navigation
+order: 9
+package: "@vera-ui/react"
+keywords: [sub pages, local navigation, tab links]
+---
+
+<LiveDemo of="tab-navigation/live" />
+
+## When to Use It
+
+Use it when a record has several pages: the overview, the documents and the history of one employee. Every page has an address, so people can share it, open it in a new tab and use the Back button. For views without an address, use [Tabs](/components/tabs).
+
+## Do and Don't
+
+**Stay with the record.** All tabs belong to the thing in the title. A tab that leads somewhere else feels like a trap.
+
+**Keep the title still.** Only the part below the tabs changes, so people don't lose where they are.
+
+## Wording
+
+- The same as for Tabs: one or two words, nouns, in Title Case.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from link to link, because they are links."], ["Enter", "Opens the page."]]} />
+
+- It is a landmark with the name from `aria-label`. The current page is marked.
+
+## Settings
+
+<Props of="TabNavigation" />
+
+<Props of="TabNavigationItem" title="Each Link" />
+
+## Related
+
+<Related pages={["tabs", "breadcrumbs", "secondary-navigation"]} />

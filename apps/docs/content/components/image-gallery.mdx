@@ -1,0 +1,32 @@
+---
+title: Image Gallery
+description: "Small pictures in a row that open large."
+group: Data Display
+order: 22
+package: "@vera-ui/react"
+keywords: [photos, thumbnails, lightbox]
+---
+
+<LiveDemo of="image-gallery/live" />
+
+## When to Use It
+
+Use it for the photos of a record: damage on a vehicle, the state of a room, a signed paper. A press opens the [Image Viewer](/components/image-viewer), which grows out of the small picture. If names matter more than the look, use a [File List](/components/file-list).
+
+## Do and Don't
+
+**Send small copies.** Give each picture a `thumbnail` of about 400 pixels. Twenty photos from a phone are 80 megabytes.
+
+**Describe what matters.** `alt` says what people should see: "Dent on the side panel, circled".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from picture to picture."], ["Enter", "Opens it large."]]} />
+
+## Settings
+
+<Props of="ImageGallery" />
+
+## Related
+
+<Related pages={["image-viewer", "file-list", "card"]} />

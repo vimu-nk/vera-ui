@@ -1,0 +1,41 @@
+---
+title: Target Bar
+description: "Where a number is, and where it should be."
+group: Charts
+order: 6
+package: "@vera-ui/react"
+parts: [TargetBar]
+keywords: [goal, budget, bullet chart, limit, plan]
+---
+
+<LiveDemo of="target-bar/live" />
+
+## When to Use It
+
+Use it for one number with a target: sales for the quarter, a travel budget, students to enroll. The mark is the target, and the sentence under the bar says how far away it is, so nobody has to subtract.
+
+## Examples
+
+### Goals and Limits
+
+Passing a goal is good. Passing a limit is not. `goal` tells Vera which one it is, and the colors and words follow.
+
+<Demo of="target-bar/both" />
+
+### Where It Should Be by Today
+
+Half of the target can be excellent in January and worrying in November. `expected` adds a hollow mark for today.
+
+<Demo of="target-bar/today" />
+
+## Do and Don't
+
+**Several targets?** From about five on, use a [Scorecard](/components/scorecard). It lines them up, so people can run down one column.
+
+## Settings
+
+<Props of="TargetBar" />
+
+## Related
+
+<Related pages={["scorecard", "meter", "key-figure"]} />

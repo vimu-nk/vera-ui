@@ -1,0 +1,35 @@
+---
+title: Box Plot
+description: "The usual range of several groups, side by side, and the ones far outside."
+group: Charts
+order: 24
+package: "@vera-ui/react"
+parts: [BoxPlot]
+keywords: [distribution, quartile, median, outlier, spread]
+---
+
+<LiveDemo of="box-plot/live" wide />
+
+## When to Use It
+
+Use it to compare how several groups spread: the time each shift needs, the scores of each class. For one group, a [Histogram](/components/histogram) is easier.
+
+Most people have never read a box plot. Use it for analysts, or explain it.
+
+## How It Works
+
+The box holds the middle half of all values. The line in it is the one in the middle. The thin lines reach to the last value that is still usual, and single dots are the ones far outside. Give Vera the raw values, and it works out the rest.
+
+## Do and Don't
+
+**Explain it in `help`.** One sentence about the box is enough, and it is there for whoever needs it.
+
+## Settings
+
+<Props of="BoxPlot" />
+
+<Props of="BoxPlotGroup" title="A Group" />
+
+## Related
+
+<Related pages={["histogram", "range-bar", "control-chart"]} />

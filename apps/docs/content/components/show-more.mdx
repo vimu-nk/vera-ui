@@ -1,0 +1,43 @@
+---
+title: Show More
+description: "The first lines or rows, and a button for the rest."
+group: Data Display
+order: 14
+package: "@vera-ui/react"
+parts: [ShowMore, ShowMoreList]
+keywords: [read more, expand, collapse]
+---
+
+<LiveDemo of="show-more/live" />
+
+## When to Use It
+
+Use `ShowMore` for long text where the start is enough for most people, and `ShowMoreList` for a list whose first five rows matter most. For hundreds of rows, use [Pagination](/components/pagination).
+
+## Examples
+
+### A List
+
+The button says how many are still hidden.
+
+<Demo of="show-more/list" />
+
+## Do and Don't
+
+**Never hide something that people must know.** Costs, deadlines and warnings stay visible.
+
+**Not for two extra lines.** When the text is only a little longer, it shows whole by itself.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Shows or hides the rest. In a list the focus goes to the first new row."]]} />
+
+## Settings
+
+<Props of="ShowMore" />
+
+<Props of="ShowMoreList" title="Show More List" />
+
+## Related
+
+<Related pages={["truncated-text", "accordion", "pagination"]} />

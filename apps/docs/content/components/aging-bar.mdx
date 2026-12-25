@@ -1,0 +1,39 @@
+---
+title: Aging Bar
+description: "How old the open things are, from new to far too old."
+group: Charts
+order: 38
+package: "@vera-ui/react"
+parts: [AgingBar, ageSteps]
+keywords: [aging, overdue, receivables, invoices, backlog]
+---
+
+<LiveDemo of="aging-bar/live" wide />
+
+## When to Use It
+
+Use it for everything that gets worse with time: unpaid invoices, open cases, stock that doesn't move. The total says how much there is. The aging says how worried to be.
+
+## How It Works
+
+`ageSteps` sorts a list into steps by its dates: not due, up to 30 days late, 60, 90, and older. Each step keeps its things in `items`, so opening one is easy.
+
+## Examples
+
+### Press a Step to See What Is in It
+
+<Demo of="aging-bar/press" wide />
+
+## Do and Don't
+
+**Use the steps your people use.** If your letters go out after 14 days, one step should end at 14.
+
+## Settings
+
+<Props of="AgingBar" />
+
+<Props of="AgeStepsOptions" title="Working Out the Steps" />
+
+## Related
+
+<Related pages={["proportion-bar", "bar-chart", "data-table"]} />

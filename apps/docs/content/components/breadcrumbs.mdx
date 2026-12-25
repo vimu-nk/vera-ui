@@ -1,0 +1,54 @@
+---
+title: Breadcrumbs
+description: "Where this page sits, and the way back up."
+group: Navigation
+order: 7
+package: "@vera-ui/react"
+keywords: [path, trail, hierarchy, back]
+---
+
+<LiveDemo of="breadcrumbs/live" />
+
+## When to Use It
+
+Use them on pages that lie two or more levels deep: a pay stub of an employee of a department. People who come from a link in an email see at once where they are. On a page at the top level they say nothing new.
+
+## Examples
+
+### Sideways as Well
+
+Give a level `siblings`, and a small arrow opens the other places beside it. That saves going up and down again.
+
+<Demo of="breadcrumbs/siblings" />
+
+### A Long Way Down
+
+From five levels on, the middle ones fold into a menu.
+
+<Demo of="breadcrumbs/long" />
+
+## Do and Don't
+
+**They show the place, not the way people came.** For "back to the list with my filters", offer a link with that name.
+
+## Wording
+
+- Use the same names as in the navigation and in the titles of the pages.
+- The last one is the page itself, without a link.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from link to link."], ["Enter", "Opens it."]]} />
+
+- It is a landmark called Breadcrumbs. The last item is announced as the current page.
+- On phones only the level above stays, as a way back.
+
+## Settings
+
+<Props of="Breadcrumbs" />
+
+<Props of="BreadcrumbItem" title="Each Level" />
+
+## Related
+
+<Related pages={["side-navigation", "tab-navigation", "record-pager"]} />

@@ -1,0 +1,43 @@
+---
+title: Working Together
+description: "Several people in one record: who is here, who changed what, and what happens when two save at once."
+order: 16
+keywords: [collaboration, presence, comments, conflict, history, mentions]
+---
+
+Sooner or later two people open the same order. The app should treat that as normal, because it is.
+
+## Before: See Who Is Here
+
+<Demo of="working-together/here" wide />
+
+A face at the top is often enough. People call each other, or wait five minutes. Say what they are doing when you know it: "Arthur is changing Pay Details".
+
+**Don't lock.** Locks stay behind when somebody goes to lunch. Warn, and let people decide.
+
+## During: Talk Where the Work Is
+
+A question about an invoice belongs to the invoice, not into an email. [Comments](/components/comment) stay with the record, and an @ calls somebody in. See [Mentions](/components/mentions).
+
+- A comment can be finished. Then it folds away and doesn't get lost.
+- System messages and human words are two lists, or people stop reading both.
+
+## At the End: When Both Save
+
+Press Save. Arthur was faster. Only what you both changed needs a decision. Everything else is put together without asking.
+
+<Demo of="working-together/conflict" />
+
+**Never overwrite in silence,** and never say "Please reload the page". That throws away somebody's work.
+
+## Afterward: Who Changed What?
+
+An [Activity Feed](/components/activity-feed) answers the question "Why is this $34,800 now?". Show the old and the new value next to each other with a [Change List](/components/change-list).
+
+<Demo of="working-together/history" />
+
+- Newest first, and a line where they left off last time.
+- Say when a machine did it: "Mail Import", with another sign than a face.
+- Nobody can delete from it.
+
+<Related pages={["/components/record-presence", "/components/comment", "/components/activity-feed", "/components/change-list"]} />

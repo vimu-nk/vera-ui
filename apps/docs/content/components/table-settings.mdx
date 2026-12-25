@@ -1,0 +1,45 @@
+---
+title: Table Settings
+description: "Which columns, in which order, and how tall the rows are."
+group: Tables
+order: 7
+package: "@vera-ui/react"
+parts: [TableSettings, ColumnMenu]
+keywords: [columns, density, order, pin, customize]
+---
+
+<LiveDemo of="table-settings/live" wide />
+
+## When to Use It
+
+Use it when a table has more columns than everybody needs. You choose a good start. People who need more add it themselves.
+
+## Two Ways to the Same Thing
+
+The settings button shows all columns in one list: check them, drag them into order, pin them to a side, choose the height of the rows. Reset brings back your `initialView`.
+
+The arrow in each header does the same for one column: sort, filter, group, move, pin, hide, and fit its width to the longest value. You get it without doing anything. People can also drag a header to move its column, and drag its edge to change the width. All of it works from the keyboard through the menu.
+
+## Examples
+
+### Pinned Columns
+
+Pin the name to the start when the table scrolls sideways, so people always know which row they are in.
+
+<Demo of="table-settings/pinned" wide />
+
+## Do and Don't
+
+**Remember it.** Nobody wants to set up a table twice. Use `onViewChange` to save it, `urlParam` to keep it in the address, or [Saved Views](/components/saved-views).
+
+**Turn it off for small tables.** With three columns there is nothing to arrange. `arrange={false}` on the Data Table takes away the menus and the dragging.
+
+## Settings
+
+<Props of="TableSettings" />
+
+<Props of="TableView" title="What a View Holds" />
+
+## Related
+
+<Related pages={["saved-views", "data-table", "/get-started/density-and-motion"]} />

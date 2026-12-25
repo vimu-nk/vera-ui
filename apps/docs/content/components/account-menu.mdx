@@ -1,0 +1,42 @@
+---
+title: Account Menu
+description: "Who is signed in, with the theme, the density and the way out."
+group: Navigation
+order: 4
+package: "@vera-ui/react"
+keywords: [profile, user menu, avatar, sign out, dark mode]
+---
+
+<LiveDemo of="account-menu/live" />
+
+## When to Use It
+
+Put it last in the [App Header](/components/app-header), or at the foot of the [Side Navigation](/components/side-navigation) with `variant="row"`. It is where everybody looks for their profile, dark mode and Sign Out.
+
+## Examples
+
+### At the Foot of a Navigation
+
+<Demo of="account-menu/row" />
+
+### Your Own Entries
+
+Put [Menu](/components/menu) items inside. They come after the name and before the settings.
+
+<Demo of="account-menu/own" />
+
+## Do and Don't
+
+**Only what belongs to the person.** Company settings go to Settings, or people change them for everybody by mistake.
+
+## Keyboard and Screen Readers
+
+- The button is called by the person's name. The keys are those of a [Menu](/components/menu).
+
+## Settings
+
+<Props of="AccountMenu" />
+
+## Related
+
+<Related pages={["app-header", "workspace-switcher", "menu"]} />

@@ -1,0 +1,42 @@
+---
+title: Live Value
+description: "A value that shows when it changes: numbers roll, words light up for a moment."
+group: Data Display
+order: 3
+package: "@vera-ui/react"
+keywords: [realtime, ticker, rolling number, animated]
+---
+
+<LiveDemo of="live-value/live" />
+
+## When to Use It
+
+Use it for values that change while people look at them: orders today, a temperature, the state of a machine. Numbers that jump without a sign are easy to miss, and people start to doubt what they saw. For numbers that stand still, [Formatted Value](/components/formatted-value) is enough.
+
+## Examples
+
+### Words
+
+Anything that isn't a number lights up when it changes.
+
+<Demo of="live-value/words" />
+
+## Do and Don't
+
+**Not more often than every second or two.** Faster than that, nobody can read it.
+
+**A few on a page.** When forty values roll at once, none of them stands out.
+
+## Keyboard and Screen Readers
+
+- The value is always complete for screen readers, also while it rolls.
+- It isn't announced by itself. For a change that people must hear, add a [Banner](/components/banner) or a [Toast](/components/toast).
+- For people who ask for less motion, the new value is simply there.
+
+## Settings
+
+<Props of="LiveValue" />
+
+## Related
+
+<Related pages={["formatted-value", "status-indicator", "freshness"]} />

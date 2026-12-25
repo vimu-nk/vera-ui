@@ -1,0 +1,53 @@
+---
+title: Key-Value List
+description: "The facts about one thing: a label and its value, again and again."
+group: Data Display
+order: 6
+package: "@vera-ui/react"
+keywords: [description list, details, properties, summary]
+---
+
+<LiveDemo of="key-value-list/live" />
+
+## When to Use It
+
+Use it at the top of a record and in side panels, for facts that people look up: start date, department, order number. When people compare many things with the same facts, use a table.
+
+## Examples
+
+### Side by Side
+
+`layout="beside"` puts the value next to its label. That suits narrow panels and totals.
+
+<Demo of="key-value-list/beside" />
+
+### Columns
+
+`columns` says how many there may be. In narrow places it uses fewer by itself.
+
+<Demo of="key-value-list/columns" wide />
+
+## Do and Don't
+
+**What people look for goes first.** The internal number of the database goes last, or nowhere.
+
+**Keep empty ones.** A dash says "we don't know yet". A missing line makes people search for it.
+
+## Wording
+
+- Labels are short nouns in Title Case: "Start Date". No colon.
+
+## Keyboard and Screen Readers
+
+- It is a real description list, so each value is read with its label.
+- With `copy`, a button copies the value.
+
+## Settings
+
+<Props of="KeyValueList" />
+
+<Props of="KeyValueItem" title="Each Fact" />
+
+## Related
+
+<Related pages={["container", "formatted-value", "item-list"]} />

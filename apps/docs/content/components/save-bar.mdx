@@ -1,0 +1,43 @@
+---
+title: Save Bar
+description: "Comes up when something on the page has changed, and offers to save it or to undo it."
+group: Layout
+order: 12
+package: "@vera-ui/react"
+parts: [SaveBar]
+keywords: [unsaved, dirty, settings, sticky, footer]
+---
+
+<LiveDemo of="save-bar/live" />
+
+## When to Use It
+
+Use it on settings and on records that people open to look at and sometimes change. Nothing asks for attention until there is something to save.
+
+If one switch is the whole change, save it at once and say so with a [Toast](/components/toast).
+
+## How It Works
+
+Compare what is on the page with what was saved, and hand over `dirty`. The bar slides in, asks before people leave, and also saves with Ctrl S.
+
+It floats at the bottom of the window. With `position="sticky"` it stays at the bottom of the part it is in, as in this example.
+
+## Do and Don't
+
+**Tell people how much they changed.** `changes={3}` reads "3 unsaved changes", which helps to notice the one that wasn't meant.
+
+**Discard is not Delete.** It only brings back what was there. So it doesn't ask again.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Ctrl S", "Saves, from anywhere on the page."]]} />
+
+- When the bar comes up, screen readers hear how many changes there are. The focus stays in the field.
+
+## Settings
+
+<Props of="SaveBar" />
+
+## Related
+
+<Related pages={["action-bar", "unsaved-changes", "form-layout", "toast"]} />

@@ -1,0 +1,62 @@
+---
+title: Filter Bar
+description: "Narrows a table down with questions that read like a sentence."
+group: Tables
+order: 5
+package: "@vera-ui/react"
+parts: [FilterBar]
+keywords: [filter, query, conditions, search, and, or]
+---
+
+<LiveDemo of="filter-bar/live" wide />
+
+## When to Use It
+
+Use it when people ask a table questions: which invoices are overdue and larger than 2,500? For one column with three options, `quickFilter` in the [Table Toolbar](/components/table-toolbar) is faster.
+
+## How It Works
+
+People press Add Filter, choose a column and then a value. Rows follow at once. There is no Apply button to look for, and a filter that is only half filled in never hides anything.
+
+What it asks depends on the [type of the column](/components/column-types). Amounts ask for more or less than. Dates have ready answers such as This Month. Statuses are a list to check.
+
+## Examples
+
+### Always in Sight
+
+`pinned` keeps the filters that people need every day, even while they are empty.
+
+<Demo of="filter-bar/pinned" wide />
+
+### Things That Are Not Columns
+
+`filterFields` adds questions about the row that have no column of their own.
+
+<Demo of="filter-bar/fields" wide />
+
+### Groups
+
+"Overdue, or more than 4,000" is a group. People build one from Add Filter. Press the word between two filters to change "or" to "and". If that is more than your people need, turn it off with `groups={false}`.
+
+<Demo of="filter-bar/groups" wide />
+
+## Do and Don't
+
+**This Month, not December 1 to 31.** Moving periods are still right next month, which matters as soon as somebody [saves the view](/components/saved-views).
+
+**Don't hide it.** Filters that are on are always in sight, so nobody thinks that rows are missing.
+
+## Keyboard and Screen Readers
+
+- Each filter is a button that says the whole sentence: "Status is Overdue".
+- Escape closes a filter and keeps what people chose.
+
+## Settings
+
+<Props of="FilterBar" />
+
+<Props of="ColumnFilter" title="The Filter of a Column" />
+
+## Related
+
+<Related pages={["table-toolbar", "saved-views", "data-table"]} />

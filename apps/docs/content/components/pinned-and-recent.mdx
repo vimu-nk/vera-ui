@@ -1,0 +1,45 @@
+---
+title: Pinned and Recent
+description: "The records that people come back to, kept where they can find them."
+group: Navigation
+order: 13
+package: "@vera-ui/react"
+parts: [PinnedAndRecent, usePinnedAndRecent, PinButton]
+keywords: [favorites, bookmarks, history, starred]
+---
+
+<LiveDemo of="pinned-and-recent/live" />
+
+## When to Use It
+
+Use it in the [Side Navigation](/components/side-navigation) of apps with many records. Most people work on the same five or ten things in a week. Pinned is what they chose, and Recent is what they opened last.
+
+## How It Works
+
+`usePinnedAndRecent` keeps both lists. Tell it which record is on screen with `current`, and it joins Recent by itself. With a `storageKey` this browser remembers. To have it on every computer, save the lists on your server and give them back as `initial`.
+
+## Do and Don't
+
+**Five recent ones are plenty.** With more, searching is faster.
+
+**Never pin for people.** It is their own shelf. Put your news somewhere else.
+
+## Wording
+
+- The label is what people call the record: "Invoice 2087", not its id.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Alt+Up or Alt+Down", "Moves a pinned record."], ["Tab", "Goes from record to record, and to its menu."]]} />
+
+- Dragging is never the only way. The menu of each record has Move Up and Move Down too.
+
+## Settings
+
+<Props of="PinnedAndRecent" />
+
+<Props of="PinnedRecord" title="Each Record" />
+
+## Related
+
+<Related pages={["side-navigation", "workspace-tabs", "command-palette"]} />

@@ -1,0 +1,41 @@
+---
+title: Create and Edit
+description: "Where a form belongs: in the text, in a dialog, beside the list or on its own page."
+order: 2
+keywords: [form, crud, new record, inline edit, add]
+---
+
+The more there is to fill in, the more room it needs. That is nearly the whole pattern.
+
+| To Fill In | Where | Part |
+| --- | --- | --- |
+| One value | Right where it stands | [Inline Edit](/components/inline-edit) |
+| Two to eight fields | Above the list | [Dialog](/components/dialog) |
+| The same, while looking at others | Beside the list | [Drawer](/components/drawer) or [Split View](/components/split-view) |
+| More, or in groups | A page | [Form Layout](/components/form-layout) with a [Save Bar](/components/save-bar) |
+| Something people do once a year | Step by step | [Wizard](/components/wizard) |
+| Fifty of the same | In the table | [Data Grid](/components/data-grid) or [Import Steps](/components/import-steps) |
+
+## All in One Place
+
+Press a name to change it. Add an employee with the button. The new one is marked, so nobody has to look for it.
+
+<Demo of="create-and-edit/people" wide />
+
+## Rules
+
+**Ask for little at the start.** A new employee needs a name and a start date today. The bank account can wait until somebody has it at hand. Say so with `optional`, or don't ask yet.
+
+**Fill in what you can guess.** Today's date, the last depot, the usual payment terms. Correcting is faster than typing.
+
+**Create and edit look the same.** The same fields in the same order. Only the title and the button change: "Add Employee" and "Save Changes".
+
+**Show what was made.** Go to the new record, or mark it in the list. Never go back to a list that looks as if nothing had happened.
+
+**Offer "Another One" to those who need it.** Whoever enters twenty invoices wants to stay in the form. Keep the supplier and the date, and empty the rest.
+
+## Duplicate
+
+Most new things are nearly like an old one. Put Duplicate into the menu of a row. It opens the same form, filled in, with the name selected.
+
+<Related pages={["/patterns/checking-forms", "/patterns/saving-and-unsaved-changes", "/examples/form-page"]} />

@@ -1,0 +1,45 @@
+---
+title: Action Bar
+description: "The buttons at the end of a form. They stay in view however long the form is."
+group: Layout
+order: 11
+package: "@vera-ui/react"
+parts: [ActionBar]
+keywords: [footer, buttons, submit, form actions, sticky]
+---
+
+<LiveDemo of="action-bar/live" wide />
+
+## When to Use It
+
+Use it when people create something, or go through one task: "Create Order", "Add Employee". The buttons are there from the start.
+
+For settings, where most visits change nothing, a [Save Bar](/components/save-bar) is better. It only shows up when there is something to save.
+
+## Examples
+
+### What Stands in the Way
+
+`error` takes the place of the note and is read out. Say how many fields, and mark each one in the form as well.
+
+<Demo of="action-bar/error" wide />
+
+### A Quiet Way Out
+
+<Demo of="action-bar/draft" wide />
+
+## Do and Don't
+
+**The main action comes last.** It stands at the end, where the eye arrives after the form. Cancel comes before it.
+
+**Say what happens.** "Create Order" and not "Submit" or "OK".
+
+**Don't switch the button off.** A gray button doesn't say what is missing. Let people press it, and then show them.
+
+## Settings
+
+<Props of="ActionBar" />
+
+## Related
+
+<Related pages={["save-bar", "page", "wizard", "button"]} />

@@ -1,0 +1,54 @@
+---
+title: Radio Group
+description: "One choice out of a few, all in sight."
+group: Forms
+order: 13
+package: "@vera-ui/react"
+keywords: [radio button, single choice, option]
+---
+
+<LiveDemo of="radio-group/live" />
+
+## When to Use It
+
+Use it for two to five choices that people should compare before they pick. If the choices are familiar and space is tight, use a [Select](/components/select). If each needs a picture or a price, use [Choice Tiles](/components/choice-tiles).
+
+## Examples
+
+### With an Explanation
+
+A `description` under a choice says what it leads to. That is often the question people really have.
+
+<Demo of="radio-group/described" />
+
+### On One Line
+
+<Demo of="radio-group/row" />
+
+## Do and Don't
+
+<Compare>
+<Do of="radio-group/do-none">Offer the way out as a choice of its own.</Do>
+<Dont of="radio-group/dont-none">Leave it out. A radio button can't be cleared, so people pick something that isn't true.</Dont>
+</Compare>
+
+## Wording
+
+- The label is the question in short: "Pay Frequency".
+- Start all choices the same way, so that only the difference stands out.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the chosen option, then past the group."], ["Up or Down", "Chooses the option before or after."], ["Space", "Chooses the option that has focus."]]} />
+
+- Screen readers hear the question, the option and its place, such as "2 of 3".
+
+## Settings
+
+<Props of="RadioGroup" />
+
+<Props of="ChoiceOption" title="Each Choice" />
+
+## Related
+
+<Related pages={["select", "choice-tiles", "segmented-control", "checkbox"]} />

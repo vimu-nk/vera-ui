@@ -1,0 +1,52 @@
+---
+title: Code Label
+description: "A sticker with a title, a code and the few facts that people need."
+group: Barcodes
+order: 3
+package: "@vera-ui/barcodes"
+parts: [CodeLabel]
+keywords: [sticker, asset tag, parcel, shelf, print, label printer]
+---
+
+<LiveDemo of="code-label/live" />
+
+## When to Use It
+
+Use it for everything that gets a sticker: machines, shelves, parcels, boxes, laptops.
+
+To print one or many, put the same data in a [Label Sheet](/components/label-sheet).
+
+## How It Works
+
+The size is in millimeters and decides what fits. Large labels show every fact. Small ones keep the title and the code, and leave out the rest from the end. So put the most important fact first.
+
+| Size | Millimeters | For |
+| --- | --- | --- |
+| `parcel` | 100 × 150 | Parcels and pallets |
+| `box` | 100 × 70 | Boxes |
+| `shelf` | 62 × 29 | Shelves and machines |
+| `small` | 40 × 20 | Small parts |
+
+Another size is a pair of numbers: `size={[80, 50]}`.
+
+## Examples
+
+### Sizes
+
+<Demo of="code-label/sizes" wide />
+
+## Do and Don't
+
+**Write for somebody who stands two meters away.** The title should say what it is, "Forklift 12", not "Asset".
+
+**No prices and no private things.** Labels travel further than you think.
+
+## Settings
+
+<Props of="CodeLabel" />
+
+<Props of="LabelFact" title="Each Fact" />
+
+## Related
+
+<Related pages={["label-sheet", "barcode", "qr-code", "print-sheet"]} />

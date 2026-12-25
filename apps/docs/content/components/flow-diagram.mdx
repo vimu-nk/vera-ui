@@ -1,0 +1,35 @@
+---
+title: Flow Diagram
+description: "How much goes from where to where."
+group: Charts
+order: 31
+package: "@vera-ui/react"
+parts: [FlowDiagram]
+keywords: [sankey, streams, money, energy, budget]
+---
+
+<LiveDemo of="flow-diagram/live" wide />
+
+## When to Use It
+
+Use it when an amount is split and joined on its way: income into costs, energy into rooms, people between departments. The width of each stream is the amount.
+
+## How It Works
+
+Give it only the links: from, to, how much. Vera works out the stages and the order. `nodes` is there for the few that need another name, color or place.
+
+## Do and Don't
+
+**Up to about twenty streams.** Beyond that it is a plate of spaghetti. Put the small ones together.
+
+**What goes in comes out.** If the two sides of a stage don't match, people will ask where the rest is. They are right.
+
+## Settings
+
+<Props of="FlowDiagram" />
+
+<Props of="FlowNode" title="A Place" />
+
+## Related
+
+<Related pages={["waterfall-chart", "funnel-chart", "treemap"]} />

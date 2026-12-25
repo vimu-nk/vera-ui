@@ -1,0 +1,44 @@
+---
+title: Maps
+description: "Places, vehicles, routes and areas on a map in Vera's own colors."
+group: Maps
+order: 0
+overview: true
+keywords: [map, overview, install, geography, location, tracking]
+---
+
+A map answers "where?". Vera draws its own, so it works right after you install it: no account, no key, and nothing loaded from a map service.
+
+```sh
+npm install @vera-ui/maps
+```
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/maps/theme.css";
+```
+
+## Which One?
+
+| You Want People To | Use |
+| --- | --- |
+| See where things are | [Map View](/components/map-view) |
+| Find one of many places | [Map with List](/components/map-with-list) |
+| Look back at a trip | [Journey Playback](/components/journey-playback) |
+| Tell you a place | [Location Picker](/components/location-picker) |
+| Read street names | [Map Settings](/components/map-settings), which turns on a street map |
+
+A desk, a room or a parking space isn't on this list. That's a [Floor Plan](/components/floor-plan).
+
+## Do You Need a Map?
+
+Often not. If the question is "how many in each region?", a [Bar List](/components/bar-list) is quicker to read. If it is "is it here yet?", a [Timeline](/components/timeline) says so in words. Use a map when the distance between two things matters, or when a place has no address.
+
+## What They Share
+
+**Positions are longitude first, then latitude**, as in GeoJSON: `[-74.006, 40.713]` is New York. Most address services give them the other way round, so check this first when your pins land in the sea.
+
+**The plain map is quiet.** It has land, water and borders, and the town names that you give it. Coast lines get finer as people come closer. For one country, hand over its exact shape with `land`.
+
+**The page can still scroll.** The map only takes the mouse wheel after a press, or while Ctrl is held. On a phone it needs two fingers.

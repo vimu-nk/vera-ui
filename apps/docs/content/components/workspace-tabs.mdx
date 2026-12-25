@@ -1,0 +1,41 @@
+---
+title: Workspace Tabs
+description: "Several records open at once, like the tabs of a browser."
+group: Navigation
+order: 14
+package: "@vera-ui/react"
+parts: [WorkspaceTabs]
+keywords: [open records, multitasking, document tabs]
+---
+
+<LiveDemo of="workspace-tabs/live" />
+
+## When to Use It
+
+Use them where people jump between a few records all day: a service desk, a dispatcher, an accountant at the end of the month. They keep each record as it was left, with half a sentence still in the field. For everybody else, the tabs of the browser are enough.
+
+## Do and Don't
+
+**Warn about unsaved work.** `dirty` shows a dot, and closing asks first.
+
+**Bring them back.** After signing in again, the same records should be open.
+
+## Wording
+
+- The name of the record, short: "Order 4471". Long names are cut in the middle of the row.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Left or Right", "Goes from tab to tab."], ["Delete", "Closes the tab."], ["Home or End", "Goes to the first or the last."]]} />
+
+- A right-click offers Close Others and Close All.
+
+## Settings
+
+<Props of="WorkspaceTabs" />
+
+<Props of="WorkspaceTab" title="Each Tab" />
+
+## Related
+
+<Related pages={["tabs", "pinned-and-recent"]} />

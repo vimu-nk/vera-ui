@@ -1,0 +1,45 @@
+---
+title: Signed Record
+description: "Who signed, when, and the exact words they agreed to."
+group: Signatures
+order: 4
+package: "@vera-ui/signature"
+parts: [SignedRecord]
+keywords: [audit, proof, receipt, signature, history]
+---
+
+<LiveDemo of="signed-record/live" />
+
+## When to Use It
+
+Use it wherever a signature is looked up later: on the order, in the staff file, on a printed page.
+
+For a list of who approved what without signatures, use an [Approval Trail](/components/approval-trail).
+
+## How It Works
+
+It shows the mark on its line, the name in print, the role, the time with its offset from UTC, and the words. `facts` adds more, such as the number of the order.
+
+## Examples
+
+### Several People
+
+`variant="compact"` is one line for each person. Somebody who said no is in the same list, with the reason.
+
+<Demo of="signed-record/several" />
+
+## Do and Don't
+
+**Keep the statement as it was.** If you change the wording next year, old records must still show the old one. Save it with the record, not as a link to a text that changes.
+
+**Name the time zone.** `timeZone` shows the time as it was in that place, whoever looks at it.
+
+## Settings
+
+<Props of="SignedRecord" />
+
+<Props of="SignRecord" title="The Record" />
+
+## Related
+
+<Related pages={["sign-off", "approval-trail", "print-sheet", "activity-feed"]} />

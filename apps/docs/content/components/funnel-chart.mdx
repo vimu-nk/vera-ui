@@ -1,0 +1,29 @@
+---
+title: Funnel Chart
+description: "How many are left after each stage."
+group: Charts
+order: 30
+package: "@vera-ui/react"
+parts: [FunnelChart]
+keywords: [conversion, pipeline, hiring, drop off, stages]
+---
+
+<LiveDemo of="funnel-chart/live" wide />
+
+## When to Use It
+
+Use it for people or things that go through the same stages in the same order, and some leave on the way: hiring, orders, sign-ups. Between two stages it says what share went on, because that is where you can do something.
+
+## Do and Don't
+
+**One group from start to end.** Take everybody who applied in March and follow them. This month's applicants and this month's new colleagues are different people.
+
+## Settings
+
+<Props of="FunnelChart" />
+
+<Props of="FunnelStage" title="A Stage" />
+
+## Related
+
+<Related pages={["flow-diagram", "pareto-chart", "steps"]} />

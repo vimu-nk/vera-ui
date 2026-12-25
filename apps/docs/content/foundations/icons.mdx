@@ -1,0 +1,43 @@
+---
+title: Icons
+description: Phosphor icons in one weight and five sizes, always with words nearby.
+order: 8
+package: "@vera-ui/react"
+parts: [Icon]
+keywords: [phosphor, svg, symbol, glyph]
+---
+
+import { IconList } from "@/components/foundations/icons";
+
+<IconList />
+
+These are the ones that business apps need most. The whole set, with about 1,500, is on [phosphoricons.com](https://phosphoricons.com).
+
+## Use One
+
+<Demo of="foundations/icon" />
+
+| Size | Pixels | For |
+| --- | --- | --- |
+| `xs` | 12 | Inside tags |
+| `sm` | 16 | Buttons, fields, table cells |
+| `md` | 20 | Navigation, messages |
+| `lg` | 24 | On its own, on phones |
+| `xl` | 32 | Empty states |
+
+An icon takes the color of the text around it.
+
+## Which Weight
+
+Regular nearly everywhere. Bold for a small plus on a filled button, where thin lines get lost. Fill for something that is on, and for the marks of success and danger.
+
+## Good Habits
+
+- **One icon, one meaning.** If a trash can means Delete in one place, it can't mean Archive in another.
+- **Words beside it**, unless it is one that everybody knows. Even then it needs a [label](/components/icon-button).
+- **Not on everything.** A menu where only three of eight items have an icon is hard to scan. Give them all one, or none.
+- **No emoji.** They look different on every device, and screen readers say their full names.
+
+## Settings
+
+<Props of="Icon" />

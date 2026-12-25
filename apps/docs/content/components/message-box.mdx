@@ -1,0 +1,61 @@
+---
+title: Message Box
+description: "Writes a message or a comment, with files, mentions and a draft that isn't lost."
+group: Text Editor
+order: 2
+package: "@vera-ui/editor"
+parts: [MessageBox]
+keywords: [chat, comment, reply, composer, attachment, note]
+---
+
+<LiveDemo of="message-box/live" />
+
+## When to Use It
+
+Use it where people talk to each other: in a case, under a record, in a chat.
+
+For a text that stands on its own, use a [Rich Text Editor](/components/rich-text-editor).
+
+## How It Works
+
+It starts as one quiet line and grows when people need more. `onSend` gets the text, the plain words for a notification, the people who are named, and the files.
+
+Return a promise. While it's sending, the button says so. If it fails, the words and files stay where they are, so nobody writes a message twice.
+
+With `draftKey`, a half-written message is kept on this device until it's sent. Use one key for each conversation.
+
+## Examples
+
+### A Note for Your Own Team
+
+A note that customers must not see has a warm color. People notice before they press the button.
+
+<Demo of="message-box/note" />
+
+### In a Conversation
+
+A [Comment](/components/comment) thread takes a Message Box for new comments, answers and changes.
+
+## Do and Don't
+
+**Ctrl and Enter sends, Enter makes a new line.** That's how Vera starts, and it's right for longer messages. For a quick chat, turn on `sendOnEnter`.
+
+**Say who will read it.** "Reply to Diana Weatherby" as the label prevents mistakes that no design can undo.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Ctrl+Enter", "Sends the message."], ["Escape", "Cancels an answer, if nothing is written yet."]]} />
+
+- Added and removed files are read out, and so is a message that didn't send.
+
+## Settings
+
+<Props of="MessageBox" />
+
+<Props of="RichMessage" title="What onSend Gets" />
+
+<Props of="MessageBoxHandle" title="What a Ref Gives You" />
+
+## Related
+
+<Related pages={["comment", "mentions", "rich-text-view", "text-area", "activity-feed"]} />

@@ -1,0 +1,59 @@
+---
+title: Card
+description: "One thing out of many, to look at, open or choose."
+group: Data Display
+order: 11
+package: "@vera-ui/react"
+parts: [Card, CardGrid]
+keywords: [tile, grid, gallery]
+---
+
+<LiveDemo of="card/live" />
+
+## When to Use It
+
+Use cards for things that people recognize by looking: rooms, vehicles, courses, products. When they compare numbers or search for a name, a list or a table is faster, because it holds four times as many on a screen.
+
+For a part of a page, use a [Container](/components/container).
+
+## Examples
+
+### Without a Picture
+
+<Demo of="card/plain" wide />
+
+### Choosing
+
+`onSelectedChange` gives every card a checkbox. A press anywhere on the card checks it.
+
+<Demo of="card/choose" wide />
+
+### Picture on the Side
+
+<Demo of="card/row" />
+
+## Do and Don't
+
+**Same facts, same places.** Every card in a grid has its status, its date and its people where the others have them.
+
+**One way to open it.** The whole card is the link. Extra buttons go into the corner, one or two at most.
+
+## Wording
+
+- The title is the name of the thing. What it is goes into `eyebrow`: "ACC 201".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from card to card."], ["Enter", "Opens it."], ["Space", "Checks it, when cards can be chosen."]]} />
+
+- The grid is a list with a name, so people hear how many there are.
+
+## Settings
+
+<Props of="Card" />
+
+<Props of="CardGrid" title="Card Grid" />
+
+## Related
+
+<Related pages={["container", "item-list", "choice-tiles"]} />

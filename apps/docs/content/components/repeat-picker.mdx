@@ -1,0 +1,55 @@
+---
+title: Repeat Picker
+description: "How often something comes back: every week, on the first Monday, five times."
+group: Forms
+order: 21
+package: "@vera-ui/react"
+keywords: [recurring, recurrence, rrule, every week, schedule]
+---
+
+<LiveDemo of="repeat-picker/live" />
+
+## When to Use It
+
+Use it in a form for meetings, shifts, invoices or checks that happen again. It offers what people usually mean, in words that follow the first day, and shows the next days so they can check.
+
+## Examples
+
+### Their Own Rule
+
+Choose Custom for "every two weeks on Monday and Thursday, until June".
+
+<Demo of="repeat-picker/custom" />
+
+### Changing One or All
+
+When people change one day of something that repeats, ask what they mean. The dialog has the three answers.
+
+<Demo of="repeat-picker/scope" />
+
+## Do and Don't
+
+<Compare>
+<Do of="repeat-picker/do-check">Let people see the next days. A rule is hard to read, a list of days isn't.</Do>
+<Dont of="repeat-picker/dont-check">Ask for the parts of a rule, and leave the result to their imagination.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Down", "Opens the list."], ["Tab", "Goes through the parts of a custom rule."]]} />
+
+- The rule is also written as a sentence, which screen readers read out.
+
+## Settings
+
+<Props of="RepeatPicker" />
+
+<Props of="RepeatRule" title="The Rule" />
+
+<Props of="RepeatScopeDialog" title="The Dialog" />
+
+`repeatDays` gives you the days of a rule, `describeRepeat` the sentence, and `toICalRule` the rule for calendar apps.
+
+## Related
+
+<Related pages={["date-picker", "date-time-picker", "select"]} />

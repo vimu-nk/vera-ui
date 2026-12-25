@@ -1,0 +1,43 @@
+---
+title: Record Pager
+description: "Previous and next, for reading one record after another."
+group: Navigation
+order: 12
+package: "@vera-ui/react"
+parts: [RecordPager, StepTransition]
+keywords: [previous, next, step through, arrows]
+---
+
+<LiveDemo of="record-pager/live" />
+
+## When to Use It
+
+Use it on the page of a record that people open from a list: twelve invoices to check, forty applications to read. Without it, they go back to the list forty times.
+
+`StepTransition` slides the old record out and the new one in, up or down, so people feel which way they went.
+
+## Do and Don't
+
+**Keep the order of the list.** Next is the next row in the list as people sorted and filtered it.
+
+**Stop at the end.** Leave out `onNext` on the last one. Starting over from the top without a word confuses people.
+
+## Wording
+
+- `noun` is one record, in Title Case: "Invoice". The buttons then say "Next Invoice".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Alt+Up or Alt+Down", "The record above or below, from anywhere on the page."]]} />
+
+- The place is read after each step: "4 of 12".
+
+## Settings
+
+<Props of="RecordPager" />
+
+<Props of="StepTransition" title="Step Transition" />
+
+## Related
+
+<Related pages={["pagination", "drawer", "breadcrumbs"]} />

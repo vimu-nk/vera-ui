@@ -1,0 +1,35 @@
+---
+title: Equipment Balance
+description: "Which depot has too many empty containers, and which one too few."
+group: Shipping
+order: 16
+package: "@vera-ui/shipping"
+parts: [EquipmentBalance]
+keywords: [empties, repositioning, depot, surplus, deficit]
+---
+
+<LiveDemo of="equipment-balance/live" wide />
+
+## When to Use It
+
+Use it to decide which empties to move where, before a booking has to be turned down.
+
+## How It Works
+
+A cell is what will be left after the bookings ahead. Below zero there aren't enough. The color goes one way for too many and the other way for too few, and the number says how many.
+
+Your system does the sum: what is in the depot, plus what is on its way, less what is booked.
+
+## Do and Don't
+
+**Say how far you look ahead.** "Next 14 days" belongs in the footer. The same number means something else for three.
+
+## Settings
+
+<Props of="EquipmentBalance" />
+
+<Props of="DepotBalance" title="Each Depot" />
+
+## Related
+
+<Related pages={["heatmap", "diverging-bar", "container-journey"]} />

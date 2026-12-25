@@ -1,0 +1,46 @@
+---
+title: Choosing a Chart
+description: "Start with the question, not with the shape. The question leads to the chart."
+order: 11
+keywords: [which chart, graph, visualization, data, bar or line]
+---
+
+Say the question out loud, the way you would ask a colleague. One of the seven below will be close.
+
+| The Question | The Chart |
+| --- | --- |
+| How much is it? | No chart. A [Key Figure](/components/key-figure) |
+| How did it change? | [Line Chart](/components/line-chart), or [Small Multiples](/components/small-multiples) for more than four |
+| Which is the biggest? | [Bar List](/components/bar-list) for names, [Bar Chart](/components/bar-chart) for months |
+| What is it made of? | [Proportion Bar](/components/proportion-bar), or a [Donut Chart](/components/donut-chart) with up to five pieces |
+| Are we on target? | [Target Bar](/components/target-bar) |
+| Where did the money go? | [Waterfall Chart](/components/waterfall-chart) |
+| Do these two belong together? | [Scatter Chart](/components/scatter-chart) |
+
+The guide in [Charts](/components/charts) has all of them, with an example for each answer.
+
+## One Set of Numbers, Two Questions
+
+Both charts below show the same sales of six branches. The first answers "Is Providence growing?", the second "Who sells most?". Neither can answer the other question.
+
+<Demo of="choosing-a-chart/two" wide />
+
+## Rules
+
+**One question for each chart.** If the title needs an "and", make two.
+
+**The title says what it shows, the sentence says what it means.** Vera writes the sentence from your data. If you know more than the data, write your own.
+
+**Bars start at zero.** A bar that starts at 400 turns 3% into a mountain. Lines may start anywhere, as they show the change.
+
+**One color until you need two.** Color the bar that matters and leave the others alone. Six colors mean that people read the key six times.
+
+**Sort by size,** unless there is a natural order such as months or age groups.
+
+**No second axis.** Two scales can be made to say anything. Draw two charts above each other, and use [Linked Charts](/components/linked-charts) so that they point together.
+
+## When a Table Is Better
+
+If people look up exact numbers, or if there are fewer than four, use a table or a sentence. "12 of 14 vans are back" needs no chart.
+
+<Related pages={["/components/charts", "/components/chart-frame", "/patterns/dashboards"]} />

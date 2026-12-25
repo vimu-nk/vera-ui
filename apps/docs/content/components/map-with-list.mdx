@@ -1,0 +1,51 @@
+---
+title: Map with List
+description: "A map and a list of the same places. Point at one, and the other shows it."
+group: Maps
+order: 2
+package: "@vera-ui/maps"
+parts: [MapWithList]
+keywords: [store finder, branch finder, locator, split map, search]
+---
+
+<LiveDemo of="map-with-list/live" wide late />
+
+## When to Use It
+
+Use it when people look for one place among many: a branch, a clinic, a van. The list is for people who know the name, the map for people who know the area.
+
+Fewer than five places? A [Map View](/components/map-view) alone is enough.
+
+## How It Works
+
+Pointing at a row lights up its marker, and the other way round. Pressing a row opens it in the list, and the map brings the place into view.
+
+The search looks through titles, notes and status. Add more words with `searchText`, such as the name of a manager. People can also limit the list to what the map shows, so moving the map becomes a filter.
+
+On a phone the list goes under the map.
+
+## Examples
+
+### Things That Move
+
+<Demo of="map-with-list/fleet" wide late />
+
+## Do and Don't
+
+**One number at the end of a row.** People, stock or speed, the one they compare. The rest belongs in the details.
+
+**Sort by what matters.** The list keeps your order. Put the late ones first, or the nearest.
+
+## Keyboard and Screen Readers
+
+- The list alone does everything that the map does, so nobody needs the map.
+
+## Settings
+
+<Props of="MapWithList" />
+
+<Props of="MapPlace" title="Each Place" />
+
+## Related
+
+<Related pages={["map-view", "location-picker", "data-table", "split-view"]} />

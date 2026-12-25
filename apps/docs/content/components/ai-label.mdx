@@ -1,0 +1,49 @@
+---
+title: AI Label
+description: "Says that a machine wrote or worked something out, and how to check it."
+group: Feedback
+order: 20
+package: "@vera-ui/react"
+keywords: [artificial intelligence, generated, suggestion, transparency]
+---
+
+<LiveDemo of="ai-label/live" />
+
+## When to Use It
+
+Use it on everything that AI wrote, guessed or filled in: a summary, a forecast, a suggested answer. People trust a guess more when they know that it is one, and check it where it counts.
+
+## Examples
+
+### With a Way Back
+
+<Demo of="ai-label/details" />
+
+## Do and Don't
+
+<Compare>
+<Do of="ai-label/do-why">Say what it was made from and what to check.</Do>
+<Dont of="ai-label/dont-why">Say only that it is smart.</Dont>
+</Compare>
+
+**Take it off when a person took over.** Once somebody has checked and changed the text, it is theirs.
+
+**No sparkles in the text.** The label is enough. The content should look like all other content.
+
+## Wording
+
+- The explanation is one or two plain sentences: "Written from the last 12 inspections. Check the dates before you send it."
+- Don't call it "magic" or "smart". Say what it did.
+
+## Keyboard and Screen Readers
+
+- The label is a button. It opens the explanation, and the focus moves there.
+- Put it next to the title, so it is heard before the content.
+
+## Settings
+
+<Props of="AiLabel" />
+
+## Related
+
+<Related pages={["tag", "section-message"]} />

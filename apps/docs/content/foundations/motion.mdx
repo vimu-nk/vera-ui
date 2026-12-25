@@ -1,0 +1,45 @@
+---
+title: Motion
+description: Short, purposeful movement. It shows where things came from and what changed, and then it is over.
+order: 7
+keywords: [animation, duration, easing, spring, transition, reduced motion]
+---
+
+import { Curves, Durations } from "@/components/foundations/motion";
+
+## Three Reasons to Move
+
+1. **To show where something went.** A finished item is wiped away to the side, and doesn't just vanish.
+2. **To show what changed.** A total rolls, a new status flashes once.
+3. **To answer a touch.** A button gives way a little when it is pressed.
+
+If a movement does none of these, leave it out. Nothing in Vera moves only because a page has opened.
+
+## How Long
+
+The further something travels, the longer it may take. Most things are over in under a quarter of a second.
+
+<Durations />
+
+## How It Starts and Stops
+
+<Curves />
+
+As classes: `transition-colors duration-fast-02 ease-productive-standard`.
+
+## Springs
+
+Things that people hold, such as a card or a sheet, follow the hand and settle like real things. The values are for libraries that take a stiffness and a damping, such as Motion.
+
+| Spring | Stiffness | Damping | For |
+| --- | --- | --- | --- |
+| snappy | 520 | 40 | Switches and small pop-ins |
+| smooth | 300 | 32 | Drawers and layout changes |
+| bouncy | 400 | 22 | A card that lands, a sheet that snaps |
+| soft | 180 | 26 | Large panels |
+
+A bounce suits a physical moment. Never let one delay a click.
+
+## For People Who Want Less
+
+If the device or [your app](/get-started/density-and-motion) asks for less motion, moves turn into short fades and rolling numbers simply change. The meaning must survive: whatever a movement says, words or color say too.

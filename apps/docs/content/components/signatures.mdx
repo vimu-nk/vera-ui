@@ -1,0 +1,38 @@
+---
+title: Signatures
+description: "Sign with a finger or a typed name, and keep a record that holds up later."
+group: Signatures
+order: 0
+overview: true
+keywords: [sign, e-signature, consent, install, overview]
+---
+
+A signature is two things: a mark, and the exact words that somebody agreed to. This package keeps them together.
+
+```sh
+npm install @vera-ui/signature
+```
+
+```css title="app.css"
+@import "tailwindcss";
+@import "@vera-ui/react/theme.css";
+@import "@vera-ui/signature/theme.css";
+@import "@vera-ui/signature/fonts.css";
+```
+
+## Which One?
+
+| You Want | Use |
+| --- | --- |
+| The whole step: words, a clear yes, the name and the mark | [Sign-Off](/components/sign-off) |
+| One signature among other fields | [Signature Field](/components/signature-field) |
+| Only the paper to sign on | [Signature Pad](/components/signature-pad) |
+| To show who signed what, and when | [Signed Record](/components/signed-record) |
+
+## Do You Need a Signature?
+
+Less often than you think. A checkbox and a button are enough for most things. Ask for a signature when goods change hands, when a contract starts, or when your rules say so.
+
+## What Vera Does and Doesn't Do
+
+Vera shows the words, keeps them with the mark, and writes down the exact time. It doesn't check who is signing, and it doesn't seal the document. In many countries this kind of signature is fine for everyday agreements. For house sales, wills and some work contracts it often isn't. Ask somebody who knows the law where you are.

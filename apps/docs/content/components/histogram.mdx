@@ -1,0 +1,39 @@
+---
+title: Histogram
+description: "How many fall into each range."
+group: Charts
+order: 23
+package: "@vera-ui/react"
+parts: [Histogram]
+keywords: [distribution, scores, bins, frequency, spread]
+---
+
+<LiveDemo of="histogram/live" wide />
+
+## When to Use It
+
+Use it when you have many single values and want to know how they spread: scores, ages, waiting times. An average of 58 can mean that everybody got 58, or that half failed and half shone. A histogram shows which.
+
+It looks like a [Bar Chart](/components/bar-chart), but its bars are ranges of one measure and not names.
+
+## Examples
+
+### Left Alone
+
+Give it only the values. Vera chooses round ranges, about ten of them, and marks the middle value.
+
+<Demo of="histogram/plain" wide />
+
+## Do and Don't
+
+**Try another `step`.** Ranges that are too wide hide two hills. Ranges that are too narrow turn into noise.
+
+**Say how many.** The number of values belongs in the footer. Twelve students don't make a curve.
+
+## Settings
+
+<Props of="Histogram" />
+
+## Related
+
+<Related pages={["box-plot", "bar-chart", "control-chart"]} />

@@ -1,0 +1,64 @@
+---
+title: Floating Action Button
+description: The one main action on a phone screen, always within reach of a thumb.
+group: Actions
+order: 11
+package: "@vera-ui/react"
+keywords: [fab, mobile, phone, speed dial, create]
+---
+
+<LiveDemo of="floating-action-button/live" />
+
+## When to Use It
+
+Use it on phones, on a screen whose whole point is one action: a list of trips where people add a trip. On wider screens it hides by itself, and a [Button](/components/button) in the page header takes over.
+
+| If You Need | Use |
+| --- | --- |
+| Save and Cancel under a form | An Action Bar, fixed to the bottom |
+| To move between the main parts of an app | Bottom Navigation |
+
+## Examples
+
+### With Its Name
+
+`extended` shows the label. Use it while an app is new to people. `align="center"` suits a screen with one short list.
+
+<Demo of="floating-action-button/extended" />
+
+### Speed Dial
+
+With `actions` it opens up to five things to start. They must be of one kind: things to create, or ways to add a file.
+
+<Demo of="floating-action-button/speed-dial" />
+
+## Do and Don't
+
+<Compare>
+<Do of="floating-action-button/do-one">Use it to start something new.</Do>
+<Dont of="floating-action-button/dont-one">Float an action that destroys something. It sits right where a thumb rests.</Dont>
+</Compare>
+
+Leave some space under the last row of a list, so the button never covers what people want to tap.
+
+## Wording
+
+- Even without visible text it has a `label`: "New Trip", never "Plus".
+- In a speed dial, name the things and not the action: "Leave Request", "Expense Claim".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Starts the action, or opens the speed dial."], ["Tab", "Moves through the open actions."], ["Escape", "Closes the speed dial."]]} />
+
+- It is 56 pixels high, well over the 24 that WCAG asks for.
+- It keeps clear of the home bar on newer phones.
+
+## Settings
+
+<Props of="FloatingActionButton" />
+
+<Props of="FabAction" title="Each Action" />
+
+## Related
+
+<Related pages={["button", "menu-button"]} />

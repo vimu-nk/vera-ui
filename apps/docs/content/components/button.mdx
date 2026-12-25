@@ -1,0 +1,96 @@
+---
+title: Button
+description: Starts an action, such as saving, sending or approving.
+group: Actions
+order: 1
+package: "@vera-ui/react"
+keywords: [submit, cta, action, danger, primary, loading]
+---
+
+<LiveDemo of="button/live" />
+
+## When to Use It
+
+Use a Button when a click makes something happen: a form is sent, a pay stub is approved, a dialog opens.
+
+| If You Need | Use |
+| --- | --- |
+| To go to another page | [Link](/components/link), or a Button with `href` |
+| An action in a table row or a toolbar | [Icon Button](/components/icon-button) |
+| Several ways to do the same thing | [Menu Button](/components/menu-button) |
+| Something that stays on, such as a filter | [Toggle Button](/components/toggle-button) |
+
+## Examples
+
+### How Much It Stands Out
+
+A filled button is loud, so a screen has room for one. The others step back in order: secondary, subtle, ghost. The two red ones are for things that can't be undone, and the quiet one suits lists, where a filled red button on every row would shout.
+
+<Demo of="button/variants" />
+
+### Sizes
+
+32 pixels is the usual height. Use `lg` or `xl` where people tap with a thumb, and `sm` inside tables and cards.
+
+<Demo of="button/sizes" />
+
+### With an Icon
+
+An icon before the label helps people find the button again. An icon after it says where they go next. Skip the icon when it adds nothing.
+
+<Demo of="button/icons" />
+
+### While It Works
+
+Set `loading` as soon as people click. The button keeps its place, can't be clicked twice, and screen readers say that it is busy. Change the label too, so the wait has a name.
+
+<Demo of="button/loading" />
+
+### As a Link
+
+With `href` it is a real link that looks like a button. Middle-click, "open in a new tab" and your router all work.
+
+<Demo of="button/link" />
+
+### With a Count
+
+Use a count when the number helps people decide to click. Numbers over 99 show as "99+".
+
+<Demo of="button/count" />
+
+## Do and Don't
+
+<Compare>
+<Do of="button/do-one">Give one action the filled look. People see what to do next without reading everything.</Do>
+<Dont of="button/dont-one">Fill them all. When everything is loud, nothing is.</Dont>
+<Do of="button/do-words">Say what happens. People who only read the buttons still choose the right one.</Do>
+<Dont of="button/dont-words">Answer a question with Yes and No. People have to read the question twice to be safe.</Dont>
+</Compare>
+
+**Don't turn off a button without saying why.** If a form isn't ready, keep the button on, and show what is missing when people click it. A gray button leaves them guessing.
+
+## Wording
+
+- Start with a verb and name the thing: "Approve Payroll", "Add Vehicle", "Send Invoice".
+- Use Title Case, and stay under four words.
+- Say the same word everywhere. If the button says "Archive", the message afterward says "Archived", not "Moved".
+- Leave out "please", "now" and "click".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Presses the button."], ["Tab", "Moves to the next thing on the page. A button that is loading keeps its focus."]]} />
+
+- The focus ring has a gap around it, so it is visible on filled buttons too.
+- While `loading` is set, screen readers say "busy".
+- Red is never the only sign. The label says "Delete" as well.
+- If the button shows only an icon, use [Icon Button](/components/icon-button). It asks you for a label.
+
+## Settings
+
+Every attribute of an HTML `<button>` works too, such as `form`, `name` and `aria-describedby`.
+
+<Props of="Button" />
+
+## Related
+
+<Related pages={["icon-button", "button-group", "menu-button", "link"]} />

@@ -1,0 +1,46 @@
+---
+title: Change List
+description: "What was there before, and what is there now."
+group: Data Display
+order: 18
+package: "@vera-ui/react"
+keywords: [diff, before and after, audit, comparison]
+---
+
+<LiveDemo of="change-list/live" />
+
+## When to Use It
+
+Use it in the [Activity Feed](/components/activity-feed), in front of an approval and before people send a change. It shows only what is different, so nobody has to compare two forms by eye.
+
+## Examples
+
+### Long Text
+
+In longer text only the words that changed are marked.
+
+<Demo of="change-list/words" />
+
+## Do and Don't
+
+**Only what changed.** The rest of the record belongs somewhere else.
+
+**Say when something was empty.** Leave the value out, and it reads "Not set".
+
+## Wording
+
+- The label is the same as in the form: "Job Title".
+
+## Keyboard and Screen Readers
+
+- Every line is read in full: "Job Title, changed from Clerk to Senior Clerk". The colors only repeat it.
+
+## Settings
+
+<Props of="ChangeList" />
+
+<Props of="Change" title="Each Change" />
+
+## Related
+
+<Related pages={["activity-feed", "approval-trail"]} />

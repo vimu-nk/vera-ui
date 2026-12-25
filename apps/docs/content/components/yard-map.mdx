@@ -1,0 +1,47 @@
+---
+title: Yard Map
+description: "The yard from above, with how full each block is."
+group: Shipping
+order: 14
+package: "@vera-ui/shipping"
+parts: [YardMap, YardBlock]
+keywords: [terminal, block, stack, container yard, occupancy]
+---
+
+<LiveDemo of="yard-map/live" wide />
+
+## When to Use It
+
+Use it where people think in places: the block beside the gate, the one near the water.
+
+For a warehouse or an office, use a [Floor Plan](/components/floor-plan).
+
+## How It Works
+
+You draw it with numbers: every block has a place, a size, and how many containers it holds. The units are up to you, meters or pixels.
+
+From 85 percent on, a block is too full to work quickly, because boxes stand in each other's way. Change that with `limit`. Press a block to see every stack.
+
+`landmarks` are what people know their way by: the quay, the road, the workshop.
+
+## Examples
+
+### One Block
+
+`YardBlock` shows a block on its own, stack by stack.
+
+<Demo of="yard-map/block" wide />
+
+## Settings
+
+<Props of="YardMap" />
+
+<Props of="YardBlockInfo" title="Each Block" />
+
+<Props of="YardLandmark" title="Each Landmark" />
+
+<Props of="YardBlock" title="Yard Block" />
+
+## Related
+
+<Related pages={["floor-plan", "heatmap", "bay-plan"]} />

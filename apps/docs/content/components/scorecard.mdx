@@ -1,0 +1,37 @@
+---
+title: Scorecard
+description: "All targets of a team or a company on one page."
+group: Charts
+order: 36
+package: "@vera-ui/react"
+parts: [Scorecard, scoreOf]
+keywords: [kpi, balanced, targets, okr, report]
+---
+
+<LiveDemo of="scorecard/live" wide />
+
+## When to Use It
+
+Use it for the monthly meeting: every measure, its target, how it moved, and a verdict in words. People run down one column and stop where it says Behind.
+
+For the two or three numbers of a morning, [Key Figures](/components/key-figure) are lighter.
+
+## How It Works
+
+Vera gives the verdict from the number and its target: On Target, Close, or Behind. `closeWithin` says how near counts as close. A `limit` turns it round, because fewer complaints are better. When the numbers alone don't decide it, set `status` yourself.
+
+## Do and Don't
+
+**Name somebody.** `note` is a good place for who looks after it. A measure without a person stays red.
+
+**Eight to twelve in all.** Thirty measures mean that none of them matters.
+
+## Settings
+
+<Props of="Scorecard" />
+
+<Props of="ScorecardMeasure" title="A Measure" />
+
+## Related
+
+<Related pages={["target-bar", "key-figure", "measure-tree"]} />

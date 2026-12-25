@@ -1,0 +1,70 @@
+---
+title: Segmented Control
+description: One choice out of two to five, side by side, that changes a view at once.
+group: Actions
+order: 7
+package: "@vera-ui/react"
+keywords: [switcher, view, tabs, radio, day week month]
+---
+
+<LiveDemo of="segmented-control/live" />
+
+## When to Use It
+
+Use it when people compare a few views of the same thing and switch often: day, week or month; list or board. All choices are visible, and the change is instant.
+
+| If You Need | Use |
+| --- | --- |
+| More than five choices, or long names | A Select |
+| Different content behind each name | Tabs |
+| An answer in a form that is sent later | Radio buttons |
+| One thing on or off | [Toggle Button](/components/toggle-button) |
+
+## Examples
+
+### With Counts
+
+Numbers tell people where the work is before they click.
+
+<Demo of="segmented-control/counts" />
+
+### With Icons
+
+Icons help people spot a view they use every day. With `iconOnly` the labels become tooltips. Keep that for places where the icons are well known.
+
+<Demo of="segmented-control/icons" />
+
+### On a Phone
+
+`fullWidth` shares the space, and each choice gets as much as its text needs.
+
+<Demo of="segmented-control/full-width" />
+
+## Do and Don't
+
+<Compare>
+<Do of="segmented-control/do-few">Keep it to five short names, best of one word each.</Do>
+<Dont of="segmented-control/dont-few">Squeeze a long list in. On a phone half of it is out of sight.</Dont>
+</Compare>
+
+## Wording
+
+- One word each, all of the same kind: "List", "Board", "Map".
+- `aria-label` names the choice: "Time Range", "View".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the chosen option, then past the control."], ["Left or Right", "Chooses the option before or after."], ["Space", "Chooses the option that has focus."]]} />
+
+- It is a radio group underneath, so screen readers say "Week, radio button, 2 of 3".
+- The sliding thumb stands still for people who asked for less motion.
+
+## Settings
+
+<Props of="SegmentedControl" />
+
+<Props of="SegmentedOption" title="Each Option" />
+
+## Related
+
+<Related pages={["toggle-button", "button-group", "toolbar"]} />

@@ -1,0 +1,57 @@
+---
+title: Layout
+description: "The frame of an app, the shape of its pages, and the big parts that fill them."
+group: Layout
+order: 0
+overview: true
+keywords: [which one, frame, template, structure, guide, compare]
+---
+
+import { WhichLayout } from "@/components/which-layout";
+
+A screen has three layers: the frame that stays, the page that changes, and what people do on it. Most questions are about the third one, so start there.
+
+<WhichLayout />
+
+## The Three Layers
+
+```tsx
+<AppShell header={…} navigation={…}>
+  <Page header={<PageHeader title="Orders" />}>
+    <SplitView … />
+  </Page>
+</AppShell>
+```
+
+Once an app has the first two, a new screen is only its content. The spacing, the scrolling and the phone are taken care of.
+
+## All at a Glance
+
+| Part | What It Is For |
+| --- | --- |
+| [App Shell](/components/app-shell) | The frame around every page |
+| [Page](/components/page) | One screen, with the right width |
+| [Page Header](/components/page-header) | Its name and its actions |
+| [Layout Grid](/components/layout-grid) | Parts beside each other |
+| [Divider](/components/divider) | A line between two things |
+| [Scroll Area](/components/scroll-area) | A small box that scrolls |
+| [Split View](/components/split-view) | A list with the record beside it |
+| [Side Panels](/components/side-panels) | Help and comments beside the page |
+| [Resizable Panels](/components/resizable-panels) | Two areas and a line to drag |
+| [Form Layout](/components/form-layout) | A long form in sections |
+| [Action Bar](/components/action-bar) | The buttons at the end of a form |
+| [Save Bar](/components/save-bar) | Saving what has changed |
+| [Wizard](/components/wizard) | A long task in small steps |
+| [Full-Screen Task](/components/full-screen-task) | One big job over the whole window |
+| [Inline Edit](/components/inline-edit) | Changing one value where it stands |
+| [Stacked Headers](/components/stacked-headers) | Knowing where you are in a long list |
+| [Dashboard Board](/components/dashboard-board) | A dashboard that people arrange |
+| [Setup Checklist](/components/setup-checklist) | The first things to do |
+| [Import Steps](/components/import-steps) | Bringing in a spreadsheet |
+| [Print Sheet](/components/print-sheet) | A document on paper |
+
+## Two Rules
+
+**Things keep their place.** People don't read an app, they reach for it. The save button they pressed yesterday is where their hand goes today.
+
+**A part looks at its own room.** Vera's layouts ask how wide they are and not how wide the window is. So a page still works when a panel opens beside it, and you never write a rule for a certain screen size.

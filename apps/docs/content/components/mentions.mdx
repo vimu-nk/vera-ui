@@ -1,0 +1,54 @@
+---
+title: Mentions
+description: "Names a person or a record in a text: type @ or #, and choose."
+group: Text Editor
+order: 3
+package: "@vera-ui/editor"
+parts: [MentionChip, mentionsIn]
+keywords: [at, hashtag, people, tag, link record, autocomplete]
+---
+
+<LiveDemo of="mentions/live" />
+
+## When to Use It
+
+Use them when a name in a text should do something: tell Marcus, or lead to the invoice.
+
+Type @ in the box above for people, or # for invoices.
+
+## How It Works
+
+Give the [Rich Text Editor](/components/rich-text-editor) or the [Message Box](/components/message-box) a list of `mentions`. Each has a sign, a name and its items. `items` can be a list, or a function that asks your server while people type.
+
+```tsx
+const mentions: MentionSource[] = [
+  { trigger: "@", label: "People", items: findPeople },
+  { trigger: "#", label: "Invoices", items: invoices },
+];
+```
+
+The text keeps the `id`, so the right person is meant even if two have the same name. `mentionsIn(text)` lists everybody who is named, for your notifications.
+
+With `details`, people who point at a name see a small card. In the [Rich Text View](/components/rich-text-view), `me` makes the reader's own name stand out.
+
+## Do and Don't
+
+**Two signs are enough.** @ for people and # for things. Nobody remembers a third.
+
+**Say if somebody can't see it.** Naming a person who has no access to the page doesn't help either of them.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Down or Arrow Up", "Goes through the list."], ["Enter or Tab", "Takes the name."], ["Escape", "Closes the list, and the sign stays an ordinary letter."]]} />
+
+## Settings
+
+<Props of="MentionSource" title="Each Kind of Mention" />
+
+<Props of="MentionItem" title="Each Person or Record" />
+
+<Props of="MentionChip" title="Mention Chip" />
+
+## Related
+
+<Related pages={["message-box", "rich-text-editor", "rich-text-view", "person"]} />

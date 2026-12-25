@@ -1,0 +1,62 @@
+---
+title: Formatted Value
+description: "Numbers, money, shares and measures, written the same way everywhere."
+group: Data Display
+order: 1
+package: "@vera-ui/react"
+parts: [FormattedValue, EmptyValue, formatValue]
+keywords: [number, currency, percent, unit, format]
+---
+
+<LiveDemo of="formatted-value/live" />
+
+## When to Use It
+
+Use it for every number that comes from your data. It knows where the commas go, how a dollar sign is written and how many decimals make sense. If you put numbers into the page by hand, sooner or later one screen says 1284.5 and another $1,284.50.
+
+## Examples
+
+### Large Numbers
+
+`compact` shortens them. People reach the exact number by pointing at it, or with a tap.
+
+<Demo of="formatted-value/compact" />
+
+### Going Up and Down
+
+`signed` adds the plus. `accounting` puts amounts below zero in brackets, as accountants do.
+
+<Demo of="formatted-value/signed" />
+
+### Measures
+
+Give the value in metric. People who chose miles or pounds see those, because the [Format Provider](/foundations/dates-times-and-units) changes them.
+
+<Demo of="formatted-value/units" />
+
+### Nothing There
+
+No value shows a dash, which is read as "Not set". A zero stays a zero.
+
+<Demo of="formatted-value/empty" />
+
+## Do and Don't
+
+**Set money once.** Give the currency to the Format Provider and not to every single value.
+
+**Right side in tables.** Numbers under each other compare well when they end at the same place.
+
+**Short on dashboards, exact on documents.** $1.2M is fine on a chart and never on an invoice.
+
+## Keyboard and Screen Readers
+
+- The whole value is read, with its currency or unit: "1,284 dollars and 50 cents".
+- A shortened number can get the focus, which shows the exact one.
+
+## Settings
+
+<Props of="FormattedValue" />
+
+## Related
+
+<Related pages={["live-value", "relative-time", "key-value-list"]} />

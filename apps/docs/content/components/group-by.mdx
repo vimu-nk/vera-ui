@@ -1,0 +1,47 @@
+---
+title: Group By
+description: "Puts rows under headings, with a count and a subtotal for each."
+group: Tables
+order: 8
+package: "@vera-ui/react"
+parts: [GroupBy]
+keywords: [group, subtotal, section, category]
+---
+
+<LiveDemo of="group-by/live" wide />
+
+## When to Use It
+
+Use it when the question is about the group and not the row: how much does each department cost? How much is overdue, and with whom?
+
+`GroupBy` goes into the toolbar and lets people choose. If one way is always right, set it yourself with `initialView={{ groupBy: ["department"] }}` and leave the button out.
+
+## How It Works
+
+Each group gets a heading that opens and closes it. The count is beside its name, and the subtotals stand right under the columns they add up. While people scroll, the heading stays in view under the header. Text columns group by their value, dates by month. `groupable` on a column changes that, or turns it off.
+
+## Examples
+
+### A Group Inside a Group
+
+<Demo of="group-by/two" wide />
+
+### Totals First
+
+With `groupsOpen: false` people see only the headings, and open what they want to know more about.
+
+<Demo of="group-by/closed" wide />
+
+## Do and Don't
+
+**Two levels are enough.** With three, people see more headings than rows.
+
+**Not for a single status.** To see only the overdue ones, filter. To see all of them sorted by status, group.
+
+## Settings
+
+<Props of="GroupBy" />
+
+## Related
+
+<Related pages={["data-table", "table-footer", "saved-views"]} />

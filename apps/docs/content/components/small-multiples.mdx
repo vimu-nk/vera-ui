@@ -1,0 +1,35 @@
+---
+title: Small Multiples
+description: "The same little chart for each one, side by side."
+group: Charts
+order: 34
+package: "@vera-ui/react"
+parts: [SmallMultiples]
+keywords: [trellis, facets, grid, many lines]
+---
+
+<LiveDemo of="small-multiples/live" wide />
+
+## When to Use It
+
+Use it as soon as a line chart has more than four lines. Six lines in one chart are a tangle. Six small charts with one line each can be read in a second, and the odd one out is easy to spot.
+
+## Examples
+
+### Bars, Highest First
+
+<Demo of="small-multiples/bars" wide />
+
+## Do and Don't
+
+**One scale for all, usually.** Then a small branch looks small. Turn `sharedScale` off when only the shape matters, and say so.
+
+**One color for all.** The name is above each chart. Six colors would only make people look for a meaning.
+
+## Settings
+
+<Props of="SmallMultiples" />
+
+## Related
+
+<Related pages={["line-chart", "sparkline", "linked-charts"]} />

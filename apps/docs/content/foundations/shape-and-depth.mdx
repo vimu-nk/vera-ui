@@ -1,0 +1,45 @@
+---
+title: Shape and Depth
+description: Slightly rounded corners, thin lines on the page, and shadows only for what floats above it.
+order: 6
+keywords: [radius, corners, shadow, elevation, border, layer, z-index]
+---
+
+import { Corners, Depths } from "@/components/foundations/shape";
+
+## Corners
+
+The larger the thing, the rounder its corners. The steps are small, so a full screen stays calm.
+
+<Corners />
+
+A box inside a box needs a smaller corner than the one around it. That is why a button in a card has 4 px and the card has 6.
+
+## Depth
+
+A shadow means one thing in Vera: this floats, and it will go away or can be moved. A card that simply lies on the page has a thin line around it.
+
+<Depths />
+
+In dark, shadows hardly show. There, surfaces get lighter as they come closer.
+
+## What Lies on Top of What
+
+You don't need to pick numbers for `z-index`. If you build something that floats, use a name from the list, and it lands in the right place between Vera's own parts.
+
+| Name | Holds |
+| --- | --- |
+| `--vera-z-sticky` | Headers that stay while a table scrolls |
+| `--vera-z-dropdown` | Menus |
+| `--vera-z-dialog` | Dialogs and drawers |
+| `--vera-z-popover` | A menu opened inside a dialog |
+| `--vera-z-toast` | Toasts, always in sight |
+| `--vera-z-tooltip` | Tooltips, on top of everything |
+
+```tsx
+<div className="fixed bottom-4 z-(--vera-z-toast)">…</div>
+```
+
+## Lines
+
+One pixel, in `border-border-subtle-01`. Two pixels are for focus, and for what is chosen. If a group needs both a line and a background to be seen, the space around it is probably wrong.

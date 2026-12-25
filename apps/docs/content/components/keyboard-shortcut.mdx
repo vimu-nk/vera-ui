@@ -1,0 +1,54 @@
+---
+title: Keyboard Shortcut
+description: Shows the keys to press, written the way each person's own computer writes them.
+group: Actions
+order: 10
+package: "@vera-ui/react"
+parts: [Kbd]
+keywords: [kbd, hotkey, keys, command, ctrl]
+---
+
+<LiveDemo of="keyboard-shortcut/live" />
+
+## When to Use It
+
+Use it where people already are when they could be faster: in a tooltip, beside a menu item, in a list of shortcuts. `mod` shows as ⌘ on a Mac and Ctrl elsewhere, so you write it once.
+
+It only shows the keys. Your app listens for them, or Vera's Keyboard Shortcuts part does, which also gives people a list of them all.
+
+## Examples
+
+### In a List
+
+<Demo of="keyboard-shortcut/list" />
+
+### In Tooltips and Menus
+
+Buttons and menu items take a `shortcut` themselves, so you rarely place this part by hand.
+
+<Demo of="keyboard-shortcut/places" />
+
+## Do and Don't
+
+<Compare>
+<Do of="keyboard-shortcut/do-mod">Name the key once with `mod`. Each person sees their own.</Do>
+<Dont of="keyboard-shortcut/dont-mod">Write out both computers. Half of the text is for somebody else.</Dont>
+</Compare>
+
+## Wording
+
+- In a sentence, write "Press Ctrl K to search", with the keys as parts and the rest as text.
+- Give shortcuts only to things that people do many times a day.
+
+## Keyboard and Screen Readers
+
+- Screen readers hear "Command or Control plus K", not the symbols.
+- A shortcut is an extra. Everything it does must also have a button.
+
+## Settings
+
+<Props of="Kbd" />
+
+## Related
+
+<Related pages={["icon-button", "menu-button", "toolbar"]} />

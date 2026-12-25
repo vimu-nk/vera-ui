@@ -1,0 +1,51 @@
+---
+title: Date Time Picker
+description: "A day and a time that make one moment, in a time zone that people can see."
+group: Forms
+order: 20
+package: "@vera-ui/react"
+keywords: [datetime, appointment, arrival, time zone, daylight saving]
+---
+
+<LiveDemo of="date-time-picker/live" />
+
+## When to Use It
+
+Use it when something happens at a moment: a van arrives, a post goes live, a meeting starts. The value is one exact moment, whatever clock people read.
+
+If only the day matters, use a [Date Picker](/components/date-picker).
+
+## Examples
+
+### In Another Place
+
+`timeZone` is the place whose clock counts. The field shows it, so nobody has to guess.
+
+<Demo of="date-time-picker/zone" />
+
+### The Night the Clocks Change
+
+Once a year an hour comes twice. The field then asks which one, and that is the only time it asks.
+
+<Demo of="date-time-picker/twice" />
+
+## Do and Don't
+
+<Compare>
+<Do of="date-time-picker/do-usual">Fill in the usual time as soon as people choose a day.</Do>
+<Dont of="date-time-picker/dont-usual">Ask for a time when only the day counts. People invent one, and somebody relies on it.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from the day to the time."], ["Alt+Down", "Opens the calendar."], ["Enter", "Takes the day or the time from its list."]]} />
+
+- The day and the time have names of their own, such as "Arrival, Date" and "Arrival, Time".
+
+## Settings
+
+<Props of="DateTimePicker" />
+
+## Related
+
+<Related pages={["date-picker", "time-input", "repeat-picker"]} />

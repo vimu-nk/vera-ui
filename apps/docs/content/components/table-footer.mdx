@@ -1,0 +1,49 @@
+---
+title: Table Footer
+description: "How many rows there are, and the way to the next page."
+group: Tables
+order: 15
+package: "@vera-ui/react"
+parts: [TableFooter]
+keywords: [paging, pages, count, total]
+---
+
+<LiveDemo of="table-footer/live" wide />
+
+## When to Use It
+
+You get one without doing anything: every [Data Table](/components/data-table) has it. Pass your own to add something at its start, or `footer={false}` to leave it out.
+
+## What It Shows
+
+| Paging | In the Footer |
+| --- | --- |
+| `pages` | The rows in view, the size of a page, and the pages |
+| `more` | A Load More button with how many are left |
+| `scroll` or `none` | How many rows there are |
+
+## Totals
+
+The Summary Row above it belongs to the columns. `summary: "sum"` on a column adds it up over every row that matches, and not only over this page. The first cell says so. Pounds and dollars are never added together.
+
+## Examples
+
+### Something of Your Own
+
+How fresh the numbers are, or a [Highlight Key](/components/color-rules).
+
+<Demo of="table-footer/own" wide />
+
+## Do and Don't
+
+**Let people choose the size of a page.** Some want to read everything, others only the first ten. Three choices are enough.
+
+**Never page four rows.** The page buttons go away by themselves when everything fits.
+
+## Settings
+
+<Props of="TableFooter" />
+
+## Related
+
+<Related pages={["data-table", "pagination", "freshness"]} />

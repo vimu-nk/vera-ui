@@ -1,0 +1,33 @@
+---
+title: Container Journey
+description: "Where your containers are on their round trip, and where they wait too long."
+group: Shipping
+order: 15
+package: "@vera-ui/shipping"
+parts: [ContainerJourney]
+keywords: [turnaround, dwell, cycle, flow, fleet]
+---
+
+<LiveDemo of="container-journey/live" wide />
+
+## When to Use It
+
+Use it to find lost days. A container earns money at sea, and costs money everywhere else.
+
+For steps where people drop out, use a [Funnel Chart](/components/funnel-chart). Here nobody drops out, they only wait.
+
+## How It Works
+
+Each step is as wide as the days it takes and as high as the containers in it. So a large area is a lot of waiting.
+
+With `planned`, a step that takes longer than it should says by how much.
+
+## Settings
+
+<Props of="ContainerJourney" />
+
+<Props of="JourneyStep" title="Each Step" />
+
+## Related
+
+<Related pages={["equipment-balance", "free-time-clock", "funnel-chart"]} />

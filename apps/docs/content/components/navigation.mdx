@@ -1,0 +1,59 @@
+---
+title: Navigation
+description: "How people find their way, from the header of the app to the sections of one page."
+group: Navigation
+order: 0
+overview: true
+keywords: [which one, sidebar, tabs, guide, compare]
+---
+
+People should always know three things: where they are, where they can go and how to get back. Each part here answers one of them.
+
+## From the App Down to the Page
+
+| Where | Part |
+| --- | --- |
+| The whole app | [App Header](/components/app-header) on top, [Side Navigation](/components/side-navigation) on the left, [Bottom Navigation](/components/bottom-navigation) on phones |
+| Which company or site | [Workspace Switcher](/components/workspace-switcher) |
+| A big area, such as Settings | [Secondary Navigation](/components/secondary-navigation) or [Navigation Menu](/components/navigation-menu) |
+| One record | [Breadcrumbs](/components/breadcrumbs) above the title, [Tab Navigation](/components/tab-navigation) under it |
+| From record to record | [Record Pager](/components/record-pager), [Pagination](/components/pagination), [Workspace Tabs](/components/workspace-tabs) |
+| One page | [Tabs](/components/tabs), [On This Page](/components/on-this-page), [Back to Top](/components/back-to-top) |
+| In order | [Steps](/components/steps) |
+| Back to what matters | [Pinned and Recent](/components/pinned-and-recent), [Notification Panel](/components/notification-panel) |
+| You | [Account Menu](/components/account-menu) |
+| Past all of it | [Skip Link](/components/skip-link) |
+
+## With Your Router
+
+All these parts are made of normal links. Tell Vera once how your router makes them, and pages change without loading again.
+
+```tsx title="main.tsx"
+import { LinkProvider } from "@vera-ui/react/core";
+import { Link } from "react-router";
+
+const RouterLink = ({ href = "/", ...rest }) => <Link to={href} {...rest} />;
+
+<LinkProvider component={RouterLink}>
+  <App />
+</LinkProvider>
+```
+
+In the examples on these pages, `usePathname` from `"your-router"` stands for the hook that gives you the address of the page. In React Router it is `useLocation().pathname`.
+
+## How Many Ways Does an App Need?
+
+| Your App | Start With |
+| --- | --- |
+| Two or three areas | An App Header with links |
+| Up to nine areas | App Header and Side Navigation |
+| Used on phones all day | The same, with a Bottom Navigation |
+| Hundreds of records | Add Pinned and Recent, and a [Command Palette](/components/command-palette) |
+
+## Three Rules
+
+**One word for one thing.** The name in the navigation, in the breadcrumbs and in the title of the page is the same.
+
+**Links are links.** Everything that leads to a page opens in a new tab with Ctrl and a click. Vera's parts do.
+
+**The marker never lies.** If people are on a page that isn't in the list, mark the area that it belongs to.

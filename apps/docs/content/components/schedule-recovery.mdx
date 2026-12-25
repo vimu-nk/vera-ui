@@ -1,0 +1,45 @@
+---
+title: Schedule Recovery
+description: "She is late. Compares the ways to catch up, with what each one costs."
+group: Shipping
+order: 5
+package: "@vera-ui/shipping"
+parts: [ScheduleRecovery]
+keywords: [delay, recovery, options, speed up, skip port, decision]
+---
+
+<LiveDemo of="schedule-recovery/live" wide />
+
+## When to Use It
+
+Use it when somebody has to decide, and every way has a price: sail faster, stay shorter, leave a port out.
+
+To compare things that aren't voyages, use a [Comparison Table](/components/comparison-table).
+
+## How It Works
+
+The lines show how late she is at each port, one line for each way. Choose one to bring it to the front. Nothing changes until the button is pressed.
+
+Your system works out the options. Each brings its arrival times, the fuel, the cost and the bookings that suffer. `facts` adds more to compare, such as carbon.
+
+An option that can't be done stays in the list and says why in `unavailable`. Otherwise somebody will ask for it.
+
+## Do and Don't
+
+**Always offer to do nothing.** It's the cheapest way, and people need it to compare.
+
+**Say why you recommend one.** "On time in New York for a third less" is a reason. "Best" isn't.
+
+## Settings
+
+<Props of="ScheduleRecovery" />
+
+<Props of="RecoveryOption" title="Each Way" />
+
+<Props of="RecoveryPort" title="Each Port" />
+
+<Props of="RecoveryFact" title="Your Own Rows" />
+
+## Related
+
+<Related pages={["speed-fuel-curve", "vessel-schedule", "comparison-table", "choice-tiles"]} />

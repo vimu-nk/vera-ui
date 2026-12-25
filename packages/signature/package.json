@@ -1,0 +1,79 @@
+{
+  "name": "@vera-ui/signature",
+  "version": "0.0.0",
+  "description": "Signatures for Vera UI: sign by finger, pen or mouse or type a name, with what was agreed, who signed and when.",
+  "license": "MIT",
+  "homepage": "https://github.com/vimu-nk/vera-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vimu-nk/vera-ui.git",
+    "directory": "packages/signature"
+  },
+  "bugs": "https://github.com/vimu-nk/vera-ui/issues",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "fonts.css",
+    "theme.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fonts.css": "./fonts.css",
+    "./theme.css": "./theme.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints theme.css fonts.css",
+    "size": "size-limit"
+  },
+  "peerDependencies": {
+    "@vera-ui/react": "workspace:^",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@phosphor-icons/react": "^2.1.10"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vera-ui/react": "workspace:^",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "size-limit": "^14.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2"
+  },
+  "keywords": [
+    "react",
+    "signature",
+    "sign-off",
+    "approval",
+    "proof-of-delivery",
+    "vera-ui",
+    "design-system",
+    "ui",
+    "components",
+    "tailwindcss"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

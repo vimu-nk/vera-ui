@@ -1,0 +1,81 @@
+{
+  "name": "Vera UI",
+  "version": "2025.10",
+  "description": "Vera UI tokens: primitives, a theme modifier (light, dark), a density modifier (default, compact), then component tokens that point at the semantic ones.",
+  "sets": {
+    "primitives": {
+      "sources": [
+        {
+          "$ref": "./color.tokens.json"
+        },
+        {
+          "$ref": "./typography.tokens.json"
+        },
+        {
+          "$ref": "./space.tokens.json"
+        },
+        {
+          "$ref": "./shape.tokens.json"
+        },
+        {
+          "$ref": "./motion.tokens.json"
+        }
+      ]
+    },
+    "components": {
+      "sources": [
+        {
+          "$ref": "./components.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Color theme",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "./theme-light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "./theme-dark.tokens.json"
+          }
+        ]
+      },
+      "default": "light"
+    },
+    "density": {
+      "description": "Spacing density",
+      "contexts": {
+        "default": [
+          {
+            "$ref": "./density-default.tokens.json"
+          }
+        ],
+        "compact": [
+          {
+            "$ref": "./density-compact.tokens.json"
+          }
+        ]
+      },
+      "default": "default"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitives"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    },
+    {
+      "$ref": "#/sets/components"
+    }
+  ]
+}

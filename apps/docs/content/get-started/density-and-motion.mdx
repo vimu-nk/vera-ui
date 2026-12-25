@@ -1,0 +1,39 @@
+---
+title: Density and Motion
+description: Fit more on the screen for people who live in tables, and less movement for people who ask for it.
+order: 7
+keywords: [compact, spacing, reduced motion, animation, segmented]
+---
+
+## Compact Density
+
+```html
+<html data-density="compact">
+```
+
+Compact takes space away between things, and leaves the size of text and buttons alone. A table shows about a quarter more rows, and it is still easy to read and to hit.
+
+| Suits Compact | Suits the Usual Density |
+| --- | --- |
+| Accountants, dispatchers, planners: the same screen all day | People who come once a month to download a pay stub |
+| Large screens with a mouse | Phones and tablets |
+
+Like the theme, it works on any element, so one table can be compact on a roomy page. Make it a setting for each person, and keep the usual density as the start.
+
+## Less Motion
+
+Some people get dizzy from things that slide. Vera follows the setting of their device by itself: moves become short fades. You can also offer a switch in your app:
+
+```html
+<html data-motion="reduced">
+```
+
+In your own styles, use the `reduced-motion:` variant. It listens to both the device and the switch:
+
+```tsx
+<div className="transition-transform reduced-motion:transition-none" />
+```
+
+## Bars in Chips
+
+Progress bars and meters are solid by default. Set `data-meter-style="segmented"` on the page, or on any part of it, and they are drawn as small chips.

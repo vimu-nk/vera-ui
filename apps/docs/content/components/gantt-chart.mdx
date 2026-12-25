@@ -1,0 +1,60 @@
+---
+title: Gantt Chart
+description: "A project along a calendar: what comes when, what waits for what, and what decides the end."
+group: Planning
+order: 8
+package: "@vera-ui/react"
+parts: [GanttChart]
+keywords: [project, timeline, dependencies, milestones, critical path, plan]
+---
+
+<LiveDemo of="gantt-chart/live" wide late />
+
+## When to Use It
+
+Use it for a project with a beginning and an end, where some things can only start once others are done: a move, a new system, a building.
+
+For work that never ends, a [Kanban Board](/components/kanban-board) fits better. For people and machines, a [Resource Schedule](/components/resource-schedule).
+
+## How It Works
+
+- **Phases** are tasks without days of their own. They take them from their tasks, which name them with `parent`.
+- **Links** say what must be finished first, with `after`.
+- **Milestones** are moments that matter and take no time.
+- The solid part of a bar is done. The outline is the original plan.
+
+Drag a bar and the tasks that wait for it move along while you hold it. With `whenLate="stay"` they stay and are marked. Weekends don't count, and `daysOff` says which days those are.
+
+## Examples
+
+### What Decides the End
+
+The critical path is the row of tasks that decides when the project ends. If one of them is a day late, everything is a day late. The thin lines behind the others show how far they can slip. People turn this on in the toolbar.
+
+<Demo of="gantt-chart/critical" wide late />
+
+## Do and Don't
+
+**Link things, or don't use a Gantt chart.** Without `after` it's only a drawing. With it, the plan answers "what if?".
+
+**A task is days, not hours.** And not months either. If a bar is longer than two weeks, split it.
+
+**Show the first plan.** `planned` keeps everybody honest, and explains the new end date without a meeting.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow Down or Arrow Up", "Goes from one task to the next."], ["Arrow Left or Arrow Right", "Folds a phase, or opens it."], ["Space", "Picks a task up. Then Arrow Left or Arrow Right moves it by a day."], ["Escape", "Puts it back."], ["Enter", "Opens the details, with a form to choose the days."]]} />
+
+- On a phone the plan is a list, and a tap opens the same details.
+
+## Settings
+
+<Props of="GanttChart" />
+
+<Props of="GanttTask" title="Each Task" />
+
+<Props of="GanttLink" title="A Link with Days Between" />
+
+## Related
+
+<Related pages={["timeline", "resource-schedule", "kanban-board", "range-bar"]} />

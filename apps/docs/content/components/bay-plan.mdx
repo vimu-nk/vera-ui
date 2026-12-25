@@ -1,0 +1,47 @@
+---
+title: Bay Plan
+description: "One slice through the vessel, with every container in its slot."
+group: Shipping
+order: 11
+package: "@vera-ui/shipping"
+parts: [BayPlan]
+keywords: [stowage, bay, row, tier, slot, weight, dangerous goods]
+---
+
+<LiveDemo of="bay-plan/live" wide />
+
+## When to Use It
+
+Use it to look at one bay closely: what lies above what, which stack is too heavy, where the dangerous goods are.
+
+For the whole vessel, start with a [Vessel Profile](/components/vessel-profile).
+
+## How It Works
+
+You look at her from the stern, so port is on the left. The number of a slot is bay, row and tier: `0140882` is bay 14, row 08, tier 82.
+
+People choose what the colors stand for: the port, the weight, the type or the move. With `stackLimits`, a stack that is too heavy says so above it.
+
+## Examples
+
+### By Weight
+
+Heavy containers belong at the bottom. Dark ones high up are worth a second look.
+
+<Demo of="bay-plan/weight" wide />
+
+## Do and Don't
+
+**Always give the ports in the order of the voyage.** Then New York has the same color in every bay, and a container that blocks another one is easy to see.
+
+## Settings
+
+<Props of="BayPlan" />
+
+<Props of="StowedContainer" title="Each Container" />
+
+<Props of="BaySection" title="Deck and Hold" />
+
+## Related
+
+<Related pages={["vessel-profile", "reefer-monitor", "yard-map"]} />

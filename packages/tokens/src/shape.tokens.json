@@ -1,0 +1,167 @@
+{
+  "$description": "Vera UI shape and layering (confirmed Dec 21, 2026): 4px controls, 6px containers, 8px overlays; borders on the page, shadows (in the theme files) only for things that float.",
+  "radius": {
+    "$type": "dimension",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "050": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "075": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "100": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "150": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "200": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "300": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "400": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "full": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$value": "{radius.100}"
+    },
+    "container": {
+      "$value": "{radius.150}"
+    },
+    "overlay": {
+      "$value": "{radius.200}"
+    },
+    "tag": {
+      "$value": "{radius.075}"
+    },
+    "checkbox": {
+      "$value": "{radius.075}"
+    },
+    "indicator": {
+      "$value": "{radius.full}"
+    },
+    "avatar": {
+      "$value": "{radius.full}"
+    },
+    "dialog": {
+      "$value": "{radius.200}"
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "none": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "default": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "strong": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "focus": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "indicator": {
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "z": {
+    "$type": "number",
+    "base": {
+      "$value": 0
+    },
+    "raised": {
+      "$value": 1
+    },
+    "sticky": {
+      "$value": 100
+    },
+    "nav": {
+      "$value": 200
+    },
+    "dropdown": {
+      "$value": 1000
+    },
+    "scrim": {
+      "$value": 1100
+    },
+    "dialog": {
+      "$value": 1200
+    },
+    "popover": {
+      "$value": 1300
+    },
+    "toast": {
+      "$value": 1400
+    },
+    "tooltip": {
+      "$value": 1500
+    }
+  },
+  "opacity": {
+    "$type": "number",
+    "disabled": {
+      "$value": 0.4
+    },
+    "loading": {
+      "$value": 0.6
+    },
+    "scrim": {
+      "$value": 0.5
+    },
+    "wash": {
+      "$value": 0.06
+    }
+  }
+}

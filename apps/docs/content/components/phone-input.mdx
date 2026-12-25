@@ -1,0 +1,58 @@
+---
+title: Phone Input
+description: "Takes a number however people write it, and gives you one clean form to store."
+group: Phone Numbers
+order: 1
+package: "@vera-ui/phone"
+parts: [PhoneInput]
+keywords: [telephone, mobile, country code, dialing code, mask, form]
+---
+
+<LiveDemo of="phone-input/live" />
+
+## When to Use It
+
+Use it whenever you ask for a phone number. An ordinary [Text Input](/components/text-input) can't tell a wrong number from an unusual one.
+
+If you only call people in one country and nobody reads the number by machine, a Text Input is fine.
+
+## How It Works
+
+People type as they like: with spaces, brackets, a leading 0 or a country code. The text stays as they typed it. The line below says how it was understood, so they can check it.
+
+A pasted number brings its own country with it, and the two letters in front change.
+
+Nothing is said while people type. When they leave the box, one sentence says what is wrong.
+
+## Examples
+
+### With an Extension
+
+<Demo of="phone-input/extension" />
+
+### Only Some Countries
+
+<Demo of="phone-input/some" />
+
+## Do and Don't
+
+**Say why you ask.** "The driver calls this number on the day" gets you a real number. Silence gets you a fake one.
+
+**Don't ask for a landline and a mobile and a fax.** One number, and a way to add another.
+
+**Don't force a pattern.** Boxes that jump to the next one after three digits fight against paste and autofill.
+
+## Keyboard and Screen Readers
+
+- The button for the country says its name and code: "Country: United States, +1".
+- How the number was understood is read out after people leave the box.
+
+## Settings
+
+<Props of="PhoneInput" />
+
+<Props of="PhoneReading" title="What It Understood" />
+
+## Related
+
+<Related pages={["phone-verification", "phone-number", "country-picker", "text-input", "field"]} />

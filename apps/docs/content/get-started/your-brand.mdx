@@ -1,0 +1,51 @@
+---
+title: Your Brand
+description: Give Vera one color. It makes the whole scale, keeps text readable, and this website puts it on.
+order: 5
+keywords: [theme, color, rebrand, customize, css variables]
+---
+
+import { BrandStudio } from "@/components/brand-studio";
+
+Pick a color. The whole website changes with it, so you can walk through every page and see your brand at work.
+
+<BrandStudio />
+
+## How It Works
+
+Every step of the scale has a fixed lightness. Your color gives the hue and the strength, and Vera's ladder gives the light and dark. That is why the text stays readable whatever you pick, and why your exact color may move a little lighter or darker.
+
+The file you copy sets eleven variables. Everything else, about 1,890 tokens, points at them in the end.
+
+## Other Things to Change
+
+Override any variable after Vera's theme. A few that people ask for:
+
+```css title="app.css"
+:root {
+  /* Rounder or squarer, everywhere at once */
+  --vera-radius-control: 8px;
+  --vera-radius-container: 12px;
+  --vera-radius-overlay: 12px;
+
+  /* Your own font */
+  --vera-font-family-sans: "Inter Variable", sans-serif;
+}
+```
+
+You can also change one part and leave the rest:
+
+```css
+:root,
+[data-theme] {
+  --vera-button-primary-background: #0b6478;
+  --vera-button-primary-background-hover: #095263;
+}
+```
+
+Name both selectors when you change a color. The dark theme sets its own values, and `[data-theme]` reaches those too. If a color should differ in dark, add a rule for `[data-theme="dark"]` after it.
+
+## What to Leave Alone
+
+- **The colors of meaning.** Red for danger and green for success are learned from traffic lights. If your brand is red, keep it for the logo and the header, and let the buttons be another color.
+- **The grays.** They carry the text, the lines and the surfaces, and their contrast has been checked.

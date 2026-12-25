@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "your-router": ["./src/lib/demo-router.tsx"],
+      "ready-made/*": ["../storybook/src/pages/*"]
+    },
+    "types": ["vite/client", "node"],
+    "declaration": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "preview", "build/*.ts", "*.ts"]
+}

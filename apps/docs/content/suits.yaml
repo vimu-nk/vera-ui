@@ -1,0 +1,636 @@
+# Which of the five people each part matters to most, and what to watch for. One to three each.
+# operator = Nicole, analyst = Arthur, admin = Grace, field = Scott, customer = Alice
+
+# Actions
+button:
+  operator: Put the one she presses all day in the same place on every screen, and give it a key.
+  field: Make it as wide as the screen, near the thumb.
+  customer: Say what happens next, such as Pay $24.00, and not only Continue.
+icon-button:
+  operator: Fine here. After a week she knows every icon, and small ones leave room for rows.
+  customer: Write the word next to it. She won't guess what a funnel means.
+button-group:
+  operator: Keep the order the same everywhere, so her hand finds it without looking.
+menu-button:
+  operator: What she does most goes on the button itself, and only the rest into the menu.
+floating-action-button:
+  field: This is his button. One per screen, for what he came to do.
+toggle-button:
+  analyst: Good for turning lines and columns on and off while comparing.
+copy-button:
+  operator: Saves her from selecting text with the mouse forty times a day.
+  admin: Good beside keys and addresses that go into another system.
+link:
+  customer: Name the place it leads to. Click Here tells her nothing.
+toolbar:
+  operator: One stop for the Tab key, and the arrows for the rest.
+keyboard-shortcut:
+  operator: Show the keys right beside the action. That is how she learns them.
+segmented-control:
+  analyst: Good for switching between a day, a week and a month without losing the place.
+  field: Two or three choices, and never more, or the words get too small.
+
+# Forms
+form:
+  operator: Enter should send it, and the next empty form should be ready at once.
+  customer: Ask for less. Every field that you can leave out brings more people to the end.
+field:
+  customer: A line of help before she types beats an error after it.
+fieldset:
+  admin: Groups make a long page of settings readable.
+text-input:
+  operator: Let the cursor be there already when the form opens.
+  customer: Set autoComplete, so her phone fills in name and address.
+text-area:
+  field: He would rather speak or take a photo. Ask for text only when you must.
+number-input:
+  operator: She types, and never presses plus and minus. Accept 1.200,50 and 1200.5.
+  field: Large plus and minus buttons work better than a keyboard on a small screen.
+password-input:
+  customer: Let her look at what she typed, and never forbid pasting.
+search-input:
+  operator: Take numbers, names and half words. She searches for whatever is on the paper.
+  customer: Show something useful before the first letter, such as her last orders.
+one-time-code:
+  customer: The phone fills it in by itself. Don't get in the way of that.
+  field: Keep him signed in for weeks, so that he hardly ever sees it.
+checkbox:
+  operator: Shift and a click should check a whole row of them.
+radio-group:
+  customer: Better than a list to open, because she sees all the choices at once.
+switch:
+  admin: Say what it changes and for how many people.
+slider:
+  analyst: Good for trying things out. For an exact number she needs a field as well.
+select:
+  customer: Up to ten choices. Her phone opens it as a list from below.
+combobox:
+  operator: Typing three letters and pressing Enter is faster than any list.
+tag-input:
+  operator: Let her paste ten numbers at once.
+choice-tiles:
+  customer: Room to say what each plan means, in a sentence.
+date-picker:
+  operator: Typing 3/11 is faster than clicking through months.
+  customer: The calendar helps when the weekday matters.
+date-range-picker:
+  analyst: Last month and this quarter with one click, before anything else.
+date-time-picker:
+  field: Offer Now as the first choice.
+time-input:
+  operator: 730 and Tab should be enough for 7:30 AM.
+repeat-picker:
+  admin: Read the rule back in a sentence, so that every second Friday is really that.
+calendar:
+  customer: Show only days that are still free.
+file-upload:
+  field: Open the camera, and carry on when the signal comes back.
+  customer: Say what kind of file and how large, before she picks one.
+repeating-rows:
+  operator: Enter at the end of a row starts the next one.
+
+# Feedback
+spinner:
+  customer: After three seconds, say what is going on.
+loading-bar:
+  operator: She only needs to know that it heard her.
+skeleton:
+  field: With a weak signal he sees this often. Keep what was there last time and show that instead.
+progress-bar:
+  admin: Imports take minutes. Show how far it is and let her leave the page.
+task-tray:
+  operator: Lets her go on with the next one while the last one is still running.
+inline-message:
+  operator: Stays out of her way, right where the problem is.
+section-message:
+  admin: The place to say what a setting does to everybody.
+banner:
+  field: Good for no connection, and that everything is kept until it is back.
+toast:
+  operator: Undo beats asking first. She does this three hundred times a day.
+  field: Easily missed in the sun and with a van around him. Change the page itself as well.
+badge:
+  operator: Tells her how many are left without opening the list.
+lozenge:
+  analyst: Sort and filter by it as well, and don't only show it.
+status-indicator:
+  analyst: The same words for the same state on every page, or the counts won't add up.
+priority-indicator:
+  operator: Decides what she takes next. Three levels are enough.
+tag:
+  analyst: Good for cutting the data in ways that nobody planned.
+empty-state:
+  customer: Her first screen. Say what will be here and give her one button.
+  admin: On the first day everything is empty. Offer an import.
+result:
+  customer: Say that it worked, what comes next and where she finds it again.
+error-boundary:
+  operator: Only one part breaks, and she can go on working in the rest.
+freshness:
+  analyst: He won't trust a number until he knows how old it is.
+  field: Tells him whether the list is from this morning or from now.
+record-presence:
+  operator: Two people on one pay stub is a common mistake, and this prevents it.
+ai-label:
+  analyst: He wants to know where the number comes from before he uses it.
+  customer: Say plainly that a machine wrote it and how to reach a person.
+divider:
+  operator: Use space first. Lines add up on a full screen.
+
+# Overlays
+tooltip:
+  operator: The way to teach her the keys.
+  field: He never sees one. Nothing important may live here.
+info-tip:
+  customer: Explains Gross Pay to somebody who reads it twice a year.
+popover:
+  analyst: Good for filters, because the data stays in sight behind it.
+preview-card:
+  analyst: A look at the record without leaving the list.
+menu:
+  operator: The first letter of an entry should choose it.
+  field: Opens from below on his phone, in reach of the thumb.
+menubar:
+  operator: Only for tools she lives in, such as an editor.
+context-menu:
+  operator: She will find it and love it. Everything in it must exist elsewhere too.
+dialog:
+  operator: One field and Enter. If it opens fifty times a day, put it into the page.
+  customer: One question at a time.
+alert-dialog:
+  admin: Say how many people it hits. 214 employees lose access is a good reason to stop.
+confirm-popover:
+  operator: A small question right at the button, with the answer on Enter.
+drawer:
+  operator: Lets her check one record after another without losing the list.
+  analyst: Details beside the numbers they explain.
+bottom-sheet:
+  field: His kind of dialog. He pulls it down with the thumb when he is done.
+command-palette:
+  operator: After a month this is how she goes everywhere.
+  admin: Finds the one setting she needs twice a year.
+keyboard-shortcuts:
+  operator: The list of everything that is faster without the mouse.
+unsaved-changes:
+  operator: She is interrupted all day. Nothing she typed may get lost.
+session-timeout-warning:
+  field: Don't sign him out while he drives. His phone has its own lock.
+  customer: Warn her early, because she went to look for her card.
+feature-tour:
+  customer: She will skip it. Make the screen explain itself.
+  admin: Good for showing what is new after an update.
+
+# Navigation
+side-navigation:
+  operator: Folded to icons for more room. The order must never change by itself.
+  admin: Shows how much there is to set up, and where.
+secondary-navigation:
+  admin: Settings have many pages. Group them the way she thinks, and not the way the code does.
+app-header:
+  operator: Search and what is new, always in the same corner.
+account-menu:
+  customer: She looks here for her details and for Sign Out.
+workspace-switcher:
+  analyst: Goes from company to company. Say loudly which one he is in.
+navigation-menu:
+  customer: Shows with a few words what is behind each area.
+breadcrumbs:
+  customer: She comes from a link in an email and wants to know where she is.
+  admin: The quickest way back up from deep settings.
+tabs:
+  operator: Remember the tab she had open on the last record.
+tab-navigation:
+  analyst: Every tab has an address, so he can send it to somebody.
+steps:
+  customer: Tells her how much is left. Four short steps feel shorter than one long page.
+pagination:
+  analyst: The total matters to him as much as the rows.
+record-pager:
+  operator: Next with one key. This is her whole morning.
+pinned-and-recent:
+  operator: The five records she comes back to all week.
+workspace-tabs:
+  operator: Four people ask her four things at once, and each stays open.
+notification-panel:
+  admin: Let her approve right here, and turn off what she doesn't need.
+on-this-page:
+  admin: Helps in long pages of settings.
+bottom-navigation:
+  field: Three to five places under the thumb. This is his whole app.
+  customer: The same on her phone, with words under the icons.
+back-to-top:
+  customer: Handy after a long scroll on the phone.
+skip-link:
+  operator: Saves a hundred presses of Tab a day for people who don't use a mouse.
+
+# Data Display
+formatted-value:
+  analyst: The exact number is always one step away, and copying gives him the raw value.
+  operator: The point must stand under the point, or she can't compare by eye.
+relative-time:
+  field: 5 min ago is all he wants to know.
+  analyst: Show him the exact time. He compares it with another system.
+live-value:
+  analyst: Only where he watches. In a report the numbers must stand still.
+sensitive-value:
+  operator: She sits in an open office, and the next person can read along.
+  admin: Keep a record of who looked.
+truncated-text:
+  operator: Two lines are better than three dots when names look alike.
+key-value-list:
+  operator: The same facts in the same place on every record.
+  customer: Ordinary words. Reference is not one of them, Order Number is.
+person:
+  admin: A face and a role help her tell two people with the same name apart.
+avatar:
+  operator: Quicker to recognize than a name in a long list.
+avatar-group:
+  admin: Who has this right, at a glance, with all the names one press away.
+container:
+  analyst: Each part loads by itself, so one slow number doesn't hold up the rest.
+card:
+  customer: Easy to recognize and easy to hit.
+  field: One stop on one card, with the address and one button.
+item-list:
+  field: Tall rows with two lines. He reads them at arm's length.
+  operator: The list on the left, the details on the right, all day long.
+accordion:
+  customer: Good for questions and answers. She opens one and leaves.
+show-more:
+  customer: Keeps the page short on her phone.
+tree:
+  admin: Departments, places and rights are trees in her head as well.
+timeline:
+  customer: Where is my order? This answers it, so she doesn't have to call.
+  field: What is done and what comes next today.
+activity-feed:
+  admin: Who changed this, and when. Her first question when something is wrong.
+change-list:
+  admin: Before and after, in front of her, before she says yes.
+approval-trail:
+  operator: Shows whom to ask, instead of writing another email.
+comment:
+  operator: The question stays with the invoice, and not in somebody's inbox.
+file-list:
+  customer: Say what is inside. Your contract is better than DOC_2087.pdf.
+image-gallery:
+  field: Photos are his notes. Let him take the next one right away.
+image-viewer:
+  operator: Zoom with a key. She reads numbers off photographed papers.
+prose:
+  customer: Short lines, short paragraphs, plain words.
+code-snippet:
+  admin: Must work when she pastes it, without changing anything.
+
+# Tables
+table:
+  customer: Three columns at most. On her phone, more than that is a puzzle.
+data-table:
+  operator: This is her desk. Compact rows, a key for the search, and the row she was on still marked.
+  analyst: Let him add columns and sort by two of them. He finds the question while he looks.
+  admin: She works through a list, so she needs to see what she has done already.
+column-types:
+  analyst: Numbers under each other, with the same decimals. That is how he sees the one that is wrong.
+  operator: A date that says Dec 24 is quicker to compare than one that says tomorrow.
+table-toolbar:
+  operator: Give the search a key, and put her one daily question into the quick filter.
+filter-bar:
+  analyst: Give him groups with and and or. He thinks in them.
+  operator: Keep the two filters she uses in sight, so she never has to add them.
+saved-views:
+  operator: One view for the morning, one for the end of the month.
+  analyst: He makes his own and shares them with the team.
+table-settings:
+  analyst: He wants all the columns, in his own order.
+  admin: Remember it for her, or she sets it up again each time.
+group-by:
+  analyst: The totals first, and the rows behind them when a total looks odd.
+color-rules:
+  analyst: Let him make his own rules, as he does in spreadsheets.
+  operator: One color for what needs her today. Not five.
+bulk-action-bar:
+  operator: Forty reminders in one go. Tell her the number before they leave.
+  admin: Ask before she takes rights away from a whole list of people.
+row-actions:
+  operator: The right-click works, and she will use it.
+  admin: Words, not only icons. She is here twice a month.
+editable-cells:
+  operator: A wrong date takes two seconds to correct, without opening anything.
+data-grid:
+  operator: Everything without the mouse. She types 400 numbers and looks at the paper, not the screen.
+export-menu:
+  analyst: Give him real numbers and dates in the file, so his formulas work.
+  admin: Tell her which columns stay out, and why.
+table-footer:
+  analyst: Say what a total covers. This page, or everything?
+comparison-table:
+  customer: Mark what differs. She doesn't want to find it herself.
+select-panel:
+  operator: Type two letters, press Enter, done. The panel stays open for the next one.
+search-highlight:
+  operator: She sees why it was found, without reading the whole line.
+
+# Charts
+key-figure:
+  operator: Two or three at the top of her page. She looks once in the morning and knows if today is unusual.
+  analyst: He wants to know how a number is worked out before he believes it. Fill in the help.
+rolling-number:
+  operator: Fine for a number she watches. On everything else, movement takes her eyes off the work.
+trend:
+  analyst: Say what it is compared with, every time. It is the first thing he asks.
+sparkline:
+  analyst: A column of them lets him find the odd row in a second.
+meter:
+  field: He can see from two meters away how full the van is. Use the large size.
+  admin: Good for licenses and storage, with a limit that says when to act.
+target-bar:
+  operator: She sees how far away the target is without working it out.
+gauge:
+  field: He knows the dial from the machine itself, so he reads it without thinking.
+proportion-bar:
+  analyst: Quick for two or three parts. For more he will want the numbers in order.
+status-history:
+  admin: Was last night's import late again? One row answers it.
+countdown:
+  operator: Good for a promise to a customer. Pause it when she is the one who waits.
+  customer: Never use it to hurry her. She will leave.
+chart-frame:
+  analyst: The table and the download are why he trusts it. Leave both on.
+  operator: She reads the sentence and often needs nothing else.
+line-chart:
+  analyst: He measures between two points, so keep that tool on.
+area-chart:
+  analyst: He will ask for the shares as well. Offer both.
+bar-chart:
+  operator: The one chart that nobody has to explain to her.
+  customer: Good for her bills by month. Write the amounts on the bars.
+combined-chart:
+  analyst: He looks for a second scale. Tell him why there is none, and link the two charts.
+bar-list:
+  operator: Names and numbers on one line. It reads like a list, and she likes lists.
+donut-chart:
+  customer: Friendly for "where does my money go", with four parts at most.
+  analyst: He would rather have a Bar List, and he is right.
+treemap:
+  analyst: A good way in when the budget has a hundred lines.
+waterfall-chart:
+  analyst: This is how he explains a month to the board.
+diverging-bar:
+  analyst: He reads a survey in one look, without adding anything up.
+dot-plot:
+  analyst: He sorts by the gap and starts with the widest.
+range-bar:
+  analyst: The mark outside its range is where his work starts.
+histogram:
+  analyst: He distrusts averages. This is what he opens first.
+box-plot:
+  analyst: He reads it easily. Most of his colleagues can't, so explain it.
+scatter-chart:
+  analyst: He points at the odd ones first. Make sure they have names.
+heatmap:
+  operator: She sees when the gate is busy and plans her break around it.
+  analyst: He looks for patterns by hour and by day.
+calendar-heatmap:
+  analyst: Mondays and holidays show up by themselves.
+pareto-chart:
+  analyst: It tells him which two reasons to fix first.
+control-chart:
+  field: The fridge is only his problem when a point is outside. The list says so in words.
+  analyst: He uses it to stop people from chasing noise.
+funnel-chart:
+  analyst: He looks between the stages, so show the share that went on.
+flow-diagram:
+  analyst: Good for one story. He won't look up numbers in it.
+radar-chart:
+  analyst: He takes it as a first look and asks for the table next.
+ranking-change:
+  analyst: He wants the amounts too. Link to them.
+small-multiples:
+  analyst: Six small charts are quicker for him than six lines in one.
+linked-charts:
+  analyst: He points at a bad day and sees what else happened then.
+scorecard:
+  analyst: One page for the monthly meeting, with a verdict he can defend.
+  operator: She only looks at her own row. Put a name on each.
+measure-tree:
+  analyst: He goes down it until he finds the reason.
+aging-bar:
+  operator: She starts with the oldest step and opens what is in it.
+capacity-row:
+  operator: She sees on Tuesday that Thursday won't work.
+period-picker:
+  analyst: He compares all day long. Remember what he chose last.
+chart-key:
+  analyst: He hides everything but the one line he is after.
+chart-tooltip:
+  analyst: He reads exact values here.
+  field: He has gloves on and no mouse. Say it in words as well.
+chart-table:
+  analyst: He copies it into his own sheet. Keep the numbers exact.
+
+# Layout
+app-shell:
+  operator: She folds the navigation away and needs every pixel for the table. Remember it.
+  customer: She visits twice a year. A header and a page are enough for her.
+page:
+  analyst: He has a wide screen. Use full for his tables, and reading for his reports.
+page-header:
+  operator: Put what she does all day in the main action, and never move it.
+  field: The title and the main action stay in view under his thumb.
+layout-grid:
+  field: One column on his phone, so the first part must be the one he came for.
+scroll-area:
+  field: A box that scrolls inside a page that scrolls is hard to use with gloves. Avoid it for him.
+split-view:
+  operator: She goes through forty requests this way without losing her place.
+  field: He sees one column at a time, with Back.
+side-panels:
+  admin: She keeps Help open while she sets up something new.
+resizable-panels:
+  analyst: He sets it up once. Remember it with a storageKey.
+form-layout:
+  admin: She skips to the section she came for, so titles matter.
+action-bar:
+  customer: She must see the button from the start, or she wonders how the form ends.
+save-bar:
+  admin: She changes three settings and wants to know that all three are saved.
+  operator: She saves with Ctrl S.
+wizard:
+  customer: Made for her. One question at a time, and a last look before she sends it.
+  operator: Too slow for her. Give her one page with everything on it.
+full-screen-task:
+  field: On his phone every task looks like this. Keep the closing cross where he expects it.
+inline-edit:
+  operator: She corrects a phone number while the person is on the line.
+  customer: She may not notice that she can click. Show a pencil or a button instead.
+stacked-headers:
+  field: He scrolls through a long list of stops and always sees which day it is.
+dashboard-board:
+  analyst: He makes the board his own on the first day.
+  admin: She sets up the first layout for everybody else.
+setup-checklist:
+  admin: It's her first hour with your app. Tell her how long each step takes.
+import-steps:
+  admin: This is how her 214 people get into your app. It decides whether she stays.
+print-sheet:
+  customer: She prints her pay stub for the bank, or saves it as a PDF.
+  admin: She checks one page before she prints 214 of them.
+
+# Planning
+kanban-board:
+  analyst: He looks for the column where cards pile up.
+  field: On his phone he moves a card with its menu. Dragging across columns is hard there.
+event-calendar:
+  customer: Start with the list. She wants to know when somebody comes, not how the month looks.
+resource-schedule:
+  operator: She plans forty jobs a day. The keyboard has to do everything the mouse does.
+  field: He only needs his own row, as a list of what comes next.
+unplanned-list:
+  operator: Find a Time saves her the search. The first offer is nearly always right.
+draft-plan:
+  admin: She tries it in peace, and tells everybody once.
+shift-schedule:
+  admin: She starts from last week and changes five shifts.
+  field: He looks up one thing, when he works next. Show him that first.
+working-hours:
+  admin: She sets this up once for every branch. Let her copy a day to the others.
+gantt-chart:
+  analyst: He asks what happens if a task is late. Link the tasks, so the chart can answer.
+work-queue:
+  operator: Made for her. One key for each decision, and no waiting in between.
+alert-list:
+  operator: She needs to see who took it before she calls anybody.
+  field: He gets one line on his phone. The number and the place must be in it.
+floor-plan:
+  customer: She finds her seat on the drawing much faster than in a list of numbers.
+org-chart:
+  admin: She keeps it right for everybody else, so vacant positions must show.
+process-diagram:
+  customer: She only asks where her request is. Show the step and for how long.
+  analyst: He sees at which step cases wait longest.
+view-switcher:
+  analyst: He changes the view all day. His filters must stay.
+
+# Maps
+map-view:
+  operator: She looks for the van that is closest and calls it. Show how old each position is.
+  customer: She asks one thing, where her parcel is. One place on the map is enough.
+map-with-list:
+  operator: She types a name faster than she finds it on a map. The search comes first for her.
+  field: He uses the list. On his phone the map is small, and he knows the way.
+journey-playback:
+  analyst: He looks for the hour that was lost, and sends a link to that moment.
+  field: He is the one on the map. Tell him that trips are kept, and let him see his own.
+location-picker:
+  field: He puts the pin on the back gate, where the address stops helping.
+  customer: She starts with My Location. Give her the button, never the question on arrival.
+map-settings:
+  admin: She has to know that streets come from another company. Give her the choice.
+
+# Barcodes
+qr-code:
+  customer: She points her phone at it and wants to know first what will happen.
+  field: It has to work on a wet sticker, at the end of his arm.
+barcode:
+  field: Half of his labels are scratched. The number below the bars saves him.
+code-label:
+  field: He reads it from two meters away, so the title has to be the largest thing.
+label-sheet:
+  admin: She prints forty labels on a sheet where six are already gone.
+code-scanner:
+  field: Made for him. He looks at the box, not at the screen, so the answer is short and colored.
+  customer: She scans once in her life. Tell her why the camera is needed.
+scan-field:
+  operator: She has a handheld scanner on her desk and never touches the mouse.
+  field: He uses the camera, and types when the sticker is torn.
+scan-list:
+  field: He has eleven boxes and no hand free. The list has to count by itself.
+  operator: She reads what was missing, and calls the supplier.
+
+# Signatures
+sign-off:
+  customer: She signs without reading long texts. Two sentences in plain words protect her and you.
+  field: He holds his phone out to somebody. It has to be clear without him.
+signature-field:
+  field: He asks a stranger to sign on a small screen. The sheet has to be as large as the phone.
+signature-pad:
+  customer: Drawing with a mouse is hard for her. Typing her name must count as much.
+signed-record:
+  admin: Two years later she needs the exact words, and the time in the right place.
+
+# Text Editor
+rich-text-editor:
+  admin: She pastes from Word every day. What arrives has to look like your app.
+  field: He writes three lines on his phone. Give him a plain Text Area.
+message-box:
+  operator: She answers sixty messages a day. Ctrl Enter and a kept draft matter more to her than bold.
+  customer: She needs to see that her words were sent, or were kept.
+mentions:
+  operator: She names a colleague and goes on. They have to hear about it by themselves.
+template-editor:
+  admin: She writes the letter once, and checks it with the person who has the longest name.
+rich-text-view:
+  customer: She only reads. Her page never loads the editor.
+
+# Phone Numbers
+phone-input:
+  customer: She pastes her number from a message, with spaces and all. It has to work.
+  operator: She types numbers while somebody dictates them. Don't correct her halfway.
+phone-number:
+  field: He presses it and the phone rings. It has to be large enough for a thumb.
+  operator: She copies it into another program, always with the country code.
+phone-verification:
+  customer: Her code comes late sometimes. Show when she can ask for a new one.
+country-picker:
+  customer: She types two letters. Nobody scrolls through two hundred countries.
+
+# Animation
+animated-scene:
+  customer: It makes an empty page friendlier on her first day.
+  operator: She sees it forty times a day. Leave it out on the pages where she works.
+rive-player:
+  customer: It can explain in three seconds what she wouldn't read.
+  admin: She turned motion off. She sees a still picture, and that's enough.
+
+# Shipping
+bay-plan:
+  operator: She plans the stow. She switches between port and weight all day.
+  field: On the deck he looks for one slot. The number has to be readable in the rain.
+berth-plan:
+  operator: She moves vessels ten times a day. Problems have to show before she lets go.
+crane-plan:
+  operator: She looks for cranes that would cross, and for the one that ends last.
+  field: On his phone he sees only what his crane does next.
+crane-productivity:
+  analyst: He asks if the vessel leaves on time, not how fast one crane is.
+yard-map:
+  operator: She looks for the block that is too full, and sends the next boxes elsewhere.
+vessel-profile:
+  operator: She starts here, and opens the bay that she needs.
+vessel-schedule:
+  customer: She looks for one port and one date. Times are on the clock of that port.
+  operator: She sees which vessel is late, and why.
+port-rotation:
+  customer: It tells her where her vessel is, in a line that she understands at once.
+vessel-map:
+  operator: An old position at sea is normal. She only needs to know how old it is.
+schedule-recovery:
+  admin: She decides, so she needs the price of every way beside what it saves.
+  analyst: He adds his own numbers to compare, such as carbon.
+cut-off-times:
+  customer: Missing one costs her a week. The nearest one is always on top.
+free-time-clock:
+  customer: She wants to know until when it's free, and what tomorrow costs.
+  operator: She sorts by the ones that run out first and calls those customers.
+reefer-monitor:
+  field: He walks to the ones with an alarm. The place has to stand beside the number.
+equipment-balance:
+  analyst: He moves empties from where they stand to where they will be missing.
+container-journey:
+  analyst: He finds the step where boxes wait, and what those days cost.
+leg-utilization:
+  analyst: He asks what runs out first on each leg, slots, weight or plugs.
+carbon-rating:
+  admin: She has to report it. She wants to know in March how December will end.
+speed-fuel-curve:
+  analyst: One knot less, how many days more, how much saved? He reads all three at once.

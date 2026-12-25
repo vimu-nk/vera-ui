@@ -1,0 +1,43 @@
+---
+title: Donut Chart
+description: "The parts of one whole, with the total in the middle."
+group: Charts
+order: 17
+package: "@vera-ui/react"
+parts: [DonutChart]
+keywords: [pie, share, split, composition]
+---
+
+<LiveDemo of="donut-chart/live" />
+
+## When to Use It
+
+Use it for two to five parts of one whole, when "about half" is a good enough answer. People read half, a quarter and a third of a circle well. They can't tell 23% from 26%. If they need to, use a [Bar List](/components/bar-list).
+
+## Examples
+
+### Small Ones Become Other
+
+Past `limit`, the smallest slices are put together. Their numbers are still in the table.
+
+<Demo of="donut-chart/other" />
+
+### Slices That Open
+
+<Demo of="donut-chart/opens" />
+
+## Do and Don't
+
+**Never two donuts to compare.** Last year's circle next to this year's is a puzzle. Use an [Area Chart](/components/area-chart) or a [Dot Plot](/components/dot-plot).
+
+**The parts must add up.** If people can be in two groups, the whole isn't a whole.
+
+## Settings
+
+<Props of="DonutChart" />
+
+<Props of="DonutSlice" title="A Slice" />
+
+## Related
+
+<Related pages={["proportion-bar", "treemap", "bar-list"]} />

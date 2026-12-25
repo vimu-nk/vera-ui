@@ -1,0 +1,66 @@
+---
+title: Lozenge
+description: "One to three words with a color, for the state that something is in."
+group: Feedback
+order: 13
+package: "@vera-ui/react"
+keywords: [status, label, pill, chip, state]
+---
+
+<LiveDemo of="lozenge/live" />
+
+## When to Use It
+
+Use it for a state with a name: Approved, Overdue, On Leave. The color helps people scan a list, and the word says what it means.
+
+| If You Need | Use |
+| --- | --- |
+| A state that is live, with an icon | [Status Indicator](/components/status-indicator) |
+| A category without good or bad | [Tag](/components/tag) |
+| A number | [Badge](/components/badge) |
+| How urgent something is | [Priority Indicator](/components/priority-indicator) |
+
+## Examples
+
+### Tones
+
+<Demo of="lozenge/tones" />
+
+### How Loud
+
+`subtle` is for lists, `bold` for the one state that nobody may miss, and `outline` for places that are colorful already.
+
+<Demo of="lozenge/appearance" />
+
+### Long Names
+
+Set `maxWidth` where space is tight. The whole text shows on hover.
+
+<Demo of="lozenge/cut" />
+
+## Do and Don't
+
+<Compare>
+<Do of="lozenge/do-few">Use color for the states that need somebody.</Do>
+<Dont of="lozenge/dont-few">Give every state a loud color. Then none of them stands out.</Dont>
+</Compare>
+
+**The same state has the same color everywhere.** Keep one list of states and tones in your app, and take both from there.
+
+## Wording
+
+- One to three words in Title Case: "On Leave", "Awaiting Approval".
+- Write the state, not the event: "Paid", not "Payment received on Tuesday".
+
+## Keyboard and Screen Readers
+
+- It is text, so it is read like text. The color never says anything that the word doesn't.
+- It can't be clicked. For a filter, use a [Tag](/components/tag).
+
+## Settings
+
+<Props of="Lozenge" />
+
+## Related
+
+<Related pages={["status-indicator", "tag", "badge"]} />

@@ -1,0 +1,39 @@
+---
+title: Error Pages
+description: "Not found, no access, something broke, and planned maintenance. Four pages that people should seldom see."
+order: 8
+keywords: [404, 403, 500, maintenance, forbidden, offline]
+---
+
+Each says what happened, whose mistake it was, and what people can do now.
+
+## Not Found
+
+The menu stays, so nobody is at a dead end. It doesn't blame, and it doesn't make a joke either. People came here to do something.
+
+<ReadyMade of="errors" start="nowhere" name="Not Found" />
+
+## No Access
+
+The page exists, just not for them. It says why, names the person who decides, and asks that person with one press.
+
+<ReadyMade of="errors" start="payroll" name="No Access" withCode={false} />
+
+## Something Broke
+
+"This is our mistake, and nothing you saved is lost." Trying again comes first. The number is for the person on the phone with your support, so it can be copied.
+
+<ReadyMade of="errors" start="reports" name="Something Broke" withCode={false} />
+
+## Planned Maintenance
+
+It counts down to when it's over, and the page opens the app again by itself. The menu is gone here, because nothing behind it works.
+
+<ReadyMade of="errors" start="maintenance" name="Maintenance" withCode={false} />
+
+## Make It Yours
+
+- Your server has to answer with the right number (404, 403, 500, 503), or search engines will keep the page.
+- Keep a copy of the maintenance page outside your app. It has to work when the app doesn't.
+
+<Related pages={["/patterns/empty-loading-and-error-states", "/components/empty-state", "/components/countdown", "/writing/error-messages"]} />

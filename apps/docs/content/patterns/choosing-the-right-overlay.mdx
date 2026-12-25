@@ -1,0 +1,44 @@
+---
+title: Choosing the Right Overlay
+description: "Dialog, drawer, popover or a page of its own: how much to cover, and for how long."
+order: 1
+keywords: [modal, popup, dialog or drawer, sheet]
+---
+
+Anything that opens above the page interrupts. The right one interrupts just enough. Work your way through an order below, and notice how much of the page you lose each time.
+
+<Demo of="choosing-the-right-overlay/order" wide />
+
+## Four Questions
+
+1. **Did people ask for it?** If not, it isn't an overlay. Use a [Banner](/components/banner) or a [Toast](/components/toast).
+2. **Do they need to see the page behind it?** Then it must not cover it: a [Popover](/components/popover) for something small, a [Drawer](/components/drawer) for something long.
+3. **Is it one task with an end?** Then it's a [Dialog](/components/dialog).
+4. **Would somebody want to send a link to it, or come back tomorrow?** Then it's a page.
+
+## From Light to Heavy
+
+| Covers | Part | Good For |
+| --- | --- | --- |
+| A word | [Tooltip](/components/tooltip), [Info Tip](/components/info-tip) | A name, a sentence |
+| A corner | [Menu](/components/menu), [Popover](/components/popover) | A few actions, a few settings |
+| The side | [Drawer](/components/drawer) | One record, while the list stays |
+| The middle | [Dialog](/components/dialog) | One short task |
+| Everything | [Full Screen Task](/components/full-screen-task) | A long task that needs all the room |
+| Nothing | A page | Whatever has a life of its own |
+
+## Rules
+
+**Never two at once.** A dialog that opens a dialog is a page in disguise. The one exception is the question about unsaved changes.
+
+**Escape always works.** Vera sees to that. Don't build an overlay that people can only leave by answering.
+
+**Let them go back to where they were.** After closing, the list is at the same place and the same row is marked.
+
+**A mistake is no reason for a window.** It belongs beside the field. See [Checking Forms](/patterns/checking-forms).
+
+## On a Phone
+
+There is no "beside" on a phone. Popovers and menus come up from the bottom, and drawers and dialogs take the whole width. If a task has more than one screen there, make it a page, so the back button does what people expect.
+
+<Related pages={["/components/overlays", "/patterns/create-and-edit", "/patterns/deleting-and-undo"]} />

@@ -1,0 +1,69 @@
+---
+title: Column Types
+description: "What a column can hold, and what Vera does with it."
+group: Tables
+order: 3
+package: "@vera-ui/react"
+parts: [type DataTableColumn]
+keywords: [cells, money, date, status, tags, person, sparkline, meter]
+---
+
+<LiveDemo of="column-types/live" wide />
+
+## When to Use It
+
+Give every column that isn't plain text a `type`. It is one word, and it decides six things at once: how the value is written, on which side it stands, how it sorts, which questions its filter asks, how it is typed in and how it leaves in an export.
+
+## All Types
+
+| Type | For | Gives You |
+| --- | --- | --- |
+| `text` | Names, places, notes | Search marks, "…" when it is long |
+| `number` | Counts | Commas, digits under each other |
+| `money` | Amounts | The currency, totals that never mix two currencies |
+| `percent` | Shares and changes | 0.042 becomes 4.2% |
+| `unit` | Weight, distance, hours | Kilometers or miles, as people chose |
+| `date` | Days and moments | Short, relative or exact |
+| `person` | People | Their picture and a second line |
+| `status` | Where something stands | A [Lozenge](/components/lozenge), sorted in the order of the work |
+| `tags` | Several labels | As many as fit, and the rest behind a number |
+| `progress` | How far | A bar and its number, from 0 to 100 |
+| `link` | Pages elsewhere | A link |
+| `boolean` | Yes and no | A check mark, or a quiet No |
+| `sensitive` | Pay, bank accounts | Covered until somebody asks, and left out of exports and search |
+
+## Examples
+
+### Numbers That Say More
+
+`history` draws the last values before the number. `meter` draws how full it is. `trend` turns a change into good or bad news, and knows that fewer late orders are good.
+
+<Demo of="column-types/numbers" wide />
+
+### People and Times
+
+A person can have a picture and a second line. `dateFormat: "relative"` says "3 hours ago", which helps for the last contact and not for a due date.
+
+<Demo of="column-types/people" wide late />
+
+### Your Own Cell
+
+`cell` draws whatever you like. `value` still says what the cell stands for, so sorting, filters and exports keep working.
+
+<Demo of="column-types/own" wide />
+
+## Do and Don't
+
+**List the options of a status in the order of the work.** Draft, Sent, Overdue, Paid. The column then sorts that way, not from A to Z.
+
+**Keep `cell` for real exceptions.** Each cell you draw yourself is one that doesn't change with the rest of the table.
+
+**No value is `null`.** It shows a dash. A zero is a zero.
+
+## Settings
+
+<Props of="DataTableColumn" />
+
+## Related
+
+<Related pages={["data-table", "formatted-value", "lozenge", "sensitive-value"]} />

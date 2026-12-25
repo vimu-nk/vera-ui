@@ -1,0 +1,54 @@
+---
+title: Feature Tour
+description: "Shows what is new, one step at a time, on the real page."
+group: Overlays
+order: 16
+package: "@vera-ui/react"
+parts: [FeatureTour, Beacon]
+keywords: [onboarding, walkthrough, coach marks, beacon, what's new]
+---
+
+<LiveDemo of="feature-tour/live" />
+
+## When to Use It
+
+Use it when something that people use every day has changed. Three steps are plenty. It shows once for each person and never again by itself.
+
+For somebody's first days, a [Setup Checklist](/components/setup-checklist) works better. People learn a tool by doing something with it, not by reading about it.
+
+## Examples
+
+### A Dot That Waits
+
+A `Beacon` marks what is new and doesn't get in the way. People click it when they have time.
+
+<Demo of="feature-tour/beacon" />
+
+## Do and Don't
+
+**Let people leave.** Skip Tour is there at every step, and Escape works too. Whoever skips it doesn't see it again.
+
+**Not in the middle of work.** Start it when a page opens, never while somebody types.
+
+**Remember it on your server.** Give it a `store` of your own, or people see the tour again on every computer.
+
+## Wording
+
+- The title says what people can do now: "Filter by Depot".
+- One or two sentences on why it helps them, not on how hard you worked on it.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to Skip, Back and Next."], ["Escape", "Ends the tour."]]} />
+
+- Each step is read out, and the page scrolls to what it points at.
+
+## Settings
+
+<Props of="FeatureTour" />
+
+<Props of="TourStep" title="Each Step" />
+
+## Related
+
+<Related pages={["popover", "info-tip"]} />

@@ -1,0 +1,124 @@
+import "@vera-ui/react/fonts.css";
+import "./preview.css";
+import addonA11y from "@storybook/addon-a11y";
+import addonDocs from "@storybook/addon-docs";
+import { definePreview } from "@storybook/react-vite";
+import { configureScanner } from "@vera-ui/barcodes";
+import { ConfirmHost, FormatProvider, TooltipProvider } from "@vera-ui/react";
+import { configureRive } from "@vera-ui/rive";
+import readerFile from "../../../packages/barcodes/node_modules/zxing-wasm/dist/reader/zxing_reader.wasm?url";
+import engineFile from "../../../packages/rive/node_modules/@rive-app/canvas-lite/rive.wasm?url";
+import { DocsPage } from "./docs-page";
+
+/** What an app would take from the settings of its company. */
+const REGIONS = {
+  us: { name: "United States, USD", locale: "en-US", currency: "USD" },
+  uk: { name: "United Kingdom, GBP", locale: "en-GB", currency: "GBP" },
+  germany: { name: "Germany, EUR", locale: "de-DE", currency: "EUR" },
+  india: { name: "India, INR", locale: "en-IN", currency: "INR" },
+} as const;
+const regionOf = (id: unknown) => REGIONS[id as keyof typeof REGIONS] ?? REGIONS.us;
+
+configureScanner({ readerFile });
+configureRive({ engineFile });
+
+export default definePreview({
+  addons: [addonDocs(), addonA11y()],
+  globalTypes: {
+    theme: {
+      description: "Color theme",
+      toolbar: {
+        title: "Theme",
+        icon: "mirror",
+        items: [
+          { value: "light", title: "Light", icon: "sun" },
+          { value: "dark", title: "Dark", icon: "moon" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    density: {
+      description: "Density",
+      toolbar: {
+        title: "Density",
+        icon: "component",
+        items: [
+          { value: "default", title: "Default density" },
+          { value: "compact", title: "Compact density" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    motion: {
+      description: "Motion",
+      toolbar: {
+        title: "Motion",
+        icon: "lightning",
+        items: [
+          { value: "full", title: "Full motion" },
+          { value: "reduced", title: "Reduced motion" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    region: {
+      description: "How money, numbers and dates are written",
+      toolbar: {
+        title: "Region",
+        icon: "globe",
+        items: Object.entries(REGIONS).map(([value, { name }]) => ({ value, title: name })),
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { theme: "light", density: "default", motion: "full", region: "us" },
+  decorators: [
+    (Story, { globals }) => {
+      const root = document.documentElement;
+      const { locale, currency } = regionOf(globals.region);
+      root.lang = "en-US";
+      root.dataset.theme = globals.theme === "dark" ? "dark" : "light";
+      root.dataset.density = globals.density === "compact" ? "compact" : "default";
+      root.dataset.motion = globals.motion === "reduced" ? "reduced" : "full";
+      return (
+        <FormatProvider locale={locale} currency={currency}>
+          <TooltipProvider>
+            <Story />
+            <ConfirmHost />
+          </TooltipProvider>
+        </FormatProvider>
+      );
+    },
+  ],
+  parameters: {
+    layout: "centered",
+    controls: { expanded: true },
+    docs: { container: DocsPage },
+    // Fail tests on any axe violation, so accessibility problems block a delivery.
+    a11y: { test: "error" },
+    options: {
+      storySort: {
+        order: [
+          "Introduction",
+          "Foundations",
+          "Actions",
+          "Forms",
+          "Feedback",
+          "Overlays",
+          "Navigation",
+          "Layout",
+          "Data Display",
+          "Data Table",
+          "Charts and Metrics",
+          "Boards and Schedules",
+          "Projects, People and Places",
+          "Shipping",
+          "Barcodes and Labels",
+          "Signatures",
+          "Examples",
+        ],
+      },
+    },
+  },
+  tags: ["autodocs"],
+});

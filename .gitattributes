@@ -1,0 +1,2 @@
+# The same line ends on every computer, or Biome complains on Windows.
+* text=auto eol=lf

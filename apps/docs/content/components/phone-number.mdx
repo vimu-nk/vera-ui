@@ -1,0 +1,47 @@
+---
+title: Phone Number
+description: "Shows a number the way people read it. Press it to call."
+group: Phone Numbers
+order: 2
+package: "@vera-ui/phone"
+parts: [PhoneNumber, formatPhone]
+keywords: [tel, call, dial, contact, copy, link]
+---
+
+<LiveDemo of="phone-number/live" />
+
+## When to Use It
+
+Use it for every number that people may want to call or copy: on a supplier, in a staff list, at the end of a form.
+
+## How It Works
+
+Numbers from the reader's own country are written the local way, and all others with their country code. So somebody in Albany sees (212) 555-0123, and somebody in Boston sees +1 212 555 0123.
+
+Copy always gives the full number with its country code. Text that isn't a number, such as "Ask at reception", shows as it is.
+
+## Examples
+
+### At Home and Abroad
+
+<Demo of="phone-number/abroad" />
+
+### Call from Your App
+
+With `onCall` the number is a button, and your app does the rest.
+
+```tsx
+<PhoneNumber value="+12125550123" label="Mobile" onCall={(number) => startCall(number)} />
+```
+
+## Do and Don't
+
+**Say what kind it is.** Two numbers without a word are a riddle. "Mobile" and "Front Desk" aren't.
+
+## Settings
+
+<Props of="PhoneNumber" />
+
+## Related
+
+<Related pages={["phone-input", "key-value-list", "link", "copy-button"]} />

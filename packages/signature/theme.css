@@ -1,0 +1,53 @@
+/*
+ * Vera UI Signatures for Tailwind CSS v4 apps. Import it after Vera's own theme:
+ *
+ *   @import "tailwindcss";
+ *   @import "@vera-ui/react/theme.css";
+ *   @import "@vera-ui/signature/theme.css";
+ *   @import "@vera-ui/signature/fonts.css";
+ *
+ * A typed name is set in the italic of the house font, and does not pretend to be handwriting. To
+ * use another one, load it and set --vera-signature-font.
+ */
+
+/* The groups that these parts are built on, for an app that takes only a part of Vera. */
+@import "@vera-ui/react/theme/actions.css";
+@import "@vera-ui/react/theme/data-display.css";
+@import "@vera-ui/react/theme/feedback.css";
+@import "@vera-ui/react/theme/forms.css";
+@import "@vera-ui/react/theme/kit.css";
+@import "@vera-ui/react/theme/overlays.css";
+
+@source "./dist";
+
+:where(:root) {
+  --vera-signature-font: "IBM Plex Sans Variable", "IBM Plex Sans", serif;
+}
+
+@theme inline {
+  --font-signature: var(--vera-signature-font);
+}
+
+/* A typed name is uncovered from left to right, as if it was written. */
+@theme {
+  --animate-draw-name: vera-draw-name 700ms var(--vera-easing-productive-standard) both;
+  @keyframes vera-draw-name {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+/* On paper a record is black on white, also when the screen is dark. */
+@media print {
+  [data-vera-signed] {
+    --vera-color-text-primary: #000;
+    --vera-color-text-secondary: #333;
+    --vera-color-layer-01: #fff;
+    --vera-color-border-strong-01: #000;
+    --vera-color-border-subtle-01: #999;
+  }
+}

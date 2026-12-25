@@ -1,0 +1,62 @@
+---
+title: Copy Button
+description: Copies an ID, a link or a code, and says that it worked.
+group: Actions
+order: 9
+package: "@vera-ui/react"
+keywords: [clipboard, share, id, api key]
+---
+
+<LiveDemo of="copy-button/live" />
+
+## When to Use It
+
+Use it beside anything that people carry to another place: an invoice number, a bank reference, a link to share. Selecting text by hand is slow on a computer and painful on a phone.
+
+| If You Need | Use |
+| --- | --- |
+| To show code with a copy button in it | A Code Snippet |
+| A value that is hidden until people ask | A Sensitive Value, which can copy too |
+
+## Examples
+
+### Beside a Value
+
+With `iconOnly` it stays small. The tooltip says what it copies, then "Copied".
+
+<Demo of="copy-button/icon" />
+
+### Text That Is Made on the Click
+
+Pass a function when the text can change, or takes work to put together.
+
+<Demo of="copy-button/later" />
+
+## Do and Don't
+
+<Compare>
+<Do of="copy-button/do-near">Put it right after the value, small and quiet.</Do>
+<Dont of="copy-button/dont-near">Make it the loudest thing in the row, or place it far from what it copies.</Dont>
+</Compare>
+
+## Wording
+
+- If there is more than one on a page, say what each copies: "Copy Employee ID".
+- "Copied" is enough afterward. No toast is needed.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Copies the text."]]} />
+
+- Screen readers hear "Copied" as well, or "Copy Failed" when the browser says no.
+- Browsers only allow copying on pages served over https.
+
+## Settings
+
+It takes the settings of a [Button](/components/button) too.
+
+<Props of="CopyButton" />
+
+## Related
+
+<Related pages={["button", "icon-button"]} />

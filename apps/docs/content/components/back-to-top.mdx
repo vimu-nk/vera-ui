@@ -1,0 +1,35 @@
+---
+title: Back to Top
+description: "A button that appears far down a long page."
+group: Navigation
+order: 18
+package: "@vera-ui/react"
+parts: [BackToTop]
+keywords: [scroll, up, jump]
+---
+
+<LiveDemo of="back-to-top/live" />
+
+## When to Use It
+
+Use it on pages that go on for many screens, such as a feed or a long list, above all on phones. It appears after about one and a half screens and leaves again at the top.
+
+When the header stays in sight anyway, people seldom need it.
+
+## Do and Don't
+
+**One per page, in the corner.** If a [Floating Action Button](/components/floating-action-button) is there already, leave this out.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Enter or Space", "Goes to the top. The focus goes there too."]]} />
+
+- For people who ask for less motion it jumps instead of gliding.
+
+## Settings
+
+<Props of="BackToTop" />
+
+## Related
+
+<Related pages={["on-this-page", "skip-link"]} />

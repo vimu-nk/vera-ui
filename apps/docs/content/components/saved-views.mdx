@@ -1,0 +1,45 @@
+---
+title: Saved Views
+description: "Brings back filters, sorting and columns with one press."
+group: Tables
+order: 6
+package: "@vera-ui/react"
+parts: [SavedViews, useSavedViews]
+keywords: [views, presets, saved filters, share]
+---
+
+<LiveDemo of="saved-views/live" wide />
+
+## When to Use It
+
+Use it when people set up the same table again and again. Nicole looks at unpaid invoices each morning and at everything from last month on the first. Two presses, instead of eight.
+
+## How It Works
+
+`useSavedViews` holds the list and which one opens first. Put `SavedViews` at the start of the toolbar. When people change something, the button shows that the view is not as it was saved, and offers to update it or to save a new one.
+
+With `storageKey` the views stay in this browser. To follow people to another computer, or to share them, save them on your server in `onChange`.
+
+## Examples
+
+### Made by You
+
+Start people off with two or three good ones. `locked` views can be used and not changed. `shared` ones are marked, because everybody sees them.
+
+<Demo of="saved-views/start" wide />
+
+## Do and Don't
+
+**Name the job, not the filter.** "To Chase Today" says more than "Overdue, by Amount".
+
+**Few to begin with.** Three views from you leave room for theirs.
+
+## Settings
+
+<Props of="SavedViews" />
+
+<Props of="UseSavedViewsOptions" title="Options for useSavedViews" />
+
+## Related
+
+<Related pages={["filter-bar", "table-settings", "table-toolbar"]} />

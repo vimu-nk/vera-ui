@@ -1,0 +1,35 @@
+---
+title: Treemap
+description: "Many parts of one whole, as tiles that you can go into."
+group: Charts
+order: 18
+package: "@vera-ui/react"
+parts: [Treemap]
+keywords: [hierarchy, tiles, budget, drill down, breakdown]
+---
+
+<LiveDemo of="treemap/live" wide />
+
+## When to Use It
+
+Use it for a whole with too many parts for a donut, or with parts inside parts: spending by department, then by kind of cost. People see at once where the big tiles are, and go into one to see what it is made of.
+
+## How It Works
+
+Press a tile that has something inside, and it opens. The path above leads back out. Sizes are honest, names are drawn where they fit, and all of them are in the table.
+
+## Do and Don't
+
+**Not for close calls.** Two tiles of 18 and 20 look the same. A [Bar List](/components/bar-list) shows it.
+
+**Nothing below zero.** A tile can't have a negative size. For gains and losses, use a [Waterfall Chart](/components/waterfall-chart).
+
+## Settings
+
+<Props of="Treemap" />
+
+<Props of="TreemapItem" title="A Tile" />
+
+## Related
+
+<Related pages={["donut-chart", "bar-list", "flow-diagram"]} />

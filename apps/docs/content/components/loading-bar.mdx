@@ -1,0 +1,39 @@
+---
+title: Loading Bar
+description: "A thin line on top while a page refreshes, with the old content still there."
+group: Feedback
+order: 11
+package: "@vera-ui/react"
+keywords: [refresh, top bar, page transition, progress]
+---
+
+<LiveDemo of="loading-bar/live" />
+
+## When to Use It
+
+Use it when people already see something and newer data is on its way: another page, a changed filter, a refresh. They can go on reading. When there is nothing to see yet, use a [Skeleton](/components/skeleton).
+
+## How It Works
+
+Put it at the top of the page or of a card, inside something with `relative`. It waits 150 milliseconds before it shows, so quick answers never flicker.
+
+<Demo of="loading-bar/card" />
+
+## Do and Don't
+
+**Keep the old content.** Taking it away while the new one loads makes people lose their place.
+
+**One at a time.** If the page has one, the cards don't need theirs.
+
+## Keyboard and Screen Readers
+
+- Screen readers hear the `label` when it shows, once.
+- Leave the content usable. People can scroll and copy while it loads.
+
+## Settings
+
+<Props of="LoadingBar" />
+
+## Related
+
+<Related pages={["skeleton", "spinner", "freshness"]} />

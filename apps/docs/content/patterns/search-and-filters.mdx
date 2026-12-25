@@ -1,0 +1,47 @@
+---
+title: Search and Filters
+description: "Searching finds one thing that people know. Filters make a list small. Most apps need both."
+order: 8
+keywords: [find, query, facets, filter, saved views, no results]
+---
+
+Look for "Lansdowne", or keep only what is overdue. Then clear it again.
+
+<Demo of="search-and-filters/list" wide />
+
+## Two Different Wishes
+
+| People Think | They Need | Part |
+| --- | --- | --- |
+| "Where is invoice 2087?" | Search over everything | [Command Palette](/components/command-palette), from any page |
+| "Which invoices are late?" | Filters on this list | [Filter Bar](/components/filter-bar) |
+| "The same as every Monday" | A filter with a name | [Saved Views](/components/saved-views) |
+| "Something with tires" | A page of results | The [Search Results](/examples/search-results) example |
+
+## Searching
+
+**Forgive.** "birminghm", "INV2087" and "2087" should all arrive. Ignore capitals, accents and dashes.
+
+**Show why it was found.** [Search Highlight](/components/search-highlight) marks the words.
+
+**Wait for people to pause,** about a quarter of a second, before you ask the server. Keep the old results until the new ones are there, or the page flickers with every letter.
+
+## Filtering
+
+**Put the two that everybody uses in front.** The rest is behind Add Filter. `pinned` does that.
+
+**Always say what is on.** Every filter is a small label with a way to remove it. A list that is secretly filtered is the most common "bug" that people report.
+
+**Say how many there are.** "14 of 214 invoices" answers half of the questions by itself.
+
+**Filters go into the address.** Then Back works, and a colleague gets the same list with the link.
+
+## When Nothing Is Left
+
+Never an empty table without a word. Say what was searched for, and offer the way back: clear the last filter, or search everywhere. See [Empty, Loading and Error States](/patterns/empty-loading-and-error-states).
+
+## On a Phone
+
+The filters move into a sheet, and the button says how many are on. The search stays at the top.
+
+<Related pages={["/components/search-input", "/components/filter-bar", "/components/saved-views", "/components/search-highlight"]} />

@@ -1,0 +1,29 @@
+---
+title: Pareto Chart
+description: "The few reasons that cause most of the trouble."
+group: Charts
+order: 28
+package: "@vera-ui/react"
+parts: [ParetoChart]
+keywords: [80/20, causes, quality, cumulative, reasons]
+---
+
+<LiveDemo of="pareto-chart/live" wide />
+
+## When to Use It
+
+Use it to decide what to fix first. It sorts the reasons, adds them up from the left, and shows how few of them it takes to reach 80%. In most lists it is two or three.
+
+## Do and Don't
+
+**Reasons, not places.** "Paperwork missing" can be fixed. "Albany" can't.
+
+**Keep "Other" small.** If it is the second bar, the list of reasons is wrong.
+
+## Settings
+
+<Props of="ParetoChart" />
+
+## Related
+
+<Related pages={["bar-list", "bar-chart", "funnel-chart"]} />

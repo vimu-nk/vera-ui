@@ -1,0 +1,59 @@
+---
+title: Meter
+description: "How full something is."
+group: Charts
+order: 5
+package: "@vera-ui/react"
+parts: [Meter]
+keywords: [gauge, storage, capacity, usage, chips, bar]
+---
+
+<LiveDemo of="meter/live" />
+
+## When to Use It
+
+Use it when something has a known end: a disk, a bay, a year of leave. It says how much of it is taken now.
+
+A meter is not a [Progress Bar](/components/progress-bar). Progress moves toward done. A meter goes up and down all year and never finishes. For a goal that can be passed, use a [Target Bar](/components/target-bar).
+
+## Examples
+
+### Limits That Mean Something
+
+`limits` say from where on it is a problem, and in which words. Color alone says too little, so each limit has a name.
+
+<Demo of="meter/limits" />
+
+### One Chip for Each
+
+When people can count the things, let them. Twelve bays are twelve chips. Set `chips` to that number.
+
+<Demo of="meter/chips" />
+
+### Looks
+
+`solid` is the usual one. An app or a person can switch all meters to chips in one place, see [Density and Motion](/get-started/density-and-motion).
+
+<Demo of="meter/looks" />
+
+### In Its Own Words
+
+Often "18 of 24 days" says more than "75%". Write it in `valueText`.
+
+<Demo of="meter/words" />
+
+## Do and Don't
+
+**Don't use it for two parts of a whole.** For permanent and temporary staff, use a [Proportion Bar](/components/proportion-bar).
+
+**Full isn't always bad.** A full class is a success. Only set limits where somebody has to do something.
+
+## Settings
+
+<Props of="Meter" />
+
+<Props of="MeterLimit" title="A Limit" />
+
+## Related
+
+<Related pages={["target-bar", "progress-bar", "proportion-bar", "gauge"]} />

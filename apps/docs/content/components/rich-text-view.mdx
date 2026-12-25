@@ -1,0 +1,49 @@
+---
+title: Rich Text View
+description: "Shows a text that somebody wrote, without loading the editor."
+group: Text Editor
+order: 5
+package: "@vera-ui/editor/view"
+parts: [RichTextView]
+keywords: [render, display, read only, content, html, viewer]
+---
+
+<LiveDemo of="rich-text-view/live" wide />
+
+## When to Use It
+
+Use it wherever a saved text is read: a notice, a comment, a printed letter.
+
+For texts that you write yourself in Markdown or HTML, use [Prose](/components/prose).
+
+## How It Works
+
+Give it the saved text as `value`. Import it from `@vera-ui/editor/view`, and the page gets 3 kB instead of the whole editor.
+
+It's safe with texts from strangers. Addresses that could run a script lose their link. Pieces from a newer version, which this one doesn't know, still show their words.
+
+## Examples
+
+### In a Card
+
+`size="sm"` suits cards and comments. `headingLevel` puts their headings under yours.
+
+<Demo of="rich-text-view/card" />
+
+### Names and Records
+
+Point at a name to see who it is. `me` marks the reader's own name.
+
+<Demo of="rich-text-view/names" />
+
+## Do and Don't
+
+**Keep lines short.** With `readable`, which is on, lines end where eyes still find the next one.
+
+## Settings
+
+<Props of="RichTextView" />
+
+## Related
+
+<Related pages={["prose", "rich-text-editor", "comment", "mentions"]} />

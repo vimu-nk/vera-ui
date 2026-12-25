@@ -1,0 +1,12 @@
+/*
+ * IBM Plex fonts for Vera UI, served from the app's own domain (Fontsource).
+ * Optional: skip this file if the app loads its own fonts.
+ *
+ *   @import "@vera-ui/react/fonts.css";
+ */
+@import "@fontsource-variable/ibm-plex-sans/index.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-sans-condensed/400.css";
+@import "@fontsource/ibm-plex-sans-condensed/500.css";
+@import "@fontsource/ibm-plex-sans-condensed/600.css";

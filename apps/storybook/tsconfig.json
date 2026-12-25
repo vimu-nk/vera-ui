@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@vera-ui/react": ["../../packages/react/src/index.ts"]
+    },
+    "declaration": false
+  },
+  "include": ["src", ".storybook", "vitest.config.ts"]
+}

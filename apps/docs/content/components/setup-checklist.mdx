@@ -1,0 +1,41 @@
+---
+title: Setup Checklist
+description: "The first things to do in a new app, one at a time, with a button that starts each."
+group: Layout
+order: 18
+package: "@vera-ui/react"
+parts: [SetupChecklist]
+keywords: [onboarding, getting started, first run, tasks, welcome]
+---
+
+<LiveDemo of="setup-checklist/live" />
+
+## When to Use It
+
+Use it when somebody opens your app for the first time and it's still empty. It leads them to the point where the app is useful, and then it leaves.
+
+To show where things are, there is the [Feature Tour](/components/feature-tour). A checklist gets work done. A tour only points.
+
+## How It Works
+
+The first open task shows its words and its button, the others only their title. When your app says that a task is `done`, it is checked and the next one opens. People never check anything themselves, so the list is always true.
+
+Once everything is done, `onFinish` shows a button that puts the list away for good.
+
+## Do and Don't
+
+**Three to six tasks.** Only what the app can't do without. Mark the rest `optional`.
+
+**Say why, and how long.** "So salaries are paid straight from here. 3 min" gets done. "Configure banking" gets put off.
+
+**Never in the way.** People can fold it to one line and go on with something else.
+
+## Settings
+
+<Props of="SetupChecklist" />
+
+<Props of="SetupTask" title="Each Task" />
+
+## Related
+
+<Related pages={["feature-tour", "empty-state", "steps", "wizard"]} />

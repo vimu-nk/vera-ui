@@ -1,0 +1,50 @@
+---
+title: Notification Panel
+description: "What happened while people were away, and what waits for them."
+group: Navigation
+order: 15
+package: "@vera-ui/react"
+parts: [NotificationPanel, NotificationBell]
+keywords: [alerts, inbox, bell, activity, unread]
+---
+
+<LiveDemo of="notification-panel/live" />
+
+## When to Use It
+
+Use the bell in the [App Header](/components/app-header) of every app where other people or machines do things that matter to you. It is for what can wait an hour. What can't wait belongs in a [Banner](/components/banner), on the phone, or both.
+
+## Examples
+
+### Done Right Here
+
+Give one or two `actions`, and people approve a leave without opening it. `outcome` then says what they did.
+
+<Demo of="notification-panel/act" />
+
+## Do and Don't
+
+**Send fewer.** People switch off a bell that rings all day. `onMute` lets them stop one kind and keep the rest.
+
+**Put together what belongs together.** With a `record`, ten updates on one order become one line.
+
+## Wording
+
+- A whole sentence with who and what: "Diana Shaw asked for 3 days of leave".
+- The button is the verb: "Approve".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from message to message, and to its buttons."], ["Escape", "Closes the panel."]]} />
+
+- The bell says how many are unread. New ones are not read out while people work.
+
+## Settings
+
+<Props of="NotificationPanel" />
+
+<Props of="NotificationItem" title="Each Message" />
+
+## Related
+
+<Related pages={["app-header", "badge", "toast"]} />

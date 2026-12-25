@@ -1,0 +1,36 @@
+---
+title: Image Viewer
+description: "A picture over the whole screen, to zoom in and to compare."
+group: Data Display
+order: 23
+package: "@vera-ui/react"
+keywords: [lightbox, zoom, fullscreen, photo]
+---
+
+<LiveDemo of="image-viewer/live" />
+
+## When to Use It
+
+The [Image Gallery](/components/image-gallery) and the [File List](/components/file-list) open it for you. Use it by itself when something else opens a picture, such as a row in a table or a point on a plan.
+
+## Do and Don't
+
+**Say who and when.** `description` under the name makes a photo of damage worth something: "Scott Foster, today at 8:14 AM".
+
+**Let it grow out of the picture.** With `thumbnailFor` people see where it came from, and where they are again after closing.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Left or Right", "The picture before or after."], ["Plus or Minus", "Zooms in and out."], ["0", "Back to the whole picture."], ["Escape", "Closes it. The focus goes back to where it was."]]} />
+
+- On phones, two fingers zoom, a swipe goes on and a pull down closes.
+
+## Settings
+
+<Props of="ImageViewer" />
+
+<Props of="ViewerImage" title="Each Picture" />
+
+## Related
+
+<Related pages={["image-gallery", "dialog"]} />
