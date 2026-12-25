@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/phone",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Phone numbers for Vera UI: type one in any style, pick a country, show, call and copy it, and check it with a code.",
   "license": "MIT",
   "homepage": "https://github.com/vimu-nk/vera-ui#readme",

@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/barcodes",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Barcodes and QR codes for Vera UI: draw them, print them on labels, read them with the camera or a handheld scanner, and check items off a list.",
   "license": "MIT",
   "homepage": "https://github.com/vimu-nk/vera-ui#readme",

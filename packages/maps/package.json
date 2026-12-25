@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/maps",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Maps for Vera UI: places, routes and areas on a map in Vera's colors, a list beside it, journeys that play again and a location picker. Works without a map service.",
   "license": "MIT",
   "homepage": "https://github.com/vimu-nk/vera-ui#readme",
