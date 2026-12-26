@@ -332,7 +332,7 @@ export function BerthPlan({
     <section aria-label={label} className={cn("min-w-0", className)} ref={frame}>
       <ScheduleToolbar
         title={days === 1 ? clock.longDay(date) : clock.range(date, lastDay)}
-        step={days === 1 ? "Day" : `${days} Days`}
+        step={days === 1 ? "day" : days}
         onStep={(by) => go(addDays(date, by * days))}
         onToday={() => go(today)}
         atToday={today >= date && today <= lastDay}

@@ -1,9 +1,12 @@
 import { type ReactElement, type ReactNode, useEffect } from "react";
 import { Button } from "../button/button";
 import { formatShortcut } from "../kbd/kbd";
+import { kbdWords } from "../kbd/words";
 import { cn } from "../lib/cn";
 import { useIsApple } from "../lib/platform";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { saveBarWords } from "./words";
 
 export interface SaveBarProps {
   /** True when the form has unsaved changes. The bar shows only then. */
@@ -42,13 +45,14 @@ export function SaveBar({
   saving = false,
   changes,
   message,
-  saveLabel = "Save Changes",
-  discardLabel = "Discard",
+  saveLabel,
+  discardLabel,
   warnOnLeave = true,
   saveShortcut = true,
   position = "fixed",
   className,
 }: SaveBarProps): ReactElement | null {
+  const words = useWords("saveBar", saveBarWords);
   useEffect(() => {
     if (!dirty || !warnOnLeave) return;
     const onLeave = (event: BeforeUnloadEvent) => {
@@ -70,20 +74,18 @@ export function SaveBar({
     return () => window.removeEventListener("keydown", onKey);
   }, [dirty, saveShortcut, saving, onSave]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: other words are no news
   useEffect(() => {
-    if (dirty) announce("You have unsaved changes.");
+    if (dirty) announce(words.unsaved);
   }, [dirty]);
 
   const apple = useIsApple();
+  const keys = useWords("kbd", kbdWords);
   if (!dirty) return null;
-  const text =
-    message ??
-    (changes !== undefined
-      ? `${changes} unsaved ${changes === 1 ? "change" : "changes"}.`
-      : "You have unsaved changes.");
+  const text = message ?? (changes !== undefined ? words.unsavedCount(changes) : words.unsaved);
   return (
     <section
-      aria-label="Unsaved Changes"
+      aria-label={words.label}
       className={cn(
         "z-30 flex items-center gap-3 rounded-save-bar border border-save-bar-border bg-save-bar-background",
         "py-2 pr-2 pl-4 shadow-overlay animate-rise reduced-motion:animate-none",
@@ -96,7 +98,7 @@ export function SaveBar({
       <span className="size-2 shrink-0 rounded-full bg-save-bar-marker" aria-hidden="true" />
       <p className="min-w-0 flex-1 type-body-compact-01 text-save-bar-text">{text}</p>
       <Button variant="ghost" size="sm" onClick={onDiscard} disabled={saving}>
-        {discardLabel}
+        {discardLabel ?? words.discard}
       </Button>
       <Button
         size="sm"
@@ -104,10 +106,10 @@ export function SaveBar({
         loading={saving}
         aria-keyshortcuts={saveShortcut ? (apple ? "Meta+S" : "Control+S") : undefined}
       >
-        {saveLabel}
+        {saveLabel ?? words.save}
         {saveShortcut && (
           <span aria-hidden="true" className="ml-0.5 type-legal-01 opacity-90 max-md:hidden">
-            {formatShortcut(["mod", "s"], apple)}
+            {formatShortcut(["mod", "s"], apple, keys)}
           </span>
         )}
       </Button>

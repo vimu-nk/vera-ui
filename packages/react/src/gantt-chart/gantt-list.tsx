@@ -2,9 +2,11 @@ import { CaretRight, Warning } from "@phosphor-icons/react";
 import type { ReactElement, RefObject } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import type { Clock } from "../schedule/clock";
 import { eventColors } from "../schedule/event-colors";
 import type { GanttTask, PlanRow } from "./plan";
+import { ganttChartWords } from "./words";
 
 /** The plan on a phone: every task under its phase, with its days and how much is done. */
 export function GanttList<Task extends GanttTask>({
@@ -24,6 +26,7 @@ export function GanttList<Task extends GanttTask>({
   onOpen: (id: string) => void;
   body: RefObject<HTMLDivElement | null>;
 }): ReactElement {
+  const words = useWords("ganttChart", ganttChartWords);
   const wide =
     "flex w-full cursor-pointer items-center gap-3 bg-transparent py-2.5 pe-3 text-start outline-none hover:bg-schedule-background-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
   return (
@@ -34,7 +37,7 @@ export function GanttList<Task extends GanttTask>({
           const days =
             start === end
               ? clock.shortDay(start)
-              : `${clock.shortDay(start)} to ${clock.shortDay(end)}`;
+              : clock.words.to(clock.shortDay(start), clock.shortDay(end));
           const inset = { paddingInlineStart: 12 + row.level * 16 };
           if (leaves.length > 0) {
             const shut = folded.has(task.id);
@@ -104,14 +107,14 @@ export function GanttList<Task extends GanttTask>({
                     {task.title}
                   </span>
                   <span className="block truncate type-helper-01 text-schedule-text tabular-nums">
-                    {[days, task.owner?.name, chain && row.chain ? "Critical path" : ""]
+                    {[days, task.owner?.name, chain && row.chain ? words.onCriticalPath : ""]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
                   {early.length > 0 && (
                     <span className="flex items-center gap-1 type-helper-01 text-schedule-clash-text">
                       <Icon icon={Warning} size="sm" weight="fill" />
-                      Starts before {early[0]?.title} finishes
+                      {words.startsBefore(early.slice(0, 1).map((each) => each.title))}
                     </span>
                   )}
                 </span>

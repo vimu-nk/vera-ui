@@ -8,6 +8,7 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { firstWeekday } from "../lib/locale";
 import { toDay } from "../lib/time";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { useClock } from "../schedule/clock";
@@ -16,6 +17,7 @@ import { Switch } from "../switch/switch";
 import { TextInput } from "../text-input/text-input";
 import { TimeInput } from "../time-input/time-input";
 import { type OpenTime, toHours, type Weekday, type WorkingWeek, weekHours } from "./hours";
+import { workingHoursWords } from "./words";
 
 /** The days of a week, from its first day on. */
 const weekFrom = (first: number) =>
@@ -30,11 +32,14 @@ const endHours = (time: OpenTime) => toHours(time.to) || 24;
 const length = (time: OpenTime) => endHours(time) - toHours(time.from);
 
 /** Why a day cannot be right, in a sentence. */
-function problemIn(times: readonly OpenTime[]): string | undefined {
-  if (times.some((time) => length(time) <= 0)) return "The end is before the start.";
+function problemIn(
+  times: readonly OpenTime[],
+  words: typeof workingHoursWords,
+): string | undefined {
+  if (times.some((time) => length(time) <= 0)) return words.endBeforeStart;
   const sorted = [...times].sort((a, b) => toHours(a.from) - toHours(b.from));
   if (sorted.some((time, i) => i > 0 && toHours(time.from) < endHours(sorted[i - 1] as OpenTime)))
-    return "These times overlap.";
+    return words.overlap;
   return undefined;
 }
 
@@ -73,10 +78,11 @@ interface TimesProps {
 
 /** The open times of one day, with a break between each two. */
 function Times({ name, times, onChange, disabled, action }: TimesProps): ReactElement {
+  const words = useWords("workingHours", workingHoursWords);
   const clock = useClock();
   const set = (index: number, change: Partial<OpenTime>) =>
     onChange(times.map((time, i) => (i === index ? { ...time, ...change } : time)));
-  const problem = problemIn(times);
+  const problem = problemIn(times, words);
   const longest = times.reduce((most, time, i) => {
     const best = times[most];
     return best && length(time) > length(best) ? i : most;
@@ -100,15 +106,15 @@ function Times({ name, times, onChange, disabled, action }: TimesProps): ReactEl
           // biome-ignore lint/suspicious/noArrayIndexKey: times are known by their order
           <div key={i} className="flex items-center gap-1.5">
             <TimeInput
-              aria-label={`${name}, Opens${times.length > 1 ? `, Part ${i + 1}` : ""}`}
+              aria-label={words.opens(name, times.length > 1 ? i + 1 : undefined)}
               value={time.from}
               onValueChange={(from) => from && set(i, { from })}
               disabled={disabled}
               hourCycle={clock.hourCycle}
             />
-            <span className="type-body-compact-01 text-hours-text">to</span>
+            <span className="type-body-compact-01 text-hours-text">{words.to}</span>
             <TimeInput
-              aria-label={`${name}, Closes${times.length > 1 ? `, Part ${i + 1}` : ""}`}
+              aria-label={words.closes(name, times.length > 1 ? i + 1 : undefined)}
               value={time.to === "24:00" ? "00:00" : time.to}
               onValueChange={(to) => to && set(i, { to: to === "00:00" ? "24:00" : to })}
               disabled={disabled}
@@ -116,7 +122,7 @@ function Times({ name, times, onChange, disabled, action }: TimesProps): ReactEl
             />
             {times.length > 1 && (
               <IconButton
-                label={`Remove Part ${i + 1}`}
+                label={words.removePart(i + 1)}
                 variant="ghost"
                 icon={Minus}
                 disabled={disabled}
@@ -125,7 +131,7 @@ function Times({ name, times, onChange, disabled, action }: TimesProps): ReactEl
             )}
             {i === times.length - 1 && !disabled && times.length < 4 && (
               <IconButton
-                label={`Add Break, ${name}`}
+                label={words.addBreak(name)}
                 variant="ghost"
                 icon={Plus}
                 disabled={length(times[longest] as OpenTime) < 2}
@@ -172,9 +178,10 @@ export function WorkingHours({
   usual = { from: "08:00", to: "17:00" },
   showSpecial = true,
   readOnly = false,
-  label = "Working Hours",
+  label,
   className,
 }: WorkingHoursProps): ReactElement {
+  const words = useWords("workingHours", workingHoursWords);
   const clock = useClock();
   const order = weekFrom(firstWeekday(clock.locale));
   const { timeZone } = useFormat();
@@ -199,7 +206,7 @@ export function WorkingHours({
 
   return (
     <section
-      aria-label={label}
+      aria-label={label ?? words.label}
       className={cn(
         "@container w-full max-w-[58rem] rounded-hours border border-hours-border",
         className,
@@ -242,14 +249,14 @@ export function WorkingHours({
                       onChange={(next) => setDay(day, next)}
                       action={
                         <IconButton
-                          label={`Copy ${name} to All Open Days`}
+                          label={words.copy(name)}
                           variant="ghost"
                           icon={Copy}
                           onClick={() => {
                             const days = { ...week.days };
                             for (const each of order) if (days[each]?.length) days[each] = times;
                             put({ ...week, days });
-                            announce(`${name}'s hours are now on every open day.`);
+                            announce(words.copied(name));
                           }}
                         />
                       }
@@ -261,7 +268,7 @@ export function WorkingHours({
                 </>
               ) : (
                 <span className="flex min-h-control-md items-center type-body-compact-01 text-hours-closed-text">
-                  Closed
+                  {words.closed}
                 </span>
               )}
             </li>
@@ -270,9 +277,7 @@ export function WorkingHours({
       </ul>
       {showSpecial && (special.length > 0 || !readOnly) && (
         <div className="border-hours-border border-b px-4 py-3">
-          <h3 className="m-0 mb-2 type-heading-compact-01 text-hours-day">
-            Holidays and Other Hours
-          </h3>
+          <h3 className="m-0 mb-2 type-heading-compact-01 text-hours-day">{words.special}</h3>
           {special.length > 0 && (
             <ul className="m-0 mb-2 flex list-none flex-col gap-2 p-0">
               {special.map((each) => {
@@ -289,22 +294,22 @@ export function WorkingHours({
                         <span className="text-hours-text">
                           {open
                             ? each.open?.map((time) => clock.hours(time.from, time.to)).join(", ")
-                            : "Closed"}
+                            : words.closed}
                         </span>
                       </span>
                     ) : (
                       <>
                         <TextInput
-                          aria-label={`Name of ${date}`}
+                          aria-label={words.nameOf(date)}
                           value={each.name}
-                          placeholder="Such as New Year's Day"
+                          placeholder={words.namePlaceholder}
                           className="w-52"
                           onValueChange={(name) => setSpecial(each.day, { name })}
                         />
                         <div className="flex min-h-control-md items-center">
                           <Switch
-                            label="Open"
-                            aria-label={`Open on ${date}`}
+                            label={words.open}
+                            aria-label={words.openOn(date)}
                             checked={open}
                             onCheckedChange={(on) =>
                               setSpecial(each.day, {
@@ -323,7 +328,7 @@ export function WorkingHours({
                           />
                         )}
                         <IconButton
-                          label={`Remove ${each.name || date}`}
+                          label={words.remove(each.name || date)}
                           variant="ghost"
                           icon={Trash}
                           className="ms-auto"
@@ -346,10 +351,12 @@ export function WorkingHours({
         </div>
       )}
       <div className="flex items-baseline gap-1.5 px-4 py-2.5 type-body-compact-01 text-hours-text">
-        <span className="font-medium text-hours-day">
-          <RollingNumber value={total} /> h
-        </span>
-        in a normal week
+        {withNode(
+          words.inWeek,
+          <span className="font-medium text-hours-day">
+            {withNode(words.hours, <RollingNumber value={total} />)}
+          </span>,
+        )}
       </div>
     </section>
   );
@@ -364,6 +371,7 @@ function AddDay({
   today: string;
   onAdd: (day: string) => void;
 }): ReactElement {
+  const words = useWords("workingHours", workingHoursWords);
   const [open, setOpen] = useState(false);
   if (!open)
     return (
@@ -373,13 +381,13 @@ function AddDay({
         startIcon={<Icon icon={CalendarPlus} />}
         onClick={() => setOpen(true)}
       >
-        Add Day
+        {words.addDay}
       </Button>
     );
   return (
     <div className="flex items-center gap-2">
       <DatePicker
-        aria-label="Day to Add"
+        aria-label={words.dayToAdd}
         min={new Date(`${today}T00:00:00`)}
         disabledDays={taken.map((day) => new Date(`${day}T00:00:00`))}
         onValueChange={(date) => {
@@ -389,7 +397,7 @@ function AddDay({
         }}
       />
       <Button variant="ghost" onClick={() => setOpen(false)}>
-        Cancel
+        {words.cancel}
       </Button>
     </div>
   );

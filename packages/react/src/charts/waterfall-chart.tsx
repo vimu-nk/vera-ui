@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { chartWords, waterfallChartWords } from "./chart.words";
 import type { ChartColor } from "./colors";
 import { chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
@@ -15,7 +17,7 @@ import {
   useDirection,
 } from "./field";
 import { drawnModel } from "./model";
-import { capital, writers } from "./words";
+import { writers } from "./words";
 
 export interface WaterfallStep {
   /** In Title Case: "Overtime". */
@@ -54,6 +56,8 @@ export function WaterfallChart({
   onSelect,
   className,
 }: WaterfallChartProps): ReactElement {
+  const words = useWords("waterfallChart", waterfallChartWords);
+  const shared = useWords("chart", chartWords);
   let sum = 0;
   const parts = steps.map((step, i) => {
     const total = step.total ?? step.value === undefined;
@@ -81,10 +85,10 @@ export function WaterfallChart({
     return drawnModel(
       {
         label,
-        xLabel: "Step",
+        xLabel: words.step,
         series: [
-          { key: "change", name: "Change", write: (v) => writers(format, s).signed(v) },
-          { key: "after", name: "After It" },
+          { key: "change", name: words.change, write: (v) => writers(format, s).signed(v) },
+          { key: "after", name: words.after },
         ],
         rows: parts.map((part) => ({
           id: part.id,
@@ -94,9 +98,9 @@ export function WaterfallChart({
         format,
         takeaway:
           first && last && biggest
-            ? `From ${short(first.to)} to ${short(last.to)}. ${capital(biggest.step.label)} made the biggest difference, ${
-                biggest.amount < 0 ? "taking away" : "adding"
-              } ${short(Math.abs(biggest.amount))}.`
+            ? `${words.fromTo(short(first.to), short(last.to))} ${(biggest.amount < 0
+                ? words.mostTaken
+                : words.mostAdded)(biggest.step.label, short(Math.abs(biggest.amount)))}`
             : null,
       },
       s,
@@ -129,14 +133,14 @@ export function WaterfallChart({
               : [
                   {
                     key: "change",
-                    name: part.kind === "down" ? "Takes Away" : "Adds",
+                    name: part.kind === "down" ? words.takesAway : words.adds,
                     value: signed(part.amount),
                     color: COLORS[part.kind],
                   },
                 ]),
             {
               key: "after",
-              name: part.kind === "total" ? "Total" : "After It",
+              name: part.kind === "total" ? shared.total : words.after,
               value: full(part.to),
               color: part.kind === "total" ? COLORS.total : undefined,
             },
@@ -153,11 +157,7 @@ export function WaterfallChart({
             tick={tick}
             height={scope.height ?? height}
             hideAxis
-            caption={
-              bars === "chips"
-                ? `${caption ? `${caption}, one` : "One"} chip is ${tick(unit)}`
-                : caption
-            }
+            caption={bars === "chips" ? shared.oneChip(tick(unit), caption) : caption}
           >
             {(_, place, i) => {
               const part = parts[i] as (typeof parts)[number];

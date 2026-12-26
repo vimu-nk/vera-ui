@@ -20,6 +20,7 @@ import { closeHint, hint } from "../lib/hint";
 import { firstWeekday } from "../lib/locale";
 import { daysBetween, toDay, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { useClock } from "../schedule/clock";
 import { justDragged, trackDrag } from "../schedule/drag";
@@ -29,6 +30,7 @@ import { PlaceProblem } from "../schedule/problem";
 import { RulerLines, TimeRuler } from "../schedule/ruler";
 import { addDays, earlier, later, monthStart, weekStart } from "../schedule/time-scale";
 import { ScheduleToolbar } from "../schedule/toolbar";
+import { scheduleWords } from "../schedule/words";
 import { ToggleButton } from "../toggle-button/toggle-button";
 import { GanttBar } from "./gantt-bar";
 import { GanttList } from "./gantt-list";
@@ -48,15 +50,13 @@ import {
   tooEarly,
   workday,
 } from "./plan";
-import { type MoveVerdict, TaskDetails, writeDays } from "./task-details";
+import { type MoveVerdict, TaskDetails } from "./task-details";
+import { ganttChartWords } from "./words";
 
 export type GanttZoom = "days" | "weeks" | "months";
 
-const ZOOMS: Record<GanttZoom, { label: string; one: number }> = {
-  days: { label: "Days", one: 34 },
-  weeks: { label: "Weeks", one: 14 },
-  months: { label: "Months", one: 4 },
-};
+/** How wide a day is. */
+const ZOOMS: Record<GanttZoom, number> = { days: 34, weeks: 14, months: 4 };
 const ROW = 36;
 const MANY = 60;
 /** Half the height of a bar, a phase and a milestone. */
@@ -139,6 +139,8 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
   maxHeight = 640,
   className,
 }: GanttChartProps<Task>): ReactElement {
+  const words = useWords("ganttChart", ganttChartWords);
+  const shared = useWords("schedule", scheduleWords);
   const clock = useClock(timeZone);
   const today = toDay(useNow(), clock.timeZone);
   const [frame, width] = useWidth<HTMLDivElement>();
@@ -173,12 +175,12 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
     const after = { days: 4, weeks: 8, months: 24 }[each];
     return { from, count: daysBetween(from, plan.end || today) + 1 + after };
   };
-  const fits = (each: GanttZoom) => frameOf(each).count * ZOOMS[each].one <= room;
+  const fits = (each: GanttZoom) => frameOf(each).count * ZOOMS[each] <= room;
   const zoom =
     givenZoom ?? innerZoom ?? (["days", "weeks", "months"] as const).find(fits) ?? "weeks";
   const { from: first, count: least } = frameOf(zoom);
   const scale = useMemo(() => {
-    const { one } = ZOOMS[zoom];
+    const one = ZOOMS[zoom];
     const count = Math.max(least, Math.floor(room / one), 1);
     return dayScale(first, count, Math.max(one, room / count));
   }, [zoom, first, least, room]);
@@ -241,25 +243,24 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
 
   const judge = (row: PlanRow<Task>, to: Days): MoveVerdict & { moved: Map<string, Days> } => {
     const { moved, pushed } = moveAlong(plan, row.task.id, to, off, whenLate === "push");
-    const words: string[] = [];
+    const wrong: string[] = [];
     const also: string[] = [];
     let blocked = false;
     const early = plan.links
       .filter((link) => link.to === row.task.id)
       .map((link) => plan.row.get(link.from) as PlanRow<Task>)
       .filter((first) => tooEarly(first, to.start, row.task.milestone));
-    if (early.length > 0)
-      words.push(`Starts before ${early.map((each) => each.task.title).join(" and ")} finishes`);
+    if (early.length > 0) wrong.push(words.startsBefore(early.map((each) => each.task.title)));
     const mine = check?.(row.task, to);
     if (typeof mine === "string") {
-      words.unshift(mine);
+      wrong.unshift(mine);
       blocked = true;
-    } else if (mine) words.push(mine.warning);
+    } else if (mine) wrong.push(mine.warning);
     if (pushed.length > 0)
       also.push(
         pushed.length === 1
-          ? `${plan.row.get(pushed[0] as string)?.task.title} moves along`
-          : `${pushed.length} others move along`,
+          ? shared.movesAlong(plan.row.get(pushed[0] as string)?.task.title ?? "")
+          : shared.othersMoveAlong(pushed.length),
       );
     let end = "";
     for (const each of plan.rows) {
@@ -269,9 +270,12 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
     }
     if (end !== plan.end)
       also.push(
-        `The plan ends ${writeDays(Math.abs(daysBetween(plan.end, end)))} ${end > plan.end ? "later" : "earlier"}, on ${clock.shortDay(end)}`,
+        (end > plan.end ? words.planEndsLater : words.planEndsEarlier)(
+          Math.abs(daysBetween(plan.end, end)),
+          clock.shortDay(end),
+        ),
       );
-    return { words, also, blocked, moved };
+    return { words: wrong, also, blocked, moved };
   };
 
   const take = (next: Pick<Held, "id" | "how" | "to"> | null) => {
@@ -302,10 +306,14 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
       () => onChange?.(changes),
       row.task.title,
     );
-    announce(`${row.task.title} is now ${wordsOf(to)}.${also.map((each) => ` ${each}.`).join("")}`);
+    announce(
+      `${words.isNow(row.task.title, wordsOf(to))}${also.map((each) => ` ${each}.`).join("")}`,
+    );
   };
   const wordsOf = ({ start, end }: Days) =>
-    start === end ? clock.shortDay(start) : `${clock.shortDay(start)} to ${clock.shortDay(end)}`;
+    start === end
+      ? clock.shortDay(start)
+      : clock.words.to(clock.shortDay(start), clock.shortDay(end));
 
   const drag = (event: PointerEvent, row: PlanRow<Task>, how: "move" | "start" | "end") => {
     if (!onChange || row.task.locked) return;
@@ -338,7 +346,7 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
         take(null);
         if (!dropped || !end) return;
         if (end.verdict.blocked) {
-          announce(`Not moved. ${end.verdict.words.join(", ")}.`, "assertive");
+          announce(shared.notMoved(end.verdict.words.join(", ")), "assertive");
           return;
         }
         still.current = row.task.id;
@@ -386,15 +394,12 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
     if (key === " " && !carrying) {
       event.preventDefault();
       if (!onChange || row.task.locked) {
-        announce(`${title} can't be moved.`);
+        announce(shared.cantMove(title));
         return;
       }
       setOpen(null);
       take({ id, how: "keys", to: { start: row.start, end: row.end } });
-      announce(
-        "Picked up. Use the left and right arrow keys to move it by a day, Shift and the arrow keys to change its length, Space to put it down, Escape to leave it where it was.",
-        "assertive",
-      );
+      announce(words.pickedUp, "assertive");
       return;
     }
     if (carrying && now) {
@@ -402,11 +407,11 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
         event.preventDefault();
         event.stopPropagation();
         take(null);
-        announce(`${title} stays where it was.`, "assertive");
+        announce(shared.stays(title), "assertive");
       } else if (key === " " || key === "Enter") {
         event.preventDefault();
         if (now.verdict.blocked) {
-          announce(`It can't go here. ${now.verdict.words.join(", ")}.`, "assertive");
+          announce(shared.cantGoHere(now.verdict.words.join(", ")), "assertive");
           return;
         }
         take(null);
@@ -524,8 +529,8 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
   if (plan.rows.length === 0)
     return (
       <section aria-label={label} className={cn("min-w-0", className)} ref={frame}>
-        <EmptyState size="sm" title="No Tasks Yet" headingLevel={4}>
-          Tasks show up here once they have a start and an end.
+        <EmptyState size="sm" title={words.empty} headingLevel={4}>
+          {words.emptyText}
         </EmptyState>
       </section>
     );
@@ -542,7 +547,7 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
               ? undefined
               : (Object.keys(ZOOMS) as GanttZoom[]).map((each) => ({
                   value: each,
-                  label: ZOOMS[each].label,
+                  label: words[each],
                 }))
           }
           view={zoom}
@@ -562,9 +567,9 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
                 if (criticalPath === undefined) setInnerChain(on);
                 onCriticalPathChange?.(on);
               }}
-              {...hint("The tasks that decide the end date")}
+              {...hint(words.criticalPathHint)}
             >
-              Critical Path
+              {words.criticalPath}
             </ToggleButton>
           )}
         </ScheduleToolbar>
@@ -572,16 +577,16 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
       {pending.failure && (
         <div className="mb-3 flex animate-enter items-center gap-2 reduced-motion:animate-none">
           <PlaceProblem
-            words={[`${pending.failure.title} is back where it was`, pending.failure.words]}
+            words={[shared.isBack(pending.failure.title), pending.failure.words]}
             blocked
           />
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={shared.dismiss}
             onClick={pending.forget}
-            {...hint("Dismiss")}
+            {...hint(shared.dismiss)}
           >
             <Icon icon={X} />
           </Button>
@@ -610,7 +615,7 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
                 className="sticky left-0 z-10 flex shrink-0 items-end justify-between border-schedule-line-strong border-e border-b bg-schedule-background px-3 pb-1.5 type-label-01 text-schedule-text"
                 style={{ width: names }}
               >
-                <span className="font-medium">Task</span>
+                <span className="font-medium">{words.task}</span>
                 <span className="tabular-nums">{count}</span>
               </div>
               <div className="border-schedule-line-strong border-b bg-schedule-background">
@@ -767,7 +772,7 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
                           className="size-6 shrink-0"
                           tabIndex={-1}
                           aria-expanded={!folded.has(id)}
-                          aria-label={`${folded.has(id) ? "Unfold" : "Fold"} ${title}`}
+                          aria-label={(folded.has(id) ? words.unfold : words.fold)(title)}
                           onClick={() => fold(id, !folded.has(id))}
                         >
                           <Icon
@@ -803,9 +808,7 @@ export function GanttChart<Task extends GanttTask = GanttTask>({
         )
       )}
       <p id={helpId} hidden>
-        {onChange
-          ? "Press Enter for details, or Space to pick it up and move it with the arrow keys."
-          : "Press Enter for details."}
+        {onChange ? shared.help : shared.helpReadOnly}
       </p>
       <TaskDetails<Task>
         row={openRow}

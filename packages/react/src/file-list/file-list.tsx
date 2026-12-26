@@ -8,9 +8,11 @@ import { ImageViewer, type ViewerImage } from "../image-viewer/image-viewer";
 import { cn } from "../lib/cn";
 import { formatBytes, iconFor, isImage } from "../lib/files";
 import type { DateValue } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { RelativeTime } from "../relative-time/relative-time";
 import { TruncatedText } from "../truncated-text/truncated-text";
+import { fileListWords } from "./words";
 
 export interface FileListItem {
   id: string;
@@ -55,9 +57,10 @@ export function FileList({
   onOpen,
   downloadable = true,
   onRemove,
-  empty = "No files yet.",
+  empty,
   className,
 }: FileListProps): ReactElement {
+  const words = useWords("fileList", fileListWords);
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -72,7 +75,9 @@ export function FileList({
   }));
 
   if (files.length === 0)
-    return <p className={cn("type-body-compact-01 text-file-meta", className)}>{empty}</p>;
+    return (
+      <p className={cn("type-body-compact-01 text-file-meta", className)}>{empty ?? words.empty}</p>
+    );
 
   return (
     <>
@@ -145,7 +150,7 @@ export function FileList({
                     className={linkClass}
                   >
                     {title}
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    <span className="sr-only"> {words.newTab}</span>
                   </a>
                 ) : (
                   <span className="block type-body-compact-01 font-medium text-file-name">
@@ -173,7 +178,7 @@ export function FileList({
                   {downloadable && file.href && (
                     <IconButton
                       icon={DownloadSimple}
-                      label={`Download ${file.name}`}
+                      label={words.download(file.name)}
                       size="sm"
                       href={file.href}
                       {...{ download: file.name }}
@@ -181,16 +186,16 @@ export function FileList({
                   )}
                   {onRemove && (
                     <ConfirmPopover
-                      title="Remove This File?"
+                      title={words.removeTitle}
                       description={file.name}
-                      confirmLabel="Remove"
+                      confirmLabel={words.remove}
                       onConfirm={async () => {
                         await onRemove(file.id);
-                        announce(`${file.name} removed.`);
+                        announce(words.wasRemoved(file.name));
                         list.current?.focus();
                       }}
                     >
-                      <IconButton icon={Trash} label={`Remove ${file.name}`} size="sm" />
+                      <IconButton icon={Trash} label={words.removeFile(file.name)} size="sm" />
                     </ConfirmPopover>
                   )}
                 </span>

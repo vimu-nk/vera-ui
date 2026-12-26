@@ -3,10 +3,12 @@ import type { ReactElement } from "react";
 import { EmptyState } from "../empty-state/empty-state";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { barLook } from "../schedule/bar";
 import { eachDay, isAllDay, type ScheduleItem, spanOf } from "../schedule/items";
 import { addDays, atHour } from "../schedule/time-scale";
 import type { Desk } from "./desk";
+import { eventCalendarWords } from "./words";
 
 /** Events as rows: the time first, then what it is. */
 export function AgendaRows<Item extends ScheduleItem>({
@@ -23,6 +25,7 @@ export function AgendaRows<Item extends ScheduleItem>({
   quiet?: boolean;
 }): ReactElement {
   const { clock, now } = desk;
+  const words = useWords("eventCalendar", eventCalendarWords);
   const rows = [...items].sort((a, b) => {
     const x = spanOf(a, clock.timeZone);
     const y = spanOf(b, clock.timeZone);
@@ -62,7 +65,7 @@ export function AgendaRows<Item extends ScheduleItem>({
             >
               <span className="w-12 shrink-0 type-label-01 text-schedule-text tabular-nums">
                 {isAllDay(item) ? (
-                  "All day"
+                  words.allDay
                 ) : (
                   <>
                     <span className={cn("block", !over && "font-medium text-schedule-title")}>
@@ -110,6 +113,7 @@ export function Agenda<Item extends ScheduleItem>({
   desk: Desk<Item>;
 }): ReactElement {
   const { clock, today } = desk;
+  const words = useWords("eventCalendar", eventCalendarWords);
   const zone = clock.timeZone;
   const days = eachDay(first, last)
     .map((day) => {
@@ -126,8 +130,8 @@ export function Agenda<Item extends ScheduleItem>({
     .filter(({ day, items }) => items.length > 0 || day === today);
   if (days.every((each) => each.items.length === 0))
     return (
-      <EmptyState size="sm" title="Nothing Planned" headingLevel={4}>
-        There is nothing in these days.
+      <EmptyState size="sm" title={words.empty} headingLevel={4}>
+        {words.emptyText}
       </EmptyState>
     );
   return (
@@ -135,13 +139,16 @@ export function Agenda<Item extends ScheduleItem>({
       {days.map(({ day, items }) => (
         <section key={day} aria-label={clock.longDay(day)}>
           <h4 className="m-0 mb-1.5 type-heading-compact-01 text-schedule-title">
-            {day === today ? "Today, " : day === addDays(today, 1) ? "Tomorrow, " : ""}
-            {clock.longDay(day)}
+            {day === today
+              ? words.today(clock.longDay(day))
+              : day === addDays(today, 1)
+                ? words.tomorrow(clock.longDay(day))
+                : clock.longDay(day)}
           </h4>
           {items.length > 0 ? (
             <AgendaRows items={items} desk={desk} marker={day === today} />
           ) : (
-            <p className="m-0 type-body-compact-01 text-schedule-text">Nothing planned.</p>
+            <p className="m-0 type-body-compact-01 text-schedule-text">{words.nothingToday}</p>
           )}
         </section>
       ))}

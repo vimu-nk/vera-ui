@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { type ChartX, readAxis, readValues } from "./axis";
+import { chartWords, rangeBarWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
 import { acrossField, Field, Hit, roundScale } from "./field";
@@ -39,14 +41,17 @@ export function RangeBar({
   format = {},
   fromLabel,
   toLabel,
-  markLabel = "Now",
+  markLabel: givenMark,
   onSelect,
   className,
 }: RangeBarProps): ReactElement {
+  const words = useWords("rangeBar", rangeBarWords);
+  const shared = useWords("chart", chartWords);
+  const markLabel = givenMark ?? words.now;
   const dates = typeof items[0]?.from === "string";
   const names = [
-    fromLabel ?? (dates ? "Earliest" : "Lowest"),
-    toLabel ?? (dates ? "Latest" : "Highest"),
+    fromLabel ?? (dates ? words.earliest : words.lowest),
+    toLabel ?? (dates ? words.latest : words.highest),
   ] as const;
   const all = items.flatMap((item): ChartX[] => [
     item.from,
@@ -77,7 +82,7 @@ export function RangeBar({
           { key: "from", name: names[0], write },
           { key: "to", name: names[1], write },
           ...(items.some((item) => item.mark !== undefined)
-            ? [{ key: "score", name: markLabel, write }]
+            ? [{ key: "mark", name: markLabel, write }]
             : []),
         ],
         rows: items.map((item, i) => ({
@@ -91,11 +96,13 @@ export function RangeBar({
         })),
         format,
         takeaway: wide
-          ? `${wide.label} has the widest range, from ${says(from as number)} to ${says(to as number)}.${
-              out.length > 0
-                ? ` ${out.length === 1 ? `${out[0]?.label} is` : `${out.length} are`} outside.`
-                : ""
-            }`
+          ? [
+              words.widest(wide.label, says(from as number), says(to as number)),
+              out[0] &&
+                (out.length === 1 ? words.oneOutside(out[0].label) : words.outside(out.length)),
+            ]
+              .filter(Boolean)
+              .join(" ")
           : null,
       },
       s,
@@ -135,7 +142,7 @@ export function RangeBar({
             { key: "to", name: names[1], value: say(cell.to) },
             ...(cell.mark === null
               ? []
-              : [{ key: "score", name: markLabel, value: say(cell.mark) }]),
+              : [{ key: "mark", name: markLabel, value: say(cell.mark) }]),
           ],
         };
       })}
@@ -151,7 +158,7 @@ export function RangeBar({
               note: item.note,
               end: (
                 <span className="font-semibold">
-                  {near(cell.from)} to {near(cell.to)}
+                  {shared.range(near(cell.from), near(cell.to))}
                 </span>
               ),
             };

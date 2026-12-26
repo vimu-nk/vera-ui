@@ -5,7 +5,9 @@ import { type FormatValueOptions, formatValue } from "../formatted-value/formatt
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { RollingNumber } from "../rolling-number/rolling-number";
+import { barListWords } from "./words";
 
 export interface BarListItem {
   /** Names it for React and for `onSelect`. @default the label */
@@ -48,6 +50,7 @@ export function BarList({
   onSelect,
   className,
 }: BarListProps): ReactElement {
+  const words = useWords("barList", barListWords);
   const settings = useFormat();
   const listId = useId();
   const [all, setAll] = useState(false);
@@ -141,7 +144,7 @@ export function BarList({
           aria-controls={listId}
           onClick={() => setAll(!all)}
         >
-          {all ? `Show Top ${limit}` : `Show All ${items.length}`}
+          {all ? words.showTop(limit ?? items.length) : words.showAll(items.length)}
         </Button>
       )}
     </div>

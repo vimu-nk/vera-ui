@@ -8,10 +8,12 @@ import {
 import { cn } from "../lib/cn";
 import { NavAnchor } from "../lib/nav-link";
 import { useWidth } from "../lib/use-width";
+import { useWords, withNode } from "../lib/use-words";
 import { Sparkline } from "../sparkline/sparkline";
 import { type Status, StatusIndicator } from "../status-indicator/status-indicator";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../table/table";
 import { type GoodDirection, Trend } from "../trend/trend";
+import { scorecardWords } from "./words";
 
 export type ScoreStatus = "on-target" | "close" | "behind" | "no-data";
 
@@ -62,18 +64,18 @@ export interface ScorecardProps {
   className?: string;
 }
 
-const LOOK: Record<ScoreStatus, [Status, string, string]> = {
-  "on-target": ["success", "On Target", "bg-support-success-icon"],
-  close: ["warning", "Close", "bg-support-warning-icon"],
-  behind: ["danger", "Behind", "bg-support-danger-icon"],
-  "no-data": ["neutral", "No Data", "bg-chart-gridline"],
+const LOOK: Record<ScoreStatus, [Status, "onTarget" | "close" | "behind" | "noData", string]> = {
+  "on-target": ["success", "onTarget", "bg-support-success-icon"],
+  close: ["warning", "close", "bg-support-warning-icon"],
+  behind: ["danger", "behind", "bg-support-danger-icon"],
+  "no-data": ["neutral", "noData", "bg-chart-gridline"],
 };
-const LIMIT_WORDS: Record<ScoreStatus, string> = {
-  "on-target": "Within Limit",
-  close: "Just Over",
-  behind: "Over Limit",
-  "no-data": "No Data",
-};
+const LIMIT_WORDS = {
+  "on-target": "withinLimit",
+  close: "justOver",
+  behind: "overLimit",
+  "no-data": "noData",
+} as const satisfies Record<ScoreStatus, string>;
 const ORDER: readonly ScoreStatus[] = ["on-target", "close", "behind", "no-data"];
 
 /** The verdict on a measure: on target, close to it, or behind. */
@@ -95,11 +97,13 @@ export function Scorecard({
   groups,
   closeWithin = 0.05,
   comparison,
-  historyLabel = "History",
+  historyLabel: givenHistory,
   hideLabel = false,
   framed = true,
   className,
 }: ScorecardProps): ReactElement {
+  const words = useWords("scorecard", scorecardWords);
+  const historyLabel = givenHistory ?? words.history;
   const settings = useFormat();
   const [box, width] = useWidth<HTMLElement>();
   const narrow = width > 0 && width < 640;
@@ -112,7 +116,7 @@ export function Scorecard({
   const key = (measure: ScorecardMeasure) => measure.id ?? measure.label;
   const write = (measure: ScorecardMeasure, value: number | null) =>
     value === null ? (
-      <EmptyValue label="No data yet" />
+      <EmptyValue label={words.noDataYet} />
     ) : (
       formatValue(value, measure.format, settings)
     );
@@ -120,7 +124,7 @@ export function Scorecard({
     measure.goal === "limit" ? "down" : "up";
   const parts = (measure: ScorecardMeasure) => {
     const score = scoreOf(measure, closeWithin);
-    const [status, words] = LOOK[score];
+    const [status, verdict] = LOOK[score];
     // From 93% to 94% is one point, not one percent.
     const inPoints = measure.format?.type === "percent" && !measure.changeFormat;
     return {
@@ -136,20 +140,25 @@ export function Scorecard({
       ),
       target: (
         <>
-          {measure.goal === "limit" && <span className="text-plot-note">at most </span>}
-          {formatValue(measure.target, measure.format, settings)}
+          {measure.goal === "limit"
+            ? withNode(
+                words.atMost,
+                formatValue(measure.target, measure.format, settings),
+                "text-plot-note",
+              )
+            : formatValue(measure.target, measure.format, settings)}
         </>
       ),
       change:
         measure.change === undefined ? null : (
           <Trend
             {...(inPoints
-              ? { type: "number", decimals: 1, comparison: "points" }
+              ? { type: "number", decimals: 1, comparison: words.points }
               : measure.changeFormat)}
             size="sm"
             change={inPoints && measure.change !== null ? measure.change * 100 : measure.change}
             goodWhen={good(measure)}
-            emptyText="New"
+            emptyText={words.new}
           />
         ),
       history: measure.history && (
@@ -164,7 +173,7 @@ export function Scorecard({
       ),
       status: (
         <StatusIndicator status={status}>
-          {measure.goal === "limit" ? LIMIT_WORDS[score] : words}
+          {measure.goal === "limit" ? words[LIMIT_WORDS[score]] : words[verdict]}
         </StatusIndicator>
       ),
     };
@@ -184,10 +193,12 @@ export function Scorecard({
             )}
           </span>
           <span className="type-body-compact-01 text-plot-series-text">
-            <span className="font-semibold tabular-nums">
-              {scores.filter((score) => score === "on-target").length} of {scores.length}
-            </span>{" "}
-            on target
+            {withNode(
+              words.areOnTarget,
+              <span className="font-semibold tabular-nums">
+                {words.count(scores.filter((score) => score === "on-target").length, scores.length)}
+              </span>,
+            )}
           </span>
         </div>
       </div>
@@ -214,8 +225,9 @@ export function Scorecard({
                         <span className="tabular-nums">
                           <span className="type-heading-02">{write(measure, measure.actual)}</span>{" "}
                           <span className="text-plot-note">
-                            {measure.goal !== "limit" && "target "}
-                            {part.target}
+                            {measure.goal === "limit"
+                              ? part.target
+                              : withNode(words.targetOf, part.target)}
                           </span>
                         </span>
                         {part.change}
@@ -232,16 +244,17 @@ export function Scorecard({
         <Table label={label} hideLabel framed={framed}>
           <TableHead>
             <TableRow>
-              <TableHeaderCell>Measure</TableHeaderCell>
-              <TableHeaderCell align="end">Actual</TableHeaderCell>
-              <TableHeaderCell align="end">Target</TableHeaderCell>
+              <TableHeaderCell>{words.measure}</TableHeaderCell>
+              <TableHeaderCell align="end">{words.actual}</TableHeaderCell>
+              <TableHeaderCell align="end">{words.target}</TableHeaderCell>
               {hasChange && (
                 <TableHeaderCell>
-                  Change{comparison && <span className="font-normal"> {comparison}</span>}
+                  {words.change}
+                  {comparison && <span className="font-normal"> {comparison}</span>}
                 </TableHeaderCell>
               )}
               {hasHistory && <TableHeaderCell>{historyLabel}</TableHeaderCell>}
-              <TableHeaderCell>Status</TableHeaderCell>
+              <TableHeaderCell>{words.status}</TableHeaderCell>
             </TableRow>
           </TableHead>
           <TableBody>

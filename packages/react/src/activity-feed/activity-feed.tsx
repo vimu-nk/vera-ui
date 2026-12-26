@@ -9,8 +9,10 @@ import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { resolveLocale } from "../lib/locale";
 import { daysBetween, toDay, useNow } from "../lib/time";
+import { useWords, withNode } from "../lib/use-words";
 import { RelativeTime } from "../relative-time/relative-time";
 import { Switch } from "../switch/switch";
+import { activityFeedWords } from "./words";
 
 export interface ActivityItem {
   id: string;
@@ -74,6 +76,7 @@ export function ActivityFeed({
   now: fixedNow,
   className,
 }: ActivityFeedProps): ReactElement {
+  const words = useWords("activityFeed", activityFeedWords);
   const write = useCount();
   const ticking = useNow();
   const now = fixedNow ?? ticking;
@@ -117,8 +120,8 @@ export function ActivityFeed({
 
   const nameDay = (date: Date, key: string): string => {
     const days = daysBetween(key, today);
-    if (days === 0) return "Today";
-    if (days === 1) return "Yesterday";
+    if (days === 0) return words.today;
+    if (days === 1) return words.yesterday;
     return new Intl.DateTimeFormat(language, {
       weekday: "long",
       day: "numeric",
@@ -135,10 +138,10 @@ export function ActivityFeed({
           <EmptyState
             size="sm"
             icon={ClockCounterClockwise}
-            title="No Activity Yet"
+            title={words.empty}
             headingLevel={headingLevel}
           >
-            Changes and comments will show up here.
+            {words.emptyText}
           </EmptyState>
         )}
       </div>
@@ -153,7 +156,7 @@ export function ActivityFeed({
           <Switch
             size="sm"
             className="w-fit"
-            label="Automatic Events"
+            label={words.automatic}
             labelPosition="start"
             checked={showAutomatic}
             onCheckedChange={setShowAutomatic}
@@ -200,7 +203,7 @@ export function ActivityFeed({
                       <li className="my-1.5 flex items-center gap-2 type-label-01 font-semibold text-activity-new-text">
                         <span className="flex items-center gap-1">
                           <Icon icon={ArrowUp} size={12} weight="bold" />
-                          {write(newCount)} New Since Your Last Visit
+                          {words.newSince(write(newCount))}
                         </span>
                         <span
                           aria-hidden="true"
@@ -223,7 +226,7 @@ export function ActivityFeed({
           loading={loadingMore}
           onClick={onLoadMore}
         >
-          Load Older
+          {words.loadOlder}
         </Button>
       )}
     </section>
@@ -284,6 +287,7 @@ function Event({ item, today, now, locale, timeZone, extra, below }: EventProps)
 
 /** Three or more of the same: the newest one, "and 4 more", and the rest on request. */
 function Folded({ items, ...rest }: { items: ActivityItem[] } & Omit<EventProps, "item">) {
+  const words = useWords("activityFeed", activityFeedWords);
   const [open, setOpen] = useState(false);
   const id = useId();
   const [first, ...others] = items as [ActivityItem, ...ActivityItem[]];
@@ -294,28 +298,30 @@ function Folded({ items, ...rest }: { items: ActivityItem[] } & Omit<EventProps,
       extra={
         <>
           {" "}
-          and{" "}
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={id}
-            onClick={() => setOpen(!open)}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-0.5 rounded-[2px] font-medium text-link-text underline-offset-[0.2em] hover:underline",
-              "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-            )}
-          >
-            {others.length} more
-            <Icon
-              icon={CaretDown}
-              size={12}
-              weight="bold"
+          {withNode(
+            words.andMore,
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={() => setOpen(!open)}
               className={cn(
-                "transition-[rotate] duration-moderate-01 reduced-motion:transition-none",
-                open && "rotate-180",
+                "inline-flex cursor-pointer items-center gap-0.5 rounded-[2px] font-medium text-link-text underline-offset-[0.2em] hover:underline",
+                "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               )}
-            />
-          </button>
+            >
+              {words.more(others.length)}
+              <Icon
+                icon={CaretDown}
+                size={12}
+                weight="bold"
+                className={cn(
+                  "transition-[rotate] duration-moderate-01 reduced-motion:transition-none",
+                  open && "rotate-180",
+                )}
+              />
+            </button>,
+          )}
         </>
       }
       below={

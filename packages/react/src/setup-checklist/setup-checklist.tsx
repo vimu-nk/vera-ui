@@ -14,8 +14,10 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { bouncy } from "../lib/motion";
 import { useStored } from "../lib/stored";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { RollingNumber } from "../rolling-number/rolling-number";
+import { setupChecklistWords } from "./words";
 
 export interface SetupTask {
   id: string;
@@ -68,6 +70,7 @@ export function SetupChecklist({
   headingLevel = 2,
   className,
 }: SetupChecklistProps): ReactElement {
+  const words = useWords("setupChecklist", setupChecklistWords);
   const [own, setOwn] = useStored(storageKey, false);
   const folded = given ?? own;
   const fold = (next: boolean) => {
@@ -92,8 +95,8 @@ export function SetupChecklist({
     before.current = tasks;
     if (!fresh) return;
     setChosen(undefined);
-    announce(`${fresh.title}: done. ${done} of ${needed.length} finished.`);
-  }, [tasks, done, needed.length]);
+    announce(words.finished(fresh.title, done, needed.length));
+  }, [tasks, done, needed.length, words]);
 
   const track = (
     <div aria-hidden="true" className="flex gap-1">
@@ -113,7 +116,7 @@ export function SetupChecklist({
       ))}
     </div>
   );
-  const progress = `${done} of ${needed.length} done`;
+  const progress = words.progress(done, needed.length);
 
   if (folded)
     return (
@@ -139,7 +142,7 @@ export function SetupChecklist({
               {title}
             </span>
             <span className="block truncate type-helper-01 text-checklist-text">
-              {next ? `${progress}. Next: ${next.title}` : "Everything is done."}
+              {next ? words.next(progress, next.title) : words.everythingDone}
             </span>
           </span>
           <Icon icon={CaretDown} size="sm" className="shrink-0 text-checklist-mark" />
@@ -161,11 +164,14 @@ export function SetupChecklist({
             {title}
           </Heading>
           <span className="shrink-0 type-body-compact-01 text-checklist-text tabular-nums">
-            <RollingNumber value={done} /> of {needed.length} done
+            {withNode(
+              (slot) => words.progress(slot, needed.length),
+              <RollingNumber value={done} />,
+            )}
           </span>
           <IconButton
             icon={CaretDown}
-            label="Fold Away"
+            label={words.foldAway}
             size="sm"
             aria-expanded
             onClick={() => fold(true)}
@@ -187,11 +193,11 @@ export function SetupChecklist({
       {complete && (
         <div className="flex animate-enter items-center gap-3 border-t border-checklist-divider px-4 py-3 reduced-motion:animate-none">
           <p className="m-0 min-w-0 flex-1 type-body-compact-01 text-checklist-title">
-            You're all set. Well done.
+            {words.allSet}
           </p>
           {onFinish && (
             <Button size="sm" variant="secondary" onClick={onFinish} startIcon={<Icon icon={X} />}>
-              Close for Good
+              {words.closeForGood}
             </Button>
           )}
         </div>
@@ -209,6 +215,7 @@ function Task({
   open: boolean;
   onOpen: () => void;
 }): ReactElement {
+  const words = useWords("setupChecklist", setupChecklistWords);
   const bodyId = useId();
   return (
     <li className="border-t border-checklist-divider">
@@ -246,11 +253,11 @@ function Task({
           )}
         >
           {task.title}
-          {task.done && <span className="sr-only">, done</span>}
+          {task.done && <span className="sr-only">, {words.isDone}</span>}
         </span>
         {!task.done && (task.optional || task.time) && (
           <span className="shrink-0 type-helper-01 text-checklist-text">
-            {task.optional ? "Optional" : task.time}
+            {task.optional ? words.optional : task.time}
           </span>
         )}
         <Icon

@@ -24,9 +24,11 @@ import { Kbd } from "../kbd/kbd";
 import { cn } from "../lib/cn";
 import { bouncy, prefersReducedMotion } from "../lib/motion";
 import { isTyping, matchesShortcut, smooth } from "../lib/overlay";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../menu/menu";
 import { RollingNumber } from "../rolling-number/rolling-number";
+import { workQueueWords } from "./words";
 
 export interface QueueAction<Item> {
   id: string;
@@ -218,6 +220,7 @@ export function WorkQueue<Item>({
   finished,
   className,
 }: WorkQueueProps<Item>): ReactElement {
+  const words = useWords("workQueue", workQueueWords);
   const [outcomes, setOutcomes] = useState<readonly Outcome<Item>[]>([]);
   const [later, setLater] = useState<readonly string[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -309,15 +312,15 @@ export function WorkQueue<Item>({
 
   const finish = async (
     item: Item,
-    words: string,
+    said: string,
     run: () => void | Promise<void>,
     way: Way = "end",
   ) => {
     const mine = itemId(item);
-    send(mine, way, words);
+    send(mine, way, said);
     setFailed(null);
-    setOutcomes((all) => [...all, { item, id: mine, words }]);
-    announce(`${itemTitle(item)}: ${words}. ${Math.max(0, waiting.length - 1)} left.`);
+    setOutcomes((all) => [...all, { item, id: mine, words: said }]);
+    announce(words.done(itemTitle(item), said, Math.max(0, waiting.length - 1)));
     try {
       await run();
     } catch (error) {
@@ -326,10 +329,7 @@ export function WorkQueue<Item>({
       setCurrentId(mine);
       setFailed({
         id: mine,
-        words:
-          error instanceof Error && error.message
-            ? error.message
-            : "This didn't go through. Try again in a moment.",
+        words: error instanceof Error && error.message ? error.message : words.failed,
       });
     }
   };
@@ -347,12 +347,12 @@ export function WorkQueue<Item>({
     setOutcomes(outcomes.slice(0, -1));
     setCurrentId(last.id);
     setEndedAt(null);
-    announce(`${itemTitle(last.item)} is back.`);
+    announce(words.isBack(itemTitle(last.item)));
     try {
       await onUndo(last.item);
     } catch {
       setOutcomes(outcomes);
-      announce("This couldn't be undone.", "assertive");
+      announce(words.undoFailed, "assertive");
     }
   };
 
@@ -385,7 +385,7 @@ export function WorkQueue<Item>({
           onClick={() => void undo()}
           startIcon={<Icon icon={ArrowUUpLeft} />}
         >
-          Undo
+          {words.undo}
         </Button>
       )}
     </p>
@@ -394,7 +394,7 @@ export function WorkQueue<Item>({
   if (current === undefined) {
     const minutes = Math.round(((endedAt ?? startedAt) - startedAt) / 60_000);
     const counts = new Map<string, number>();
-    for (const { words } of outcomes) counts.set(words, (counts.get(words) ?? 0) + 1);
+    for (const { words: said } of outcomes) counts.set(said, (counts.get(said) ?? 0) + 1);
     return (
       <section
         ref={root}
@@ -403,12 +403,12 @@ export function WorkQueue<Item>({
       >
         <EmptyState kind="all-done" size="lg" actions={finished}>
           {outcomes.length === 0
-            ? "There's nothing waiting for you right now."
-            : `You went through ${outcomes.length} ${minutes < 1 ? "in under a minute" : `in ${minutes} min`}: ${[
-                ...counts,
-              ]
-                .map(([words, n]) => `${n} ${words.toLowerCase()}`)
-                .join(", ")}.`}
+            ? words.nothing
+            : words.allDone(
+                outcomes.length,
+                minutes,
+                [...counts].map(([said, n]) => `${n} ${said.toLowerCase()}`).join(", "),
+              )}
         </EmptyState>
         {undoLine}
       </section>
@@ -426,8 +426,10 @@ export function WorkQueue<Item>({
       <div className="flex flex-col gap-2">
         <div className="flex min-h-7 flex-wrap items-center gap-x-4 gap-y-1">
           <p className="m-0 flex items-baseline gap-1.5 type-body-compact-01 text-queue-text">
-            <RollingNumber value={waiting.length} className="type-heading-03 text-queue-count" />
-            left in {label}
+            {withNode(
+              (slot) => words.left(slot, label),
+              <RollingNumber value={waiting.length} className="type-heading-03 text-queue-count" />,
+            )}
           </p>
           <div className="ms-auto min-w-0">{undoLine}</div>
         </div>
@@ -470,19 +472,19 @@ export function WorkQueue<Item>({
               disabled={next === undefined}
               startIcon={<Icon icon={SkipForward} />}
             >
-              Skip
+              {words.skip}
             </Button>
             {snooze && onSnooze && (
               <Menu>
                 <MenuTrigger render={<Button variant="ghost" startIcon={<Icon icon={Clock} />} />}>
-                  Snooze
+                  {words.snooze}
                 </MenuTrigger>
                 <MenuContent>
                   {snooze.map((option) => (
                     <MenuItem
                       key={option.id}
                       onClick={() =>
-                        void finish(current, "Snoozed", () => onSnooze(current, option))
+                        void finish(current, words.snoozed, () => onSnooze(current, option))
                       }
                     >
                       {option.label}
@@ -496,7 +498,7 @@ export function WorkQueue<Item>({
                 <MenuTrigger
                   render={<Button variant="ghost" startIcon={<Icon icon={ArrowBendUpRight} />} />}
                 >
-                  Pass On
+                  {words.passOn}
                 </MenuTrigger>
                 <MenuContent>
                   {people.map((person) => (
@@ -504,8 +506,10 @@ export function WorkQueue<Item>({
                       key={person.id}
                       icon={<Avatar name={person.name} image={person.image} size="sm" decorative />}
                       onClick={() =>
-                        void finish(current, `Passed on to ${person.name.split(" ")[0]}`, () =>
-                          onPassOn(current, person),
+                        void finish(
+                          current,
+                          words.passedOn(person.name.split(" ")[0] ?? person.name),
+                          () => onPassOn(current, person),
                         )
                       }
                     >
@@ -548,7 +552,7 @@ export function WorkQueue<Item>({
         {/* The pile underneath: the edge of the next one says what it is. */}
         {next !== undefined && (
           <div className="mx-3 truncate rounded-b-queue border-x border-b border-queue-border bg-queue-under px-4 pt-1.5 pb-1.5 type-helper-01 text-queue-text">
-            Next: {itemTitle(next)}
+            {words.next(itemTitle(next))}
           </div>
         )}
         {waiting.length > 2 && (

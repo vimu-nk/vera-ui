@@ -1,6 +1,8 @@
 import type { FormatSettings } from "../formatted-value/format-provider";
 import { type FormatValueOptions, formatValue } from "../formatted-value/formatted-value";
+import { wordsFor } from "../lib/words";
 import { type ChartX, readAxis, type XAxis } from "./axis";
+import { chartWords } from "./chart.words";
 import { type ChartColor, colorAt } from "./colors";
 
 /** One line, area or set of bars. */
@@ -72,8 +74,6 @@ export interface ChartDataProps<Row> {
   forecastFrom?: ChartX;
 }
 
-const X_NAMES = { year: "Year", month: "Month", day: "Day", time: "Time" };
-
 function toNumber(value: unknown): number | null {
   // Missing is not zero: it leaves a gap.
   if (value === null || value === undefined || value === "") return null;
@@ -89,6 +89,7 @@ export function buildModel<Row>(
   settings: FormatSettings,
 ): ChartModel {
   const { data, x, series, format = {}, unfinished, forecastFrom } = props;
+  const words = wordsFor("chart", chartWords, settings);
   const axis = readAxis(
     data.map((row) => row[x] as ChartX),
     settings,
@@ -108,7 +109,7 @@ export function buildModel<Row>(
   });
   return {
     label: props.label ?? "",
-    xLabel: props.xLabel ?? (axis.kind === "time" ? X_NAMES[axis.grain] : "Name"),
+    xLabel: props.xLabel ?? (axis.kind === "time" ? words[axis.grain] : words.name),
     // Bars over time are read as a trend, like a line.
     kind: kind === "ranking" && axis.kind === "time" ? "trend" : kind,
     series: series.map((each, i) => ({
@@ -142,7 +143,7 @@ export function drawnModel(
 ): ChartModel {
   return {
     label: parts.label ?? "",
-    xLabel: parts.xLabel ?? "Name",
+    xLabel: parts.xLabel ?? wordsFor("chart", chartWords, settings).name,
     kind: "ranking",
     series: parts.series.map((each, i) => ({ color: colorAt(i), ...each })),
     rows: parts.rows.map((row) => ({ ...row, x: row.label, spoken: row.label })),
@@ -152,11 +153,6 @@ export function drawnModel(
   };
 }
 
-export const points = (size: string) => {
-  const short = size.replace(/[.,]0$/, "");
-  return `${short} ${short === "1" ? "point" : "points"}`;
-};
-
 /** The change between two values, in words: "up 14.6%", or in points for percentages. */
 export function describeChange(
   from: number,
@@ -164,6 +160,7 @@ export function describeChange(
   format: FormatValueOptions,
   settings: FormatSettings,
 ): { text: string; direction: "up" | "down" | "level" } {
+  const words = wordsFor("chart", chartWords, settings);
   const percent = format.type === "percent";
   const size = percent
     ? Math.abs(to - from) * 100
@@ -171,23 +168,31 @@ export function describeChange(
       ? null
       : Math.abs((to - from) / from);
   if (size === null) {
-    if (to === from) return { text: "level", direction: "level" };
+    if (to === from) return { text: words.level, direction: "level" };
     const direction = to > from ? "up" : "down";
     return {
-      text: `${direction} ${formatValue(Math.abs(to - from), { ...format, signed: false }, settings)}`,
+      text: words[direction](
+        formatValue(Math.abs(to - from), { ...format, signed: false }, settings),
+      ),
       direction,
     };
   }
-  if (size < (percent ? 0.05 : 0.0005)) return { text: "level", direction: "level" };
+  if (size < (percent ? 0.05 : 0.0005)) return { text: words.level, direction: "level" };
   const direction = to > from ? "up" : "down";
   const text = percent
-    ? points(formatValue(size, { decimals: size < 10 ? 1 : 0, locale: format.locale }, settings))
+    ? words.points(
+        Number(size.toFixed(size < 10 ? 1 : 0)),
+        formatValue(size, { decimals: size < 10 ? 1 : 0, locale: format.locale }, settings).replace(
+          /[.,]0$/,
+          "",
+        ),
+      )
     : formatValue(
         size,
         { type: "percent", decimals: size < 0.1 ? 1 : 0, locale: format.locale },
         settings,
       );
-  return { text: `${direction} ${text.replace(/([.,])0(?=\D)/, "")}`, direction };
+  return { text: words[direction](text.replace(/([.,])0(?=\D)/, "")), direction };
 }
 
 /** Every digit, for the tooltip and the table, but no ".00" when no value has cents. */
@@ -221,7 +226,7 @@ export function describe(
           : model.format,
       settings,
     );
-  const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+  const words = wordsFor("chart", chartWords, settings);
   const known = series
     .map((each) => ({
       ...each,
@@ -250,17 +255,14 @@ export function describe(
       const low = one.points.reduce((a, b) => (b.value < a.value ? b : a));
       const start =
         change.direction === "level"
-          ? `Level with ${one.first.row.spoken}`
-          : `${capital(change.text)} since ${one.first.row.spoken}`;
+          ? words.levelWith(one.first.row.spoken)
+          : words.since(change.text, one.first.row.spoken);
       // The end point is already in "since", so point at the other extreme.
       const peak = change.direction === "down" && low !== one.last ? low : top;
-      const word = peak === low ? "lowest" : "highest";
-      return peak === one.last
-        ? `${start}, and now at its ${word}: ${short(peak.value)}.`
-        : `${start}, ${word} in ${peak.row.spoken} at ${short(peak.value)}.`.replace(
-            / in (\d)/,
-            " on $1",
-          );
+      if (peak === one.last)
+        return (peak === low ? words.nowLowest : words.nowHighest)(start, short(peak.value));
+      const was = peak === low ? words.lowestWas : words.highestWas;
+      return was(start, peak.row.spoken, short(peak.value));
     }
     const leader = spans.reduce((a, b) => (b.last.value > a.last.value ? b : a));
     const moves = spans
@@ -274,12 +276,12 @@ export function describe(
       .sort((a, b) => b.size - a.size);
     const mover = moves[0]?.each ?? one;
     const change = describeChange(mover.first.value, mover.last.value, model.format, settings);
-    const lead = `${leader.name} is highest at ${short(leader.last.value)}`;
-    return change.direction === "level"
-      ? `${lead}.`
-      : mover === leader
-        ? `${lead}, and moved the most: ${change.text} since ${mover.first.row.spoken}.`
-        : `${lead}. ${mover.name} moved the most, ${change.text} since ${mover.first.row.spoken}.`;
+    const highest = short(leader.last.value);
+    const start = mover.first.row.spoken;
+    if (change.direction === "level") return words.highest(leader.name, highest);
+    return mover === leader
+      ? words.highestAndMoved(leader.name, highest, change.text, start)
+      : `${words.highest(leader.name, highest)} ${words.movedMost(mover.name, change.text, start)}`;
   }
 
   if (known.length === 1) {
@@ -293,13 +295,13 @@ export function describe(
       { type: "percent", decimals: 0, locale: model.format.locale },
       settings,
     );
-    if (model.kind === "share") return `${top.row.spoken} makes up ${share} of the total.`;
+    if (model.kind === "share") return words.makesUp(top.row.spoken, share);
     return adds
-      ? `${top.row.spoken} is highest at ${short(top.value)}, ${share} of the total.`
-      : `${top.row.spoken} is highest at ${short(top.value)}.`;
+      ? words.highestOfTotal(top.row.spoken, short(top.value), share)
+      : words.highest(top.row.spoken, short(top.value));
   }
   const best = known
     .flatMap((each) => each.points.map((point) => ({ ...point, name: each.name })))
     .reduce((a, b) => (b.value > a.value ? b : a));
-  return `${best.name} in ${best.row.spoken} is highest at ${short(best.value)}.`;
+  return words.highestInPlace(best.name, best.row.spoken, short(best.value));
 }

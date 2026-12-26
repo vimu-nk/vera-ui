@@ -12,16 +12,17 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { plainSpaces, resolveLocale } from "../lib/locale";
 import { toDay, useNow } from "../lib/time";
+import { useWords, withNode } from "../lib/use-words";
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../menu/menu";
 import {
   comparedPeriod,
-  PERIOD_NAMES,
   type Period,
   type PeriodComparison,
   type PeriodPreset,
   presetPeriod,
   stepPeriod,
 } from "./period";
+import { periodPickerWords } from "./words";
 
 /** The chosen period, and the one its numbers are compared with. */
 export interface PeriodChoice extends Period {
@@ -73,11 +74,7 @@ const PRESETS: readonly PeriodPreset[] = [
   "last-year",
 ];
 
-const COMPARISONS: Record<PeriodComparison, string> = {
-  previous: "Previous Period",
-  year: "Same Period Last Year",
-  none: "Nothing",
-};
+const COMPARISONS: readonly PeriodComparison[] = ["previous", "year", "none"];
 
 const toLocal = (day: string) => {
   const [y = 0, m = 1, d = 1] = day.split("-").map(Number);
@@ -99,11 +96,13 @@ export function PeriodPicker({
   compare = true,
   future = false,
   today: givenToday,
-  label = "Period",
+  label: givenLabel,
   size = "md",
   disabled,
   className,
 }: PeriodPickerProps): ReactElement {
+  const words = useWords("periodPicker", periodPickerWords);
+  const label = givenLabel ?? words.label;
   const settings = useFormat();
   const now = useNow();
   const today = givenToday ?? toDay(now, settings.timeZone);
@@ -150,7 +149,7 @@ export function PeriodPicker({
       ? written.format(Date.parse(days.from))
       : plainSpaces(written.formatRange(Date.parse(days.from), Date.parse(days.to)));
   const last = !future && period.to >= today;
-  const name = preset && PERIOD_NAMES[preset];
+  const name = preset && words[preset];
   const drafted = draft?.from && { from: draft.from, to: draft.to ?? draft.from };
 
   return (
@@ -158,7 +157,7 @@ export function PeriodPicker({
       <ButtonGroup attached aria-label={label} className="min-w-0 max-w-full">
         <IconButton
           icon={CaretLeft}
-          label="Previous Period"
+          label={words.before}
           variant="secondary"
           size={size}
           disabled={disabled}
@@ -203,7 +202,7 @@ export function PeriodPicker({
               >
                 <div className="flex flex-col md:flex-row">
                   <ul
-                    aria-label="Quick Choices"
+                    aria-label={words.quickChoices}
                     className={cn(
                       "m-0 flex list-none gap-1 overflow-x-auto p-2 md:flex-col",
                       custom && "border-calendar-divider max-md:border-b md:border-e",
@@ -225,7 +224,7 @@ export function PeriodPicker({
                               "bg-calendar-preset-selected font-medium text-calendar-preset-selected-text hover:bg-calendar-preset-selected",
                           )}
                         >
-                          {PERIOD_NAMES[each]}
+                          {words[each]}
                         </button>
                       </li>
                     ))}
@@ -242,7 +241,7 @@ export function PeriodPicker({
                       />
                       <div className="mt-3 flex items-center justify-end gap-2 border-t border-calendar-divider pt-3">
                         <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-                          Cancel
+                          {words.cancel}
                         </Button>
                         <Button
                           size="sm"
@@ -253,7 +252,7 @@ export function PeriodPicker({
                             setOpen(false);
                           }}
                         >
-                          Apply
+                          {words.apply}
                         </Button>
                       </div>
                     </div>
@@ -265,7 +264,7 @@ export function PeriodPicker({
         </Popover.Root>
         <IconButton
           icon={CaretRight}
-          label="Next Period"
+          label={words.after}
           variant="secondary"
           size={size}
           disabled={disabled || last}
@@ -285,13 +284,9 @@ export function PeriodPicker({
             }
           >
             <span className="tabular-nums">
-              {compared ? (
-                <>
-                  <span className="font-normal">Compared With</span> {write(compared)}
-                </>
-              ) : (
-                "Compare"
-              )}
+              {compared
+                ? withNode(words.comparedWith, write(compared), "font-normal")
+                : words.compare}
             </span>
           </MenuTrigger>
           <MenuContent align="start">
@@ -299,9 +294,9 @@ export function PeriodPicker({
               value={comparison}
               onValueChange={(next) => change(period, preset, next as PeriodComparison)}
             >
-              {(Object.keys(COMPARISONS) as PeriodComparison[]).map((each) => (
+              {COMPARISONS.map((each) => (
                 <MenuRadioItem key={each} value={each} closeOnClick>
-                  {COMPARISONS[each]}
+                  {words[each]}
                 </MenuRadioItem>
               ))}
             </MenuRadioGroup>

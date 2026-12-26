@@ -33,6 +33,7 @@ import { smooth } from "../lib/overlay";
 import { scrollerOf } from "../lib/scroller";
 import { useStored } from "../lib/stored";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   Menu,
@@ -46,6 +47,7 @@ import {
 } from "../menu/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { type BoardItem, type BoardSize, nearestSize, type Placed, pack, SPANS } from "./pack";
+import { dashboardBoardWords } from "./words";
 
 export interface BoardCard {
   id: string;
@@ -82,13 +84,6 @@ export interface DashboardBoardProps {
   className?: string;
 }
 
-const SIZE_NAMES: Record<BoardSize, string> = {
-  small: "Small",
-  medium: "Medium",
-  tall: "Tall",
-  large: "Large",
-  wide: "Full Width",
-};
 const GAP = 16;
 /** The header of a card and its borders. */
 const HEADER = 46;
@@ -116,6 +111,7 @@ export function DashboardBoard({
   toolbar,
   className,
 }: DashboardBoardProps): ReactElement {
+  const words = useWords("dashboardBoard", dashboardBoardWords);
   const [own, setOwn] = useStored<readonly BoardItem[]>(storageKey, defaultLayout);
   const [arranging, setArranging] = useState(false);
   const [before, setBefore] = useState<readonly (readonly BoardItem[])[]>([]);
@@ -167,28 +163,28 @@ export function DashboardBoard({
     focusOn.current = id;
     change(next);
     const at = next.findIndex((item) => item.id === id);
-    announce(`${cardOf(id)?.title} is now ${at + 1} of ${next.length}.`);
+    announce(words.moved(cardOf(id)?.title ?? "", at + 1, next.length));
   };
   const resize = (id: string, size: BoardSize) => {
     change(now.current.items.map((item) => (item.id === id ? { ...item, size } : { ...item })));
-    announce(`${cardOf(id)?.title} is now ${SIZE_NAMES[size]}.`);
+    announce(words.resized(cardOf(id)?.title ?? "", words[size]));
   };
   const remove = (id: string) => {
     const index = placed.findIndex((item) => item.id === id);
     focusOn.current = placed[index + 1]?.id ?? placed[index - 1]?.id ?? null;
     change(plain(placed).filter((item) => item.id !== id));
-    announce(`${cardOf(id)?.title} is off the board. You can add it again.`);
+    announce(words.removed(cardOf(id)?.title ?? ""));
   };
   const add = (card: BoardCard) => {
     change([...plain(placed), { id: card.id, size: card.sizes?.[0] ?? "small" }]);
-    announce(`${card.title} is on the board.`);
+    announce(words.added(card.title));
   };
   const undo = () => {
     const last = before[before.length - 1];
     if (!last) return;
     setBefore(before.slice(0, -1));
     write(last);
-    announce("Undone.");
+    announce(words.undone);
   };
 
   const measure = useCallback(() => {
@@ -352,9 +348,9 @@ export function DashboardBoard({
   const addCard = others.length > 0 && (
     <Popover>
       <PopoverTrigger render={<Button variant="secondary" startIcon={<Icon icon={Plus} />} />}>
-        Add Card
+        {words.addCard}
       </PopoverTrigger>
-      <PopoverContent title="Add a Card" align="end" width="lg">
+      <PopoverContent title={words.addTitle} align="end" width="lg">
         <ul className="-mx-2 m-0 flex max-h-80 list-none flex-col overflow-y-auto p-0">
           {others.map((card) => (
             <li key={card.id} className="flex items-center gap-3 rounded-control px-2 py-2">
@@ -372,10 +368,10 @@ export function DashboardBoard({
               <Button
                 size="sm"
                 variant="secondary"
-                aria-label={`Add ${card.title}`}
+                aria-label={words.addNamed(card.title)}
                 onClick={() => add(card)}
               >
-                Add
+                {words.add}
               </Button>
             </li>
           ))}
@@ -396,7 +392,7 @@ export function DashboardBoard({
           >
             {arranging ? (
               <p id={helpId} className="m-0 type-body-compact-01 text-board-text">
-                Drag cards to move them, and pull a corner to resize.
+                {words.help}
               </p>
             ) : (
               toolbar
@@ -411,7 +407,7 @@ export function DashboardBoard({
                   disabled={before.length === 0}
                   startIcon={<Icon icon={ArrowUUpLeft} />}
                 >
-                  Undo
+                  {words.undo}
                 </Button>
                 <Button
                   variant="ghost"
@@ -419,10 +415,10 @@ export function DashboardBoard({
                   startIcon={<Icon icon={ArrowCounterClockwise} />}
                   onClick={() => {
                     change(defaultLayout);
-                    announce("The board is back to how it started.");
+                    announce(words.wasReset);
                   }}
                 >
-                  Reset
+                  {words.reset}
                 </Button>
                 {addCard}
                 <Button
@@ -431,7 +427,7 @@ export function DashboardBoard({
                     setBefore([]);
                   }}
                 >
-                  Done
+                  {words.done}
                 </Button>
               </>
             ) : (
@@ -440,15 +436,15 @@ export function DashboardBoard({
                 startIcon={<Icon icon={SquaresFour} />}
                 onClick={() => setArranging(true)}
               >
-                Arrange
+                {words.arrange}
               </Button>
             ))}
         </div>
       )}
       <div ref={frame} className="min-w-0">
         {placed.length === 0 ? (
-          <EmptyState title="No Cards Yet" actions={!readOnly && addCard}>
-            Add the cards you want to see here every day.
+          <EmptyState title={words.empty} actions={!readOnly && addCard}>
+            {words.emptyText}
           </EmptyState>
         ) : (
           <ul
@@ -530,6 +526,7 @@ function CardFace({
   onSize: (size: BoardSize) => void;
   onRemove: () => void;
 }): ReactElement {
+  const words = useWords("dashboardBoard", dashboardBoardWords);
   const [open, setOpen] = useState(false);
   const handle = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -578,10 +575,10 @@ function CardFace({
             ref={handle}
             type="button"
             data-board-handle=""
-            aria-label={`Arrange ${card.title}`}
+            aria-label={words.arrangeNamed(card.title)}
             aria-haspopup="menu"
             aria-expanded={open}
-            {...hint("Drag, or Press for More")}
+            {...hint(words.handle)}
             onKeyDown={onKeyDown}
             onClick={() => {
               if (!justDragged()) setOpen(true);
@@ -622,25 +619,25 @@ function CardFace({
         <Menu open onOpenChange={(next) => !next && setOpen(false)}>
           <MenuContent
             anchor={handle}
-            aria-label={`Arrange ${card.title}`}
+            aria-label={words.arrangeNamed(card.title)}
             finalFocus={() => handle.current}
           >
-            {go("Move Back", ArrowLeft, index - 1, true)}
-            {go("Move Forward", ArrowRight, index + 1, true)}
-            {go("Move to Start", ArrowLineLeft, 0, false)}
-            {go("Move to End", ArrowLineRight, count - 1, false)}
+            {go(words.moveBack, ArrowLeft, index - 1, true)}
+            {go(words.moveForward, ArrowRight, index + 1, true)}
+            {go(words.moveToStart, ArrowLineLeft, 0, false)}
+            {go(words.moveToEnd, ArrowLineRight, count - 1, false)}
             {sizes.length > 1 && (
               <>
                 <MenuSeparator />
                 <MenuGroup>
-                  <MenuGroupLabel>Size</MenuGroupLabel>
+                  <MenuGroupLabel>{words.size}</MenuGroupLabel>
                   <MenuRadioGroup
                     value={item.size}
                     onValueChange={(next) => onSize(next as BoardSize)}
                   >
                     {sizes.map((size) => (
                       <MenuRadioItem key={size} value={size}>
-                        {SIZE_NAMES[size]}
+                        {words[size]}
                       </MenuRadioItem>
                     ))}
                   </MenuRadioGroup>
@@ -649,7 +646,7 @@ function CardFace({
             )}
             <MenuSeparator />
             <MenuItem tone="danger" icon={<Icon icon={Trash} />} onClick={onRemove}>
-              Remove
+              {words.remove}
             </MenuItem>
           </MenuContent>
         </Menu>

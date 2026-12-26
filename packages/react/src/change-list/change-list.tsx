@@ -3,7 +3,9 @@ import type { ReactElement, ReactNode } from "react";
 import { EmptyValue } from "../formatted-value/formatted-value";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { ShowMoreList } from "../show-more/show-more";
+import { changeListWords } from "./words";
 
 export interface Change {
   /** What changed, in Title Case: "Job Title". */
@@ -51,32 +53,33 @@ export function changedWords(
 }
 
 function Row({ label, before, after }: Change) {
-  const words =
+  const words = useWords("changeList", changeListWords);
+  const parts =
     typeof before === "string" && typeof after === "string" ? changedWords(before, after) : null;
   const long =
     typeof before === "string" && typeof after === "string" && before.length + after.length > 90;
   const old = nothing(before) ? (
     <EmptyValue />
-  ) : words ? (
+  ) : parts ? (
     <>
-      {words.start}
-      {words.before && <del className="decoration-1">{words.before}</del>}
-      {words.end}
+      {parts.start}
+      {parts.before && <del className="decoration-1">{parts.before}</del>}
+      {parts.end}
     </>
   ) : (
     before
   );
   const fresh = nothing(after) ? (
-    <EmptyValue label="Cleared" />
-  ) : words ? (
+    <EmptyValue label={words.cleared} />
+  ) : parts ? (
     <>
-      {words.start}
-      {words.after && (
+      {parts.start}
+      {parts.after && (
         <ins className="rounded-[2px] bg-activity-change-after-background no-underline">
-          {words.after}
+          {parts.after}
         </ins>
       )}
-      {words.end}
+      {parts.end}
     </>
   ) : (
     after
@@ -91,7 +94,7 @@ function Row({ label, before, after }: Change) {
         )}
       >
         <span className="min-w-0 break-words text-activity-change-before">
-          <span className="sr-only">From </span>
+          <span className="sr-only">{words.from} </span>
           {old}
         </span>
         <span className={cn("min-w-0", long ? "flex items-start gap-1.5" : "contents")}>
@@ -102,7 +105,7 @@ function Row({ label, before, after }: Change) {
             className={cn("shrink-0 text-activity-change-arrow", long && "mt-1")}
           />
           <span className="min-w-0 break-words font-medium text-activity-change-after">
-            <span className="sr-only">to </span>
+            <span className="sr-only">{words.to} </span>
             {fresh}
           </span>
         </span>
@@ -125,9 +128,15 @@ const GRID = [
  * words that differ are marked.
  */
 export function ChangeList({ changes, initial = 5, className }: ChangeListProps): ReactElement {
+  const words = useWords("changeList", changeListWords);
   return (
     <div className={cn("@container min-w-0", className)}>
-      <ShowMoreList initial={initial} label="Changes" noun="Changes" listClassName={GRID}>
+      <ShowMoreList
+        initial={initial}
+        label={words.changes}
+        noun={words.changes}
+        listClassName={GRID}
+      >
         {changes.map((change) => (
           <Row key={change.label} {...change} />
         ))}

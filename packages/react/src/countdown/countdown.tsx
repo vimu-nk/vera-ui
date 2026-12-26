@@ -4,8 +4,10 @@ import { useFormat } from "../formatted-value/format-provider";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { type DateValue, formatExact, isDayOnly, readDate, toInstant } from "../lib/time";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { RollingNumber } from "../rolling-number/rolling-number";
+import { countdownWords } from "./words";
 
 export interface CountdownStage {
   /** What must be done by then, in Title Case: "First Reply". */
@@ -49,32 +51,34 @@ const CHIPS = 24;
 
 const VALUE = { sm: "type-heading-02", md: "type-metric-02" };
 
+type Unit = "day" | "hour" | "minute" | "second";
+
 /** The two or three units that matter now: days and hours, hours and minutes, or minutes and seconds. */
-function unitsOf(ms: number): [value: number, unit: string, spoken: string][] {
+function unitsOf(ms: number): [value: number, unit: Unit, spoken: `${Unit}s`][] {
   const days = Math.floor(ms / DAY);
   const hours = Math.floor((ms % DAY) / HOUR);
   const minutes = Math.floor((ms % HOUR) / MINUTE);
   const seconds = Math.floor((ms % MINUTE) / 1000);
   if (days > 0)
     return [
-      [days, "d", "day"],
-      [hours, "h", "hour"],
+      [days, "day", "days"],
+      [hours, "hour", "hours"],
     ];
   if (hours > 0)
     return [
-      [hours, "h", "hour"],
-      [minutes, "min", "minute"],
+      [hours, "hour", "hours"],
+      [minutes, "minute", "minutes"],
     ];
   return [
-    [minutes, "min", "minute"],
-    [seconds, "s", "second"],
+    [minutes, "minute", "minutes"],
+    [seconds, "second", "seconds"],
   ];
 }
 
-const speak = (ms: number) =>
+const speak = (ms: number, words: typeof countdownWords) =>
   unitsOf(ms)
-    .map(([value, , name]) => `${value} ${name}${value === 1 ? "" : "s"}`)
-    .join(" and ");
+    .map(([value, , name]) => words[name](value))
+    .reduce(words.and);
 
 /**
  * How long is left, and what happens after: past the end it counts up, so people see how late it
@@ -94,6 +98,7 @@ export function Countdown({
   size = "md",
   className,
 }: CountdownProps): ReactElement {
+  const words = useWords("countdown", countdownWords);
   const { locale, timeZone } = useFormat();
   const moment = (value: DateValue, end = true) => {
     if (!isDayOnly(value)) return readDate(value).getTime();
@@ -153,11 +158,11 @@ export function Countdown({
   useEffect(() => {
     if (before.current === state) return;
     if (state === "late") {
-      announce(`${label}: time is up.`, "assertive");
+      announce(words.timeIsUp(label), "assertive");
       told.current?.();
-    } else if (state === "short") announce(`${label}: running short.`);
+    } else if (state === "short") announce(words.runningShort(label));
     before.current = state;
-  }, [state, label]);
+  }, [state, label, words]);
 
   const gone =
     start === null ? null : Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
@@ -175,25 +180,20 @@ export function Countdown({
       : state === "short"
         ? "bg-countdown-chip-warning"
         : "bg-countdown-chip";
-  const words = {
-    done: "Done with",
-    "done-late": "Done late by",
-    late: "Over by",
-    short: "Left",
-    "on-time": "Left",
-    paused: "Left",
-  }[state];
+  const sentence =
+    state === "late" || state === "done"
+      ? words[state]
+      : state === "done-late"
+        ? words.doneLate
+        : words.left;
+  const [lead, tail] = sentence("|").split("|");
   const units = unitsOf(Math.abs(left));
-  const leading = state === "late" || state === "done" || state === "done-late";
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)} data-state={state}>
       <span className="type-label-01 text-countdown-label">{label}</span>
       {/* A timer is silent by default: it can be read at any time, but it never interrupts. */}
       <div role="timer" className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-0.5", color)}>
-        <span className="sr-only">
-          {leading ? `${words} ${speak(Math.abs(left))}` : `${speak(Math.abs(left))} left`}
-          {state === "done" && " left"}
-        </span>
+        <span className="sr-only">{sentence(speak(Math.abs(left), words))}</span>
         <span aria-hidden className="flex flex-wrap items-baseline gap-x-2">
           {state !== "on-time" && state !== "paused" && (
             <Icon
@@ -205,16 +205,14 @@ export function Countdown({
               className={cn("self-center", state === "done" && "text-support-success-icon")}
             />
           )}
-          {leading && <span className="type-body-compact-01 font-medium">{words}</span>}
+          {lead && <span className="type-body-compact-01 font-medium">{lead}</span>}
           {units.map(([value, unit]) => (
             <span key={unit} className={cn("inline-flex items-baseline gap-0.5", VALUE[size])}>
               <RollingNumber value={value} />
-              <span className="type-body-compact-01 text-countdown-unit">{unit}</span>
+              <span className="type-body-compact-01 text-countdown-unit">{words[unit]}</span>
             </span>
           ))}
-          {!(state === "late" || state === "done-late") && (
-            <span className="type-body-compact-01 text-countdown-unit">left</span>
-          )}
+          {tail && <span className="type-body-compact-01 text-countdown-unit">{tail}</span>}
         </span>
       </div>
       {gone !== null && (
@@ -255,10 +253,10 @@ export function Countdown({
                     <span className="font-medium whitespace-nowrap">{stage.label}</span>
                     <span className="tabular-nums">
                       {stage.done
-                        ? "done"
+                        ? words.stageDone
                         : missed
-                          ? `missed by ${brief(now - by)}`
-                          : `in ${brief(by - now)}`}
+                          ? words.stageMissed(brief(now - by, words))
+                          : words.stageIn(brief(by - now, words))}
                     </span>
                   </li>
                 );
@@ -268,15 +266,15 @@ export function Countdown({
         </div>
       )}
       <span className="type-helper-01 text-countdown-note tabular-nums">
-        {paused ? <>Paused: {paused}. </> : null}
-        {done ? "Was due" : "Due"} {formatExact(due, locale, timeZone)}
+        {paused ? <>{withNode(words.paused, paused)} </> : null}
+        {(done ? words.wasDue : words.due)(formatExact(due, locale, timeZone))}
       </span>
     </div>
   );
 }
 
-const brief = (ms: number) =>
+const brief = (ms: number, words: typeof countdownWords) =>
   unitsOf(ms)
     .filter(([value], i) => i === 0 || value > 0)
-    .map(([value, unit]) => `${value} ${unit}`)
+    .map(([value, unit]) => `${value} ${words[unit]}`)
     .join(" ");

@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { tableWords } from "./words";
 
 type Density = "compact" | "standard" | "roomy";
 
@@ -48,6 +50,7 @@ export function Table({
   children,
   ...rest
 }: TableProps): ReactElement {
+  const words = useWords("table", tableWords);
   const box = useRef<HTMLElement>(null);
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
@@ -68,7 +71,8 @@ export function Table({
         {...(scrolls
           ? {
               tabIndex: 0,
-              "aria-label": typeof label === "string" ? `${label}, Scrollable` : "Scrollable Table",
+              "aria-label":
+                typeof label === "string" ? words.scrollableNamed(label) : words.scrollable,
             }
           : {})}
         style={{ maxHeight }}

@@ -3,6 +3,8 @@ import { type ChartColor, chartColor, colorAt } from "../charts/colors";
 import { useFormat } from "../formatted-value/format-provider";
 import { type FormatValueOptions, formatValue } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { proportionBarWords } from "./words";
 
 export interface ProportionPart {
   /** In Title Case: "Permanent". */
@@ -40,13 +42,14 @@ export function ProportionBar({
   label,
   parts,
   total,
-  restLabel = "Free",
+  restLabel,
   format,
   show = "both",
   hideLabel = false,
   size = "md",
   className,
 }: ProportionBarProps): ReactElement {
+  const words = useWords("proportionBar", proportionBarWords);
   const settings = useFormat();
   const [active, setActive] = useState<string | null>(null);
   const sum = parts.reduce((all, part) => all + Math.max(0, part.value), 0);
@@ -61,7 +64,9 @@ export function ProportionBar({
       paint: chartColor(part.color ?? colorAt(i)),
       rest: false,
     })),
-    ...(rest > 0 ? [{ label: restLabel, value: rest, paint: undefined, rest: true }] : []),
+    ...(rest > 0
+      ? [{ label: restLabel ?? words.rest, value: rest, paint: undefined, rest: true }]
+      : []),
   ];
   return (
     <figure aria-label={label} className={cn("flex w-full flex-col gap-2", className)}>

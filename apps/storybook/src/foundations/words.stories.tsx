@@ -1,6 +1,7 @@
 import { PhoneNumber } from "@vera-ui/phone";
 import {
   Button,
+  ChartFrame,
   DataTable,
   type DataTableColumn,
   DatePicker,
@@ -9,9 +10,11 @@ import {
   DialogContent,
   DialogTrigger,
   defaultDatePresets,
+  EventCalendar,
   Field,
   FilterBar,
   FormatProvider,
+  LineChart,
   Pagination,
   PasswordInput,
   passwordRules,
@@ -27,6 +30,7 @@ import type { WordSettings } from "@vera-ui/react/words";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { at, TODAY, ZONE } from "../planning/data";
 
 const meta = preview.meta({
   title: "Foundations/Words",
@@ -318,6 +322,85 @@ export const FormInAnotherLanguage = meta.story({
     await waitFor(() => expect(page.getByRole("button", { name: "Schließen" })).toBeVisible());
     await userEvent.click(page.getByRole("button", { name: "Schließen" }));
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+  },
+});
+
+const bigParts: WordSettings = {
+  chart: {
+    month: "Monat",
+    up: (size) => `${size} mehr`,
+    since: (change, start) => `${change} seit ${start}`,
+    comparedWith: (change, before) => `${change} als im ${before}`,
+    nowHighest: (start, value) => `${start}, und jetzt am höchsten: ${value}.`,
+  },
+  chartFrame: { showTable: "Als Tabelle zeigen", fullScreen: "Ganzer Bildschirm" },
+  clock: { to: (first, last) => `${first} bis ${last}` },
+  schedule: {
+    today: "Heute",
+    view: "Ansicht",
+    month: "Monat",
+    week: "Woche",
+    day: "Tag",
+    agenda: "Liste",
+    previousWeek: "Vorige Woche",
+    nextWeek: "Nächste Woche",
+    moveTo: "Verschieben…",
+    moveNamed: (title) => `${title} verschieben`,
+    starts: "Beginn",
+    ends: "Ende",
+    takes: (time) => `Dauert ${time}`,
+    move: "Verschieben",
+    cancel: "Abbrechen",
+  },
+  eventCalendar: { today: (day) => `Heute, ${day}` },
+};
+
+/** Charts and schedules: the sentence over a chart, the toolbar, and the form that moves things. */
+export const ChartsAndSchedules = meta.story({
+  render: () => (
+    <FormatProvider locale="de-DE" timeZone={ZONE} words={bigParts}>
+      <div className="flex flex-col gap-6">
+        <ChartFrame title="Umsatz">
+          <LineChart
+            data={[
+              { month: "2026-10", sales: 200 },
+              { month: "2026-11", sales: 250 },
+              { month: "2026-12", sales: 300 },
+            ]}
+            x="month"
+            series={[{ key: "sales", name: "Umsatz" }]}
+          />
+        </ChartFrame>
+        <EventCalendar
+          label="Termine"
+          view="agenda"
+          items={[{ id: "a", title: "Prüfung", start: at(TODAY, 9), end: at(TODAY, 10.5) }]}
+          onChange={() => {}}
+        />
+      </div>
+    </FormatProvider>
+  ),
+  play: async ({ canvas, viewMode }) => {
+    if (viewMode === "docs") return;
+    await expect(
+      canvas.getByText(/^50\s%\smehr seit Oktober, und jetzt am höchsten: 300\.$/),
+    ).toBeVisible();
+    const table = canvas.getByRole("button", { name: "Als Tabelle zeigen" });
+    await userEvent.click(table);
+    await expect(canvas.getByRole("columnheader", { name: "Monat" })).toBeVisible();
+    await userEvent.click(table);
+
+    await expect(canvas.getByRole("button", { name: "Heute" })).toBeInTheDocument();
+    await expect(canvas.getByText(/^Heute, /)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Prüfung/ }));
+    const move = await screen.findByRole("button", { name: "Verschieben…" });
+    await waitFor(() => expect(move).toBeVisible());
+    await userEvent.click(move);
+    await waitFor(() => expect(screen.getByText("Beginn")).toBeVisible());
+    await expect(screen.getByText(/^Dauert 1 h 30 min/)).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 });
 

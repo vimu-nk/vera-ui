@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { chartWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
 
 export interface ChartTooltipRow {
@@ -43,6 +45,7 @@ export function ChartTooltip({
   mark = "square",
   className,
 }: ChartTooltipProps): ReactElement {
+  const words = useWords("chart", chartWords);
   const many = rows.length > 1;
   return (
     <div
@@ -89,7 +92,7 @@ export function ChartTooltip({
                   : (!many || active === row.key) && "font-semibold",
               )}
             >
-              {row.value ?? "No data"}
+              {row.value ?? words.noData}
             </span>
           </div>
         ))}

@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { usePassed } from "../lib/scroller";
+import { useWords } from "../lib/use-words";
+import { actionBarWords } from "./words";
 
 export interface ActionBarProps {
   /** The buttons, the main one last: Cancel, then "Create Invoice". */
@@ -26,14 +28,15 @@ export function ActionBar({
   start,
   note,
   error,
-  label = "Form Actions",
+  label,
   className,
 }: ActionBarProps): ReactElement {
+  const words = useWords("actionBar", actionBarWords);
   const [marker, over] = usePassed<HTMLSpanElement>("bottom");
   return (
     <>
       <section
-        aria-label={label}
+        aria-label={label ?? words.label}
         data-held={over || undefined}
         className={cn(
           "sticky bottom-(--vera-shell-bottom,0px) z-(--vera-z-sticky) -ms-(--page-gutter,0px) -me-(--page-gutter-end,0px) shrink-0 border-t border-transparent bg-action-bar-background ps-(--page-gutter,0px) pe-(--page-gutter-end,0px)",

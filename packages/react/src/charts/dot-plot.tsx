@@ -1,10 +1,12 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { chartWords, dotPlotWords } from "./chart.words";
 import { type ChartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
 import { Field, Hit, roundScale } from "./field";
-import { drawnModel, points } from "./model";
+import { drawnModel } from "./model";
 import { Shape, ShapeKey, shapeAt } from "./shapes";
 import { writers } from "./words";
 
@@ -34,6 +36,8 @@ export function DotPlot({
   onSelect,
   className,
 }: DotPlotProps): ReactElement {
+  const words = useWords("dotPlot", dotPlotWords);
+  const shared = useWords("chart", chartWords);
   const [one, two] = series;
   const value = (item: DotPlotProps["items"][number], key?: string) =>
     key === undefined ? null : (item.values[key] ?? null);
@@ -58,7 +62,10 @@ export function DotPlot({
   // From 71% to 83% is 12 points, not 12%.
   const apart = (gap: number, write: (value: number) => string) =>
     format?.type === "percent"
-      ? points(String(Math.round(Math.abs(gap) * 1000) / 10))
+      ? shared.points(
+          Math.round(Math.abs(gap) * 1000) / 10,
+          String(Math.round(Math.abs(gap) * 1000) / 10),
+        )
       : write(Math.abs(gap));
   const { model, scope, settings } = useDrawn((s) => {
     const { short } = writers(format, s);
@@ -84,9 +91,14 @@ export function DotPlot({
         format,
         takeaway:
           two && widest && gap
-            ? `The gap is widest for ${widest.label}: ${two.name} is ${apart(gap, short)} ${gap > 0 ? "above" : "below"} ${one?.name}.`
+            ? (gap > 0 ? words.widestAbove : words.widestBelow)(
+                widest.label,
+                two.name,
+                apart(gap, short),
+                one?.name ?? "",
+              )
             : top && one && value(top, one.key) !== null
-              ? `${top.label} is highest at ${short(value(top, one.key) as number)}.`
+              ? shared.highest(top.label, short(value(top, one.key) as number))
               : null,
       },
       s,
@@ -125,7 +137,7 @@ export function DotPlot({
             value: at === null ? null : full(at),
           };
         }),
-        footer: showGap && gapOf(item) !== null ? `Gap ${gapText(item)}` : undefined,
+        footer: showGap && gapOf(item) !== null ? words.gap(gapText(item)) : undefined,
       }))}
     >
       {(active) => (

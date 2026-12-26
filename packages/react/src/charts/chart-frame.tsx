@@ -20,8 +20,10 @@ import { Icon } from "../icon/icon";
 import { IconButton } from "../icon-button/icon-button";
 import { InfoTip } from "../info-tip/info-tip";
 import { daysBetween, toDay } from "../lib/time";
+import { useWords, withNode } from "../lib/use-words";
 import { Skeleton } from "../skeleton/skeleton";
 import { ToggleButton } from "../toggle-button/toggle-button";
+import { chartFrameWords } from "./chart.words";
 import { ChartDownload } from "./chart-download";
 import { type ChartModel, describe, describeChange } from "./model";
 import { type ChartPick, type ChartScope, ChartScopeProvider, useSeriesState } from "./scope";
@@ -90,6 +92,7 @@ export function ChartFrame({
   headingLevel = 2,
   className,
 }: ChartFrameProps): ReactElement {
+  const words = useWords("chartFrame", chartFrameWords);
   const frame = useFrame(title);
   const [open, setOpen] = useState(false);
   const ready = state === "ready";
@@ -100,7 +103,7 @@ export function ChartFrame({
       className={className}
       state={state === "no-match" ? "empty" : state}
       onRetry={onRetry}
-      errorText="This chart couldn't load."
+      errorText={words.failed}
       skeleton={<ChartSkeleton height={height} />}
       empty={
         <div className="flex items-center justify-center" style={{ minHeight: height }}>
@@ -108,17 +111,17 @@ export function ChartFrame({
             <EmptyState
               size="sm"
               headingLevel={headingLevel === 4 ? 4 : 3}
-              title="Nothing Matches These Filters"
+              title={words.noMatch}
               kind="no-results"
               actions={
                 onClearFilters && (
                   <Button variant="secondary" size="sm" onClick={onClearFilters}>
-                    Clear Filters
+                    {words.clearFilters}
                   </Button>
                 )
               }
             >
-              Try a longer period, or clear the filters.
+              {words.noMatchText}
             </EmptyState>
           ) : (
             (empty ?? (
@@ -126,9 +129,9 @@ export function ChartFrame({
                 size="sm"
                 headingLevel={headingLevel === 4 ? 4 : 3}
                 icon={ChartLineUp}
-                title="No Data Yet"
+                title={words.empty}
               >
-                The chart fills in as soon as there is something to show.
+                {words.emptyText}
               </EmptyState>
             ))
           )}
@@ -136,7 +139,7 @@ export function ChartFrame({
       }
       actions={
         <span className="flex items-center gap-1">
-          {help && <InfoTip label={`About ${title}`}>{help}</InfoTip>}
+          {help && <InfoTip label={words.about(title)}>{help}</InfoTip>}
           {actions}
           {ready && (
             <>
@@ -150,7 +153,7 @@ export function ChartFrame({
               {fullScreen && (
                 <IconButton
                   icon={ArrowsOut}
-                  label="Full Screen"
+                  label={words.fullScreen}
                   variant="ghost"
                   size="sm"
                   onClick={() => setOpen(true)}
@@ -242,6 +245,7 @@ function FrameTools({
   download: boolean;
   measure: boolean | undefined;
 }): ReactElement {
+  const words = useWords("chartFrame", chartFrameWords);
   const { model, scope, setView, setMeasuring } = frame;
   const measurable =
     model !== null &&
@@ -259,7 +263,7 @@ function FrameTools({
           pressed={scope.measuring}
           onPressedChange={setMeasuring}
         >
-          Measure
+          {words.measure}
         </ToggleButton>
       )}
       {table && (
@@ -274,7 +278,7 @@ function FrameTools({
             if (on) setMeasuring(false);
           }}
         >
-          Show Table
+          {words.showTable}
         </ToggleButton>
       )}
       {download && model && <ChartDownload title={title} model={model} body={frame.body} />}
@@ -364,6 +368,7 @@ function WholeScreen({
 /** The strip that says how far apart two points are. */
 function Measurement({ frame, model }: { frame: Frame; model: ChartModel }): ReactElement {
   const settings = useFormat();
+  const words = useWords("chartFrame", chartFrameWords);
   const { picks } = frame.scope;
   const ends = picks
     .flatMap((pick) => {
@@ -382,7 +387,7 @@ function Measurement({ frame, model }: { frame: Frame; model: ChartModel }): Rea
   // The difference between two percentages is in points, not in percent.
   const percent = model.format.type === "percent";
   const change =
-    from && to ? describeChange(from.value, to.value, model.format, settings).text : "";
+    from && to ? describeChange(from.value, to.value, model.format, settings) : undefined;
   const name = (end: NonNullable<typeof from>) =>
     many ? `${end.series.name}, ${end.row.spoken}` : end.row.label;
   return (
@@ -393,27 +398,46 @@ function Measurement({ frame, model }: { frame: Frame; model: ChartModel }): Rea
       <Icon icon={Ruler} size="sm" className="shrink-0 text-plot-measure" />
       <span className="min-w-0 flex-1">
         {!from ? (
-          "Pick two points on the chart to see how far apart they are."
+          words.pickTwo
         ) : !to ? (
-          <>
-            From <span className="font-semibold">{name(from)}</span>. Now pick the second point.
-          </>
+          withNode(words.pickSecond, <span className="font-semibold">{name(from)}</span>)
         ) : (
           <>
             {same && `${from.series.name}: `}
-            <span className="font-semibold tabular-nums">
-              {percent
-                ? change
-                : formatValue(to.value - from.value, { ...model.format, signed: true }, settings)}
-            </span>
-            {!percent && change !== "level" && <span className="tabular-nums"> ({change})</span>}{" "}
-            from {same ? from.row.spoken : name(from)} to {same ? to.row.spoken : name(to)}
-            {spanBetween(model, from.row.x, to.row.x, settings.timeZone)}.
+            {withNode(
+              (slot) =>
+                words.difference(
+                  slot,
+                  same ? from.row.spoken : name(from),
+                  same ? to.row.spoken : name(to),
+                  spanBetween(model, from.row.x, to.row.x, words, settings.timeZone),
+                ),
+              <>
+                <span className="font-semibold tabular-nums">
+                  {percent
+                    ? change?.text
+                    : formatValue(
+                        to.value - from.value,
+                        { ...model.format, signed: true },
+                        settings,
+                      )}
+                </span>
+                {!percent && change?.direction !== "level" && (
+                  <span className="tabular-nums"> ({change?.text})</span>
+                )}
+              </>,
+            )}
           </>
         )}
       </span>
       {from && (
-        <IconButton icon={X} label="Start Again" variant="ghost" size="sm" onClick={frame.clear} />
+        <IconButton
+          icon={X}
+          label={words.startAgain}
+          variant="ghost"
+          size="sm"
+          onClick={frame.clear}
+        />
       )}
     </div>
   );
@@ -423,11 +447,13 @@ function spanBetween(
   model: ChartModel,
   from: string | number | Date,
   to: string | number | Date,
+  words: typeof chartFrameWords,
   timeZone?: string,
 ): string {
   const { axis } = model;
   if (axis.kind !== "time") return "";
-  const count = (n: number, one: string) => (n === 0 ? "" : `, ${n} ${one}${n === 1 ? "" : "s"}`);
+  const count = (n: number, unit: "years" | "months" | "days" | "hours") =>
+    n === 0 ? "" : words[unit](n);
   const zone = axis.plain ? "UTC" : timeZone;
   const a = toDay(axis.at(from), zone);
   const b = toDay(axis.at(to), zone);
@@ -435,10 +461,10 @@ function spanBetween(
     (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 +
     Number(b.slice(5, 7)) -
     Number(a.slice(5, 7));
-  if (axis.grain === "year") return count(Math.round(months / 12), "year");
-  if (axis.grain === "month") return count(months, "month");
-  if (axis.grain === "day") return count(daysBetween(a, b), "day");
-  return count(Math.round((axis.at(to) - axis.at(from)) / 360_000) / 10, "hour");
+  if (axis.grain === "year") return count(Math.round(months / 12), "years");
+  if (axis.grain === "month") return count(months, "months");
+  if (axis.grain === "day") return count(daysBetween(a, b), "days");
+  return count(Math.round((axis.at(to) - axis.at(from)) / 360_000) / 10, "hours");
 }
 
 const BARS = [38, 62, 48, 74, 58, 86, 70, 94, 64, 80];

@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { writeCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { boxPlotWords, chartWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import {
@@ -13,7 +16,7 @@ import {
   useDirection,
 } from "./field";
 import { drawnModel } from "./model";
-import { counter, quantile, writers } from "./words";
+import { quantile, writers } from "./words";
 
 export interface BoxPlotGroup {
   /** In Title Case: "Grade 5". */
@@ -68,6 +71,8 @@ export function BoxPlot({
   onSelect,
   className,
 }: BoxPlotProps): ReactElement {
+  const words = useWords("boxPlot", boxPlotWords);
+  const shared = useWords("chart", chartWords);
   const boxes = groups.map((group) => ({ ...group, ...boxOf(group.values) }));
   const { model, scope, settings } = useDrawn((s) => {
     const { short } = writers(format, s);
@@ -83,14 +88,14 @@ export function BoxPlot({
     return drawnModel(
       {
         label,
-        xLabel: "Group",
+        xLabel: words.group,
         series: [
-          { key: "from", name: "Lowest" },
-          { key: "low", name: "Quarter Below" },
-          { key: "middle", name: "Middle" },
-          { key: "high", name: "Quarter Above" },
-          { key: "to", name: "Highest" },
-          { key: "odd", name: "Odd Ones Out", write: String },
+          { key: "from", name: words.lowest },
+          { key: "low", name: words.quarterBelow },
+          { key: "middle", name: words.middle },
+          { key: "high", name: words.quarterAbove },
+          { key: "to", name: words.highest },
+          { key: "odd", name: words.oddOnes, write: String },
         ],
         rows: boxes.map((each) => ({
           id: each.label,
@@ -107,9 +112,9 @@ export function BoxPlot({
         format,
         takeaway:
           top && wide
-            ? `${top.label} has the highest middle value, ${short(top.middle)}. ${
-                wide === top ? "It also varies" : `${wide.label} varies`
-              } the most.`
+            ? `${words.highestMiddle(top.label, short(top.middle))} ${
+                wide === top ? words.alsoVaries : words.variesMost(wide.label)
+              }`
             : null,
       },
       s,
@@ -122,7 +127,7 @@ export function BoxPlot({
   const slots = boxes.map((each) => ({
     id: each.label,
     label: each.label,
-    note: counter(settings.locale)(each.count, "value"),
+    note: words.values(each.count, writeCount(each.count, settings.locale)),
   }));
   const { box, rows } = useDirection(direction, slots);
 
@@ -137,17 +142,21 @@ export function BoxPlot({
           title: each.label,
           rows:
             each.count === 0
-              ? [{ key: "none", name: "Values", value: null }]
+              ? [{ key: "none", name: shared.value, value: null }]
               : [
-                  { key: "to", name: "Highest", value: full(each.to) },
-                  { key: "high", name: "Quarter Above", value: full(each.high) },
-                  { key: "middle", name: "Middle", value: full(each.middle) },
-                  { key: "low", name: "Quarter Below", value: full(each.low) },
-                  { key: "from", name: "Lowest", value: full(each.from) },
+                  { key: "to", name: words.highest, value: full(each.to) },
+                  { key: "high", name: words.quarterAbove, value: full(each.high) },
+                  { key: "middle", name: words.middle, value: full(each.middle) },
+                  { key: "low", name: words.quarterBelow, value: full(each.low) },
+                  { key: "from", name: words.lowest, value: full(each.from) },
                 ],
           footer:
             each.odd.length > 0
-              ? `${counter(settings.locale)(each.odd.length, "odd one", "odd ones")} out: ${each.odd.slice(0, 4).map(full).join(", ")}${each.odd.length > 4 ? "…" : ""}`
+              ? words.oddValues(
+                  each.odd.length,
+                  writeCount(each.odd.length, settings.locale),
+                  `${each.odd.slice(0, 4).map(full).join(", ")}${each.odd.length > 4 ? "…" : ""}`,
+                )
               : undefined,
         }))}
       >

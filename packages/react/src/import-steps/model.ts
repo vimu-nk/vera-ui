@@ -1,6 +1,7 @@
 import { readDay, readNumber } from "../data-table/edit-values";
 import { dateFormatFor } from "../date-picker/date-picker";
 import { resolveLocale } from "../lib/locale";
+import type { importStepsWords } from "./words";
 
 export interface ImportChoice {
   value: string;
@@ -156,13 +157,14 @@ export function readCell(
   field: ImportField,
   text: string,
   order: DateOrder,
+  words: typeof importStepsWords,
   locale?: string,
 ): { value: unknown } | { problem: string } {
   const cell = text.trim();
-  if (!cell) return field.required ? { problem: `${field.label} is missing.` } : { value: null };
+  if (!cell) return field.required ? { problem: words.missing(field.label) } : { value: null };
   if (field.type === "number") {
     const value = readNumber(cell, locale);
-    return value === null ? { problem: `"${cell}" is not a number.` } : { value };
+    return value === null ? { problem: words.notNumber(cell) } : { value };
   }
   if (field.type === "date") {
     // Spreadsheets like to shorten the year: 31/12/26.
@@ -171,13 +173,13 @@ export function readCell(
       (_, day, year) => `${day}20${year}`,
     );
     const value = readDay(whole, PATTERNS[order]);
-    return value === null ? { problem: `"${cell}" is not a date.` } : { value };
+    return value === null ? { problem: words.notDate(cell) } : { value };
   }
   if (field.type === "email")
-    return EMAIL.test(cell) ? { value: cell } : { problem: `"${cell}" is not an email address.` };
+    return EMAIL.test(cell) ? { value: cell } : { problem: words.notEmail(cell) };
   if (field.type === "choice") {
     const choice = findChoice(field, cell);
-    return choice ? { value: choice.value } : { problem: `"${cell}" is not one of the choices.` };
+    return choice ? { value: choice.value } : { problem: words.notChoice(cell) };
   }
   return { value: cell };
 }
@@ -193,6 +195,7 @@ export interface CheckOptions {
   skipped: ReadonlySet<number>;
   /** The first line of data in the file, to say "the same as row 14". */
   firstLine: number;
+  words: typeof importStepsWords;
   locale?: string;
 }
 
@@ -205,6 +208,7 @@ export function checkRows({
   orders,
   skipped,
   firstLine,
+  words,
   locale,
 }: CheckOptions): CheckedRow[] {
   const columnOf = new Map(map.map((id, column) => [id, column] as const));
@@ -215,7 +219,7 @@ export function checkRows({
     for (const field of used) {
       const text = fixes[at]?.[field.id] ?? cells[columnOf.get(field.id) ?? -1] ?? "";
       row.text[field.id] = text;
-      const read = readCell(field, text, orders[field.id] ?? usualOrder(locale), locale);
+      const read = readCell(field, text, orders[field.id] ?? usualOrder(locale), words, locale);
       if ("problem" in read) row.problems[field.id] = read.problem;
       else row.values[field.id] = read.value;
     }
@@ -228,7 +232,7 @@ export function checkRows({
         const key = `${field.id}:${String(value).toLowerCase()}`;
         const first = seen.get(key);
         if (first === undefined) seen.set(key, at);
-        else row.problems[field.id] = `Row ${first + firstLine} has the same ${field.label}.`;
+        else row.problems[field.id] = words.sameAsRow(first + firstLine, field.label);
       }
     }
     return row;

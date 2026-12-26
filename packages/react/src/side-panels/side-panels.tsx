@@ -20,8 +20,10 @@ import { useMediaQuery } from "../lib/media";
 import { scrollFocus } from "../lib/scroll-focus";
 import { Splitter } from "../lib/splitter";
 import { useStored } from "../lib/stored";
+import { useWords } from "../lib/use-words";
 import { Tooltip } from "../tooltip/tooltip";
 import { SidePanelsProvider, useSidePanels } from "./state";
+import { sidePanelsWords } from "./words";
 
 export interface SidePanelItem {
   id: string;
@@ -75,11 +77,12 @@ export function SidePanels(props: SidePanelsProps): ReactElement {
 
 function Inner({
   panels,
-  label = "Panels",
+  label,
   width: startWidth = 360,
   storageKey,
   className,
 }: SidePanelsProps): ReactElement {
+  const words = useWords("sidePanels", sidePanelsWords);
   const state = useSidePanels();
   if (!state) throw new Error("SidePanels needs a SidePanelsProvider");
   const { open, setOpen, toggle, takesFocus, chosen } = state;
@@ -148,7 +151,7 @@ function Inner({
           {shown && (
             <>
               <Splitter
-                label={`Resize ${shown.label}`}
+                label={words.resize(shown.label)}
                 controls={`${id}-panel`}
                 axis="x"
                 after
@@ -176,7 +179,7 @@ function Inner({
                     {shown.label}
                   </h2>
                   {shown.actions}
-                  <CloseButton label={`Close ${shown.label}`} onClick={close} />
+                  <CloseButton label={words.close(shown.label)} onClick={close} />
                 </header>
                 <div
                   key={shown.id}
@@ -220,7 +223,7 @@ function Inner({
         </Drawer>
       )}
       <nav
-        aria-label={label}
+        aria-label={label ?? words.label}
         className="flex h-full w-12 flex-col items-center border-side-panel-border border-s bg-side-panel-strip-background py-2"
       >
         <ul className="relative m-0 flex w-full list-none flex-col items-center gap-1 p-0">

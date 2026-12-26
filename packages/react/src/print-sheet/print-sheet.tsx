@@ -19,9 +19,11 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { paperOf } from "../lib/locale";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { type Measured, type Portion, paginate } from "./pages";
 import { usePaper } from "./paper";
 import { PageBreak, RowsContext } from "./print-table";
+import { printSheetWords } from "./words";
 
 /** Width and height standing up, in millimeters. */
 const PAPER = { a4: [210, 297], a5: [148, 210], letter: [215.9, 279.4] } as const;
@@ -69,11 +71,13 @@ export function PrintSheet({
   margin = 15,
   runningHeader,
   footer,
-  pageNumber = (page, pages) => `Page ${page} of ${pages}`,
+  pageNumber: ownNumber,
   actions,
-  printLabel = "Print",
+  printLabel,
   className,
 }: PrintSheetProps): ReactElement {
+  const words = useWords("printSheet", printSheetWords);
+  const pageNumber = ownNumber ?? words.pageNumber;
   const settings = useFormat();
   const size = given ?? settings.paper ?? paperOf(settings.locale);
   const [short, long] = PAPER[size];
@@ -173,41 +177,40 @@ export function PrintSheet({
     >
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-paper-border bg-paper-background px-4 py-2">
         <span className="type-body-compact-01 text-paper-muted tabular-nums">
-          {pages.length} {pages.length === 1 ? "Page" : "Pages"},{" "}
-          {size === "letter" ? "Letter" : size.toUpperCase()}
+          {words.pages(pages.length, size === "letter" ? words.letter : size.toUpperCase())}
         </span>
         <div className="ms-auto flex items-center gap-1">
           <IconButton
             icon={MagnifyingGlassMinus}
-            label="Zoom Out"
+            label={words.zoomOut}
             disabled={smaller === undefined}
             onClick={() => smaller && setChosen(smaller)}
           />
           <Button
             variant="ghost"
             onClick={() => setChosen(null)}
-            aria-label={`${Math.round(zoom * 100)}%, Fit to Width`}
+            aria-label={words.fitToWidth(`${Math.round(zoom * 100)}%`)}
             className="min-w-14 tabular-nums"
           >
             {Math.round(zoom * 100)}%
           </Button>
           <IconButton
             icon={MagnifyingGlassPlus}
-            label="Zoom In"
+            label={words.zoomIn}
             disabled={bigger === undefined}
             onClick={() => bigger && setChosen(bigger)}
           />
         </div>
         {actions}
         <Button onClick={() => window.print()} startIcon={<Icon icon={Printer} />}>
-          {printLabel}
+          {printLabel ?? words.print}
         </Button>
       </div>
       <section
         ref={desk}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a part that scrolls needs the keyboard
         tabIndex={0}
-        aria-label={`Preview of ${title}`}
+        aria-label={words.previewOf(title)}
         className="relative min-h-0 flex-1 overflow-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
         {/* Everything once in full, out of sight, to know how tall each part is. */}

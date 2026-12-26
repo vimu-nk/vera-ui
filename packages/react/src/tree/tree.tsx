@@ -15,7 +15,9 @@ import { highlight } from "../lib/highlight";
 import { Marker } from "../lib/marker";
 import { caretMotion } from "../lib/panel";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { treeWords } from "./words";
 
 export interface TreeItem {
   id: string;
@@ -103,9 +105,10 @@ export function Tree({
   onExpandedChange,
   loadChildren,
   search,
-  noMatches = "Nothing matches.",
+  noMatches,
   className,
 }: TreeProps): ReactElement {
+  const words = useWords("tree", treeWords);
   const write = useCount();
   const root = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState<readonly string[]>(defaultExpanded);
@@ -167,7 +170,7 @@ export function Tree({
       if (!alive.current) return;
       setLoaded((all) => ({ ...all, [item.id]: found }));
       setPending(({ [item.id]: _, ...all }) => all);
-      announce(`${item.label}, ${found.length} ${found.length === 1 ? "item" : "items"}.`);
+      announce(words.loaded(item.label, found.length));
       // A branch checked before it was opened passes its check on to what is inside.
       if (ticked.current.includes(item.id) && found.length) {
         onCheckedChange?.([
@@ -178,7 +181,7 @@ export function Tree({
     } catch {
       if (!alive.current) return;
       setPending((all) => ({ ...all, [item.id]: "failed" }));
-      announce(`${item.label} couldn't load.`);
+      announce(words.notLoaded(item.label));
     }
   };
 
@@ -281,7 +284,7 @@ export function Tree({
         role="status"
         className={cn("px-2 py-1.5 type-body-compact-01 text-tree-count", className)}
       >
-        {noMatches}
+        {noMatches ?? words.noMatches}
       </p>
     );
   }
@@ -401,7 +404,7 @@ export function Tree({
             {state === "failed" && (
               <span className="ms-2 flex shrink-0 items-center gap-1 pe-2 type-helper-01 text-tree-error">
                 <Icon icon={WarningCircle} size={14} weight="fill" />
-                Couldn't load. Try again
+                {words.failed}
               </span>
             )}
             {(item.count !== undefined || item.end) && (

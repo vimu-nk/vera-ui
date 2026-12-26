@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { chartWords, divergingBarWords } from "./chart.words";
 import { ChartKey } from "./chart-key";
 import { type ChartColor, chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
@@ -68,7 +70,7 @@ export function DivergingBar(props: DivergingBarProps): ReactElement {
 function Single({
   label,
   items: given,
-  sides = ["Below", "Above"],
+  sides: givenSides,
   middle = 0,
   goodWhen,
   sort = "given",
@@ -79,6 +81,9 @@ function Single({
   onSelect,
   className,
 }: DivergingBarProps): ReactElement {
+  const words = useWords("divergingBar", divergingBarWords);
+  const shared = useWords("chart", chartWords);
+  const sides = givenSides ?? ([words.below, words.above] as const);
   const items = given.map((item) => ({ label: item.label, gap: (item.value ?? 0) - middle }));
   if (sort !== "given") items.sort((a, b) => (sort === "highest" ? b.gap - a.gap : a.gap - b.gap));
   const { model, scope, settings } = useDrawn((s) => {
@@ -92,7 +97,7 @@ function Single({
     return drawnModel(
       {
         label,
-        series: [{ key: "gap", name: `${sides[0]} or ${sides[1]}`, write: signed }],
+        series: [{ key: "gap", name: words.either(sides[0], sides[1]), write: signed }],
         rows: items.map((item) => ({
           id: item.label,
           label: item.label,
@@ -100,7 +105,7 @@ function Single({
         })),
         format,
         takeaway: far
-          ? `${over.length} ${sides[1].toLowerCase()} and ${under.length} ${sides[0].toLowerCase()}. ${far.label} is furthest out, ${short(Math.abs(far.gap))} ${sides[far.gap < 0 ? 0 : 1].toLowerCase()}.`
+          ? `${words.counts(over.length, sides[1], under.length, sides[0])} ${words.furthest(far.label, short(Math.abs(far.gap)), sides[far.gap < 0 ? 0 : 1])}`
           : null,
       },
       s,
@@ -134,7 +139,7 @@ function Single({
               { key: "below", name: sides[0], color: colors[0] },
               { key: "above", name: sides[1], color: colors[1] },
             ]}
-            label="Sides"
+            label={words.sides}
           />
         }
         marks={items.map((item) => ({
@@ -159,11 +164,7 @@ function Single({
             tick={tick}
             hideAxis
             height={scope.height ?? height}
-            caption={
-              bars === "chips"
-                ? `${caption ? `${caption}, one` : "One"} chip is ${tick(unit)}`
-                : caption
-            }
+            caption={bars === "chips" ? shared.oneChip(tick(unit), caption) : caption}
           >
             {(slot, place, i) => {
               const gap = items[i]?.gap ?? 0;
@@ -200,6 +201,7 @@ function Survey({
   onSelect,
   className,
 }: DivergingBarProps & { answers: readonly DivergingAnswer[] }): ReactElement {
+  const words = useWords("divergingBar", divergingBarWords);
   const below = answers.filter((answer) => answer.side === "below");
   const above = answers.filter((answer) => answer.side === "above");
   const paint = (answer: DivergingAnswer) => {
@@ -238,7 +240,7 @@ function Survey({
     return drawnModel(
       {
         label,
-        xLabel: "Question",
+        xLabel: words.question,
         series: answers.map((answer) => ({ key: answer.key, name: answer.name })),
         rows: rows.map((row) => ({
           id: row.label,
@@ -248,7 +250,13 @@ function Survey({
         format,
         takeaway:
           top && low && top !== low
-            ? `${above.map((answer) => answer.name).join(" or ")} is highest for ${top.label}, at ${full(top.agrees)}, and lowest for ${low.label}, at ${full(low.agrees)}.`
+            ? words.spread(
+                above.map((answer) => answer.name),
+                top.label,
+                full(top.agrees),
+                low.label,
+                full(low.agrees),
+              )
             : null,
       },
       s,
@@ -266,7 +274,7 @@ function Survey({
       className={className}
       onSelect={onSelect}
       header={
-        <ul aria-label="Answers" className="flex flex-wrap gap-x-4 gap-y-1 type-label-01">
+        <ul aria-label={words.answers} className="flex flex-wrap gap-x-4 gap-y-1 type-label-01">
           {answers.map((answer) => (
             <li key={answer.key} className="flex items-center gap-1.5 text-plot-key-text">
               <span

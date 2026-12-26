@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import type { FormatValueOptions } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { scatterChartWords } from "./chart.words";
 import { type ChartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { roundScale } from "./field";
@@ -85,6 +87,7 @@ export function ScatterChart<Row>({
   onSelect,
   className,
 }: ScatterChartProps<Row>): ReactElement {
+  const words = useWords("scatterChart", scatterChartWords);
   const groups = group ? [...new Set(data.map((row) => String(row[group])))] : [];
   const points = data.flatMap((row, i) => {
     const px = Number(row[x.key] ?? Number.NaN);
@@ -115,8 +118,12 @@ export function ScatterChart<Row>({
     const up = (line?.slope ?? 0) > 0;
     const said =
       !line || strength < 0.2
-        ? `${x.name} and ${y.name} show no clear link.`
-        : `${strength > 0.7 ? "A strong link" : strength > 0.4 ? "A clear link" : "A weak link"}: as ${x.name} goes up, ${y.name} goes ${up ? "up too" : "down"}.`;
+        ? words.noLink(x.name, y.name)
+        : (up ? words.bothUp : words.oneDown)(
+            strength > 0.7 ? words.strong : strength > 0.4 ? words.clear : words.weak,
+            x.name,
+            y.name,
+          );
     return drawnModel(
       {
         label,
@@ -195,7 +202,7 @@ export function ScatterChart<Row>({
       header={
         groups.length > 1 && (
           <ShapeKey
-            label="Groups"
+            label={words.groups}
             items={groups.map((each, i) => ({ key: each, name: each, ...look(i) }))}
           />
         )

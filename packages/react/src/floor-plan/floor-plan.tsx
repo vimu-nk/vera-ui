@@ -17,6 +17,7 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { fromLocal, toDay, toLocal, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LiveValue } from "../live-value/live-value";
 import { Popover, PopoverContent } from "../popover/popover";
@@ -26,6 +27,7 @@ import type { Point } from "../schedule/drag";
 import type { Saving, Span } from "../schedule/items";
 import { PlaceProblem } from "../schedule/problem";
 import { addDays, atHour, MINUTE, snapTo } from "../schedule/time-scale";
+import { scheduleWords } from "../schedule/words";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { Select, type SelectItems, type SelectOption } from "../select/select";
 import { PlaceBox } from "./place-box";
@@ -39,6 +41,7 @@ import {
   statusOf,
 } from "./places";
 import { TimeStrip } from "./time-strip";
+import { floorPlanWords } from "./words";
 
 /** What a new booking says. */
 export interface FloorRequest<Place extends FloorPlace = FloorPlace> {
@@ -98,14 +101,6 @@ export interface FloorPlanProps<Place extends FloorPlace = FloorPlace> {
   className?: string;
 }
 
-const STATE_WORDS: Record<PlaceState, string> = {
-  free: "Free",
-  partly: "Partly Free",
-  taken: "Taken",
-  mine: "Yours",
-  closed: "Closed",
-};
-
 /**
  * Desks, rooms, vehicle bays or parking spaces where they really are. Slide along the ruler to
  * look at another time: white is free, filled is taken, and a place that is taken for part of
@@ -127,10 +122,10 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
   step = 30,
   timeZone,
   onBook,
-  bookLabel = "Book",
+  bookLabel: givenBook,
   bookFor,
   onCancel,
-  unit = "places",
+  unit: givenUnit,
   defaultView,
   renderDetails,
   toolbar,
@@ -138,6 +133,10 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
   headingLevel = 3,
   className,
 }: FloorPlanProps<Place>): ReactElement {
+  const words = useWords("floorPlan", floorPlanWords);
+  const shared = useWords("schedule", scheduleWords);
+  const bookLabel = givenBook ?? words.book;
+  const unit = givenUnit ?? words.unit;
   const Heading = `h${headingLevel}` as const;
   const clock = useClock(timeZone);
   const zone = clock.timeZone;
@@ -219,12 +218,9 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
     if (!saving) return undo();
     saving.then(undo, (error: unknown) => {
       undo();
-      const words =
-        error instanceof Error && error.message
-          ? error.message
-          : "This couldn't be saved. Try again in a moment.";
-      setFailure(`${what} ${words}`);
-      announce(`${what} ${words}`, "assertive");
+      const reason = error instanceof Error && error.message ? error.message : shared.notSaved;
+      setFailure(`${what} ${reason}`);
+      announce(`${what} ${reason}`, "assertive");
     });
   };
   const optionOf = (value: string | undefined): SelectOption | undefined =>
@@ -238,25 +234,25 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
       place: place.id,
       start: new Date(span.from),
       end: new Date(span.to),
-      title: title ?? optionOf(choice)?.label ?? "You",
+      title: title ?? optionOf(choice)?.label ?? words.you,
       mine: !bookFor && !title,
     };
     setExtra((all) => [...all, temp]);
-    announce(`${place.name} is booked, ${clock.times(span.from, span.to)}.`);
+    announce(words.booked(place.name, clock.times(span.from, span.to)));
     save(
       onBook?.({ place, start: new Date(span.from), end: new Date(span.to), choice }),
       () => setExtra((all) => all.filter((each) => each !== temp)),
-      `${place.name} wasn't booked.`,
+      words.notBooked(place.name),
     );
   };
   const cancel = (booking: FloorBooking, place: Place) => {
     setFailure(null);
     setHidden((all) => [...all, booking.id]);
-    announce(`${place.name} is free again.`);
+    announce(words.givenBack(place.name));
     save(
       onCancel?.(booking),
       () => setHidden((all) => all.filter((each) => each !== booking.id)),
-      `${place.name} is still yours.`,
+      words.stillYours(place.name),
     );
   };
 
@@ -304,10 +300,10 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
     return [
       place.name,
       place.kind,
-      place.seats ? `${place.seats} ${place.seats === 1 ? "seat" : "seats"}` : "",
-      state === "closed" ? `closed: ${place.closed}` : STATE_WORDS[state].toLowerCase(),
+      place.seats ? words.seats(place.seats) : "",
+      state === "closed" ? words.closedBecause(place.closed as string) : words[state].toLowerCase(),
       who,
-      state === "free" && next !== null && next < dayEnd ? `until ${clock.time(next)}` : "",
+      state === "free" && next !== null && next < dayEnd ? words.until(clock.time(next)) : "",
     ]
       .filter(Boolean)
       .join(", ");
@@ -316,10 +312,10 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
     const { state, bookings: here, free: gap, next } = get(place.id);
     if (state === "closed") return place.closed as string;
     if (state === "free")
-      return next !== null && next < dayEnd ? `Free until ${clock.time(next)}` : "Free";
+      return next !== null && next < dayEnd ? words.freeUntil(clock.time(next)) : words.free;
     const first = here[0];
-    if (state === "partly" && gap) return `Free ${clock.times(gap.from, gap.to)}`;
-    return first ? `${first.booking.title}, until ${clock.time(first.span.to)}` : "";
+    if (state === "partly" && gap) return words.freeFrom(clock.times(gap.from, gap.to));
+    return first ? words.takenUntil(first.booking.title, clock.time(first.span.to)) : "";
   };
 
   const press = (event: KeyboardEvent, place: Place) => {
@@ -355,8 +351,8 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
 
   if (!floor)
     return (
-      <EmptyState size="sm" title="No Floor Plan Yet" headingLevel={4}>
-        Places show up here once there is a drawing.
+      <EmptyState size="sm" title={words.empty} headingLevel={4}>
+        {words.emptyText}
       </EmptyState>
     );
 
@@ -365,7 +361,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
   const scale = phone ? Math.max(zoom, 560 / floor.width) : zoom;
   const tabStop = active && places.some((place) => place.id === active) ? active : places[0]?.id;
   const kinds = new Set(places.map((place) => place.kind));
-  const writeLength = (minutes: number) => (minutes === 0 ? "Whole day" : clock.length(minutes));
+  const writeLength = (minutes: number) => (minutes === 0 ? words.wholeDay : clock.length(minutes));
 
   return (
     <section
@@ -376,7 +372,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
       <div className="flex flex-wrap items-center gap-2">
         {floors.length > 1 && (
           <SegmentedControl
-            aria-label="Floor"
+            aria-label={words.floor}
             options={floors.map((each) => ({ value: each.id, label: each.name }))}
             value={floor.id}
             onValueChange={(id) => {
@@ -387,7 +383,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
         )}
         <div className="w-48">
           <DatePicker
-            aria-label="Day"
+            aria-label={words.day}
             value={toLocal(day)}
             onValueChange={(date) => date && goDay(fromLocal(date))}
           />
@@ -395,7 +391,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
         {lengths.length > 1 && (
           <div className="w-32">
             <Select
-              aria-label="How Long"
+              aria-label={words.howLong}
               value={String(length)}
               onValueChange={(value) => setLength(Number(value))}
               items={lengths.map((each) => ({ value: String(each), label: writeLength(each) }))}
@@ -403,15 +399,15 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
           </div>
         )}
         <span className="type-body-compact-01 text-floor-text tabular-nums" aria-live="polite">
-          <LiveValue value={free} /> of {usable.length} {unit} free
+          {withNode((slot) => words.freeOf(slot, usable.length, unit), <LiveValue value={free} />)}
         </span>
         <div className="ms-auto flex flex-wrap items-center gap-2">
           {toolbar}
           <SegmentedControl
-            aria-label="View"
+            aria-label={shared.view}
             options={[
-              { value: "plan", label: "Plan", icon: MapTrifold },
-              { value: "list", label: "List", icon: List },
+              { value: "plan", label: words.plan, icon: MapTrifold },
+              { value: "list", label: words.list, icon: List },
             ]}
             value={view}
             onValueChange={(next) => setInnerView(next as "plan" | "list")}
@@ -429,7 +425,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
           clock={clock}
           today={today}
           now={now}
-          words={`${free} of ${usable.length} ${unit} free`}
+          says={words.freeOf(free, usable.length, unit)}
         />
       )}
       {failure && (
@@ -439,9 +435,9 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={shared.dismiss}
             onClick={() => setFailure(null)}
-            {...hint("Dismiss")}
+            {...hint(shared.dismiss)}
           >
             <Icon icon={X} />
           </Button>
@@ -532,7 +528,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
                   id={`${listId}-${state}`}
                   className="m-0 flex items-baseline gap-2 type-heading-compact-01 text-floor-title"
                 >
-                  {STATE_WORDS[state]}
+                  {words[state]}
                   <span className="type-label-01 text-floor-text tabular-nums">{mine.length}</span>
                 </Heading>
                 <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-px overflow-hidden rounded-floor border border-floor-border bg-floor-border p-0">
@@ -575,7 +571,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
                           <span className="flex items-center gap-1 type-label-01 text-floor-text tabular-nums">
                             <Icon icon={Users} size="sm" />
                             {place.seats}
-                            <span className="sr-only"> seats</span>
+                            <span className="sr-only"> {words.seatsUnit}</span>
                           </span>
                         )}
                       </button>
@@ -587,7 +583,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
           })}
       {view === "plan" && (
         <ul
-          aria-label="Key"
+          aria-label={words.key}
           className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 type-label-01 text-floor-text"
         >
           {(["free", "partly", "taken", "mine", "closed"] as const)
@@ -595,7 +591,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
             .map((state) => (
               <li key={state} className="flex items-center gap-1.5">
                 <Swatch state={state} />
-                {STATE_WORDS[state]}
+                {words[state]}
               </li>
             ))}
         </ul>
@@ -608,7 +604,7 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
             align="start"
             title={chosen.name}
             description={
-              [chosen.kind, chosen.seats ? `${chosen.seats} seats` : ""]
+              [chosen.kind, chosen.seats ? words.seats(chosen.seats) : ""]
                 .filter(Boolean)
                 .join(", ") || undefined
             }
@@ -624,9 +620,9 @@ export function FloorPlan<Place extends FloorPlace = FloorPlace>({
               )}
               dayTitle={
                 day === today
-                  ? "Today"
+                  ? words.today
                   : day === addDays(today, 1)
-                    ? "Tomorrow"
+                    ? words.tomorrow
                     : clock.longDay(day)
               }
               times={clock.times}
@@ -707,6 +703,7 @@ function PlaceDetails({
   onCancel?: (booking: FloorBooking) => void;
   children?: ReactNode;
 }): ReactElement {
+  const words = useWords("floorPlan", floorPlanWords);
   const [choice, setChoice] = useState<string | null>(null);
   const { state, free } = status;
   const mine = status.bookings.find(({ booking }) => booking.mine)?.booking;
@@ -725,7 +722,7 @@ function PlaceDetails({
                 <li key={booking.id} className="flex gap-3">
                   <span className="shrink-0 tabular-nums">{times(from, to)}</span>
                   <span className="min-w-0">
-                    <span className="font-medium">{booking.mine ? "You" : booking.title}</span>
+                    <span className="font-medium">{booking.mine ? words.you : booking.title}</span>
                     {booking.note && <span className="block text-floor-text">{booking.note}</span>}
                   </span>
                 </li>
@@ -734,7 +731,7 @@ function PlaceDetails({
           </ul>
         </div>
       ) : (
-        !place.closed && <span>Free all day.</span>
+        !place.closed && <span>{words.freeAllDay}</span>
       )}
       {children}
       {onBook && free && state !== "closed" && (
@@ -742,7 +739,7 @@ function PlaceDetails({
           {bookFor && (
             <Select
               aria-label={bookFor.label}
-              placeholder={`Choose ${/^[aeiou]/i.test(bookFor.label) ? "an" : "a"} ${bookFor.label}`}
+              placeholder={words.choose(bookFor.label)}
               value={choice}
               onValueChange={(value) => setChoice(value as string)}
               items={bookFor.options}
@@ -759,7 +756,7 @@ function PlaceDetails({
       )}
       {mine && onCancel && (
         <Button variant="secondary" className="self-start" onClick={() => onCancel(mine)}>
-          Give Back
+          {words.giveBack}
         </Button>
       )}
     </div>

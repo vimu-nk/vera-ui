@@ -5,6 +5,8 @@ import type { FormatValueOptions } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { type DateValue, daysBetween, isDayOnly, readDate, toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
+import { agingBarWords } from "./words";
 
 export interface AgeStep {
   /** In Title Case: "31 to 60 Days". */
@@ -29,29 +31,33 @@ export interface AgeStepsOptions<Item> {
   timeZone?: string;
 }
 
-/** Sorts things into steps by their age in whole days: Not Due, 1 to 30 Days, and so on. */
+/**
+ * Sorts things into steps by their age in whole days: Not Due, 1 to 30 Days, and so on. For
+ * another language than English, give it your own words last.
+ */
 export function ageSteps<Item>(
   items: readonly Item[],
   {
     date,
     value = () => 1,
     days = [0, 30, 60, 90],
-    notDue = "Not Due",
+    notDue,
     today: given,
     timeZone,
   }: AgeStepsOptions<Item>,
+  words: typeof agingBarWords = agingBarWords,
 ): (AgeStep & { count: number; items: Item[] })[] {
   const today = given ?? toDay(Date.now(), timeZone);
   const steps = [...days, Number.POSITIVE_INFINITY].map((last, i) => {
     const first = i === 0 ? null : (days[i - 1] as number) + 1;
     const label =
       last === Number.POSITIVE_INFINITY
-        ? `Over ${days.at(-1)} Days`
+        ? words.over(days.at(-1) ?? 0)
         : first === null
           ? last <= 0
-            ? notDue
-            : `Up to ${last} Days`
-          : `${first} to ${last} Days`;
+            ? (notDue ?? words.notDue)
+            : words.upTo(last)
+          : words.fromTo(first, last);
     return { label, last, value: 0, count: 0, items: [] as Item[] };
   });
   for (const item of items) {
@@ -101,12 +107,13 @@ export function AgingBar({
   label,
   steps,
   format = {},
-  unit = ["item", "items"],
+  unit,
   onSelect,
   selected,
   hideLabel = false,
   className,
 }: AgingBarProps): ReactElement {
+  const words = useWords("agingBar", agingBarWords);
   const settings = useFormat();
   const { full, short, share } = writers(format, settings);
   const total = steps.reduce((sum, step) => sum + step.value, 0);
@@ -161,7 +168,7 @@ export function AgingBar({
               <span className="type-helper-01 text-aging-share tabular-nums whitespace-nowrap @max-md:min-w-28 @max-md:text-end">
                 {total === 0 ? share(0) : share(step.value / total)}
                 {step.count !== undefined &&
-                  ` · ${step.count.toLocaleString(settings.locale)} ${unit[step.count === 1 ? 0 : 1]}`}
+                  ` · ${step.count.toLocaleString(settings.locale)} ${(unit ?? words.unit)[step.count === 1 ? 0 : 1]}`}
               </span>
             </>
           );

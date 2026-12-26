@@ -15,7 +15,9 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { PickerMenu, type PickerOption } from "../lib/picker-menu";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { inlineEditWords } from "./words";
 
 export interface InlineEditorProps<T> {
   value: T;
@@ -83,6 +85,7 @@ export function InlineEdit<T = string>({
   readOnly = false,
   className,
 }: InlineEditProps<T>): ReactElement {
+  const words = useWords("inlineEdit", inlineEditWords);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<T>(value);
   const [saving, setSaving] = useState<{ value: T } | null>(null);
@@ -148,10 +151,7 @@ export function InlineEdit<T = string>({
       if (answer instanceof Promise) setSaving({ value: next });
       failed = (await answer) || null;
     } catch (error) {
-      failed =
-        error instanceof Error && error.message
-          ? error.message
-          : "This couldn't be saved. Try again in a moment.";
+      failed = error instanceof Error && error.message ? error.message : words.failed;
     }
     if (!alive.current) return;
     setSaving(null);
@@ -161,14 +161,14 @@ export function InlineEdit<T = string>({
       else announce(`${label}: ${failed}`, "assertive");
     } else {
       setSaved(true);
-      announce(`${label} saved.`);
+      announce(words.saved(label));
     }
   };
 
   const shownValue = saving ? saving.value : value;
   const empty = shownValue === null || shownValue === undefined || shownValue === "";
   const content = empty ? (
-    <span className="text-inline-edit-empty">{placeholder ?? `Add ${label}`}</span>
+    <span className="text-inline-edit-empty">{placeholder ?? words.add(label)}</span>
   ) : typeof display === "function" ? (
     display(shownValue)
   ) : (
@@ -178,14 +178,14 @@ export function InlineEdit<T = string>({
   if (readOnly)
     return (
       <span className={className}>
-        {empty ? <span className="text-inline-edit-empty">Not Set</span> : content}
+        {empty ? <span className="text-inline-edit-empty">{words.notSet}</span> : content}
       </span>
     );
 
   const after = saving ? (
     <>
       <Spinner className="size-icon-sm shrink-0 text-inline-edit-icon" />
-      <span className="sr-only"> (saving)</span>
+      <span className="sr-only"> {words.saving}</span>
     </>
   ) : saved ? (
     <Icon
@@ -220,7 +220,7 @@ export function InlineEdit<T = string>({
         className,
       )}
     >
-      <span className="sr-only">Edit {label}: </span>
+      <span className="sr-only">{words.edit(label)} </span>
       <span
         className={cn(
           "min-w-0 decoration-inline-edit-line decoration-dotted decoration-1 underline-offset-[0.3em] group-hover/edit:underline group-focus-visible/edit:underline pointer-coarse:underline",
@@ -361,15 +361,15 @@ export function InlineEdit<T = string>({
         )}
         <IconButton
           icon={Check}
-          label={`Save ${label}`}
-          tooltip={multiline ? "Save (Ctrl Enter)" : "Save (Enter)"}
+          label={words.save(label)}
+          tooltip={multiline ? words.saveHintMultiline : words.saveHint}
           size="sm"
           onClick={() => void save(draft, true)}
         />
         <IconButton
           icon={X}
-          label={`Cancel ${label}`}
-          tooltip="Cancel (Esc)"
+          label={words.cancel(label)}
+          tooltip={words.cancelHint}
           size="sm"
           onClick={() => close(true)}
         />

@@ -9,7 +9,9 @@ import { Icon } from "../icon/icon";
 import { arcPath, pointAt } from "../lib/arc";
 import { cn } from "../lib/cn";
 import { springEasing } from "../lib/motion";
+import { useWords } from "../lib/use-words";
 import { METER_ICONS, type MeterTone } from "../meter/meter";
+import { gaugeWords } from "./words";
 
 /** One stretch of the dial. Zones run on from each other, lowest first. */
 export interface GaugeZone {
@@ -70,6 +72,7 @@ export function Gauge({
   size = 200,
   className,
 }: GaugeProps): ReactElement {
+  const words = useWords("gauge", gaugeWords);
   const settings = useFormat();
   const known = value !== null && value !== undefined && !Number.isNaN(value);
   const share = (at: number) => Math.max(0, Math.min(1, (at - min) / (max - min || 1)));
@@ -79,7 +82,7 @@ export function Gauge({
   const zone = known ? (zones[at] ?? zones.at(-1)) : undefined;
   const tone = zone?.tone ?? "neutral";
   const icon = METER_ICONS[tone];
-  const text = known ? formatValue(value, format, settings) : "No Reading";
+  const text = known ? formatValue(value, format, settings) : words.noReading;
   const made = known ? resolveFormat(value, format ?? {}, settings) : null;
   const parts = made
     ? new Intl.NumberFormat(made.locale, made.format).formatToParts(made.shown)

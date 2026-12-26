@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
 import { useFormat } from "../formatted-value/format-provider";
 import { EmptyValue, formatValue } from "../formatted-value/formatted-value";
+import { useWords } from "../lib/use-words";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../table/table";
+import { chartWords } from "./chart.words";
 import { buildModel, type ChartDataProps, type ChartModel, exactFormat } from "./model";
-
-export const STATE_NAMES = { "so-far": "So Far", forecast: "Forecast" } as const;
 
 export interface ChartTableProps<Row> extends ChartDataProps<Row> {
   /** Scrolls the rows past this height. */
@@ -47,10 +47,11 @@ export function ModelTable({
   className?: string;
 }): ReactElement {
   const settings = useFormat();
+  const words = useWords("chart", chartWords);
   const format = exactFormat(model);
   return (
     <Table
-      label={model.label || "Chart Data"}
+      label={model.label || words.chartData}
       hideLabel
       density="compact"
       framed={framed}
@@ -73,7 +74,7 @@ export function ModelTable({
             <TableHeaderCell scope="row">
               {row.label}
               {row.state && (
-                <span className="font-normal text-plot-note"> ({STATE_NAMES[row.state]})</span>
+                <span className="font-normal text-plot-note"> ({words[row.state]})</span>
               )}
             </TableHeaderCell>
             {model.series.map((series) => {
@@ -81,7 +82,7 @@ export function ModelTable({
               return (
                 <TableCell key={series.key} align="end" className="tabular-nums">
                   {value === null || value === undefined ? (
-                    <EmptyValue label="No data" />
+                    <EmptyValue label={words.noData} />
                   ) : (
                     (series.write?.(value) ?? formatValue(value, format, settings))
                   )}
@@ -101,9 +102,10 @@ const MOST_ROWS = 100;
 /** The same numbers for screen readers only, under a chart that stands alone. */
 export function SpokenTable({ model }: { model: ChartModel }): ReactElement {
   const settings = useFormat();
+  const words = useWords("chart", chartWords);
   return (
     <table className="sr-only">
-      <caption>{model.label ? `${model.label}, as a Table` : "Chart Data"}</caption>
+      <caption>{model.label ? words.asTable(model.label) : words.chartData}</caption>
       <thead>
         <tr>
           <th scope="col">{model.xLabel}</th>
@@ -119,14 +121,14 @@ export function SpokenTable({ model }: { model: ChartModel }): ReactElement {
           <tr key={row.id}>
             <th scope="row">
               {row.label}
-              {row.state && ` (${STATE_NAMES[row.state]})`}
+              {row.state && ` (${words[row.state]})`}
             </th>
             {model.series.map((series) => {
               const value = row.values[series.key];
               return (
                 <td key={series.key}>
                   {value === null || value === undefined
-                    ? "No data"
+                    ? words.noData
                     : (series.write?.(value) ?? formatValue(value, model.format, settings))}
                 </td>
               );

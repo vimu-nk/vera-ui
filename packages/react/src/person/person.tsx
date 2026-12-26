@@ -4,7 +4,9 @@ import { Avatar, type AvatarProps, type AvatarSize } from "../avatar/avatar";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { PreviewCard } from "../preview-card/preview-card";
+import { personWords } from "./words";
 
 export interface PersonProps
   extends Pick<AvatarProps, "image" | "kind" | "icon" | "presence" | "accent"> {
@@ -39,10 +41,11 @@ export function Person({
   href,
   preview,
   size = "md",
-  emptyLabel = "Unassigned",
+  emptyLabel,
   className,
   ...avatar
 }: PersonProps): ReactElement {
+  const words = useWords("person", personWords);
   const avatarSize: AvatarSize =
     size === "lg" ? "xl" : size === "sm" ? "sm" : description ? "lg" : "md";
   if (!name) {
@@ -61,7 +64,7 @@ export function Person({
           <Icon icon={User} size={size === "lg" ? "md" : 12} />
         </span>
         <span className={cn("truncate", NAME[size], "font-normal text-avatar-name-empty")}>
-          {emptyLabel}
+          {emptyLabel ?? words.unassigned}
         </span>
       </span>
     );

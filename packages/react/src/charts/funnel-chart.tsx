@@ -2,6 +2,8 @@ import { ArrowDown } from "@phosphor-icons/react";
 import type { ReactElement } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { chartWords, funnelChartWords } from "./chart.words";
 import { niceUnit } from "./chips";
 import { type ChartColor, chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
@@ -38,6 +40,8 @@ export function FunnelChart({
   onSelect,
   className,
 }: FunnelChartProps): ReactElement {
+  const words = useWords("funnelChart", funnelChartWords);
+  const shared = useWords("chart", chartWords);
   const first = stages[0]?.value || 1;
   const steps = stages.map((stage, i) => {
     const before = stages[i - 1]?.value ?? stage.value;
@@ -55,11 +59,11 @@ export function FunnelChart({
     return drawnModel(
       {
         label,
-        xLabel: "Stage",
+        xLabel: words.stage,
         series: [
-          { key: "value", name: "Reached" },
-          { key: "kept", name: "Of the Stage Before", write: (v) => share(v) },
-          { key: "all", name: "Of the First", write: (v) => share(v) },
+          { key: "value", name: words.reached },
+          { key: "kept", name: words.ofStageBefore, write: (v) => share(v) },
+          { key: "all", name: words.ofFirst, write: (v) => share(v) },
         ],
         rows: steps.map((step, i) => ({
           id: step.stage.label,
@@ -73,7 +77,7 @@ export function FunnelChart({
         format,
         takeaway:
           last && worst && stages.length > 1
-            ? `${share(last.value / first)} get from ${stages[0]?.label} to ${last.label}. Most are lost before ${worst.stage.label}, where ${share(worst.kept)} go on.`
+            ? `${words.getThrough(share(last.value / first), stages[0]?.label ?? "", last.label)} ${words.mostLost(worst.stage.label, share(worst.kept))}`
             : null,
       },
       s,
@@ -97,12 +101,12 @@ export function FunnelChart({
         id: step.stage.label,
         title: step.stage.label,
         rows: [
-          { key: "value", name: "Reached", value: full(step.stage.value), color },
+          { key: "value", name: words.reached, value: full(step.stage.value), color },
           ...(i === 0
             ? []
             : [
-                { key: "lost", name: "Dropped Out Here", value: full(step.lost) },
-                { key: "all", name: "Of the First Stage", value: share(step.stage.value / first) },
+                { key: "lost", name: words.droppedOut, value: full(step.lost) },
+                { key: "all", name: words.ofFirstStage, value: share(step.stage.value / first) },
               ]),
         ],
       }))}
@@ -110,7 +114,7 @@ export function FunnelChart({
       {(active) => (
         <div aria-hidden="true" className="flex flex-col">
           {bars === "chips" && (
-            <span className="pb-2 type-helper-01 text-plot-tick">One chip is {full(unit)}</span>
+            <span className="pb-2 type-helper-01 text-plot-tick">{shared.oneChip(full(unit))}</span>
           )}
           {steps.map((step, i) => (
             <div key={step.stage.label} className="flex flex-col">
@@ -123,8 +127,8 @@ export function FunnelChart({
                 >
                   <Icon icon={ArrowDown} size={12} />
                   <span className="tabular-nums">
-                    {share(step.kept)} go on, {full(step.lost)} drop out
-                    {step === worst && " · Biggest Drop"}
+                    {words.goOn(share(step.kept), full(step.lost))}
+                    {step === worst && ` · ${words.biggestDrop}`}
                   </span>
                 </span>
               )}

@@ -1,6 +1,7 @@
 import { type PointerEvent, type ReactElement, useLayoutEffect, useRef } from "react";
 import { cn } from "../lib/cn";
 import { toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { BarWords, barLook } from "../schedule/bar";
 import { type Point, trackDrag } from "../schedule/drag";
 import { type ScheduleItem, type Span, spanOf, toLanes } from "../schedule/items";
@@ -9,6 +10,7 @@ import { addDays, atHour, MINUTE, shiftDays } from "../schedule/time-scale";
 import { openOn, toHours } from "../working-hours/hours";
 import { type Desk, isLong } from "./desk";
 import { EventButton } from "./event-button";
+import { eventCalendarWords } from "./words";
 
 const GUTTER = 60;
 const HOUR = 48;
@@ -29,6 +31,7 @@ export function TimeGrid<Item extends ScheduleItem>({
   maxHeight: number | string;
 }): ReactElement {
   const { clock, held, today, now } = desk;
+  const words = useWords("eventCalendar", eventCalendarWords);
   const zone = clock.timeZone;
   const box = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -216,7 +219,7 @@ export function TimeGrid<Item extends ScheduleItem>({
               className="sticky left-0 z-10 shrink-0 bg-schedule-background px-2 pt-1.5 type-label-01 text-schedule-text"
               style={{ width: GUTTER }}
             >
-              All day
+              {words.allDay}
             </div>
             <div
               className="relative border-schedule-line-strong border-s"

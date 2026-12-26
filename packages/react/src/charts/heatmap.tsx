@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { chartWords } from "./chart.words";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
 import { drawnModel } from "./model";
 import type { Readout } from "./plot";
@@ -33,7 +35,7 @@ export function Heatmap({
   label,
   columns,
   rows,
-  valueLabel = "Amount",
+  valueLabel: givenValue,
   scale: kind = "sequential",
   middle = 0,
   showValues,
@@ -43,6 +45,8 @@ export function Heatmap({
   onSelect,
   className,
 }: HeatmapProps): ReactElement {
+  const words = useWords("chart", chartWords);
+  const valueLabel = givenValue ?? words.amount;
   const cells = rows.flatMap((row, r) =>
     columns.map((column, c) => ({
       id: `${r}-${c}`,
@@ -212,7 +216,7 @@ export function Heatmap({
               tick={tick}
               caption={caption ? `${valueLabel}, ${caption}` : valueLabel}
               active={at?.value}
-              empty={known.length < cells.length ? "No data" : undefined}
+              empty={known.length < cells.length ? words.noData : undefined}
             />
           </div>
         );

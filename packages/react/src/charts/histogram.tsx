@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { chartWords, histogramWords } from "./chart.words";
 import { niceUnit } from "./chips";
 import { type ChartColor, chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
@@ -35,17 +37,21 @@ export function Histogram({
   label,
   values,
   step,
-  noun = ["value", "values"],
+  noun: givenNoun,
   lines = [],
   showMiddle = true,
   splitAt,
-  splitNames = ["Below", "From Here Up"],
+  splitNames: givenSplit,
   bars = "solid",
   format = {},
   height = 240,
   onSelect,
   className,
 }: HistogramProps): ReactElement {
+  const words = useWords("histogram", histogramWords);
+  const shared = useWords("chart", chartWords);
+  const noun = givenNoun ?? ([words.value, words.values] as const);
+  const splitNames = givenSplit ?? ([words.below, words.fromHere] as const);
   const write = useCount();
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
   const low = sorted[0] ?? 0;
@@ -70,20 +76,20 @@ export function Histogram({
     return drawnModel(
       {
         label,
-        xLabel: "Range",
+        xLabel: words.range,
         series: [
-          { key: "count", name: "Count" },
-          { key: "share", name: "Share", write: (v) => share(v, 1) },
+          { key: "count", name: words.count },
+          { key: "share", name: shared.share, write: (v) => share(v, 1) },
         ],
         rows: bins.map((bin, i) => ({
           id: String(i),
-          label: `${full(bin.from)} to ${full(bin.to)}`,
+          label: shared.range(full(bin.from), full(bin.to)),
           values: { count: bin.count, share: sorted.length ? bin.count / sorted.length : 0 },
         })),
         takeaway:
           sorted.length === 0
             ? null
-            : `Half of the ${counter(s.locale)(sorted.length, ...noun)} are under ${full(middle)}. Most are from ${full(top.from)} to ${full(top.to)}.`,
+            : `${words.half(counter(s.locale)(sorted.length, ...noun), full(middle))} ${words.most(full(top.from), full(top.to))}`,
       },
       s,
     );
@@ -105,7 +111,7 @@ export function Histogram({
   const every = Math.max(1, Math.ceil((count + 1) / 12));
   const compare = [
     ...lines,
-    ...(showMiddle && sorted.length > 0 ? [{ at: middle, label: `Middle ${full(middle)}` }] : []),
+    ...(showMiddle && sorted.length > 0 ? [{ at: middle, label: words.middle(full(middle)) }] : []),
   ].filter((line) => line.at >= from && line.at <= end);
 
   return (
@@ -123,7 +129,7 @@ export function Histogram({
       header={
         splitAt !== undefined && (
           <ul
-            aria-label="Ranges"
+            aria-label={words.ranges}
             className="flex flex-wrap gap-x-4 type-label-01 text-plot-key-text"
           >
             {splitNames.map((each, i) => (
@@ -144,7 +150,7 @@ export function Histogram({
       }
       marks={bins.map((bin, i) => ({
         id: String(i),
-        title: `${full(bin.from)} to ${full(bin.to)}`,
+        title: shared.range(full(bin.from), full(bin.to)),
         rows: [
           {
             key: "count",
@@ -153,15 +159,15 @@ export function Histogram({
             color: colorOf(bin),
           },
         ],
-        footer: `${share(sorted.length ? bin.count / sorted.length : 0)} of all`,
+        footer: words.ofAll(share(sorted.length ? bin.count / sorted.length : 0)),
       }))}
     >
       {(active) => (
         <div className="flex flex-col gap-1">
           <span aria-hidden="true" className="type-helper-01 text-plot-tick">
             {bars === "chips"
-              ? `One chip is ${counter(settings.locale)(unit, ...noun)}`
-              : `Number of ${noun[1]}`}
+              ? shared.oneChip(counter(settings.locale)(unit, ...noun))
+              : words.numberOf(noun[1])}
           </span>
           <div
             className={cn("relative", compare.length > 0 ? "mt-6" : "mt-5")}

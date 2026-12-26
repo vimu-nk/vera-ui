@@ -6,8 +6,10 @@ import type { IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useStored } from "../lib/stored";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { SegmentedControl } from "../segmented-control/segmented-control";
+import { viewSwitcherWords } from "./words";
 
 export interface ViewOption {
   id: string;
@@ -53,13 +55,14 @@ export function ViewSwitcher({
   views,
   iconOnly,
   className,
-  "aria-label": label = "View",
+  "aria-label": label,
   ...rest
 }: ViewSwitcherProps): ReactElement {
+  const words = useWords("viewSwitcher", viewSwitcherWords);
   const [view, setView] = useView(views, rest);
   return (
     <SegmentedControl
-      aria-label={label}
+      aria-label={label ?? words.label}
       iconOnly={iconOnly}
       className={className}
       options={views.map((each) => ({ value: each.id, label: each.label, icon: each.icon }))}
@@ -109,14 +112,16 @@ export function DataViews<Row extends object>({
   table,
   views,
   toolbar,
-  noun = ["row", "rows"],
+  noun: given,
   chosen: givenChosen,
   onChoose,
   iconOnly,
   className,
-  "aria-label": label = "View",
+  "aria-label": label,
   ...rest
 }: DataViewsProps<Row>): ReactElement {
+  const words = useWords("viewSwitcher", viewSwitcherWords);
+  const noun = given ?? words.noun;
   const [view, setView] = useView(views, rest);
   const [frame, width] = useWidth<HTMLDivElement>();
   const [inner, setInner] = useState<string | null>(null);
@@ -128,14 +133,14 @@ export function DataViews<Row extends object>({
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         {toolbar && <div className="min-w-0 flex-1 basis-80">{toolbar}</div>}
         <SegmentedControl
-          aria-label={label}
+          aria-label={label ?? words.label}
           iconOnly={iconOnly ?? (width > 0 && width < 560)}
           options={views.map((each) => ({ value: each.id, label: each.label, icon: each.icon }))}
           value={view}
           onValueChange={(id) => {
             setView(id);
             const name = views.find((each) => each.id === id)?.label;
-            announce(`${name}, ${rows.length} ${noun[rows.length === 1 ? 0 : 1]}.`);
+            announce(words.shown(name ?? "", rows.length, noun[rows.length === 1 ? 0 : 1]));
           }}
         />
       </div>
@@ -146,7 +151,7 @@ export function DataViews<Row extends object>({
             size="sm"
             actions={
               <Button variant="secondary" onClick={table.clearFilters}>
-                Clear Filters
+                {words.clearFilters}
               </Button>
             }
           />

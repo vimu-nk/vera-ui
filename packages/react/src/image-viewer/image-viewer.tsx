@@ -28,6 +28,8 @@ import { holdPointer } from "../lib/hold-pointer";
 import { prefersReducedMotion } from "../lib/motion";
 import { layer, smooth } from "../lib/overlay";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
+import { imageViewerWords } from "./words";
 
 export interface ViewerImage {
   id: string;
@@ -142,6 +144,7 @@ function Screen({
   downloadable,
   actions,
 }: Omit<ImageViewerProps, "onOpenChange"> & { onClose: () => void }) {
+  const words = useWords("imageViewer", imageViewerWords);
   const popup = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const mover = useRef<HTMLDivElement>(null);
@@ -399,20 +402,16 @@ function Screen({
               className="shrink-0 type-helper-01 text-viewer-text-muted tabular-nums"
             >
               <span className="sr-only">{name}, </span>
-              {index + 1} of {images.length}
+              {words.position(index + 1, images.length)}
             </span>
           )}
         </div>
-        <div
-          role="toolbar"
-          aria-label="Picture Tools"
-          className="flex shrink-0 items-center gap-0.5"
-        >
+        <div role="toolbar" aria-label={words.tools} className="flex shrink-0 items-center gap-0.5">
           {actions}
           <div className="hidden items-center gap-0.5 md:flex">
             <IconButton
               icon={MagnifyingGlassMinus}
-              label="Zoom Out"
+              label={words.zoomOut}
               shortcut={["-"]}
               tooltipSide="bottom"
               disabled={view.scale <= 1}
@@ -437,7 +436,7 @@ function Screen({
             </Button>
             <IconButton
               icon={MagnifyingGlassPlus}
-              label="Zoom In"
+              label={words.zoomIn}
               shortcut={["+"]}
               tooltipSide="bottom"
               disabled={view.scale >= MAX || state === "failed"}
@@ -450,7 +449,7 @@ function Screen({
           </div>
           <IconButton
             icon={ArrowClockwise}
-            label="Rotate"
+            label={words.rotate}
             shortcut={["r"]}
             tooltipSide="bottom"
             disabled={state === "failed"}
@@ -460,7 +459,7 @@ function Screen({
           {downloadable && image && state !== "failed" && (
             <IconButton
               icon={DownloadSimple}
-              label="Download"
+              label={words.download}
               tooltipSide="bottom"
               href={image.src}
               target="_blank"
@@ -469,7 +468,7 @@ function Screen({
           )}
           <IconButton
             icon={X}
-            label="Close"
+            label={words.close}
             shortcut={["Esc"]}
             tooltipSide="bottom"
             onClick={onClose}
@@ -524,13 +523,13 @@ function Screen({
           </div>
           {state === "loading" && (
             <span className="absolute flex items-center gap-2 type-body-compact-01 text-viewer-text-muted">
-              <Spinner className="size-5" /> Loading
+              <Spinner className="size-5" /> {words.loading}
             </span>
           )}
           {state === "failed" && (
             <div role="alert" className="absolute flex flex-col items-center gap-3 text-center">
               <Icon icon={ImageBroken} size={40} weight="light" className="text-viewer-icon" />
-              <p className="type-body-01">This picture couldn't load.</p>
+              <p className="type-body-01">{words.failed}</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -540,7 +539,7 @@ function Screen({
                   setState("loading");
                 }}
               >
-                Try Again
+                {words.tryAgain}
               </Button>
             </div>
           )}
@@ -610,6 +609,7 @@ function Side({
   disabled: boolean;
   onClick: () => void;
 }) {
+  const words = useWords("imageViewer", imageViewerWords);
   return (
     <div
       className={cn(
@@ -620,7 +620,7 @@ function Side({
     >
       <IconButton
         icon={side === "start" ? CaretLeft : CaretRight}
-        label={side === "start" ? "Previous Picture" : "Next Picture"}
+        label={side === "start" ? words.previous : words.next}
         shortcut={[side === "start" ? "left" : "right"]}
         tooltipSide={side === "start" ? "right" : "left"}
         size="lg"

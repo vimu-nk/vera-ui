@@ -13,6 +13,8 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { prefersReducedMotion } from "../lib/motion";
+import { useWords } from "../lib/use-words";
+import { showMoreWords } from "./words";
 
 const TIMING = { duration: 240, easing: "cubic-bezier(0.2, 0, 0.2, 1)" } as const;
 
@@ -74,10 +76,11 @@ export function ShowMore({
   children,
   lines = 3,
   defaultOpen = false,
-  moreLabel = "Show More",
-  lessLabel = "Show Less",
+  moreLabel,
+  lessLabel,
   className,
 }: ShowMoreProps): ReactElement {
+  const words = useWords("showMore", showMoreWords);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -138,7 +141,7 @@ export function ShowMore({
         <Toggle
           open={open}
           controls={id}
-          label={open ? lessLabel : moreLabel}
+          label={open ? (lessLabel ?? words.less) : (moreLabel ?? words.more)}
           onClick={() => change(!open)}
         />
       )}
@@ -168,10 +171,11 @@ export function ShowMoreList({
   initial = 5,
   noun,
   label,
-  lessLabel = "Show Less",
+  lessLabel,
   listClassName,
   className,
 }: ShowMoreListProps): ReactElement {
+  const words = useWords("showMore", showMoreWords);
   const write = useCount();
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
@@ -201,7 +205,7 @@ export function ShowMoreList({
         <Toggle
           open={open}
           controls={id}
-          label={open ? lessLabel : `Show ${write(hidden)} More${noun ? ` ${noun}` : ""}`}
+          label={open ? (lessLabel ?? words.less) : words.moreOf(write(hidden), noun)}
           onClick={() => setOpen(!open)}
         />
       )}

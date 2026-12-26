@@ -2,7 +2,9 @@ import { ImageBroken } from "@phosphor-icons/react";
 import { type ReactElement, useCallback, useRef, useState } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { ImageViewer, type ImageViewerProps, type ViewerImage } from "./image-viewer";
+import { imageViewerWords } from "./words";
 
 export interface ImageGalleryProps extends Pick<ImageViewerProps, "downloadable" | "actions"> {
   /** The pictures, in order. */
@@ -28,6 +30,7 @@ export function ImageGallery({
   actions,
   className,
 }: ImageGalleryProps): ReactElement {
+  const words = useWords("imageViewer", imageViewerWords);
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -48,9 +51,7 @@ export function ImageGallery({
               <button
                 type="button"
                 aria-haspopup="dialog"
-                aria-label={
-                  last ? `${image.alt}, +${rest} more pictures` : (image.name ?? image.alt)
-                }
+                aria-label={last ? words.more(image.alt, rest) : (image.name ?? image.alt)}
                 onClick={() => {
                   setIndex(at);
                   setOpen(true);

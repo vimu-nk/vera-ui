@@ -22,6 +22,7 @@ import { LEAVE, useLeaving } from "../lib/leaving";
 import { prefersReducedMotion } from "../lib/motion";
 import { smooth } from "../lib/overlay";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Popover, PopoverContent } from "../popover/popover";
 import {
@@ -33,6 +34,7 @@ import {
   type OrgPerson,
   type Placed,
 } from "./layout";
+import { orgChartWords } from "./words";
 
 const EDGE = 24;
 const ZOOMS = [0.4, 0.55, 0.7, 0.85, 1, 1.2];
@@ -74,12 +76,14 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
   selected: givenSelected,
   onSelectedChange,
   renderDetails,
-  unit = "people",
+  unit: givenUnit,
   hideToolbar,
   toolbar,
   maxHeight = 640,
   className,
 }: OrgChartProps<Person>): ReactElement {
+  const words = useWords("orgChart", orgChartWords);
+  const unit = givenUnit ?? words.unit;
   const [frame, width] = useWidth<HTMLDivElement>();
   const phone = width > 0 && width < 560;
   const { nodes, roots: top } = useMemo(() => makeOrg(people), [people]);
@@ -198,8 +202,8 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
     });
     announce(
       unfold
-        ? `${node?.reports.length} report to ${node?.person.name ?? node?.person.role}.`
-        : "Folded.",
+        ? words.opened(node?.reports.length ?? 0, node?.person.name ?? node?.person.role ?? "")
+        : words.folded,
     );
   };
   const focusOn = (id: string | undefined | null) => {
@@ -218,7 +222,7 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
     select(id);
     setActive(id);
     const node = nodes.get(id);
-    announce(`${node?.person.name ?? "Vacant"}, ${node?.person.role}.`);
+    announce(`${node?.person.name ?? words.vacant}, ${node?.person.role}.`);
   };
   const zoomTo = (next: number) => {
     const el = box.current;
@@ -298,10 +302,10 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
     () =>
       [...nodes.values()].map(({ person }) => ({
         value: person.id,
-        label: person.name ?? `Vacant, ${person.role}`,
+        label: person.name ?? words.vacantRole(person.role),
         description: person.name && person.role,
       })),
-    [nodes],
+    [nodes, words],
   );
   const order = layout.placed;
   const drawn = useLeaving(order);
@@ -319,7 +323,7 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
     [order, nodes, layout.at],
   );
   const chosen = card ? nodes.get(card) : undefined;
-  const nameOf = (id: string) => nodes.get(id)?.person.name ?? nodes.get(id)?.person.role;
+  const nameOf = (id: string) => nodes.get(id)?.person.name ?? nodes.get(id)?.person.role ?? "";
 
   const cardProps = (id: string, node: OrgNode) => ({
     id,
@@ -345,12 +349,12 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
         <div className="flex flex-wrap items-center gap-2 pb-3">
           <div className={phone ? "w-full" : "w-72"}>
             <Combobox
-              aria-label="Find a Person"
-              placeholder="Find a person or a role"
+              aria-label={words.find}
+              placeholder={words.findPlaceholder}
               items={items}
               value={selected}
               onValueChange={(id) => (id ? find(id as string) : select(null))}
-              emptyText="Nobody has that name or role."
+              emptyText={words.nobodyFound}
             />
           </div>
           {only && (
@@ -362,7 +366,7 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
                 setOnly(null);
               }}
             >
-              Show Everyone
+              {words.showEveryone}
             </Button>
           )}
           {toolbar}
@@ -371,10 +375,10 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
               <Button
                 variant="ghost"
                 iconOnly
-                aria-label="Zoom Out"
+                aria-label={words.zoomOut}
                 disabled={zoom <= (ZOOMS[0] as number)}
                 onClick={() => step(-1)}
-                {...hint("Zoom Out")}
+                {...hint(words.zoomOut)}
               >
                 <Icon icon={Minus} />
               </Button>
@@ -384,19 +388,19 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
               <Button
                 variant="ghost"
                 iconOnly
-                aria-label="Zoom In"
+                aria-label={words.zoomIn}
                 disabled={zoom >= (ZOOMS[ZOOMS.length - 1] as number)}
                 onClick={() => step(1)}
-                {...hint("Zoom In")}
+                {...hint(words.zoomIn)}
               >
                 <Icon icon={Plus} />
               </Button>
               <Button
                 variant="ghost"
                 iconOnly
-                aria-label="Fit to Width"
+                aria-label={words.fitToWidth}
                 onClick={() => zoomTo(fit)}
-                {...hint("Fit to Width")}
+                {...hint(words.fitToWidth)}
               >
                 <Icon icon={CornersOut} />
               </Button>
@@ -405,8 +409,8 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
         </div>
       )}
       {order.length === 0 ? (
-        <EmptyState size="sm" title="Nobody Here Yet" headingLevel={4}>
-          People show up here once they have a role.
+        <EmptyState size="sm" title={words.empty} headingLevel={4}>
+          {words.emptyText}
         </EmptyState>
       ) : phone ? (
         <div
@@ -520,7 +524,7 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
             }
             side="bottom"
             align="start"
-            title={chosen.person.name ?? "Vacant Position"}
+            title={chosen.person.name ?? words.vacantPosition}
             description={chosen.person.role}
             finalFocus={() =>
               tree.current?.querySelector<HTMLElement>(
@@ -539,28 +543,22 @@ export function OrgChart<Person extends OrgPerson = OrgPerson>({
                     setCard(null);
                   }}
                 >
-                  Show Only This Team
+                  {words.showTeam}
                 </Button>
               ) : undefined
             }
           >
             <div className="flex flex-col gap-1.5 type-body-compact-01 text-popover-text">
-              {chosen.parent && <span>Reports to {nameOf(chosen.parent)}.</span>}
+              {chosen.parent && <span>{words.reportsTo(nameOf(chosen.parent))}</span>}
               {(chosen.person.alsoReportsTo ?? []).some((id) => nodes.has(id)) && (
                 <span>
-                  Also reports to{" "}
-                  {(chosen.person.alsoReportsTo ?? [])
-                    .filter((id) => nodes.has(id))
-                    .map(nameOf)
-                    .join(" and ")}
-                  .
+                  {words.alsoReportsTo(
+                    (chosen.person.alsoReportsTo ?? []).filter((id) => nodes.has(id)).map(nameOf),
+                  )}
                 </span>
               )}
               {chosen.reports.length > 0 && (
-                <span>
-                  {chosen.reports.length} report directly, {chosen.team} {unit} in the whole team
-                  {chosen.vacant > 0 && `, ${chosen.vacant} vacant`}.
-                </span>
+                <span>{words.team(chosen.reports.length, chosen.team, unit, chosen.vacant)}</span>
               )}
               {chosen.person.note && <span>{chosen.person.note}</span>}
               {renderDetails?.(chosen.person as Person)}
@@ -625,12 +623,16 @@ interface CardProps {
   onOver: (on: boolean) => void;
 }
 
-const wordsOf = ({ person, team, vacant, reports }: OrgNode, unit: string) =>
+const describe = (
+  { person, team, vacant, reports }: OrgNode,
+  unit: string,
+  words: typeof orgChartWords,
+) =>
   [
-    person.name ?? "Vacant",
+    person.name ?? words.vacant,
     person.role,
-    reports.length > 0 ? `${team} ${unit} below` : "",
-    vacant > 0 ? `${vacant} vacant` : "",
+    reports.length > 0 ? words.below(team, unit) : "",
+    vacant > 0 ? words.vacantBelow(vacant) : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -691,6 +693,7 @@ function OrgCard({
   from?: { x: number; y: number };
   leaving: boolean;
 }): ReactElement {
+  const words = useWords("orgChart", orgChartWords);
   const { node, unit, open, chosen, onLine, onFold } = props;
   const { person, reports, team, vacant } = node;
   const el = useRef<HTMLDivElement>(null);
@@ -727,12 +730,12 @@ function OrgCard({
       )}
       style={{ translate: `${x}px ${y}px`, width: CARD.width, height: CARD.height }}
     >
-      <span className="sr-only">{wordsOf(node, unit)}</span>
+      <span className="sr-only">{describe(node, unit, words)}</span>
       <Face person={person} size="lg" />
       <span
         aria-hidden
         className="min-w-0 flex-1"
-        {...hint(`${person.name ?? "Vacant"}\n${person.role}`, { whenCut: true })}
+        {...hint(`${person.name ?? words.vacant}\n${person.role}`, { whenCut: true })}
       >
         <span
           className={cn(
@@ -740,7 +743,7 @@ function OrgCard({
             person.name ? "font-medium text-org-title" : "text-org-text",
           )}
         >
-          {person.name ?? "Vacant"}
+          {person.name ?? words.vacant}
         </span>
         <span className="block truncate type-helper-01 text-org-text">{person.role}</span>
       </span>
@@ -754,9 +757,7 @@ function OrgCard({
             onFold();
           }}
           className="absolute -bottom-3.5 left-1/2 z-10 flex h-6 -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full border border-org-border bg-org-count px-2 type-label-01 font-medium text-org-count-text tabular-nums hover:border-org-border-hover"
-          {...hint(
-            `${open ? "Fold" : "Open"} the Team\n${team} ${unit}${vacant > 0 ? `, ${vacant} vacant` : ""}`,
-          )}
+          {...hint(`${open ? words.foldTeam : words.openTeam}\n${words.size(team, unit, vacant)}`)}
         >
           {team}
           <Icon
@@ -775,6 +776,7 @@ function OrgCard({
 
 /** The same person in the list on a phone. */
 function OrgRow({ indent, ...props }: CardProps & { indent: number }): ReactElement {
+  const words = useWords("orgChart", orgChartWords);
   const { node, unit, open, chosen, onFold } = props;
   const { person, reports, team } = node;
   return (
@@ -786,7 +788,7 @@ function OrgRow({ indent, ...props }: CardProps & { indent: number }): ReactElem
       )}
       style={{ paddingInlineStart: 12 + Math.min(indent, 6) * 18 }}
     >
-      <span className="sr-only">{wordsOf(node, unit)}</span>
+      <span className="sr-only">{describe(node, unit, words)}</span>
       <Face person={person} size="md" />
       <span aria-hidden className="min-w-0 flex-1">
         <span
@@ -795,7 +797,7 @@ function OrgRow({ indent, ...props }: CardProps & { indent: number }): ReactElem
             person.name ? "font-medium text-org-title" : "text-org-text",
           )}
         >
-          {person.name ?? "Vacant"}
+          {person.name ?? words.vacant}
         </span>
         <span className="block truncate type-helper-01 text-org-text">{person.role}</span>
       </span>

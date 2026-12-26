@@ -16,7 +16,9 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { holdPointer } from "../lib/hold-pointer";
+import { useWords } from "../lib/use-words";
 import type { ChartX } from "./axis";
+import { chartWords, chartZoomWords } from "./chart.words";
 import { chartColor } from "./colors";
 import type { ChartRange } from "./links";
 import type { ChartModel, ModelRow } from "./model";
@@ -132,8 +134,9 @@ export function EventList({
   active: number | null;
   onActiveChange: (index: number | null) => void;
 }): ReactElement {
+  const words = useWords("chartZoom", chartZoomWords);
   return (
-    <ol aria-label="What Happened" className="flex flex-wrap gap-x-2 gap-y-1 type-label-01">
+    <ol aria-label={words.events} className="flex flex-wrap gap-x-2 gap-y-1 type-label-01">
       {events.map((event, i) => (
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: they follow the app's own list
@@ -176,6 +179,8 @@ const LEAST = 3;
  * choose what the chart shows. The ends take arrow keys, and the buttons do it without dragging.
  */
 export function RangeZoom({ zoom }: { zoom: ZoomState }): ReactElement {
+  const words = useWords("chartZoom", chartZoomWords);
+  const shared = useWords("chart", chartWords);
   const { model, range, setRange } = zoom;
   const settings = useFormat();
   const strip = useRef<HTMLDivElement>(null);
@@ -236,12 +241,15 @@ export function RangeZoom({ zoom }: { zoom: ZoomState }): ReactElement {
   const half = Math.max(1, Math.round((to - from) / 4));
   const line = totals.map((total, i) => `${x(i)},${y(total)}`).join("L");
   const paint = chartColor(model.series[0]?.color ?? 1);
-  const title = `${axis.long((rows[from] as ModelRow).x)} to ${axis.long((rows[to] as ModelRow).x)}`;
+  const title = shared.range(
+    axis.long((rows[from] as ModelRow).x),
+    axis.long((rows[to] as ModelRow).x),
+  );
   const thumb = (part: "from" | "to", at: number) => (
     <span
       role="slider"
       tabIndex={0}
-      aria-label={part === "from" ? "Start of the Period" : "End of the Period"}
+      aria-label={part === "from" ? words.start : words.end}
       aria-valuemin={part === "from" ? 0 : from + LEAST - 1}
       aria-valuemax={part === "from" ? to - LEAST + 1 : last}
       aria-valuenow={at}
@@ -258,14 +266,14 @@ export function RangeZoom({ zoom }: { zoom: ZoomState }): ReactElement {
   );
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
-      <legend className="sr-only">Period Shown</legend>
+      <legend className="sr-only">{words.period}</legend>
       <div className="flex min-h-8 flex-wrap items-center gap-1">
         <span
           className="me-auto type-label-01 text-plot-note tabular-nums"
           lang={settings.locale}
           aria-live="polite"
         >
-          {range ? title : `All, ${title}`}
+          {range ? title : words.all(title)}
         </span>
         {range && (
           <Button
@@ -274,12 +282,12 @@ export function RangeZoom({ zoom }: { zoom: ZoomState }): ReactElement {
             startIcon={<Icon icon={ArrowsOutLineHorizontal} />}
             onClick={() => setRange(null)}
           >
-            Show All
+            {words.showAll}
           </Button>
         )}
         <Button
-          {...hint("Zoom Out")}
-          aria-label="Zoom Out"
+          {...hint(words.zoomOut)}
+          aria-label={words.zoomOut}
           iconOnly
           variant="ghost"
           size="sm"
@@ -289,8 +297,8 @@ export function RangeZoom({ zoom }: { zoom: ZoomState }): ReactElement {
           <Icon icon={MagnifyingGlassMinus} />
         </Button>
         <Button
-          {...hint("Zoom In")}
-          aria-label="Zoom In"
+          {...hint(words.zoomIn)}
+          aria-label={words.zoomIn}
           iconOnly
           variant="ghost"
           size="sm"

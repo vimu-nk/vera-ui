@@ -4,12 +4,14 @@ import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { Select } from "../select/select";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../table/table";
 import { TextInput } from "../text-input/text-input";
 import { type CheckedRow, closestChoice, type ImportField, repeatedProblems } from "./model";
+import { importStepsWords } from "./words";
 
 export interface Fix {
   at: number;
@@ -45,15 +47,15 @@ export function FixStep({
   onSkip: (rows: number[], skip: boolean) => void;
 }): ReactElement {
   const write = useCount();
-  const rowsOf = (n: number) => `${write(n)} ${n === 1 ? "Row" : "Rows"}`;
+  const words = useWords("importSteps", importStepsWords);
   const [view, setView] = useState<"wrong" | "all">("wrong");
   const [shown, setShown] = useState(PAGE);
   // The words as they were when the step opened, so a fixed one stays to be seen, or changed again.
-  const [words] = useState(() => repeatedProblems(rows, fields));
+  const [unknown] = useState(() => repeatedProblems(rows, fields));
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const grouped = useMemo(
-    () => new Set(words.flatMap((word) => word.rows.map((at) => `${at}:${word.field.id}`))),
-    [words],
+    () => new Set(unknown.flatMap((word) => word.rows.map((at) => `${at}:${word.field.id}`))),
+    [unknown],
   );
   /** Rows that had something wrong stay in the list after they are fixed. */
   const [listed] = useState(
@@ -68,12 +70,12 @@ export function FixStep({
     Object.keys(row.problems).some((id) => !grouped.has(`${row.at}:${id}`));
   const list = view === "all" ? rows : rows.filter((row) => listed.has(row.at) || isWrong(row));
 
-  const settle = (word: (typeof words)[number], value: string) => {
+  const settle = (word: (typeof unknown)[number], value: string) => {
     const option = word.field.options?.find((each) => each.value === value);
     if (!option) return;
     setChosen({ ...chosen, [`${word.field.id}:${word.text}`]: value });
     onFix(word.rows.map((at) => ({ at, field: word.field.id, text: option.label })));
-    announce(`${word.text} is now ${option.label} in ${rowsOf(word.rows.length)}.`);
+    announce(words.isNow(word.text, option.label, word.rows.length, write(word.rows.length)));
   };
 
   return (
@@ -81,27 +83,27 @@ export function FixStep({
       {known > 0 && (
         <div className="flex max-w-[52rem] flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-import border border-import-border bg-import-background px-4 py-3">
           <p className="m-0 min-w-0 type-body-compact-01 text-import-title">
-            {rowsOf(known).toLowerCase()} {known === 1 ? "is" : "are"} in {label} already.
+            {words.known(known, write(known), label)}
           </p>
           <SegmentedControl
             size="sm"
-            aria-label={`${label} You Have Already`}
+            aria-label={words.knownLabel(label)}
             options={[
-              { value: "update", label: "Update Them" },
-              { value: "leave", label: "Leave Them Out" },
+              { value: "update", label: words.updateThem },
+              { value: "leave", label: words.leaveThemOut },
             ]}
             value={updating ? "update" : "leave"}
             onValueChange={(next) => onUpdatingChange(next === "update")}
           />
         </div>
       )}
-      {words.length > 0 && (
+      {unknown.length > 0 && (
         <section aria-labelledby="vera-import-words" className="@container min-w-0 max-w-[52rem]">
           <h3 id="vera-import-words" className="m-0 mb-2 type-heading-compact-02 text-import-title">
-            Words We Don't Know
+            {words.unknownWords}
           </h3>
           <ul className="m-0 list-none rounded-import border border-import-border bg-import-background p-0">
-            {words.map((word) => {
+            {unknown.map((word) => {
               const key = `${word.field.id}:${word.text}`;
               const value = chosen[key];
               const guess = value ? undefined : closestChoice(word.field, word.text);
@@ -112,10 +114,10 @@ export function FixStep({
                 >
                   <div className="min-w-0">
                     <div className="truncate type-body-compact-01 font-medium text-import-title">
-                      “{word.text}”
+                      {words.quoted(word.text)}
                     </div>
                     <div className="type-helper-01 text-import-sample">
-                      {word.field.label} in {rowsOf(word.rows.length).toLowerCase()}
+                      {words.inRows(word.field.label, word.rows.length, write(word.rows.length))}
                     </div>
                   </div>
                   {guess ? (
@@ -126,7 +128,7 @@ export function FixStep({
                       onClick={() => settle(word, guess.value)}
                       className="justify-self-start"
                     >
-                      Use {guess.label}
+                      {words.use(guess.label)}
                     </Button>
                   ) : (
                     <Icon
@@ -140,8 +142,8 @@ export function FixStep({
                     />
                   )}
                   <Select
-                    aria-label={`${word.field.label} for ${word.text}`}
-                    placeholder={`Choose ${word.field.label}`}
+                    aria-label={words.choiceFor(word.field.label, word.text)}
+                    placeholder={words.chooseField(word.field.label)}
                     items={(word.field.options ?? []).map((option) => ({
                       value: option.value,
                       label: option.label,
@@ -155,13 +157,13 @@ export function FixStep({
           </ul>
         </section>
       )}
-      <section aria-label="Rows" className="flex min-w-0 flex-col gap-2">
+      <section aria-label={words.rows} className="flex min-w-0 flex-col gap-2">
         <SegmentedControl
           size="sm"
-          aria-label="Rows to Show"
+          aria-label={words.rowsToShow}
           options={[
-            { value: "wrong", label: `Needs Fixing (${rows.filter(isWrong).length})` },
-            { value: "all", label: `All Rows (${rows.length})` },
+            { value: "wrong", label: words.needsFixing(rows.filter(isWrong).length) },
+            { value: "all", label: words.allRows(rows.length) },
           ]}
           value={view}
           onValueChange={(next) => {
@@ -173,18 +175,18 @@ export function FixStep({
         {list.length === 0 ? (
           <p className="m-0 flex items-center gap-2 py-3 type-body-compact-01 text-import-text">
             <Icon icon={Check} size="sm" weight="bold" className="text-import-match" />
-            No single row needs fixing.
+            {words.noneNeedsFixing}
           </p>
         ) : (
-          <Table label={`Rows of ${label}`} hideLabel>
+          <Table label={words.tableLabel(label)} hideLabel>
             <TableHead>
               <tr>
-                <TableHeaderCell className="w-px">Row</TableHeaderCell>
+                <TableHeaderCell className="w-px">{words.row}</TableHeaderCell>
                 {fields.map((field) => (
                   <TableHeaderCell key={field.id}>{field.label}</TableHeaderCell>
                 ))}
                 <TableHeaderCell className="w-px">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{words.actions}</span>
                 </TableHeaderCell>
               </tr>
             </TableHead>
@@ -214,9 +216,9 @@ export function FixStep({
                         size="sm"
                         variant="ghost"
                         onClick={() => onSkip([row.at], !out)}
-                        aria-label={`${out ? "Bring Back" : "Leave Out"} Row ${line}`}
+                        aria-label={out ? words.bringBackRow(line) : words.leaveOutRow(line)}
                       >
-                        {out ? "Bring Back" : "Leave Out"}
+                        {out ? words.bringBack : words.leaveOut}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -232,7 +234,7 @@ export function FixStep({
             onClick={() => setShown(shown + PAGE)}
             className="self-start"
           >
-            Show {Math.min(PAGE, list.length - shown)} More of {write(list.length)}
+            {words.showMore(Math.min(PAGE, list.length - shown), write(list.length))}
           </Button>
         )}
       </section>
@@ -256,6 +258,7 @@ function FixCell({
   out: boolean;
   onFix: (text: string) => void;
 }): ReactElement {
+  const words = useWords("importSteps", importStepsWords);
   const [draft, setDraft] = useState(text);
   /** Once it had a problem it stays a field, so people can look at it and change it again. */
   const [touched, setTouched] = useState(false);
@@ -270,7 +273,7 @@ function FixCell({
         {text || "–"}
       </span>
     );
-  const label = `${field.label}, Row ${line}`;
+  const label = words.cell(field.label, line);
   return (
     <div
       style={{ width: `clamp(8rem, ${Math.max(text.length, draft.length) + 7}ch, 18rem)` }}
@@ -280,7 +283,7 @@ function FixCell({
         <Select
           size="sm"
           aria-label={label}
-          placeholder={text || "Choose"}
+          placeholder={text || words.choose}
           items={(field.options ?? []).map(({ value, label: name }) => ({ value, label: name }))}
           value={field.options?.find((option) => option.label === text)?.value ?? null}
           onValueChange={(next) => {

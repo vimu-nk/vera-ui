@@ -4,7 +4,9 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { initials } from "../lib/initials";
+import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
+import { avatarWords } from "./words";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type Presence = "online" | "away" | "busy" | "offline";
@@ -59,13 +61,6 @@ function accentFor(name: string): AvatarAccent {
   for (const letter of name) sum = (sum * 31 + (letter.codePointAt(0) ?? 0)) >>> 0;
   return AUTO[sum % AUTO.length] as AvatarAccent;
 }
-
-const PRESENCE_NAME: Record<Presence, string> = {
-  online: "Online",
-  away: "Away",
-  busy: "Busy",
-  offline: "Offline",
-};
 
 /** Each state has its own shape, so it never depends on color: full, crescent, bar, ring. */
 function PresenceDot({ presence, size }: { presence: Presence; size: number }) {
@@ -138,6 +133,7 @@ export function Avatar({
   className,
   style,
 }: AvatarProps): ReactElement {
+  const words = useWords("avatar", avatarWords);
   const [state, setState] = useState<{ image?: string; status: "loaded" | "failed" }>();
   // On a page that came ready-made from a server, the picture is often there before React is, and
   // then its load event has passed.
@@ -154,12 +150,12 @@ export function Avatar({
   const center = px - dot / 2;
   const tint = accent === "auto" ? accentFor(name) : accent;
   const letters = initials(name);
-  const label = presence ? `${name}, ${PRESENCE_NAME[presence]}` : name;
+  const label = presence ? `${name}, ${words[presence]}` : name;
   return (
     <span
       {...(decorative && !presence
         ? { "aria-hidden": true }
-        : { role: "img", "aria-label": decorative && presence ? PRESENCE_NAME[presence] : label })}
+        : { role: "img", "aria-label": decorative && presence ? words[presence] : label })}
       data-size={size}
       className={cn("relative inline-flex shrink-0 align-middle", BOX[size], className)}
       style={style}
@@ -253,6 +249,7 @@ export function AvatarGroup({
   colorful = false,
   className,
 }: AvatarGroupProps): ReactElement {
+  const words = useWords("avatar", avatarWords);
   const write = useCount();
   const all = Math.max(total ?? 0, people.length);
   // One hidden person costs as much room as a +1, so draw them.
@@ -267,7 +264,7 @@ export function AvatarGroup({
     marginInlineStart: -overlap,
     maskImage: `radial-gradient(circle ${px / 2 + GAP}px at ${overlap - px / 2}px 50%, transparent 97%, #000)`,
   } as CSSProperties;
-  const count = `${all} ${all === 1 ? "person" : "people"}`;
+  const count = words.people(all);
   return (
     <Popover>
       <PopoverTrigger
@@ -333,7 +330,7 @@ export function AvatarGroup({
           ))}
           {all > people.length && (
             <li className="type-helper-01 text-avatar-description">
-              and {write(all - people.length)} more
+              {words.more(write(all - people.length))}
             </li>
           )}
         </ul>

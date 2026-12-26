@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { chartWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
 
 /** Four marks that differ in shape as well as in color, so neither has to do the work alone. */
@@ -53,7 +55,7 @@ export function Shape({
 /** Says which mark is which. */
 export function ShapeKey({
   items,
-  label = "Series",
+  label,
 }: {
   items: readonly {
     key: string;
@@ -64,8 +66,9 @@ export function ShapeKey({
   }[];
   label?: string;
 }): ReactElement {
+  const words = useWords("chart", chartWords);
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-x-4 gap-y-1 type-label-01">
+    <ul aria-label={label ?? words.series} className="flex flex-wrap gap-x-4 gap-y-1 type-label-01">
       {items.map((item) => (
         <li key={item.key} className="flex items-center gap-1.5 text-plot-key-text">
           <Shape shape={item.shape} color={item.color} hollow={item.hollow} size={12} />

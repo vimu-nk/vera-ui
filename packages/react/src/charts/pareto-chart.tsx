@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { chartWords, paretoChartWords } from "./chart.words";
 import { chartColor } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { ChipBar, Field, FieldValue, fieldChip, Hit, roundScale } from "./field";
@@ -34,13 +36,16 @@ export function ParetoChart({
   label,
   items,
   goal = 0.8,
-  noun = ["cause", "causes"],
+  noun: givenNoun,
   bars = "solid",
   format = {},
   height = 200,
   onSelect,
   className,
 }: ParetoChartProps): ReactElement {
+  const words = useWords("paretoChart", paretoChartWords);
+  const shared = useWords("chart", chartWords);
+  const noun = givenNoun ?? ([words.cause, words.causes] as const);
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   let running = 0;
   const parts = [...items]
@@ -59,9 +64,9 @@ export function ParetoChart({
         label,
         xLabel: noun[0].charAt(0).toUpperCase() + noun[0].slice(1),
         series: [
-          { key: "value", name: "Amount" },
-          { key: "share", name: "Share", write: (v) => share(v) },
-          { key: "running", name: "Running Share", write: (v) => share(v) },
+          { key: "value", name: shared.amount },
+          { key: "share", name: shared.share, write: (v) => share(v) },
+          { key: "running", name: words.runningShare, write: (v) => share(v) },
         ],
         rows: parts.map((part) => ({
           id: part.label,
@@ -71,10 +76,13 @@ export function ParetoChart({
         format,
         takeaway:
           few.length > 0
-            ? `${few.length} of ${parts.length} ${noun[1]} make up ${share(few.at(-1)?.running ?? 0)}: ${few
-                .map((part) => part.label)
-                .slice(0, 3)
-                .join(", ")}${few.length > 3 ? " and others" : ""}.`
+            ? words.few(
+                few.length,
+                parts.length,
+                noun[1],
+                share(few.at(-1)?.running ?? 0),
+                few.map((part) => part.label),
+              )
             : null,
       },
       s,
@@ -91,8 +99,7 @@ export function ParetoChart({
     x: ((i + 0.5) / parts.length) * 100,
     y: (1 - part.running) * 100,
   }));
-  const words =
-    bars === "chips" ? `${caption ? `${caption}, one` : "One"} chip is ${tick(unit)}` : caption;
+  const says = bars === "chips" ? shared.oneChip(tick(unit), caption) : caption;
   const paint = (part: (typeof parts)[number]) => chartColor(part.few ? 1 : "other");
 
   return (
@@ -107,11 +114,11 @@ export function ParetoChart({
           rows: [
             {
               key: "value",
-              name: "Amount",
+              name: shared.amount,
               value: `${full(part.value)} (${share(part.share)})`,
               color: part.few ? 1 : "other",
             },
-            { key: "running", name: "Running Share", value: share(part.running) },
+            { key: "running", name: words.runningShare, value: share(part.running) },
           ],
         }))}
       >
@@ -122,14 +129,14 @@ export function ParetoChart({
               slots={parts.map((part) => ({
                 id: part.label,
                 label: part.label,
-                note: `${share(part.running)} so far`,
+                note: words.soFar(share(part.running)),
               }))}
               slotSize={44}
               domain={[domain[0], domain[1] * 1.18]}
               ticks={ticks}
               tick={tick}
               hideAxis
-              caption={words}
+              caption={says}
             >
               {(slot, place, i) => {
                 const part = parts[i] as (typeof parts)[number];
@@ -158,7 +165,7 @@ export function ParetoChart({
           ) : (
             <div className="flex flex-col gap-3">
               <div aria-hidden="true" className="flex flex-col gap-1">
-                <span className="type-helper-01 text-plot-tick">Running share</span>
+                <span className="type-helper-01 text-plot-tick">{words.runningShare}</span>
                 <div className="relative" style={{ height: LINE }}>
                   <span
                     style={{ top: `${(1 - goal) * 100}%` }}
@@ -204,7 +211,7 @@ export function ParetoChart({
               </div>
               <div className="flex flex-col gap-1">
                 <span aria-hidden="true" className="type-helper-01 text-plot-tick">
-                  {words}
+                  {says}
                 </span>
                 <div
                   className="relative mt-4 flex"

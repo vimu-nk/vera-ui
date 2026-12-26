@@ -3,15 +3,25 @@ import type { ReactElement, ReactNode } from "react";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { hint } from "../lib/hint";
+import { useWords } from "../lib/use-words";
 import { LiveValue } from "../live-value/live-value";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import type { Clock } from "./clock";
+import { scheduleWords } from "./words";
+
+/** The words of the two arrows, for each way to step. */
+const STEPS = {
+  day: ["previousDay", "nextDay"],
+  week: ["previousWeek", "nextWeek"],
+  twoWeeks: ["previousTwoWeeks", "nextTwoWeeks"],
+  month: ["previousMonth", "nextMonth"],
+} as const;
 
 export interface ScheduleToolbarProps {
   /** "December 21 to 27, 2026" */
   title: string;
-  /** "Week", for the names of the arrows. Leave both out where people scroll instead. */
-  step?: string;
+  /** What the arrows go by; a number is that many days. Leave both out where people scroll. */
+  step?: keyof typeof STEPS | number;
   onStep?: (by: -1 | 1) => void;
   /** Leave it out when everything is in sight. */
   onToday?: () => void;
@@ -28,7 +38,7 @@ export interface ScheduleToolbarProps {
 /** The line above every schedule: which days, which zoom, and whose clock it follows. */
 export function ScheduleToolbar({
   title,
-  step,
+  step = "week",
   onStep,
   onToday,
   atToday,
@@ -39,6 +49,11 @@ export function ScheduleToolbar({
   zoneAt,
   children,
 }: ScheduleToolbarProps): ReactElement {
+  const words = useWords("schedule", scheduleWords);
+  const [previous, next] =
+    typeof step === "number"
+      ? [words.previousDays(step), words.nextDays(step)]
+      : [words[STEPS[step][0]], words[STEPS[step][1]]];
   const zone = clock.zone(zoneAt);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-3">
@@ -48,18 +63,18 @@ export function ScheduleToolbar({
             <Button
               variant="ghost"
               iconOnly
-              aria-label={`Previous ${step}`}
+              aria-label={previous}
               onClick={() => onStep(-1)}
-              {...hint(`Previous ${step}`)}
+              {...hint(previous)}
             >
               <Icon icon={CaretLeft} />
             </Button>
             <Button
               variant="ghost"
               iconOnly
-              aria-label={`Next ${step}`}
+              aria-label={next}
               onClick={() => onStep(1)}
-              {...hint(`Next ${step}`)}
+              {...hint(next)}
             >
               <Icon icon={CaretRight} />
             </Button>
@@ -67,7 +82,7 @@ export function ScheduleToolbar({
         )}
         {onToday && (
           <Button variant="secondary" disabled={atToday} onClick={onToday}>
-            Today
+            {words.today}
           </Button>
         )}
       </div>
@@ -82,7 +97,7 @@ export function ScheduleToolbar({
         {children}
         {views && views.length > 1 && (
           <SegmentedControl
-            aria-label="View"
+            aria-label={words.view}
             options={views}
             value={view}
             onValueChange={(next) => onView?.(next)}

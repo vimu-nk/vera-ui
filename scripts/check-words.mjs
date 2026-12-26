@@ -8,7 +8,7 @@ const packages = fileURLToPath(new URL("../packages", import.meta.url));
 
 /** Names that a browser, a library or a developer reads, never the people who use the app. */
 const KEYS =
-  /^(?:Enter|Escape|Tab|Space|Home|End|Delete|Backspace|Shift|Control|Alt|Meta|Insert|Process|Unidentified|Page(?:Up|Down)|Arrow(?:Up|Down|Left|Right)|Files|Map|Set|Date|Error|AbortError|File|Ctrl|polite|assertive)$/;
+  /^(?:Enter|Esc|Escape|Tab|Space|Home|End|Delete|Backspace|Shift|Control|Alt|Meta|Insert|Process|Unidentified|Page(?:Up|Down)|Arrow(?:Up|Down|Left|Right)|Files|Map|Set|Date|Error|AbortError|File|Ctrl|polite|assertive)$/;
 /** "BulkActionBar": the name of a part, for a message to the developer. */
 const PART = /^(?:\p{Lu}\p{Ll}+){2,}$/u;
 /** Settings whose value people see or hear. */
@@ -59,7 +59,9 @@ function wordsIn(file, code) {
   const isError = (node) => /Error$/.test(node.callee.name ?? "");
   const speaks = (node) => /^(?:announce|hint)$/.test(node.callee.name ?? "");
   const compares = (node) => /^[!=]==?$/.test(node.operator);
-  const asksForWords = (node) => /^(?:useWords|wordsFor)$/.test(node.callee.name ?? "");
+  const takesNames = (node) =>
+    /^(?:useWords|wordsFor|formatShortcut)$/.test(node.callee.name ?? "");
+  const isId = (node) => node.key.name === "id";
   const isSpoken = (node) => SPOKEN.test(node.name.name ?? "") && node.value?.type === "Literal";
   new Visitor({
     ImportDeclaration: enter(always, quiet),
@@ -79,19 +81,22 @@ function wordsIn(file, code) {
     "NewExpression:exit": leave(isError, quiet),
     CallExpression: (node) => {
       if (speaks(node)) loud(1);
-      if (asksForWords(node)) quiet(1);
+      if (takesNames(node)) quiet(1);
     },
     "CallExpression:exit": (node) => {
       if (speaks(node)) loud(-1);
-      if (asksForWords(node)) quiet(-1);
+      if (takesNames(node)) quiet(-1);
     },
     // `way === "text"` is a question, not something people read.
     BinaryExpression: enter(compares, quiet),
     "BinaryExpression:exit": leave(compares, quiet),
+    Property: enter(isId, quiet),
+    "Property:exit": leave(isId, quiet),
     JSXAttribute: enter(isSpoken, loud),
     "JSXAttribute:exit": leave(isSpoken, loud),
     JSXText: (node) => {
-      if (LETTERS.test(node.value)) add(node, node.value);
+      // A unit after a number can be one letter: "+{late} d".
+      if (LETTERS.test(node.value) || /^\s*\p{L}\s*$/u.test(node.value)) add(node, node.value);
     },
     Literal: (node) => {
       if (typeof node.value === "string") literal(node, node.value);
@@ -114,17 +119,6 @@ function wordsIn(file, code) {
  * it is done, and never add one.
  */
 const WAITING = {
-  react: `
-    action-bar activity-feed aging-bar alert-list approval-trail avatar bar-list capacity-row
-    change-list charts code-snippet comment comparison-table container countdown
-    dashboard-board draft-plan event-calendar file-list floor-plan full-screen-task
-    gantt-chart gauge image-viewer import-steps inline-edit kanban-board key-figure
-    key-value-list measure-tree org-chart page-header period-picker person print-sheet
-    process-diagram proportion-bar resizable-panels resource-schedule save-bar schedule
-    scorecard sensitive-value setup-checklist shift-schedule show-more side-panels split-view
-    stacked-headers table target-bar timeline tree trend unplanned-list view-switcher wizard
-    work-queue working-hours
-  `,
   shipping: `
     bay-plan berth-plan carbon-rating container-journey crane-plan crane-productivity
     cut-off-times equipment-balance free-time-clock leg-utilization lib port-rotation
