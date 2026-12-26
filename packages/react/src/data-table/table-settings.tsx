@@ -12,6 +12,7 @@ import { Checkbox } from "../checkbox/checkbox";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useReorder } from "../lib/reorder";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { MenuItem, MenuSeparator } from "../menu/menu";
 import { OverflowMenu } from "../menu-button/menu-button";
@@ -23,6 +24,7 @@ import { type AnyTable, useTableContext } from "./context";
 import { fullHeader } from "./export";
 import type { TableDensity } from "./types";
 import { viewChanges } from "./view";
+import { tableSettingsWords } from "./words";
 
 export interface TableSettingsProps {
   /** @default "Table Settings" */
@@ -34,25 +36,24 @@ export interface TableSettingsProps {
  * How the table looks for this person: which columns, in what order, which stay pinned, how
  * tall the rows are. Everything takes effect at once, and Reset puts it all back.
  */
-export function TableSettings({
-  label = "Table Settings",
-  table: given,
-}: TableSettingsProps): ReactElement {
+export function TableSettings({ label: ownLabel, table: given }: TableSettingsProps): ReactElement {
   const table = useTableContext(given, "TableSettings");
+  const words = useWords("tableSettings", tableSettingsWords);
+  const label = ownLabel ?? words.label;
   const { view, columns, titleColumn } = table;
   const { pinned, order } = view;
   const list = useRef<HTMLUListElement>(null);
 
   const middle = order.filter((id) => !pinned.start.includes(id) && !pinned.end.includes(id));
   const groups = [
-    { name: "Pinned to Start", side: "start" as const, ids: pinned.start },
-    { name: "Columns", side: null, ids: middle },
-    { name: "Pinned to End", side: "end" as const, ids: pinned.end },
+    { name: words.pinnedToStart, side: "start" as const, ids: pinned.start },
+    { name: words.columns, side: null, ids: middle },
+    { name: words.pinnedToEnd, side: "end" as const, ids: pinned.end },
   ].filter((group) => group.ids.length > 0);
 
   const place = (id: string, to: number) => {
     table.placeColumn(id, to);
-    announce(`${table.column(id)?.header} is column ${to + 1} of ${table.zoneOf(id).length}.`);
+    announce(words.moved(table.column(id)?.header ?? "", to + 1, table.zoneOf(id).length));
   };
   const { dragging, start } = useReorder({
     axis: "y",
@@ -106,10 +107,10 @@ export function TableSettings({
                 groupBy,
                 rules,
               });
-              announce("Table settings are back to how they started.");
+              announce(words.wasReset);
             }}
           >
-            Reset
+            {words.reset}
           </Button>
         }
       >
@@ -118,16 +119,16 @@ export function TableSettings({
             <>
               <div className="flex flex-col gap-1.5">
                 <span aria-hidden="true" className="type-label-01 text-popover-text">
-                  Row Height
+                  {words.rowHeight}
                 </span>
                 <SegmentedControl
                   size="sm"
                   fullWidth
-                  aria-label="Row Height"
+                  aria-label={words.rowHeight}
                   options={[
-                    { value: "compact", label: "Compact" },
-                    { value: "standard", label: "Standard" },
-                    { value: "roomy", label: "Roomy" },
+                    { value: "compact", label: words.compact },
+                    { value: "standard", label: words.standard },
+                    { value: "roomy", label: words.roomy },
                   ]}
                   value={view.density}
                   onValueChange={(next) => table.setView({ density: next as TableDensity })}
@@ -135,14 +136,14 @@ export function TableSettings({
               </div>
               <Switch
                 size="sm"
-                label="Wrap Long Text"
+                label={words.wrap}
                 labelPosition="start"
                 checked={view.wrap}
                 onCheckedChange={(wrap) => table.setView({ wrap })}
               />
             </>
           )}
-          <ul ref={list} aria-label="Columns" className="-mx-2 flex flex-col">
+          <ul ref={list} aria-label={words.columns} className="-mx-2 flex flex-col">
             {groups.map((group) => (
               <li key={group.name}>
                 <span className="block px-2 pt-1 pb-1 type-label-01 text-popover-text">
@@ -187,14 +188,14 @@ export function TableSettings({
                           onCheckedChange={(on) => table.hideColumn(id, !on)}
                           className="min-w-0 flex-1"
                         />
-                        <OverflowMenu label={`Move ${fullHeader(column)}`} size="sm" align="end">
+                        <OverflowMenu label={words.move(fullHeader(column))} size="sm" align="end">
                           <MenuItem
                             icon={<Icon icon={ArrowUp} />}
                             disabled={hidden || at <= 0}
                             closeOnClick={false}
                             onClick={() => place(id, at - 1)}
                           >
-                            Move Up
+                            {words.moveUp}
                           </MenuItem>
                           <MenuItem
                             icon={<Icon icon={ArrowDown} />}
@@ -202,7 +203,7 @@ export function TableSettings({
                             closeOnClick={false}
                             onClick={() => place(id, at + 1)}
                           >
-                            Move Down
+                            {words.moveDown}
                           </MenuItem>
                           <MenuSeparator />
                           {group.side !== "start" && (
@@ -210,7 +211,7 @@ export function TableSettings({
                               icon={<Icon icon={PushPin} />}
                               onClick={() => table.pinColumn(id, "start")}
                             >
-                              Pin to Start
+                              {words.pinToStart}
                             </MenuItem>
                           )}
                           {group.side !== "end" && (
@@ -218,7 +219,7 @@ export function TableSettings({
                               icon={<Icon icon={PushPin} />}
                               onClick={() => table.pinColumn(id, "end")}
                             >
-                              Pin to End
+                              {words.pinToEnd}
                             </MenuItem>
                           )}
                           {group.side && (
@@ -226,7 +227,7 @@ export function TableSettings({
                               icon={<Icon icon={PushPinSlash} />}
                               onClick={() => table.pinColumn(id, null)}
                             >
-                              Unpin
+                              {words.unpin}
                             </MenuItem>
                           )}
                         </OverflowMenu>
@@ -238,7 +239,7 @@ export function TableSettings({
             ))}
           </ul>
           <span className="sr-only">
-            {columns.length - view.hidden.length} of {columns.length} columns are shown.
+            {words.shown(columns.length - view.hidden.length, columns.length)}
           </span>
         </div>
       </PopoverContent>

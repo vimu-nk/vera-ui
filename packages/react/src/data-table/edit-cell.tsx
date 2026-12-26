@@ -1,9 +1,11 @@
 import { CaretDown, Check, WarningCircle } from "@phosphor-icons/react";
 import { type ReactElement, useLayoutEffect, useRef } from "react";
 import { Checkbox } from "../checkbox/checkbox";
+import { useFormat } from "../formatted-value/format-provider";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
 import type { Draft } from "./cell-editing";
 import { type AfterEdit, CellEditor } from "./cell-editor";
 import { DataCell } from "./cells";
@@ -11,7 +13,8 @@ import { editorOf, editText } from "./edit-values";
 import { alignOf } from "./layout";
 import type { RowApi } from "./row";
 import type { DataTableColumn } from "./types";
-import { cellValue } from "./values";
+import { cellValue, labelFor } from "./values";
+import { cellEditingWords } from "./words";
 
 export interface EditCellProps {
   // biome-ignore lint/suspicious/noExplicitAny: rows of any app pass through here
@@ -56,6 +59,8 @@ export function EditCell({
   wrap,
   api,
 }: EditCellProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("cellEditing", cellEditingWords);
   const kind = editorOf(column);
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
@@ -76,13 +81,13 @@ export function EditCell({
       {draft?.state === "changed" && (
         <>
           <span aria-hidden="true" className={cn(corner, "border-t-cell-changed-marker")} />
-          <span className="sr-only"> (not saved yet)</span>
+          <span className="sr-only"> ({words.notSavedYet})</span>
         </>
       )}
       {draft?.state === "saving" && (
         <>
           <Spinner className="ms-1 size-icon-xs shrink-0 text-table-icon" />
-          <span className="sr-only"> (saving)</span>
+          <span className="sr-only"> ({words.saving})</span>
         </>
       )}
       {wrong && (
@@ -99,7 +104,7 @@ export function EditCell({
     </>
   );
   const plain = invalid ? (
-    <span className="truncate">{draft.text ?? editText(column, value)}</span>
+    <span className="truncate">{draft.text ?? editText(column, value, settings)}</span>
   ) : (
     <DataCell column={column} row={row} query={query} wrap={wrap} />
   );
@@ -149,7 +154,7 @@ export function EditCell({
             >
               {Boolean(value) && <Icon icon={Check} size={12} weight="bold" />}
             </span>
-            <span className="sr-only">{value ? "Yes" : "No"}</span>
+            <span className="sr-only">{labelFor(column, String(Boolean(value)), settings)}</span>
           </>
         ) : (
           <Checkbox
@@ -205,7 +210,7 @@ export function EditCell({
           align === "end" && "ms-auto text-end",
         )}
       >
-        <span className="sr-only">Edit {column.header}: </span>
+        <span className="sr-only">{words.edit(column.header)}</span>
         {face}
       </button>
       {wrong && !editing && (

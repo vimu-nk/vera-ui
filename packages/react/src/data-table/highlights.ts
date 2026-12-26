@@ -14,6 +14,7 @@ import type { CSSProperties } from "react";
 import type { FormatSettings } from "../formatted-value/format-provider";
 import type { IconComponent } from "../icon/icon";
 import { type Tone, toneIcons } from "../lib/tones";
+import { wordsFor } from "../lib/words";
 import { type TagColor, tagColorFor } from "../tag/tag";
 import { describeFilter, isComplete, testFor } from "./filters";
 import type {
@@ -27,6 +28,7 @@ import type {
   TableStanding,
 } from "./types";
 import { choicesOf, isNumeric, labelFor, sortValueOf, typeOf } from "./values";
+import { colorRuleWords, filterWords } from "./words";
 
 /** Why a row or a cell is colored. */
 export interface Highlight {
@@ -304,7 +306,7 @@ export function highlighter<Row>(
             )
               return;
             const mark = {
-              label: labelFor(column, value),
+              label: labelFor(column, value, settings),
               tone: colors.get(value) ?? ("gray" as const),
             };
             if (whole) found.row = mark;
@@ -324,44 +326,44 @@ export function highlighter<Row>(
   };
 }
 
-const TITLED = /(^|\s)(?!(?:and|or|by|the|of|in|to|than)\s)\p{L}/gu;
-const asTitle = (text: string) => text.replace(TITLED, (letter) => letter.toUpperCase());
-
 /** A rule in a few words, for when people have not named it: "Highest 10 by Amount". */
 export function describeRule<Row>(
   rule: TableRule | ColorRule,
   columnOf: (id: string) => DataTableColumn<Row> | undefined,
   settings: FormatSettings = {},
 ): string {
+  const words = wordsFor("colorRules", colorRuleWords, settings);
   const nameOf = (id: string) => columnOf(id)?.header ?? "";
   switch (rule.show) {
     case "shade":
-      return `${nameOf(rule.column)}, Low to High`;
+      return words.shadeOf(nameOf(rule.column));
     case "bars":
-      return `${nameOf(rule.column)} as Bars`;
+      return words.barsOf(nameOf(rule.column));
     case "arrows":
-      return `${nameOf(rule.column)}, Up or Down`;
+      return words.arrowsOf(nameOf(rule.column));
     case "values":
-      return `By ${nameOf(rule.column)}`;
+      return words.valuesOf(nameOf(rule.column));
   }
   const { when } = rule;
   if (isStanding(when)) {
     const name = nameOf(when.column);
     const { stands, count = 10, percent } = when;
-    if (stands === "highest" || stands === "lowest")
-      return `${asTitle(stands)} ${count}${percent ? "%" : ""} by ${name}`;
-    if (stands === "repeated") return `Repeated ${name}`;
-    if (stands === "once") return `${name} Seen Once`;
-    return `${name} ${stands === "above-average" ? "Above" : "Below"} Average`;
+    const many = `${count}${percent ? "%" : ""}`;
+    if (stands === "highest") return words.highestOf(many, name);
+    if (stands === "lowest") return words.lowestOf(many, name);
+    if (stands === "repeated") return words.repeatedOf(name);
+    if (stands === "once") return words.onceOf(name);
+    return stands === "above-average" ? words.aboveAverageOf(name) : words.belowAverageOf(name);
   }
   const one = (filter: TableFilter) => {
     const column = columnOf(filter.column);
     return column ? describeFilter(column, filter, settings).filter(Boolean).join(" ") : "";
   };
+  const { or, and } = wordsFor("filters", filterWords, settings);
   const text = isSeveral(when)
-    ? when.filters.map(one).join(when.match === "any" ? " or " : " and ")
+    ? when.filters.map(one).join(` ${when.match === "any" ? or : and} `)
     : one(when);
-  return asTitle(text);
+  return words.matchOf(text);
 }
 
 /** The kinds of rule a column can have. */

@@ -1,7 +1,9 @@
 import type { FormatSettings } from "../formatted-value/format-provider";
 import { formatValue } from "../formatted-value/formatted-value";
+import { wordsFor } from "../lib/words";
 import type { DataTableColumn, SummaryKind } from "./types";
 import { cellValue, isEmpty, isNumeric, numberFormat } from "./values";
+import { dataTableWords } from "./words";
 
 export interface ColumnTotals {
   sum: number;
@@ -86,21 +88,25 @@ export function summaryWidth<Row>(
   { value, totals, mixed }: ColumnSummary,
   settings: FormatSettings,
 ): number {
-  if (mixed) return 140;
+  const words = wordsFor("dataTable", dataTableWords, settings);
+  if (mixed) return Math.max(140, words.mixedCurrencies.length * 7.5);
   if (value === null || column.summary === "count" || !isNumeric(column)) return 0;
   const text = formatValue(
     value,
     { ...numberFormat(column), ...(totals.currency ? { currency: totals.currency } : {}) },
     settings,
   );
-  const word = column.summary === "sum" ? 0 : 60;
+  const { summary } = column;
+  const name = typeof summary === "string" ? words[SUMMARY_WORDS[summary]] : "";
+  const word = summary === "sum" ? 0 : Math.max(60, name.length * 7);
   return Math.ceil(text.length * 7.8 + 26 + word);
 }
 
-export const SUMMARY_WORDS: Record<SummaryKind, string> = {
-  sum: "Total",
-  average: "Average",
-  min: "Lowest",
-  max: "Highest",
-  count: "Count",
-};
+/** The word for each kind of total, as one of `dataTableWords`. */
+export const SUMMARY_WORDS = {
+  sum: "total",
+  average: "average",
+  min: "lowest",
+  max: "highest",
+  count: "count",
+} as const satisfies Record<SummaryKind, keyof typeof dataTableWords>;

@@ -31,6 +31,8 @@ export {
   utcOffset,
 } from "./lib/time";
 export { useWidth } from "./lib/use-width";
+export { useWords, withNode } from "./lib/use-words";
+export { wordsFor } from "./lib/words";
 export { popoverSurface } from "./popover/popover";
 export { usePaper } from "./print-sheet/paper";
 export { BarWords, barLook } from "./schedule/bar";

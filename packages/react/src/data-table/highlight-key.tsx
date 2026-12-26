@@ -2,11 +2,13 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { formatValue } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
 import type { Tone } from "../lib/tones";
+import { useWords } from "../lib/use-words";
 import { type AnyTable, useTableContext } from "./context";
 import { describeRule, isRuleComplete, ruleVars, valueColors } from "./highlights";
 import { ArrowMark, type shadeOf, ToneMark } from "./tone-mark";
 import type { HighlightRule, TableRule } from "./types";
 import { choicesOf, labelFor, numberFormat, typeOf } from "./values";
+import { colorRuleWords } from "./words";
 
 export interface HighlightKeyProps {
   table?: AnyTable;
@@ -97,6 +99,7 @@ const shading = (
 /** Says what each color in the table means. Goes in the footer of a table with color rules. */
 export function HighlightKey({ table: given, className }: HighlightKeyProps): ReactElement | null {
   const table = useTableContext(given, "HighlightKey");
+  const words = useWords("colorRules", colorRuleWords);
   const rules = [
     ...table.view.rules.filter((rule) => !rule.off && isRuleComplete(rule)),
     ...(table.options.highlights ?? []),
@@ -115,7 +118,7 @@ export function HighlightKey({ table: given, className }: HighlightKeyProps): Re
       const values = [...new Set(table.pageRows.flatMap((row) => choicesOf(column, row)))];
       if (values.length <= MOST_VALUES) {
         for (const value of values.sort()) {
-          const name = labelFor(column, value);
+          const name = labelFor(column, value, table.settings);
           add(
             name,
             <>
@@ -148,9 +151,9 @@ export function HighlightKey({ table: given, className }: HighlightKeyProps): Re
         <>
           {label}
           <ArrowMark way="up" tone={good} />
-          from {number(rule.high)}
+          {words.from(String(number(rule.high)))}
           <ArrowMark way="down" tone={bad} />
-          to {number(rule.low)}
+          {words.to(String(number(rule.low)))}
         </>,
       );
       continue;
@@ -166,7 +169,7 @@ export function HighlightKey({ table: given, className }: HighlightKeyProps): Re
   if (shown.size === 0) return null;
   return (
     <ul
-      aria-label="What the Colors Mean"
+      aria-label={words.key}
       className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 type-label-01", className)}
     >
       {[...shown].map(([label, content]) => (

@@ -1,4 +1,4 @@
-export type { CountryPickerProps } from "./country-picker/country-picker";
+export type { CountryMarkLook, CountryPickerProps } from "./country-picker/country-picker";
 export { CountryMark, CountryPicker } from "./country-picker/country-picker";
 export type { Country, CountryCode } from "./lib/countries";
 export { allCountries, findCountry, searchCountries } from "./lib/countries";
@@ -10,3 +10,4 @@ export type { PhoneNumberProps } from "./phone-number/phone-number";
 export { PhoneNumber } from "./phone-number/phone-number";
 export type { CodeWay, PhoneVerificationProps } from "./phone-verification/phone-verification";
 export { PhoneVerification } from "./phone-verification/phone-verification";
+export { phoneWords } from "./words";

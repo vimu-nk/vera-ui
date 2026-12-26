@@ -7,7 +7,9 @@ import {
 } from "@phosphor-icons/react";
 import type { ReactElement } from "react";
 import { Icon } from "../icon/icon";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, MenuItem } from "../menu/menu";
+import { dataTableWords } from "./words";
 
 export interface MoveTarget {
   id: string;
@@ -36,6 +38,7 @@ export function MoveMenu({
   onMove: (to: number) => void;
   onClose: () => void;
 }): ReactElement | null {
+  const words = useWords("dataTable", dataTableWords);
   if (!target) return null;
   const item = (
     label: string,
@@ -56,7 +59,7 @@ export function MoveMenu({
     <Menu open={open} onOpenChange={(next) => !next && onClose()}>
       <MenuContent
         anchor={target.handle}
-        aria-label="Move"
+        aria-label={words.move}
         finalFocus={() =>
           // The handle may have been drawn again somewhere else.
           document.querySelector<HTMLElement>(
@@ -70,15 +73,15 @@ export function MoveMenu({
               {stuck}
             </p>
             <MenuItem icon={<Icon icon={SortAscending} />} onClick={onUnstick}>
-              Show in Saved Order
+              {words.showSavedOrder}
             </MenuItem>
           </>
         ) : (
           <>
-            {item("Move Up", ArrowUp, at - 1, true)}
-            {item("Move Down", ArrowDown, at + 1, true)}
-            {item("Move to Top", ArrowLineUp, 0, false)}
-            {item("Move to Bottom", ArrowLineDown, last, false)}
+            {item(words.moveUp, ArrowUp, at - 1, true)}
+            {item(words.moveDown, ArrowDown, at + 1, true)}
+            {item(words.moveToTop, ArrowLineUp, 0, false)}
+            {item(words.moveToBottom, ArrowLineDown, last, false)}
           </>
         )}
       </MenuContent>

@@ -79,6 +79,10 @@
       "types": "./dist/kit.d.ts",
       "default": "./dist/kit.js"
     },
+    "./words": {
+      "types": "./dist/words.d.ts",
+      "default": "./dist/words.js"
+    },
     "./theme.css": "./theme.css",
     "./theme/base.css": "./theme/base.css",
     "./theme/*.css": "./dist/theme/*.css",

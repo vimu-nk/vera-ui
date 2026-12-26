@@ -1,6 +1,8 @@
 import { Copy, Funnel, Rows, Table } from "@phosphor-icons/react";
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../icon/icon";
+import { useWords } from "../lib/use-words";
+import { wordsFor } from "../lib/words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   Menu,
@@ -10,12 +12,13 @@ import {
   MenuItem,
   MenuSeparator,
 } from "../menu/menu";
-import { type AnyTable, countOf, pointAt, titleCase } from "./context";
+import { type AnyTable, countOf, pointAt } from "./context";
 import { copyCells, fullHeader, isExportable, toCells } from "./export";
 import { filterKind, isFilterable, operatorsOf } from "./filters";
 import { actionItem } from "./row-actions";
 import type { DataTableColumn, RowAction } from "./types";
 import { cellValue, choicesOf, isEmpty, textOf } from "./values";
+import { dataTableWords } from "./words";
 
 /** Where people pressed. */
 export interface RowMenuTarget {
@@ -36,10 +39,9 @@ export async function copyRows(
 ): Promise<boolean> {
   const cells = toCells(table.visibleColumns, rows.map(table.current), table.settings);
   const fine = await copyCells(headings ? cells : cells.slice(1));
+  const words = wordsFor("dataTable", dataTableWords, table.settings);
   announce(
-    fine
-      ? `${countOf(rows.length, table.noun, table.settings.locale)} copied.`
-      : "Couldn't copy. Your browser blocked it.",
+    fine ? words.copied(countOf(rows.length, table.noun, table.settings.locale)) : words.cannotCopy,
   );
   return fine;
 }
@@ -83,6 +85,7 @@ export function RowMenu({
   actions: ((row: any) => readonly RowAction<any>[]) | undefined;
   children?: ReactNode;
 }): ReactElement | null {
+  const words = useWords("dataTable", dataTableWords);
   const row = target && table.pageRows.find((each) => table.rowId(each) === target.id);
   if (!target || !row) return null;
   const { selection } = table;
@@ -97,13 +100,13 @@ export function RowMenu({
   const copy = async (headings: boolean) => {
     if (await copyRows(table, rows, headings)) onCopied(rows.map(table.rowId));
   };
-  const what = several ? titleCase(countOf(rows.length, table.noun, table.settings.locale)) : "Row";
+  const what = countOf(rows.length, table.noun, table.settings.locale);
   return (
     <Menu open={open} onOpenChange={(next) => !next && onClose()}>
       <MenuContent
         anchor={pointAt(target.x, target.y)}
         sideOffset={2}
-        aria-label={`Actions for ${target.name}`}
+        aria-label={words.actionsFor(target.name)}
       >
         <MenuGroup>
           <MenuGroupLabel>{target.name}</MenuGroupLabel>
@@ -117,20 +120,18 @@ export function RowMenu({
             onClick={async () => {
               const text = textOf(column, table.current(row), table.settings);
               announce(
-                (await copyCells([[text]]))
-                  ? `${fullHeader(column)} copied.`
-                  : "Couldn't copy. Your browser blocked it.",
+                (await copyCells([[text]])) ? words.copied(fullHeader(column)) : words.cannotCopy,
               );
             }}
           >
-            Copy {column.header}
+            {words.copyColumn(column.header)}
           </MenuItem>
         )}
         <MenuItem icon={<Icon icon={Rows} />} onClick={() => copy(false)}>
-          Copy {what}
+          {several ? words.copyRows(what) : words.copyRow}
         </MenuItem>
         <MenuItem icon={<Icon icon={Table} />} onClick={() => copy(true)}>
-          Copy {what} With Headings
+          {several ? words.copyRowsWithHeadings(what) : words.copyRowWithHeadings}
         </MenuItem>
         {alike && column && (
           <>
@@ -139,10 +140,10 @@ export function RowMenu({
               icon={<Icon icon={Funnel} />}
               onClick={() => {
                 table.setFilter(alike);
-                announce(`Filtered by ${column.header}.`);
+                announce(words.filteredBy(column.header));
               }}
             >
-              Show Only “{textOf(column, row, table.settings)}”
+              {words.showOnly(textOf(column, row, table.settings))}
             </MenuItem>
           </>
         )}

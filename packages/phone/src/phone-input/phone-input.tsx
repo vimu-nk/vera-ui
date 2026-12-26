@@ -10,11 +10,13 @@ import {
   mergeRefs,
   resolveLocale,
   useFieldContext,
+  useWords,
 } from "@vera-ui/react/kit";
 import { type ReactElement, type Ref, useEffect, useId, useRef, useState } from "react";
-import { CountryList, CountryMark } from "../country-picker/country-picker";
+import { CountryList, CountryMark, type CountryMarkLook } from "../country-picker/country-picker";
 import { type CountryCode, countryOf, findCountry } from "../lib/countries";
 import { type PhoneReading, phoneProblem, readPhone, readStored } from "../lib/read-phone";
+import { phoneWords } from "../words";
 
 export interface PhoneInputProps {
   /** The stored number: "+12125550123", or "+13125550123;ext=204" with an extension. */
@@ -31,6 +33,8 @@ export interface PhoneInputProps {
   countries?: readonly string[];
   /** Countries to put first in the list. */
   suggested?: readonly string[];
+  /** How countries are marked: with "letters", with a "flag", or with "both". @default "letters" */
+  mark?: CountryMarkLook;
   /** Adds a small box for an extension, for office numbers. */
   withExtension?: boolean;
   /** Shows below the box how the number was understood. @default true */
@@ -66,6 +70,7 @@ export function PhoneInput({
   defaultCountry,
   countries,
   suggested,
+  mark = "letters",
   withExtension = false,
   showReading = true,
   size = "md",
@@ -82,6 +87,7 @@ export function PhoneInput({
   ref,
 }: PhoneInputProps): ReactElement {
   const field = useFieldContext();
+  const words = useWords("phone", phoneWords);
   const locale = resolveLocale(useFormat().locale);
   const start = readStored(value ?? defaultValue);
   const [country, setCountry] = useState<CountryCode>(
@@ -99,8 +105,8 @@ export function PhoneInput({
   const place = findCountry(reading?.country ?? country, locale);
   const refused = Boolean(reading?.country && countries && !countries.includes(reading.country));
   const problem = refused
-    ? `Numbers from this country can't be used here: ${place?.name}.`
-    : phoneProblem(reading, place?.name);
+    ? words.notAllowed(place?.name ?? "")
+    : phoneProblem(reading, place?.name, words);
 
   // The Field around it shows this when people leave the box, never while they type.
   useEffect(() => {
@@ -142,6 +148,7 @@ export function PhoneInput({
     requestAnimationFrame(() => input.current?.focus());
   };
 
+  const from = findCountry(country, locale);
   const done = Boolean(reading?.value) && !problem;
   return (
     <div className={cn("flex w-full min-w-0 flex-col", className)}>
@@ -156,24 +163,29 @@ export function PhoneInput({
               countries={countries}
               suggested={suggested}
               dial
+              mark={mark}
               open={open}
               onOpenChange={setOpen}
               disabled={disabled}
               readOnly={readOnly}
             >
               <Base.Trigger
-                aria-label={`Country: ${findCountry(country, locale)?.name}, +${findCountry(country, locale)?.dial}`}
+                aria-label={words.country(from?.name ?? "", from?.dial ?? "")}
                 className={cn(
-                  "flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-s-[inherit] border-e border-input-border bg-transparent ps-2 pe-1.5",
+                  "flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-s-[calc(var(--vera-input-radius)-1px)] border-e border-input-border bg-transparent ps-2 pe-1.5",
                   "text-input-affix-text tabular-nums transition-colors duration-fast-02",
                   "outline-none hover:bg-input-background-hover hover:text-input-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
                   "data-[disabled]:cursor-not-allowed",
                 )}
               >
                 <span key={country} className="animate-pop reduced-motion:animate-none">
-                  <CountryMark code={country} className="block text-center leading-4" />
+                  <CountryMark
+                    code={country}
+                    mark={mark}
+                    className={mark === "letters" ? "block text-center leading-4" : "flex"}
+                  />
                 </span>
-                +{findCountry(country, locale)?.dial}
+                +{from?.dial}
                 {!readOnly && (
                   <Icon
                     icon={CaretDown}
@@ -207,10 +219,10 @@ export function PhoneInput({
           <BaseField.Root className="contents">
             <div className={cn(styles.box(), "w-24 shrink-0")}>
               <span aria-hidden="true" className={styles.affix()}>
-                Ext.
+                {words.extensionShort}
               </span>
               <BaseInput
-                aria-label="Extension"
+                aria-label={words.extension}
                 inputMode="numeric"
                 autoComplete="tel-extension"
                 value={extension}
@@ -251,9 +263,9 @@ export function PhoneInput({
                   <span className="font-medium whitespace-nowrap text-text-primary tabular-nums">
                     {reading.international}
                   </span>
-                  {reading.extension && ` ext. ${reading.extension}`}
+                  {reading.extension && ` ${words.withExtension(reading.extension)}`}
                   {place && ` · ${place.name}`}
-                  {reading.unusual && ". The first digits are unusual, so please check them."}
+                  {reading.unusual && `. ${words.unusual}`}
                 </span>
               </p>
             )}

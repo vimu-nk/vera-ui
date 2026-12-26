@@ -28,6 +28,3 @@ export function countOf(count: number, noun: readonly [string, string], locale?:
 export const pointAt = (x: number, y: number) => ({
   getBoundingClientRect: () => DOMRect.fromRect({ x, y, width: 0, height: 0 }),
 });
-
-export const titleCase = (text: string): string =>
-  text.replace(/(^|\s)\p{L}/gu, (letter) => letter.toUpperCase());

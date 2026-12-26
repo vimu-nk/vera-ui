@@ -2,8 +2,10 @@ import type { ReactElement, ReactNode } from "react";
 import { Button } from "../button/button";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { Pagination } from "../pagination/pagination";
 import { type AnyTable, countOf, useTableContext } from "./context";
+import { dataTableWords, tableFooterWords } from "./words";
 
 export interface TableFooterProps {
   /** Something quiet at the start, such as a Freshness. */
@@ -18,6 +20,8 @@ export interface TableFooterProps {
  */
 export function TableFooter({ children, table: given, className }: TableFooterProps): ReactElement {
   const write = useCount();
+  const words = useWords("tableFooter", tableFooterWords);
+  const { groupNoun } = useWords("dataTable", dataTableWords);
   const table = useTableContext(given, "TableFooter");
   const { paging = "pages", pageSizes = [25, 50, 100], loading, server } = table.options;
   const { matchedCount, pageRows, total, noun } = table;
@@ -29,12 +33,12 @@ export function TableFooter({ children, table: given, className }: TableFooterPr
     matchedCount === undefined
       ? countOf(pageRows.length, noun, table.settings.locale)
       : table.filtered && total !== undefined && total !== matchedCount
-        ? `${write(matchedCount)} of ${countOf(total, noun, table.settings.locale)}`
+        ? words.some(write(matchedCount), countOf(total, noun, table.settings.locale))
         : countOf(matchedCount, noun, table.settings.locale);
   // While rows are grouped, closed groups take no room, so the pages count fewer rows.
   const inGroups =
     table.view.groupBy.length > 0 && table.groups > 0
-      ? countOf(table.groups, ["group", "groups"], table.settings.locale)
+      ? countOf(table.groups, groupNoun, table.settings.locale)
       : null;
   const paged = paging === "pages" && !(inGroups && table.pageable === 0);
 
@@ -48,7 +52,7 @@ export function TableFooter({ children, table: given, className }: TableFooterPr
       {children}
       {inGroups && (
         <span className="flex min-h-control-md items-center tabular-nums">
-          {paged ? inGroups : `${of} in ${inGroups}`}
+          {paged ? inGroups : words.inGroups(of, inGroups)}
         </span>
       )}
       {!paged && paging === "pages" ? null : paged ? (
@@ -61,7 +65,7 @@ export function TableFooter({ children, table: given, className }: TableFooterPr
           pageSizes={sizes}
           onPageSizeChange={(pageSize) => table.setView({ pageSize })}
           noun={table.pageable === 1 ? one : many}
-          aria-label={`Pages of ${many}`}
+          aria-label={words.pagesOf(many)}
           className="min-w-0 flex-1"
         />
       ) : paging === "more" ? (
@@ -70,7 +74,10 @@ export function TableFooter({ children, table: given, className }: TableFooterPr
             {inGroups
               ? null
               : matchedCount !== undefined && table.hasMore
-                ? `${write(pageRows.length)} of ${countOf(matchedCount, noun, table.settings.locale)}`
+                ? words.some(
+                    write(pageRows.length),
+                    countOf(matchedCount, noun, table.settings.locale),
+                  )
                 : of}
           </span>
           {table.hasMore && (
@@ -80,7 +87,7 @@ export function TableFooter({ children, table: given, className }: TableFooterPr
               loading={loading}
               onClick={() => table.setPage(table.page + 1)}
             >
-              Load More
+              {words.more}
             </Button>
           )}
         </div>

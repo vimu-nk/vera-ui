@@ -2,7 +2,9 @@ import type { FormatSettings } from "../formatted-value/format-provider";
 import { type FormatValueOptions, formatValue } from "../formatted-value/formatted-value";
 import { resolveLocale } from "../lib/locale";
 import { type DateValue, formatExact, isDayOnly, readDate, toDay } from "../lib/time";
+import { wordsFor } from "../lib/words";
 import type { ColumnType, DataTableColumn } from "./types";
+import { cellWords } from "./words";
 
 export const NUMERIC: ReadonlySet<ColumnType> = new Set([
   "number",
@@ -41,8 +43,15 @@ export function choicesOf<Row>(column: DataTableColumn<Row>, row: Row): string[]
   return Array.isArray(value) ? value.map(String) : [String(value)];
 }
 
-export function labelFor<Row>(column: DataTableColumn<Row>, value: string): string {
-  if (typeOf(column) === "boolean") return value === "true" ? "Yes" : "No";
+export function labelFor<Row>(
+  column: DataTableColumn<Row>,
+  value: string,
+  settings?: FormatSettings,
+): string {
+  if (typeOf(column) === "boolean") {
+    const words = wordsFor("cells", cellWords, settings);
+    return value === "true" ? words.yes : words.no;
+  }
   return column.options?.find((option) => option.value === value)?.label ?? value;
 }
 
@@ -83,7 +92,7 @@ export function textOf<Row>(
   if (NUMERIC.has(type)) return formatValue(Number(value), numberFormat(column, row), settings);
   if (type === "date") return formatExact(value as DateValue, settings.locale, settings.timeZone);
   return choicesOf(column, row)
-    .map((each) => labelFor(column, each))
+    .map((each) => labelFor(column, each, settings))
     .join(", ");
 }
 
@@ -126,10 +135,15 @@ export function compareValues(a: unknown, b: unknown): number {
 }
 
 /** How each direction reads for the kind of value: "Oldest First", "A to Z". */
-export function sortWords(type: ColumnType, hasOrder: boolean): [asc: string, desc: string] {
-  if (type === "date") return ["Oldest First", "Newest First"];
-  if (NUMERIC.has(type)) return ["Smallest First", "Largest First"];
-  if (type === "boolean") return ["No First", "Yes First"];
-  if (hasOrder) return ["First to Last", "Last to First"];
-  return ["A to Z", "Z to A"];
+export function sortWords(
+  type: ColumnType,
+  hasOrder: boolean,
+  settings?: FormatSettings,
+): readonly [asc: string, desc: string] {
+  const words = wordsFor("cells", cellWords, settings);
+  if (type === "date") return words.sortDates;
+  if (NUMERIC.has(type)) return words.sortNumbers;
+  if (type === "boolean") return words.sortYesNo;
+  if (hasOrder) return words.sortSteps;
+  return words.sortText;
 }

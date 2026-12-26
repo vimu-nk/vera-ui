@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { SaveBar } from "../save-bar/save-bar";
+import { cellEditingWords } from "./words";
 
 export interface EditSaveBarProps {
   changes: number;
@@ -19,17 +21,18 @@ export function EditSaveBar({
   onDiscard,
 }: EditSaveBarProps): ReactElement | null {
   const write = useCount();
+  const words = useWords("cellEditing", cellEditingWords);
   return (
     <SaveBar
       dirty={changes > 0}
       saving={saving}
       message={
         <>
-          {write(changes)} unsaved {changes === 1 ? "change" : "changes"}.
+          {words.unsaved(changes, write(changes))}
           {problems > 0 && (
             <span className="font-medium text-cell-error-text">
               {" "}
-              {write(problems)} {problems === 1 ? "needs" : "need"} fixing first.
+              {words.needFixing(problems, write(problems))}
             </span>
           )}
         </>

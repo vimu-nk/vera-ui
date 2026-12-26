@@ -61,7 +61,19 @@ Vera never adds up two currencies. The total then says "Mixed Currencies".
 ## What Vera Doesn't Do
 
 - **It doesn't exchange money.** 100 stays 100 when the currency changes. Rates belong to your server, with the day they are from.
-- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. One place to translate them all isn't there yet.
+- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. For data tables, Pagination and the phone parts there is one place for all of them: `words` on the same provider. The other parts will follow.
+
+```tsx
+<FormatProvider
+  locale="de-DE"
+  words={{
+    pagination: { nextPage: "Nächste Seite" },
+    columnMenu: { moveLeft: "Nach links", thenBy: (column) => `Dann nach ${column}` },
+  }}
+>
+```
+
+Words you leave out stay English, and a prop on a part wins. `englishWords` from `@vera-ui/react/words` has every word to start from. In Next.js this provider belongs in a client file, because some words are functions.
 - **It doesn't mirror the page.** Languages that are written from right to left aren't supported yet.
 
 ## See It on This Website

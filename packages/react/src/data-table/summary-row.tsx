@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { EmptyValue, FormattedValue } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import type { AnyTable } from "./context";
 import { countOf } from "./context";
 import { pinClass } from "./header-cell";
@@ -8,6 +9,7 @@ import { alignOf, type Pin } from "./layout";
 import { type ColumnSummary, SUMMARY_WORDS } from "./summary";
 import type { DataTableColumn } from "./types";
 import { numberFormat } from "./values";
+import { dataTableWords } from "./words";
 
 export interface SummaryRowProps {
   table: AnyTable;
@@ -33,11 +35,12 @@ export function SummaryValue<Row>({
   rows: readonly Row[];
   summary: ColumnSummary | undefined;
 }): ReactElement | null {
+  const words = useWords("dataTable", dataTableWords);
   const { summary } = column;
   if (typeof summary === "function") return <>{summary(rows)}</>;
   if (!summary || !known) return null;
   const { totals, value, mixed } = known;
-  const word = SUMMARY_WORDS[summary];
+  const word = words[SUMMARY_WORDS[summary]];
   return (
     <span className="inline-flex max-w-full items-baseline gap-1.5 whitespace-nowrap">
       {summary !== "sum" && (
@@ -45,7 +48,9 @@ export function SummaryValue<Row>({
       )}
       {summary === "sum" && <span className="sr-only">{word} </span>}
       {mixed ? (
-        <span className="type-label-01 font-normal text-table-text-muted">Mixed Currencies</span>
+        <span className="type-label-01 font-normal text-table-text-muted">
+          {words.mixedCurrencies}
+        </span>
       ) : value === null ? (
         <EmptyValue />
       ) : (
@@ -73,12 +78,13 @@ export function SummaryRow({
   after,
   sticky,
 }: SummaryRowProps): ReactElement {
+  const words = useWords("dataTable", dataTableWords);
   const { server } = table.options;
   const partial = Boolean(server) && !server?.summaries && table.matchedCount !== rows.length;
   const covers = partial
-    ? "This Page"
+    ? words.thisPage
     : table.matchedCount === undefined
-      ? "All"
+      ? words.all
       : countOf(table.matchedCount, table.noun, table.settings.locale);
   const edge = (pin: Pin | undefined, i: number, side: string) => (
     <td

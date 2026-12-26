@@ -6,6 +6,7 @@ import { Icon } from "../icon/icon";
 import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { MenuItem } from "../menu/menu";
 import { OverflowMenu } from "../menu-button/menu-button";
@@ -16,6 +17,7 @@ import { SUMMARY_WORDS, totalsOf } from "./summary";
 import type { DataTableColumn, TableAction } from "./types";
 import type { TableSelection } from "./use-data-table";
 import { isNumeric, numberFormat, typeOf } from "./values";
+import { bulkActionWords, dataTableWords } from "./words";
 
 export interface BulkActionBarProps<Row = unknown> {
   /** Three or four at most; `primary` ones are buttons and the rest go in the More menu. */
@@ -43,6 +45,7 @@ export function BulkActionBar<Row = unknown>({
 }: BulkActionBarProps<Row>): ReactElement | null {
   const write = useCount();
   const table = useTableContext(given, "BulkActionBar");
+  const words = useWords("bulkActions", bulkActionWords);
   const { selection, noun } = table;
   const { count, available, everything, rows } = selection;
   const bar = useRef<HTMLElement>(null);
@@ -53,10 +56,10 @@ export function BulkActionBar<Row = unknown>({
     before.current = count;
     announce(
       count === 0
-        ? "Nothing selected."
-        : `${countOf(count, noun, table.settings.locale)} selected.${first ? " Actions are below the table." : ""}`,
+        ? words.nothing
+        : words.chosen(countOf(count, noun, table.settings.locale), first),
     );
-  }, [count, noun, table.settings.locale]);
+  }, [count, noun, table.settings.locale, words]);
 
   if (count === 0) return null;
   const main = actions.filter((action) => action.primary);
@@ -71,7 +74,7 @@ export function BulkActionBar<Row = unknown>({
   return (
     <section
       ref={bar}
-      aria-label="Selected Rows"
+      aria-label={words.label}
       className={cn(
         "sticky bottom-0 z-3 border-t border-bulk-border bg-bulk-background",
         "flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 type-body-compact-01 text-bulk-text animate-rise reduced-motion:animate-none",
@@ -82,11 +85,11 @@ export function BulkActionBar<Row = unknown>({
         <span className="flex h-6 min-w-6 items-center justify-center rounded-bulk bg-bulk-count-background px-1.5 font-semibold text-bulk-count-text tabular-nums">
           {write(count)}
         </span>
-        <span className="font-medium">Selected</span>
+        <span className="font-medium">{words.selected}</span>
       </span>
       {more && (
         <Button variant="ghost" size="sm" onClick={selection.selectEverything}>
-          Select All {write(available)}
+          {words.selectAll(write(available))}
         </Button>
       )}
       {totals && !everything && rows.length > 1 && <Totals table={table} rows={rows} />}
@@ -108,14 +111,14 @@ export function BulkActionBar<Row = unknown>({
         {copy && !everything && (
           <IconButton
             icon={Copy}
-            label="Copy Rows"
+            label={words.copy}
             size="sm"
             variant="ghost"
             onClick={() => copyRows(table, rows)}
           />
         )}
         {rest.length > 0 && (
-          <OverflowMenu label="More Actions" size="sm" side="top">
+          <OverflowMenu label={words.more} size="sm" side="top">
             {rest.map((action) => (
               <MenuItem
                 key={action.label}
@@ -131,7 +134,7 @@ export function BulkActionBar<Row = unknown>({
         )}
         <IconButton
           icon={X}
-          label="Clear Selection"
+          label={words.clear}
           size="sm"
           variant="ghost"
           onClick={() => {
@@ -157,6 +160,8 @@ function Totals({
   rows: readonly any[];
 }): ReactElement | null {
   const { visibleColumns } = table;
+  const words = useWords("bulkActions", bulkActionWords);
+  const kinds = useWords("dataTable", dataTableWords);
   const adding = useMemo(
     () =>
       visibleColumns
@@ -202,7 +207,7 @@ function Totals({
         }
       >
         <span className="font-normal text-bulk-label">
-          {SUMMARY_WORDS[adds ? "sum" : "average"]} {first.column.header}
+          {(adds ? words.totalOf : words.averageOf)(first.column.header)}
         </span>
         {show(first.column, adds ? first.totals.sum : first.totals.average, first.totals.currency)}
       </PopoverTrigger>
@@ -210,24 +215,21 @@ function Totals({
         side="top"
         align="start"
         width="auto"
-        title={countOf(rows.length, table.noun, table.settings.locale).replace(
-          /^\S+ \p{L}/u,
-          (text) => text.toUpperCase(),
-        )}
+        title={words.title(countOf(rows.length, table.noun, table.settings.locale))}
       >
         <div className="flex flex-col gap-4">
           {adding.map(({ column, totals: t }) => (
             <div key={column.id}>
               <p className="mb-1 type-label-01 font-medium text-popover-title">{column.header}</p>
               {t.currency === null ? (
-                <p>These are in different currencies, so they can't be added up.</p>
+                <p>{words.cannotAdd}</p>
               ) : (
                 <dl className="grid min-w-48 grid-cols-[auto_1fr] gap-x-6 gap-y-1">
                   {(["sum", "average", "min", "max"] as const)
                     .filter((kind) => kind !== "sum" || typeOf(column) !== "percent")
                     .map((kind) => (
                       <Fragment key={kind}>
-                        <dt>{SUMMARY_WORDS[kind]}</dt>
+                        <dt>{kinds[SUMMARY_WORDS[kind]]}</dt>
                         <dd className="m-0 text-end text-popover-title">
                           {show(column, t[kind], t.currency)}
                         </dd>

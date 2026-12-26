@@ -1,23 +1,24 @@
 import { firstWeekday } from "../lib/locale";
 import type { DatePeriod } from "./types";
+import type { filterWords } from "./words";
 
-/** Each period in words, for the middle of a sentence: "is during this month". */
-export const PERIOD_WORDS: Record<DatePeriod, string> = {
+/** The word for each period, for the middle of a sentence: "is during this month". */
+export const PERIOD_WORDS = {
   today: "today",
   yesterday: "yesterday",
   tomorrow: "tomorrow",
-  "this-week": "this week",
-  "last-week": "last week",
-  "next-week": "next week",
-  "this-month": "this month",
-  "last-month": "last month",
-  "next-month": "next month",
-  "this-quarter": "this quarter",
-  "last-quarter": "last quarter",
-  "next-quarter": "next quarter",
-  "this-year": "this year",
-  "last-year": "last year",
-};
+  "this-week": "thisWeek",
+  "last-week": "lastWeek",
+  "next-week": "nextWeek",
+  "this-month": "thisMonth",
+  "last-month": "lastMonth",
+  "next-month": "nextMonth",
+  "this-quarter": "thisQuarter",
+  "last-quarter": "lastQuarter",
+  "next-quarter": "nextQuarter",
+  "this-year": "thisYear",
+  "last-year": "lastYear",
+} as const satisfies Record<DatePeriod, keyof typeof filterWords>;
 export const PERIODS = Object.keys(PERIOD_WORDS) as readonly DatePeriod[];
 
 /**

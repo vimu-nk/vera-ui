@@ -1,9 +1,10 @@
 import { Phone } from "@phosphor-icons/react";
 import { CopyButton, Icon, useFormat } from "@vera-ui/react";
-import { cn, hint, resolveLocale } from "@vera-ui/react/kit";
+import { cn, hint, resolveLocale, useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import { countryOf, findCountry } from "../lib/countries";
 import { formatPhone, readStored } from "../lib/read-phone";
+import { phoneWords } from "../words";
 
 export interface PhoneNumberProps {
   /** The stored number: "+12125550123", or "+13125550123;ext=204". Any other text shows as it is. */
@@ -43,6 +44,7 @@ export function PhoneNumber({
   icon = false,
   className,
 }: PhoneNumberProps): ReactElement {
+  const words = useWords("phone", phoneWords);
   const locale = resolveLocale(useFormat().locale);
   const read = readStored(value);
   const own = home ?? countryOf(locale);
@@ -64,25 +66,25 @@ export function PhoneNumber({
         ]
       : "text-text-primary",
   );
-  const more = known ? hint(`${formatPhone(value)}${place ? `, ${place}` : ""}`) : {};
-  const words = (
-    <>
-      <span className="sr-only">Call </span>
-      {shown}
-    </>
-  );
+  const more = known ? hint(`${formatPhone(value, { words })}${place ? `, ${place}` : ""}`) : {};
   return (
     <span className={cn("inline-flex min-w-0 max-w-full items-center gap-2", className)}>
       {icon && <Icon icon={Phone} size="sm" className="shrink-0 text-text-secondary" />}
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 type-body-compact-01">
         {label && <span className="text-text-secondary">{label}</span>}
         {known && onCall ? (
-          <button type="button" onClick={() => onCall(value)} className={look} {...more}>
-            {words}
+          <button
+            type="button"
+            aria-label={words.call(shown)}
+            onClick={() => onCall(value)}
+            className={look}
+            {...more}
+          >
+            {shown}
           </button>
         ) : known && call ? (
-          <a href={`tel:${value}`} className={look} {...more}>
-            {words}
+          <a href={`tel:${value}`} aria-label={words.call(shown)} className={look} {...more}>
+            {shown}
           </a>
         ) : (
           <span className={look} {...more}>
@@ -91,7 +93,7 @@ export function PhoneNumber({
         )}
         {read?.extension && (
           <span className="whitespace-nowrap text-text-secondary tabular-nums">
-            ext. {read.extension}
+            {words.withExtension(read.extension)}
           </span>
         )}
       </span>
@@ -99,8 +101,8 @@ export function PhoneNumber({
         <CopyButton
           iconOnly
           size="sm"
-          label={`Copy ${label ? `${label} Number` : "Number"}`}
-          value={formatPhone(value)}
+          label={words.copy(label)}
+          value={formatPhone(value, { words })}
         />
       )}
     </span>

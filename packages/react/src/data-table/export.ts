@@ -1,7 +1,9 @@
 import type { FormatSettings } from "../formatted-value/format-provider";
 import { type DateValue, isDayOnly, readDate, toDay } from "../lib/time";
+import { wordsFor } from "../lib/words";
 import type { DataTableColumn } from "./types";
 import { cellValue, choicesOf, isEmpty, labelFor, NUMERIC, numberFormat, typeOf } from "./values";
+import { exportWords } from "./words";
 
 /** "Earnings: Basic", so a header still makes sense away from the heading above it. */
 export const fullHeader = <Row>(column: DataTableColumn<Row>): string =>
@@ -71,7 +73,7 @@ export function toCells<Row>(
         if (type === "date") return dateText(value as DateValue, zone);
         return safeCell(
           choicesOf(column, row)
-            .map((each) => labelFor(column, each))
+            .map((each) => labelFor(column, each, settings))
             .join("; "),
         );
       },
@@ -80,7 +82,7 @@ export function toCells<Row>(
       ? [
           main,
           {
-            header: `${column.header} Currency`,
+            header: wordsFor("export", exportWords, settings).currencyOf(column.header),
             read: (row: Row) => numberFormat(column, row).currency ?? "",
           },
         ]

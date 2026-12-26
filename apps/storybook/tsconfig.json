@@ -3,7 +3,8 @@
   "compilerOptions": {
     "types": ["vite/client", "node"],
     "paths": {
-      "@vera-ui/react": ["../../packages/react/src/index.ts"]
+      "@vera-ui/react": ["../../packages/react/src/index.ts"],
+      "@vera-ui/react/words": ["../../packages/react/src/words.ts"]
     },
     "declaration": false
   },

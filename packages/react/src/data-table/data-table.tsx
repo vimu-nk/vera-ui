@@ -25,12 +25,13 @@ import { useCount } from "../lib/count";
 import { Marker } from "../lib/marker";
 import { prefersReducedMotion } from "../lib/motion";
 import { useReorder } from "../lib/reorder";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LoadingBar } from "../loading-bar/loading-bar";
 import { Skeleton } from "../skeleton/skeleton";
 import { CardList } from "./cards";
 import type { AfterEdit } from "./cell-editor";
-import { type AnyTable, countOf, TableContext, titleCase } from "./context";
+import { type AnyTable, countOf, TableContext } from "./context";
 import { describeFilter, describeGroup } from "./filters";
 import { FullValue } from "./full-value";
 import { GroupRow, groupWidth, STACK } from "./group-row";
@@ -59,6 +60,7 @@ import { TableFooter } from "./table-footer";
 import type { RowAction, RowMove } from "./types";
 import type { DataTableState } from "./use-data-table";
 import { textOf } from "./values";
+import { dataTableWords } from "./words";
 
 export interface DataTableProps<Row extends object> {
   /** From `useDataTable`. */
@@ -171,6 +173,7 @@ export function TableFrame<Row extends object>({
   grid: driver,
 }: DataTableProps<Row> & { grid?: GridDriver }): ReactElement {
   const write = useCount();
+  const words = useWords("dataTable", dataTableWords);
   const {
     options,
     view,
@@ -397,7 +400,7 @@ export function TableFrame<Row extends object>({
     ids: table.zoneOf,
     onMove: (id, to) => {
       table.placeColumn(id, to);
-      announce(`${table.column(id)?.header} is column ${to + 1}.`);
+      announce(words.columnMoved(table.column(id)?.header ?? "", to + 1));
     },
   });
 
@@ -407,11 +410,11 @@ export function TableFrame<Row extends object>({
   const stuck = !movable
     ? null
     : view.groupBy.length > 0
-      ? "Rows are grouped, so they can't be moved by hand."
+      ? words.stuckGrouped
       : view.sort.length > 0
-        ? "Rows are sorted, so they can't be moved by hand."
+        ? words.stuckSorted
         : filtered
-          ? "Some rows are hidden, so the rest can't be moved by hand."
+          ? words.stuckFiltered
           : null;
   const placeOf = (id: string) => options.rows.findIndex((row) => rowId(row) === id);
   const moveRow = (id: string, to: number) => {
@@ -422,7 +425,7 @@ export function TableFrame<Row extends object>({
     rows.splice(from, 1);
     rows.splice(to, 0, row);
     onMoveRow?.({ row, id, from, to, rows });
-    announce(`${nameOf(row)} is number ${to + 1} of ${rows.length}.`);
+    announce(words.rowMoved(nameOf(row), to + 1, rows.length));
   };
   const {
     dragging: rowDrag,
@@ -609,13 +612,13 @@ export function TableFrame<Row extends object>({
       () =>
         announce(
           matchedCount === 0
-            ? `No ${many} match.`
-            : `${countOf(matchedCount, noun, table.settings.locale)}.`,
+            ? words.noneMatchSpoken(many)
+            : words.found(countOf(matchedCount, noun, table.settings.locale)),
         ),
       400,
     );
     return () => clearTimeout(timer);
-  }, [matchedCount, filtered, loading, many, noun, table.settings.locale]);
+  }, [matchedCount, filtered, loading, many, noun, table.settings.locale, words]);
 
   /* What rows can ask for. The object stays the same, so rows that did not change do not redraw. */
   const live = useRef({ table, onOpenRow, dragRow, rowJustDragged, driver });
@@ -734,12 +737,12 @@ export function TableFrame<Row extends object>({
     <EmptyState
       size="sm"
       kind="error"
-      title={`Couldn't Load the ${titleCase(many)}`}
+      title={words.cannotLoad(many)}
       headingLevel={3}
       actions={
         onRetry && (
           <Button variant="secondary" size="sm" onClick={onRetry}>
-            Try Again
+            {words.tryAgain}
           </Button>
         )
       }
@@ -750,7 +753,7 @@ export function TableFrame<Row extends object>({
     <EmptyState
       size="sm"
       kind="no-results"
-      title={`No ${titleCase(many)} Match`}
+      title={words.noneMatch(many)}
       headingLevel={3}
       actions={
         <>
@@ -767,26 +770,31 @@ export function TableFrame<Row extends object>({
               }
             >
               {blamedSet
-                ? "Remove Filter Group"
+                ? words.removeFilterGroup
                 : blamedColumn
-                  ? `Remove ${blamedColumn.header} Filter`
-                  : "Clear Search"}
+                  ? words.removeFilter(blamedColumn.header)
+                  : words.clearSearch}
             </Button>
           )}
           <Button variant={blame ? "ghost" : "secondary"} size="sm" onClick={table.clearFilters}>
-            {blame ? "Clear Everything" : view.search.trim() ? "Clear Search" : "Clear Filters"}
+            {blame
+              ? words.clearEverything
+              : view.search.trim()
+                ? words.clearSearch
+                : words.clearFilters}
           </Button>
         </>
       }
     >
       {blame
-        ? blamedWords
-          ? `Most are hidden by “${blamedWords}”. Without it, ${countOf(blame.count, noun, table.settings.locale)} would show.`
-          : `Most are hidden by the search for “${view.search.trim()}”. Without it, ${countOf(blame.count, noun, table.settings.locale)} would show.`
-        : "Try other words, or fewer filters."}
+        ? (blamedWords ? words.hiddenByFilter : words.hiddenBySearch)(
+            blamedWords || view.search.trim(),
+            countOf(blame.count, noun, table.settings.locale),
+          )
+        : words.tryOthers}
     </EmptyState>
   ) : (
-    (empty ?? <EmptyState size="sm" title={`No ${titleCase(many)} Yet`} headingLevel={3} />)
+    (empty ?? <EmptyState size="sm" title={words.noneYet(many)} headingLevel={3} />)
   );
 
   const waiting = table.waiting > 0 && (
@@ -795,12 +803,12 @@ export function TableFrame<Row extends object>({
         type="button"
         onClick={() => {
           table.showWaiting();
-          announce(`${countOf(table.waiting, noun, table.settings.locale)} added.`);
+          announce(words.rowsAdded(countOf(table.waiting, noun, table.settings.locale)));
         }}
         className="flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 bg-table-new-background type-body-compact-01 font-medium text-table-new-text animate-enter outline-none hover:bg-table-new-background-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus reduced-motion:animate-none"
       >
         <Icon icon={ArrowUp} size={14} weight="bold" />
-        {write(table.waiting)} New {titleCase(noun[table.waiting === 1 ? 0 : 1])}
+        {words.newRows(table.waiting, write(table.waiting), noun[table.waiting === 1 ? 0 : 1])}
       </button>
     </div>
   );
@@ -847,7 +855,7 @@ export function TableFrame<Row extends object>({
             style={{ paddingInlineStart: before + 40 + line.depth * INDENT }}
           >
             <Skeleton width={160} height={12} />
-            <span className="sr-only">Loading the rows inside</span>
+            <span className="sr-only">{words.loadingInside}</span>
           </td>
         </tr>
       );
@@ -865,7 +873,7 @@ export function TableFrame<Row extends object>({
               <div className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-standard starting:grid-rows-[0fr] starting:opacity-0 reduced-motion:transition-none">
                 <div className="min-h-0 overflow-hidden">
                   <section
-                    aria-label={`Details of ${nameOf(line.row)}`}
+                    aria-label={words.detailsOf(nameOf(line.row))}
                     className="py-3 pe-4 type-body-compact-01 text-table-text"
                     style={{ paddingInlineStart: before + 12 }}
                   >
@@ -1001,7 +1009,7 @@ export function TableFrame<Row extends object>({
       ref={scroller}
       // Something that scrolls must be reachable by keyboard.
       {...(inner && (overflows || height)
-        ? { role: "region", "aria-label": `${label}, Scrollable`, tabIndex: 0 }
+        ? { role: "region", "aria-label": words.scrollable(label), tabIndex: 0 }
         : {})}
       style={
         {
@@ -1055,7 +1063,7 @@ export function TableFrame<Row extends object>({
                   style={controls.move?.style}
                   className={cn(headerControls, pinClass(controls.move, true))}
                 >
-                  <span className="sr-only">Order</span>
+                  <span className="sr-only">{words.order}</span>
                 </th>
               )}
               {selectable && (
@@ -1069,14 +1077,10 @@ export function TableFrame<Row extends object>({
                     pinClass(controls.select, true),
                   )}
                 >
-                  {selection.mode === "one" && <span className="sr-only">Choose</span>}
+                  {selection.mode === "one" && <span className="sr-only">{words.choose}</span>}
                   {selection.mode === "many" && (
                     <Checkbox
-                      aria-label={
-                        paging === "pages"
-                          ? "Select All on This Page"
-                          : `Select All ${titleCase(many)}`
-                      }
+                      aria-label={paging === "pages" ? words.selectPage : words.selectAll(many)}
                       checked={selection.page === "all"}
                       indeterminate={selection.page === "some"}
                       disabled={none}
@@ -1093,7 +1097,7 @@ export function TableFrame<Row extends object>({
                   style={controls.expand?.style}
                   className={cn(headerControls, pinClass(controls.expand, true))}
                 >
-                  <span className="sr-only">Details</span>
+                  <span className="sr-only">{words.details}</span>
                 </th>
               )}
               {headings
@@ -1124,7 +1128,7 @@ export function TableFrame<Row extends object>({
                   style={controls.actions?.style}
                   className={cn(headerControls, pinClass(controls.actions, true))}
                 >
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{words.actions}</span>
                 </th>
               )}
             </tr>
@@ -1267,11 +1271,11 @@ export function TableFrame<Row extends object>({
       >
         {toolbar}
         <div className="relative">
-          <LoadingBar loading={loading && !none} label={`Updating ${titleCase(many)}`} />
+          <LoadingBar loading={loading && !none} label={words.updating(many)} />
         </div>
         {busy && (
           <p role="status" className="sr-only">
-            Loading {many}
+            {words.loading(many)}
           </p>
         )}
         {error && !none && (
@@ -1288,7 +1292,7 @@ export function TableFrame<Row extends object>({
             <span className="min-w-0 flex-1">{error}</span>
             {onRetry && (
               <Button variant="ghost" size="sm" onClick={onRetry}>
-                Try Again
+                {words.tryAgain}
               </Button>
             )}
           </div>

@@ -9,6 +9,7 @@ import {
   pickerTriggerClass,
   resolveLocale,
   useFieldContext,
+  useWords,
 } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useId, useMemo, useState } from "react";
 import {
@@ -18,18 +19,46 @@ import {
   findCountry,
   searchCountries,
 } from "../lib/countries";
+import { useFlags } from "../lib/use-flags";
+import { phoneWords } from "../words";
+
+/** How a country is marked: with its two letters, with its flag, or with both. */
+export type CountryMarkLook = "letters" | "flag" | "both";
 
 /**
- * The two letters of a country on a small plate. Vera uses letters instead of flags: they are
- * sharp at any size, they can be typed, and nobody argues about them.
+ * A small mark for a country. Letters are sharp at any size, can be typed, and nobody argues
+ * about them. Flags are found faster in a long list, and are downloaded only when they are used.
  */
 export function CountryMark({
   code,
+  mark = "letters",
   className,
 }: {
+  /** Two letters, such as "GB". */
   code: string;
+  /** @default "letters" */
+  mark?: CountryMarkLook;
   className?: string;
 }): ReactElement {
+  const flags = useFlags(mark !== "letters");
+  const Flag = flags?.[code as keyof typeof flags];
+  // Letters take the place of a flag that doesn't exist or didn't arrive.
+  if (mark !== "letters" && (Flag || flags === undefined))
+    return (
+      <span
+        aria-hidden="true"
+        className={cn("inline-flex shrink-0 items-center gap-2 leading-none", className)}
+      >
+        <span className="block h-4 w-6 overflow-hidden rounded-[2px] bg-layer-02 ring-1 ring-border-subtle-01">
+          {Flag && <Flag className="block size-full" />}
+        </span>
+        {mark === "both" && (
+          <span className="w-5 font-condensed text-[13px] font-semibold tracking-[0.04em] text-text-primary">
+            {code}
+          </span>
+        )}
+      </span>
+    );
   return (
     <span
       aria-hidden="true"
@@ -64,6 +93,7 @@ export interface CountryListProps {
   name?: string;
   /** Shows +44 at the end of each row. */
   dial: boolean;
+  mark?: CountryMarkLook;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -76,8 +106,10 @@ export function CountryList({
   suggested,
   children,
   dial,
+  mark,
   ...root
 }: CountryListProps): ReactElement {
+  const words = useWords("phone", phoneWords);
   const locale = resolveLocale(useFormat().locale);
   const [query, setQuery] = useState("");
   const searchId = useId();
@@ -92,10 +124,10 @@ export function CountryList({
     const rest = all.filter((each) => !first.includes(each));
     if (!first.length || !rest.length) return [{ value: "", items: [...all] }];
     return [
-      { value: "Suggested", items: first },
-      { value: "All Countries", items: rest },
+      { value: words.suggested, items: first },
+      { value: words.allCountries, items: rest },
     ];
-  }, [all, query, suggested]);
+  }, [all, query, suggested, words]);
   const chosen = findCountry(value, locale) ?? null;
   return (
     <Base.Root
@@ -124,7 +156,7 @@ export function CountryList({
           className="z-(--vera-z-popover) outline-none"
         >
           <Base.Popup
-            aria-label="Countries"
+            aria-label={words.countries}
             className={cn(
               styles.popup(),
               "flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden p-0",
@@ -133,17 +165,17 @@ export function CountryList({
             <div className="flex h-control-lg shrink-0 items-center gap-2 border-b border-listbox-border px-3 text-input-icon">
               <Icon icon={MagnifyingGlass} size="sm" />
               <span id={searchId} className="sr-only">
-                Search Countries
+                {words.search}
               </span>
               {/* Named by its own words, or a Field around the picker would name it twice. */}
               <Base.Input
                 aria-labelledby={searchId}
-                placeholder={dial ? "Country, letters or code" : "Country or letters"}
+                placeholder={dial ? words.searchHintDial : words.searchHint}
                 className="h-full min-w-0 flex-1 bg-transparent type-body-compact-01 text-input-text outline-none placeholder:text-input-placeholder pointer-coarse:type-body-compact-02"
               />
             </div>
             <Base.Empty className={cn(styles.empty(), "px-3 empty:hidden")}>
-              No country matches “{query.trim()}”.
+              {words.noMatch(query.trim())}
             </Base.Empty>
             <Base.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 empty:hidden">
               {(group: Group) => (
@@ -154,7 +186,7 @@ export function CountryList({
                   <Base.Collection>
                     {(country: Country) => (
                       <Base.Item key={country.code} value={country} className={styles.item()}>
-                        <CountryMark code={country.code} />
+                        <CountryMark code={country.code} mark={mark} />
                         <span className="min-w-0 flex-1 truncate">{country.name}</span>
                         {dial && (
                           <span className="shrink-0 text-listbox-item-description tabular-nums">
@@ -190,6 +222,8 @@ export interface CountryPickerProps {
   suggested?: readonly string[];
   /** Shows each country's dialing code, which people can also search by. @default false */
   dial?: boolean;
+  /** How countries are marked: with "letters", with a "flag", or with "both". @default "letters" */
+  mark?: CountryMarkLook;
   /** @default "Choose a Country" */
   placeholder?: string;
   /** 24, 32 or 40px tall. @default "md" */
@@ -215,7 +249,8 @@ export function CountryPicker({
   countries,
   suggested,
   dial = false,
-  placeholder = "Choose a Country",
+  mark,
+  placeholder,
   size = "md",
   disabled,
   readOnly,
@@ -225,6 +260,7 @@ export function CountryPicker({
   className,
 }: CountryPickerProps): ReactElement {
   const field = useFieldContext();
+  const words = useWords("phone", phoneWords);
   const locale = resolveLocale(useFormat().locale);
   const [own, setOwn] = useState(defaultValue);
   const shown = value === undefined ? own : value;
@@ -239,6 +275,7 @@ export function CountryPicker({
       countries={countries}
       suggested={suggested}
       dial={dial}
+      mark={mark}
       disabled={disabled}
       readOnly={readOnly}
       required={required ?? field.required}
@@ -250,12 +287,14 @@ export function CountryPicker({
       >
         {country ? (
           <>
-            <CountryMark code={country.code} />
+            <CountryMark code={country.code} mark={mark} />
             <span className="min-w-0 flex-1 truncate">{country.name}</span>
             {dial && <span className="text-input-affix-text tabular-nums">+{country.dial}</span>}
           </>
         ) : (
-          <span className="min-w-0 flex-1 truncate text-input-placeholder">{placeholder}</span>
+          <span className="min-w-0 flex-1 truncate text-input-placeholder">
+            {placeholder ?? words.chooseCountry}
+          </span>
         )}
         <Icon
           icon={CaretDown}

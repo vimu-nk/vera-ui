@@ -1,6 +1,6 @@
 import { Pagination, type PaginationProps } from "@vera-ui/react";
 import { useState } from "react";
-import { expect, screen, userEvent } from "storybook/test";
+import { expect, fn, screen, userEvent } from "storybook/test";
 import preview from "../../.storybook/preview";
 
 const meta = preview.meta({
@@ -47,6 +47,52 @@ export const Default = meta.story({
   },
 });
 
+/** A long list has buttons to both ends, and a box to type a page in. */
+export const JumpToAPage = meta.story({
+  render: () => <Demo />,
+  play: async () => {
+    const at = (page: number) =>
+      expect(screen.getByRole("button", { name: `Page ${page}` })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    await expect(screen.getByRole("button", { name: "First Page" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Last Page" }));
+    await at(50);
+    await userEvent.click(screen.getByRole("button", { name: "First Page" }));
+    await at(1);
+    const box = screen.getByRole("textbox", { name: "Go to Page" });
+    await userEvent.click(box);
+    await userEvent.keyboard("23{Enter}");
+    await at(23);
+    await expect(box).toHaveValue("23");
+    // Past the end means the last page, also when people leave without Enter.
+    await userEvent.clear(box);
+    await userEvent.type(box, "999");
+    await userEvent.tab();
+    await at(50);
+    // Nothing that makes sense, or Escape, changes nothing.
+    await userEvent.clear(box);
+    await userEvent.type(box, "abc{Enter}");
+    await expect(box).toHaveValue("50");
+    await userEvent.type(box, "7{Escape}");
+    await userEvent.tab();
+    await at(50);
+  },
+});
+
+/** Both can go, for a calmer list. */
+export const WithoutJumps = meta.story({
+  render: () => <Demo firstLast={false} pageBox={false} />,
+  play: async () => {
+    await expect(screen.queryByRole("button", { name: "Last Page" })).toBeNull();
+    await expect(screen.queryByRole("textbox")).toBeNull();
+  },
+});
+
 /** When counting every row would be too slow, it only knows whether there is a next page. */
 export const UnknownTotal = meta.story({
   render: () => <Demo total={undefined} hasNext noun="log entries" page={3} />,
@@ -69,5 +115,18 @@ export const AsLinks = meta.story({
   render: () => <Demo hrefFor={(page) => `#page-${page}`} page={2} total={200} />,
   play: async () => {
     await expect(screen.getByRole("link", { name: "Page 3" })).toHaveAttribute("href", "#page-3");
+    // Typing a page opens its address too. A test page can't go anywhere, so the link is caught.
+    const opened = fn();
+    const stay = (event: MouseEvent) => {
+      event.preventDefault();
+      opened((event.target as Element).closest("a")?.getAttribute("href"));
+    };
+    const box = screen.getByRole("textbox", { name: "Go to Page" });
+    await userEvent.click(box);
+    document.addEventListener("click", stay);
+    await userEvent.keyboard("6{Enter}");
+    document.removeEventListener("click", stay);
+    await expect(opened).toHaveBeenCalledExactlyOnceWith("#page-6");
+    await expect(box).toHaveValue("6");
   },
 });

@@ -17,6 +17,7 @@ import { useFormat } from "../formatted-value/format-provider";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { layer } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import { popoverSurface } from "../popover/popover";
 import { SelectList } from "../select-panel/select-list";
 import { popupMotion } from "../tooltip/tooltip";
@@ -25,6 +26,7 @@ import { dayDate, dayText, editOf, editorOf, editText, problemWith, readText } f
 import { listOption } from "./options";
 import type { DataTableColumn } from "./types";
 import { isEmpty, isNumeric } from "./values";
+import { cellEditingWords, cellWords } from "./words";
 
 /** Where people go after an edit: the next row, the next column, or nowhere. */
 export type AfterEdit = "down" | "up" | "next" | "previous" | "stay";
@@ -134,8 +136,9 @@ function TypedEditor({
     if (typed !== undefined) return typed;
     const day = dates ? dayDate(value) : undefined;
     // The month in letters, so nobody mixes up 03/04 and 04/03.
-    return day ? formatDate(day, "dd MMM yyyy") : editText(column, value);
+    return day ? formatDate(day, "dd MMM yyyy") : editText(column, value, settings);
   });
+  const words = useWords("cellEditing", cellEditingWords);
   const [text, setText] = useState(start);
   const [message, setMessage] = useState(given);
   const input = useRef<HTMLInputElement>(null);
@@ -210,7 +213,7 @@ function TypedEditor({
       {(dates || message) && (
         <Panel
           anchor={input}
-          label={message && !dates ? "Problem" : `Choose ${column.header}`}
+          label={message && !dates ? words.problem : words.choose(column.header)}
           focus={false}
           padded
           onClose={(escaped) => {
@@ -240,6 +243,7 @@ const NOTHING = "";
 
 /** One choice, or several tags, from the column's options. */
 function ListEditor({ column, value, message, onSave, onCancel }: CellEditorProps): ReactElement {
+  const { notSet } = useWords("cells", cellWords);
   const many = editorOf(column) === "tags";
   const anchor = useRef<HTMLSpanElement>(null);
   const [picked, setPicked] = useState<readonly string[]>(() =>
@@ -271,7 +275,7 @@ function ListEditor({ column, value, message, onSave, onCancel }: CellEditorProp
         <SelectList
           label={column.header}
           multiple={many}
-          items={optional ? [{ value: NOTHING, label: "Not Set" }, ...options] : options}
+          items={optional ? [{ value: NOTHING, label: notSet }, ...options] : options}
           value={picked}
           onValueChange={(next) => {
             if (many) setPicked(next);
@@ -297,6 +301,7 @@ function OwnEditor({
   onCancel,
 }: CellEditorProps): ReactElement | null {
   const anchor = useRef<HTMLSpanElement>(null);
+  const words = useWords("cellEditing", cellEditingWords);
   const [now, setNow] = useState(value);
   const Control = editOf(column).control;
   if (!Control) return null;
@@ -326,10 +331,10 @@ function OwnEditor({
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={onCancel}>
-              Cancel
+              {words.cancel}
             </Button>
             <Button size="sm" onClick={() => onSave({ value: now }, "stay")}>
-              Save
+              {words.save}
             </Button>
           </div>
         </div>

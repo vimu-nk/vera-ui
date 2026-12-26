@@ -4,6 +4,7 @@ import { Icon } from "../icon/icon";
 import { InfoTip } from "../info-tip/info-tip";
 import { cn } from "../lib/cn";
 import { holdPointer } from "../lib/hold-pointer";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { ColumnMenu } from "./column-menu";
 import type { AnyTable } from "./context";
@@ -11,6 +12,7 @@ import { isSortable } from "./filters";
 import { alignOf, clampWidth, type Pin } from "./layout";
 import type { DataTableColumn } from "./types";
 import { sortWords, typeOf } from "./values";
+import { dataTableWords } from "./words";
 
 /** The line a pinned column casts over the part that scrolls under it. */
 export const pinEdge = {
@@ -88,6 +90,7 @@ export function HeaderCell({
   onResize,
   onFit,
 }: HeaderCellProps): ReactElement {
+  const words = useWords("dataTable", dataTableWords);
   const { id, header } = column;
   const { sort } = table.view;
   const at = sort.findIndex((each) => each.id === id);
@@ -100,9 +103,9 @@ export function HeaderCell({
     // First press sorts, the second turns it round, the third stops.
     const next = !mine ? "asc" : !mine.desc ? "desc" : null;
     table.sortBy(id, next, add);
-    const words = sortWords(typeOf(column), Boolean(column.options));
+    const ways = sortWords(typeOf(column), Boolean(column.options), table.settings);
     announce(
-      next ? `Sorted by ${header}, ${words[next === "asc" ? 0 : 1]}.` : `Not sorted by ${header}.`,
+      next ? words.sortedBy(header, ways[next === "asc" ? 0 : 1]) : words.notSortedBy(header),
     );
   };
 
@@ -194,8 +197,8 @@ export function HeaderCell({
               )}
               {mine && sort.length > 1 && (
                 <span className="type-legal-01 tabular-nums">
-                  <span className="sr-only">, sort level </span>
-                  {at + 1}
+                  <span className="sr-only">{words.sortLevel(at + 1)}</span>
+                  <span aria-hidden="true">{at + 1}</span>
                 </span>
               )}
             </span>
@@ -210,7 +213,7 @@ export function HeaderCell({
         )}
         {column.help && (
           <InfoTip
-            label={`About ${header}`}
+            label={words.aboutColumn(header)}
             className={cn(sortable && (align === "end" ? "ms-5" : "me-5"))}
           >
             {column.help}

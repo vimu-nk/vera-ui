@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { writeCount } from "../lib/count";
+import { wordsFor } from "../lib/words";
 import { announce } from "../live-announcer/live-announcer";
 import type { CellEdit } from "./cell-editing";
 import type { AfterEdit } from "./cell-editor";
@@ -17,6 +18,7 @@ import type { GridDriver } from "./data-table";
 import { canEdit, editorOf } from "./edit-values";
 import { copyCells } from "./export";
 import { cellValue } from "./values";
+import { dataGridWords, dataTableWords } from "./words";
 
 /** A cell, by its row and column. A column can also be the checkbox or the actions of a row. */
 interface Place {
@@ -53,9 +55,6 @@ export interface GridCommands {
  * chosen lives on the page and not in React, so moving around ten thousand rows draws nothing.
  */
 export function useGrid(table: AnyTable): GridCommands {
-  const { locale } = table.settings;
-  const plural = (count: number, one: string) =>
-    `${writeCount(count, locale)} ${one}${count === 1 ? "" : "s"}`;
   const latest = useRef(table);
   latest.current = table;
 
@@ -72,6 +71,12 @@ export function useGrid(table: AnyTable): GridCommands {
   map.current = { rows, columns };
 
   const [grid] = useState(() => {
+    const say = () => wordsFor("dataGrid", dataGridWords, latest.current.settings);
+    /** A count as a number, and as people read it. */
+    const both = (count: number): [number, string] => [
+      count,
+      writeCount(count, latest.current.settings.locale),
+    ];
     let wrapper: HTMLElement | null = null;
     /** The cell with focus, and the other corner of the chosen range. */
     let active: Place | null = null;
@@ -185,7 +190,10 @@ export function useGrid(table: AnyTable): GridCommands {
         const range = box();
         if (range && !single(range))
           announce(
-            `${plural(range.bottom - range.top + 1, "row")} by ${plural(range.end - range.start + 1, "column")} chosen.`,
+            say().chosen(
+              ...both(range.bottom - range.top + 1),
+              ...both(range.end - range.start + 1),
+            ),
           );
       }, 400);
     };
@@ -272,9 +280,9 @@ export function useGrid(table: AnyTable): GridCommands {
               : { ...at, text: "" },
         ];
       });
-      if (cells.length === 0) return announce("These cells can't be changed.");
+      if (cells.length === 0) return announce(say().cellsLocked);
       change(cells);
-      announce(`${plural(cells.length, "cell")} cleared.`);
+      announce(say().cleared(...both(cells.length)));
     };
 
     /** Repeats the cells of one range over another. */
@@ -298,7 +306,7 @@ export function useGrid(table: AnyTable): GridCommands {
       });
       if (cells.length === 0) return;
       change(cells);
-      announce(`${plural(cells.length, "cell")} filled.`);
+      announce(say().filled(...both(cells.length)));
     };
     const fillDown = () => {
       const range = box();
@@ -353,7 +361,10 @@ export function useGrid(table: AnyTable): GridCommands {
         draw();
       }
       announce(
-        `${plural(edits.length, "cell")} pasted.${left > 0 ? ` ${plural(left, "cell")} left out, because they are locked or past the end of the table.` : ""}`,
+        [
+          say().pasted(...both(edits.length)),
+          ...(left > 0 ? [say().leftOut(...both(left))] : []),
+        ].join(" "),
       );
     };
 
@@ -473,7 +484,7 @@ export function useGrid(table: AnyTable): GridCommands {
         if (edit(here)) return;
         // A link or a button in a cell that cannot be changed.
         if (key !== " ") cellOf(here)?.querySelector<HTMLElement>("a,button")?.click();
-        else announce("This cell can't be changed.");
+        else announce(say().cellLocked);
       } else if (key.length === 1 && !event.altKey) {
         const column = latest.current.column(here.column);
         const kind = column && editorOf(column);
@@ -629,7 +640,7 @@ export function useGrid(table: AnyTable): GridCommands {
           .map((line) => line.map((cell) => cell.replace(/[\t\r\n]+/g, " ")).join("\t"))
           .join("\n"),
       );
-      announce(`${plural(lines.length * (lines[0]?.length ?? 0), "cell")} copied.`);
+      announce(say().copied(...both(lines.length * (lines[0]?.length ?? 0))));
     };
     const onCut = (event: ClipboardEvent<HTMLTableElement>) => {
       onCopy(event);
@@ -677,7 +688,11 @@ export function useGrid(table: AnyTable): GridCommands {
         const range = box();
         if (range)
           void copyCells(textIn(range)).then((fine) =>
-            announce(fine ? "Cells copied." : "Couldn't copy. Your browser blocked it."),
+            announce(
+              fine
+                ? say().cellsCopied
+                : wordsFor("dataTable", dataTableWords, latest.current.settings).cannotCopy,
+            ),
           );
       },
       fillDown,

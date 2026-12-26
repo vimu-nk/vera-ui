@@ -1,11 +1,13 @@
 import { type ComponentType, useCallback, useMemo, useRef, useState } from "react";
 import type { FormatSettings } from "../formatted-value/format-provider";
+import { wordsFor } from "../lib/words";
 import { announce } from "../live-announcer/live-announcer";
 import { EditCell, type EditCellProps } from "./edit-cell";
 import { EditSaveBar, type EditSaveBarProps } from "./edit-save-bar";
 import { canEdit, problemWith, readText, sameValue } from "./edit-values";
 import type { DataTableColumn } from "./types";
 import { cellValue } from "./values";
+import { cellEditingWords } from "./words";
 
 /** One value people changed. */
 export interface CellChange<Row> {
@@ -115,6 +117,9 @@ export function useCellEditing<Row extends object>({
   const latest = useRef({ onSave, together });
   latest.current = { onSave, together };
   const around = useRef<Surroundings<Row> | null>(null);
+  const [say] = useState(
+    () => () => wordsFor("cellEditing", cellEditingWords, around.current?.settings),
+  );
   const store = useRef<Drafts>(new Map());
   const [drafts, setDrafts] = useState<Drafts>(store.current);
   const [active, setActive] = useState<ActiveEditor | null>(null);
@@ -175,7 +180,7 @@ export function useCellEditing<Row extends object>({
         );
         refused = answer ?? [];
       } catch (error) {
-        all = error instanceof Error && error.message ? error.message : "Couldn't save. Try again.";
+        all = error instanceof Error && error.message ? error.message : say().cannotSave;
       }
       const messageFor = (id: string, column: string) =>
         all ?? refused.find((each) => each.id === id && each.column === column)?.message;
@@ -189,15 +194,11 @@ export function useCellEditing<Row extends object>({
       );
       const failed = all ? sent.length : refused.length;
       if (failed > 0)
-        announce(
-          all ??
-            `${failed} ${failed === 1 ? "change was" : "changes were"} not saved. ${refused[0]?.message}`,
-          "assertive",
-        );
-      else announce(sent.length === 1 ? "Saved." : `${sent.length} changes saved.`);
+        announce(all ?? say().notSaved(failed, refused[0]?.message ?? ""), "assertive");
+      else announce(say().saved(sent.length));
       return failed === 0;
     },
-    [put],
+    [put, say],
   );
 
   const write = useCallback(
@@ -252,14 +253,12 @@ export function useCellEditing<Row extends object>({
   );
 
   const [actions] = useState(() => {
-    const again = (from: typeof past, to: typeof past, side: "before" | "after", word: string) => {
+    const again = (from: typeof past, to: typeof past, side: "before" | "after") => {
       const step = from.current.pop();
       if (!step) return;
       to.current.push(step);
       write(step.cells.map((cell) => ({ id: cell.id, column: cell.column, ...cell[side] })));
-      announce(
-        step.cells.length === 1 ? `Change ${word}.` : `${step.cells.length} changes ${word}.`,
-      );
+      announce((side === "before" ? say().undone : say().redone)(step.cells.length));
       moved((n) => n + 1);
     };
     return {
@@ -270,18 +269,15 @@ export function useCellEditing<Row extends object>({
         future.current = [];
         moved((n) => n + 1);
       },
-      undo: () => again(past, future, "before", "undone"),
-      redo: () => again(future, past, "after", "made again"),
+      undo: () => again(past, future, "before"),
+      redo: () => again(future, past, "after"),
       save: async () => {
         const all = [...store.current].flatMap(([id, row]) =>
           [...row].map(([column, draft]) => ({ id, column, draft })),
         );
         const wrong = all.filter(({ draft }) => draft.state === "invalid").length;
         if (wrong > 0) {
-          announce(
-            `${wrong} ${wrong === 1 ? "cell needs" : "cells need"} fixing before you can save.`,
-            "assertive",
-          );
+          announce(say().fixFirst(wrong), "assertive");
           return;
         }
         setSaving(true);
@@ -299,7 +295,7 @@ export function useCellEditing<Row extends object>({
         past.current = [];
         future.current = [];
         moved((n) => n + 1);
-        announce("Changes discarded.");
+        announce(say().discarded);
       },
       open: (id: string, column: string, text?: string) => setActive({ id, column, text }),
       close: () => setActive(null),

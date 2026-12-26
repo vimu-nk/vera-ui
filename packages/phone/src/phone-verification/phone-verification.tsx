@@ -8,11 +8,13 @@ import {
   OneTimeCode,
   useFormat,
 } from "@vera-ui/react";
-import { cn, resolveLocale } from "@vera-ui/react/kit";
+import { cn, resolveLocale, useWords, withNode } from "@vera-ui/react/kit";
 import { type ReactElement, useEffect, useRef, useState } from "react";
+import type { CountryMarkLook } from "../country-picker/country-picker";
 import { countryOf, findCountry } from "../lib/countries";
 import { formatPhone, type PhoneReading, phoneProblem } from "../lib/read-phone";
 import { PhoneInput } from "../phone-input/phone-input";
+import { phoneWords } from "../words";
 
 /** How the code reaches people. */
 export type CodeWay = "text" | "call";
@@ -47,13 +49,15 @@ export interface PhoneVerificationProps {
   countries?: readonly string[];
   /** Countries to put first in the list. */
   suggested?: readonly string[];
+  /** How countries are marked: with "letters", with a "flag", or with "both". @default "letters" */
+  mark?: CountryMarkLook;
   className?: string;
 }
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-const words = (error: unknown, otherwise: string) =>
+const reason = (error: unknown, otherwise: string) =>
   error instanceof Error && error.message ? error.message : otherwise;
 
 /**
@@ -67,7 +71,7 @@ export function PhoneVerification({
   onSend,
   onCheck,
   onVerified,
-  label = "Mobile Number",
+  label: ownLabel,
   description,
   ways = ["text"],
   codeLength = 6,
@@ -75,8 +79,11 @@ export function PhoneVerification({
   defaultCountry,
   countries,
   suggested,
+  mark,
   className,
 }: PhoneVerificationProps): ReactElement {
+  const words = useWords("phone", phoneWords);
+  const label = ownLabel ?? words.mobileNumber;
   const locale = resolveLocale(useFormat().locale);
   const [value, setValue] = useState(defaultValue);
   const [reading, setReading] = useState<PhoneReading | null>(null);
@@ -90,15 +97,16 @@ export function PhoneVerification({
   const [left, setLeft] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  const wrong = useRef(false);
 
   useEffect(() => {
     if (left <= 0) return;
     const timer = setTimeout(() => {
       setLeft(left - 1);
-      if (left === 1) announce("You can ask for a new code now.");
+      if (left === 1) announce(words.askAgainNow);
     }, 1000);
     return () => clearTimeout(timer);
-  }, [left]);
+  }, [left, words]);
 
   // Each step starts at its first control, so nobody has to look for it.
   useEffect(() => {
@@ -106,6 +114,12 @@ export function PhoneVerification({
     const first = step === "done" ? "[data-done]" : "input:not([type=hidden])";
     root.current?.querySelector<HTMLElement>(first)?.focus();
   }, [step]);
+  // After a wrong code, only once the box is on again: a box that is off can't take the focus.
+  useEffect(() => {
+    if (busy || !wrong.current) return;
+    wrong.current = false;
+    root.current?.querySelector<HTMLElement>("input:not([type=hidden])")?.focus();
+  }, [busy]);
   const go = (next: typeof step) => {
     moved.current = true;
     setProblem(null);
@@ -115,7 +129,7 @@ export function PhoneVerification({
   const send = async (by: CodeWay) => {
     if (!value) {
       const place = findCountry(reading?.country ?? defaultCountry ?? countryOf(locale), locale);
-      setProblem(phoneProblem(reading, place?.name) ?? `Enter your ${label.toLowerCase()} first.`);
+      setProblem(phoneProblem(reading, place?.name, words) ?? words.enterFirst(label));
       root.current?.querySelector<HTMLElement>("input[type=tel]")?.focus();
       return;
     }
@@ -126,10 +140,10 @@ export function PhoneVerification({
       setWay(by);
       setCode("");
       setLeft(wait);
-      announce(by === "text" ? "We sent you a code." : "We are calling you with a code.");
+      announce(by === "text" ? words.codeSent : words.codeCalling);
       if (step !== "code") go("code");
     } catch (error) {
-      setProblem(words(error, "The code didn't go out. Try again in a moment."));
+      setProblem(reason(error, words.notSent));
     } finally {
       setBusy(null);
     }
@@ -140,21 +154,21 @@ export function PhoneVerification({
     try {
       if (!(await onCheck(value, typed))) throw new Error();
       go("done");
-      announce("Your number is verified.");
+      announce(words.nowVerified);
       onVerified?.(value);
     } catch (error) {
       setCode("");
-      setProblem(words(error, "That code isn't right. Check the newest message and try again."));
-      requestAnimationFrame(() =>
-        root.current?.querySelector<HTMLElement>("input:not([type=hidden])")?.focus(),
-      );
+      setProblem(reason(error, words.wrongCode));
+      wrong.current = true;
     } finally {
       setBusy(null);
     }
   };
 
   const shown = (
-    <span className="font-semibold whitespace-nowrap tabular-nums">{formatPhone(value)}</span>
+    <span className="font-semibold whitespace-nowrap tabular-nums">
+      {formatPhone(value, { words })}
+    </span>
   );
   return (
     <div ref={root} className={cn("w-full max-w-md min-w-0", className)}>
@@ -175,6 +189,7 @@ export function PhoneVerification({
                 defaultCountry={defaultCountry}
                 countries={countries}
                 suggested={suggested}
+                mark={mark}
               />
             </Field>
             <div className="flex flex-wrap gap-2">
@@ -185,7 +200,7 @@ export function PhoneVerification({
                   loading={busy === each}
                   onClick={() => send(each)}
                 >
-                  {each === "text" ? "Text Me a Code" : "Call Me Instead"}
+                  {each === "text" ? words.textMe : words.callMe}
                 </Button>
               ))}
             </div>
@@ -199,12 +214,9 @@ export function PhoneVerification({
                 size="md"
                 className="mt-0.5 shrink-0 text-text-secondary"
               />
-              <span>
-                {way === "text" ? "We sent a code to " : "We are calling "}
-                {shown}.
-              </span>
+              <span>{withNode(way === "text" ? words.sentTo : words.calling, shown)}</span>
             </p>
-            <Field label="Code" error={problem}>
+            <Field label={words.code} error={problem}>
               <OneTimeCode
                 length={codeLength}
                 groupSize={codeLength === 6 ? 3 : undefined}
@@ -219,10 +231,10 @@ export function PhoneVerification({
             </Field>
             <div className="flex min-h-control-md flex-wrap items-center gap-x-1 gap-y-2">
               {busy === "check" ? (
-                <InlineMessage state="saving">Checking the code…</InlineMessage>
+                <InlineMessage state="saving">{words.checking}</InlineMessage>
               ) : left > 0 ? (
                 <p className="type-body-compact-01 text-text-secondary tabular-nums">
-                  Nothing yet? You can ask again in {clock(left)}.
+                  {words.askAgainIn(clock(left))}
                 </p>
               ) : (
                 ways.map((each) => (
@@ -234,13 +246,13 @@ export function PhoneVerification({
                     startIcon={<Icon icon={each === "text" ? ArrowClockwise : PhoneCall} />}
                     onClick={() => send(each)}
                   >
-                    {each === "text" ? "Send a New Code" : "Call Me Instead"}
+                    {each === "text" ? words.sendAgain : words.callMe}
                   </Button>
                 ))
               )}
               {busy !== "check" && (
                 <Button size="sm" variant="ghost" onClick={() => go("number")}>
-                  Change Number
+                  {words.changeNumber}
                 </Button>
               )}
             </div>
@@ -260,10 +272,10 @@ export function PhoneVerification({
             />
             <div className="min-w-0 flex-1">
               <p className="type-body-compact-01 text-text-primary">{shown}</p>
-              <p className="type-helper-01 text-text-secondary">{label}, verified</p>
+              <p className="type-helper-01 text-text-secondary">{words.verified(label)}</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => go("number")}>
-              Change
+              {words.change}
             </Button>
           </div>
         )}

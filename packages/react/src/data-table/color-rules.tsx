@@ -14,6 +14,7 @@ import { Field } from "../field/field";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { MenuItem, MenuSeparator } from "../menu/menu";
 import { OverflowMenu } from "../menu-button/menu-button";
@@ -24,7 +25,7 @@ import { Select } from "../select/select";
 import { Switch } from "../switch/switch";
 import type { TagColor } from "../tag/tag";
 import { TextInput } from "../text-input/text-input";
-import { type AnyTable, titleCase, useTableContext } from "./context";
+import { type AnyTable, useTableContext } from "./context";
 import { fullHeader } from "./export";
 import { FilterEditor, inputFormat } from "./filter-editor";
 import { blankFilter, isFilterable } from "./filters";
@@ -40,6 +41,7 @@ import {
 } from "./highlights";
 import { totalsOf } from "./summary";
 import type { ColorRule, RuleColor, TableRule } from "./types";
+import { colorRuleWords } from "./words";
 
 export interface ColorRulesProps {
   /** @default "Color Rules" */
@@ -49,19 +51,20 @@ export interface ColorRulesProps {
   table?: AnyTable;
 }
 
-const KIND_LABELS: Record<RuleKind, string> = {
-  match: "Matches a Condition",
-  highest: "Is Among the Highest",
-  lowest: "Is Among the Lowest",
-  "above-average": "Is Above Average",
-  "below-average": "Is Below Average",
-  repeated: "Appears More Than Once",
-  once: "Appears Only Once",
-  shade: "Shade From Low to High",
-  bars: "Bars",
-  arrows: "Arrows Up and Down",
-  values: "A Color for Each Value",
-};
+/** The word for each kind of rule, as one of `colorRuleWords`. */
+const KIND_WORDS = {
+  match: "match",
+  highest: "highest",
+  lowest: "lowest",
+  "above-average": "aboveAverage",
+  "below-average": "belowAverage",
+  repeated: "repeated",
+  once: "once",
+  shade: "shade",
+  bars: "bars",
+  arrows: "arrows",
+  values: "values",
+} as const satisfies Record<RuleKind, keyof typeof colorRuleWords>;
 
 const kindOf = (rule: TableRule): RuleKind => {
   if (!("when" in rule)) return rule.show;
@@ -80,11 +83,13 @@ const columnOf = (rule: TableRule): string => {
  * view, so Saved Views and links keep them. Add a HighlightKey to say what the colors mean.
  */
 export function ColorRules({
-  label = "Color Rules",
+  label: ownLabel,
   iconOnly = false,
   table: given,
 }: ColorRulesProps): ReactElement {
   const table = useTableContext(given, "ColorRules");
+  const words = useWords("colorRules", colorRuleWords);
+  const label = ownLabel ?? words.label;
   const { rules } = table.view;
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -100,7 +105,7 @@ export function ColorRules({
     save(rules.map((each) => (each.id === next.id ? next : each)));
   const nameOf = (each: TableRule) =>
     each.label ||
-    (isRuleComplete(each) ? describeRule(each, table.column, table.settings) : "New Rule");
+    (isRuleComplete(each) ? describeRule(each, table.column, table.settings) : words.newRule);
   const freshId = () => {
     let id = "";
     do id = `${newId}${++made.current}`;
@@ -141,7 +146,7 @@ export function ColorRules({
     if (!mine) return;
     next.splice(from + by, 0, mine);
     save(next);
-    announce(`${nameOf(mine)} is rule ${from + by + 1} of ${rules.length}.`);
+    announce(words.moved(nameOf(mine), from + by + 1, rules.length));
   };
 
   return (
@@ -175,7 +180,7 @@ export function ColorRules({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        title={rule ? "Color Rule" : label}
+        title={rule ? words.rule : label}
         footer={
           rule ? (
             <>
@@ -185,13 +190,13 @@ export function ColorRules({
                 onClick={() => {
                   save(rules.filter((each) => each !== rule));
                   setEditing(null);
-                  announce("Rule removed.");
+                  announce(words.removed);
                 }}
               >
-                Remove
+                {words.remove}
               </Button>
               <Button size="sm" onClick={back}>
-                Done
+                {words.done}
               </Button>
             </>
           ) : undefined
@@ -209,13 +214,9 @@ export function ColorRules({
             />
           ) : (
             <div className="flex flex-col gap-2 pt-1">
-              {rules.length === 0 && (
-                <p className="m-0 text-popover-text">
-                  Color rows or cells when something is true, such as amounts over a limit.
-                </p>
-              )}
+              {rules.length === 0 && <p className="m-0 text-popover-text">{words.empty}</p>}
               {rules.length > 0 && (
-                <ul aria-label="Your Rules" className="-mx-2 flex flex-col">
+                <ul aria-label={words.yourRules} className="-mx-2 flex flex-col">
                   {rules.map((each, i) => {
                     const name = nameOf(each);
                     return (
@@ -244,18 +245,18 @@ export function ColorRules({
                         </button>
                         <Switch
                           size="sm"
-                          aria-label={`Use ${name}`}
+                          aria-label={words.use(name)}
                           checked={!each.off}
                           onCheckedChange={(on) => change({ ...each, off: on ? undefined : true })}
                         />
-                        <OverflowMenu label={`Actions for ${name}`} size="sm" align="end">
+                        <OverflowMenu label={words.actionsFor(name)} size="sm" align="end">
                           <MenuItem
                             icon={<Icon icon={ArrowUp} />}
                             disabled={i === 0}
                             closeOnClick={false}
                             onClick={() => move(i, -1)}
                           >
-                            Move Up
+                            {words.moveUp}
                           </MenuItem>
                           <MenuItem
                             icon={<Icon icon={ArrowDown} />}
@@ -263,7 +264,7 @@ export function ColorRules({
                             closeOnClick={false}
                             onClick={() => move(i, 1)}
                           >
-                            Move Down
+                            {words.moveDown}
                           </MenuItem>
                           <MenuItem
                             icon={<Icon icon={Copy} />}
@@ -273,7 +274,7 @@ export function ColorRules({
                               save(next);
                             }}
                           >
-                            Duplicate
+                            {words.duplicate}
                           </MenuItem>
                           <MenuSeparator />
                           <MenuItem
@@ -281,10 +282,10 @@ export function ColorRules({
                             icon={<Icon icon={Trash} />}
                             onClick={() => {
                               save(rules.filter((other) => other !== each));
-                              announce(`${name} removed.`);
+                              announce(words.ruleRemoved(name));
                             }}
                           >
-                            Remove
+                            {words.remove}
                           </MenuItem>
                         </OverflowMenu>
                       </li>
@@ -293,9 +294,7 @@ export function ColorRules({
                 </ul>
               )}
               {rules.length > 1 && (
-                <p className="m-0 type-helper-01 text-text-muted">
-                  When two rules fit the same place, the one higher up wins.
-                </p>
+                <p className="m-0 type-helper-01 text-text-muted">{words.order}</p>
               )}
               <Button
                 data-add=""
@@ -305,7 +304,7 @@ export function ColorRules({
                 onClick={add}
                 className="self-start"
               >
-                Add Rule
+                {words.add}
               </Button>
             </div>
           )}
@@ -329,6 +328,7 @@ function RuleEditor({
   onChange: (rule: TableRule) => void;
   onBack: () => void;
 }): ReactElement {
+  const words = useWords("colorRules", colorRuleWords);
   const kind = kindOf(rule);
   const id = columnOf(rule);
   const column = table.column(id);
@@ -381,9 +381,9 @@ function RuleEditor({
         onClick={onBack}
         className="-ms-2 self-start"
       >
-        All Rules
+        {words.allRules}
       </Button>
-      <Field label="Column">
+      <Field label={words.column}>
         <Select
           items={table.columns
             .filter(isFilterable)
@@ -399,11 +399,11 @@ function RuleEditor({
           }}
         />
       </Field>
-      <Field label="Rule">
+      <Field label={words.kind}>
         <Select
           items={(column ? kindsFor(column) : []).map((each) => ({
             value: each,
-            label: KIND_LABELS[each],
+            label: words[KIND_WORDS[each]],
           }))}
           value={kind}
           onValueChange={(next) => start(next as RuleKind, id)}
@@ -414,7 +414,7 @@ function RuleEditor({
       )}
       {standing && (kind === "highest" || kind === "lowest") && (
         <div className="grid grid-cols-2 items-end gap-2">
-          <Field label="How Many">
+          <Field label={words.howMany}>
             <NumberInput
               min={1}
               max={standing.percent ? 100 : undefined}
@@ -423,12 +423,12 @@ function RuleEditor({
             />
           </Field>
           <SegmentedControl
-            aria-label="Count By"
+            aria-label={words.countBy}
             fullWidth
             options={[
               {
                 value: "rows",
-                label: titleCase(table.noun[1]).length > 9 ? "Rows" : titleCase(table.noun[1]),
+                label: words.countRows(table.noun[1]),
               },
               { value: "percent", label: "%" },
             ]}
@@ -442,7 +442,7 @@ function RuleEditor({
       {rule.show === "arrows" && (
         <>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Up From">
+            <Field label={words.upFrom}>
               <NumberInput
                 steppers={false}
                 format={column && inputFormat(column, table.settings.currency)}
@@ -450,7 +450,7 @@ function RuleEditor({
                 onValueChange={(high) => high !== null && onChange({ ...rule, high })}
               />
             </Field>
-            <Field label="Down To">
+            <Field label={words.downTo}>
               <NumberInput
                 steppers={false}
                 format={column && inputFormat(column, table.settings.currency)}
@@ -461,7 +461,7 @@ function RuleEditor({
           </div>
           <Switch
             size="sm"
-            label="Lower Is Better"
+            label={words.lowerIsBetter}
             labelPosition="start"
             checked={rule.better === "lower"}
             onCheckedChange={(on) =>
@@ -472,22 +472,22 @@ function RuleEditor({
       )}
       {color && (
         <ColorPicker
-          label="Color"
+          label={words.color}
           value={tone}
           onValueChange={(next) => setColor({ tone: next ?? tone })}
         />
       )}
       {(rule.show === "shade" || rule.show === "bars") && (
         <ColorPicker
-          label={rule.show === "shade" ? "Highest" : "Color"}
+          label={rule.show === "shade" ? words.highestColor : words.color}
           value={rule.tone}
           onValueChange={(next) => onChange({ ...rule, tone: next ?? rule.tone })}
         />
       )}
       {rule.show === "shade" && (
         <ColorPicker
-          label="Lowest"
-          none="No Color"
+          label={words.lowestColor}
+          none={words.noColor}
           value={rule.lowTone ?? null}
           onValueChange={(next) => onChange({ ...rule, lowTone: next ?? undefined })}
         />
@@ -495,16 +495,16 @@ function RuleEditor({
       {(color || rule.show === "values") && (
         <div className="flex flex-col gap-1.5">
           <span aria-hidden="true" className="type-label-01 text-popover-text">
-            What to Color
+            {words.whatToColor}
           </span>
           <SegmentedControl
             size="sm"
             fullWidth
-            aria-label="What to Color"
+            aria-label={words.whatToColor}
             options={[
-              { value: "cell", label: "Cell" },
-              ...(color ? [{ value: "text", label: "Text" }] : []),
-              { value: "row", label: "Whole Row" },
+              { value: "cell", label: words.cell },
+              ...(color ? [{ value: "text", label: words.text }] : []),
+              { value: "row", label: words.wholeRow },
             ]}
             value={whole ? "row" : color?.look === "text" ? "text" : "cell"}
             onValueChange={(next) => {
@@ -518,7 +518,7 @@ function RuleEditor({
           />
         </div>
       )}
-      <Field label="Name" optional>
+      <Field label={words.name} optional>
         <TextInput
           placeholder={name}
           value={label ?? ""}
@@ -543,6 +543,7 @@ function ColorPicker({
   /** Null for no color, which only `none` offers. */
   onValueChange: (value: TagColor | null) => void;
 }): ReactElement {
+  const words = useWords("colorRules", colorRuleWords);
   const group = useId();
   const offered: (TagColor | null)[] = none ? [null, ...PLAIN_COLORS] : [...PLAIN_COLORS];
   return (
@@ -552,7 +553,7 @@ function ColorPicker({
         {offered.map((color) => (
           <label
             key={color ?? "none"}
-            {...hint(color ? titleCase(color) : none)}
+            {...hint(color ? words[color] : none)}
             style={color ? ruleVars(color) : undefined}
             className={cn(
               "relative flex h-7 cursor-pointer items-center justify-center rounded-control max-md:h-9",
@@ -564,7 +565,7 @@ function ColorPicker({
             <input
               type="radio"
               name={group}
-              aria-label={color ? titleCase(color) : none}
+              aria-label={color ? words[color] : none}
               checked={value === color}
               onChange={() => onValueChange(color)}
               className="absolute inset-0 m-0 cursor-pointer opacity-0"

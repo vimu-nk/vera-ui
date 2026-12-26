@@ -1,6 +1,7 @@
 import { type ReactElement, type ReactNode, useMemo } from "react";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { SearchInput } from "../search-input/search-input";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { Select } from "../select/select";
@@ -8,6 +9,7 @@ import { type AnyTable, useTableContext } from "./context";
 import { isSortable } from "./filters";
 import type { DataTableColumn } from "./types";
 import { labelFor, sortWords, typeOf } from "./values";
+import { dataTableWords } from "./words";
 
 export interface TableToolbarProps {
   /** A heading, in Title Case, when the page does not already name the table. */
@@ -38,7 +40,7 @@ export function TableToolbar({
   title,
   start,
   search = true,
-  searchPlaceholder = "Search",
+  searchPlaceholder,
   searchShortcut,
   quickFilter,
   children,
@@ -47,6 +49,7 @@ export function TableToolbar({
   className,
 }: TableToolbarProps): ReactElement {
   const table = useTableContext(given, "TableToolbar");
+  const words = useWords("dataTable", dataTableWords);
   const quick = quickFilter ? table.column(quickFilter) : undefined;
   return (
     <div
@@ -60,8 +63,8 @@ export function TableToolbar({
         {start}
         {search && (
           <SearchInput
-            aria-label={searchPlaceholder}
-            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder ?? words.search}
+            placeholder={searchPlaceholder ?? words.search}
             shortcut={table.narrow ? undefined : searchShortcut}
             value={table.view.search}
             onChange={(event) => table.setView({ search: event.currentTarget.value })}
@@ -86,6 +89,7 @@ function QuickFilter({
   column: DataTableColumn<any>;
 }): ReactElement {
   const write = useCount();
+  const words = useWords("dataTable", dataTableWords);
   const { options, view } = table;
   const { server } = options;
   const { countsFor } = table;
@@ -101,10 +105,10 @@ function QuickFilter({
       ? String(list[0])
       : "other";
   const items = [
-    { value: "", label: "All", count: known ? total : undefined },
+    { value: "", label: words.all, count: known ? total : undefined },
     ...(column.options ?? []).map((option) => ({
       value: option.value,
-      label: labelFor(column, option.value),
+      label: labelFor(column, option.value, table.settings),
       count: known ? (counts.get(option.value) ?? 0) : undefined,
     })),
   ];
@@ -139,18 +143,19 @@ function QuickFilter({
 
 /** Sorting for phone cards. */
 function CardSort({ table }: { table: AnyTable }): ReactElement {
+  const { sortBy } = useWords("dataTable", dataTableWords);
   const [first] = table.view.sort;
   const items = table.columns.filter(isSortable).flatMap((column) => {
-    const words = sortWords(typeOf(column), Boolean(column.options));
-    return words.map((word, i) => ({
+    const ways = sortWords(typeOf(column), Boolean(column.options), table.settings);
+    return ways.map((word, i) => ({
       value: `${i ? "desc" : "asc"}:${column.id}`,
       label: `${column.header}, ${word}`,
     }));
   });
   return (
     <Select
-      aria-label="Sort By"
-      placeholder="Sort By"
+      aria-label={sortBy}
+      placeholder={sortBy}
       items={items}
       value={first ? `${first.desc ? "desc" : "asc"}:${first.id}` : null}
       onValueChange={(next) => {

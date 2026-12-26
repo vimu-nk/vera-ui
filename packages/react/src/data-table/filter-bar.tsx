@@ -12,6 +12,7 @@ import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { Select } from "../select/select";
@@ -21,6 +22,7 @@ import { fullHeader } from "./export";
 import { FilterEditor } from "./filter-editor";
 import { blankFilter, describeFilter, filterKind, isComplete, isFilterable } from "./filters";
 import type { DataTableColumn, TableFilter, TableFilterGroup } from "./types";
+import { filterWords } from "./words";
 
 export interface FilterBarProps {
   /** Filters people always see, even when empty, by column id: `["status", "customer"]`. */
@@ -45,6 +47,7 @@ export function FilterBar({
   className,
 }: FilterBarProps): ReactElement {
   const table = useTableContext(given, "FilterBar");
+  const words = useWords("filters", filterWords);
   const { filters, filterGroups, match } = table.view;
   const { editing, setEditing, setCanFilter } = table;
   const [adding, setAdding] = useState(false);
@@ -72,7 +75,7 @@ export function FilterBar({
   const remove = (id: string) => {
     table.removeFilter(id);
     if (!pinned.includes(id)) addButton.current?.focus();
-    announce(`${table.column(id)?.header} filter removed.`);
+    announce(words.removed(table.column(id)?.header ?? ""));
   };
   const left = table.fields.filter((column) => isFilterable(column) && !shown.includes(column.id));
   const complete =
@@ -91,7 +94,7 @@ export function FilterBar({
 
   return (
     <fieldset
-      aria-label="Filters"
+      aria-label={words.label}
       className={cn("m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 p-0", className)}
     >
       {shown.map((id) => (
@@ -120,7 +123,7 @@ export function FilterBar({
             setFresh(null);
             table.removeFilterGroup(group.id);
             addButton.current?.focus();
-            announce("Filter group removed.");
+            announce(words.groupRemoved);
           }}
         />
       ))}
@@ -138,7 +141,7 @@ export function FilterBar({
               size="sm"
               startIcon={<Icon icon={FunnelSimple} />}
             >
-              Add Filter
+              {words.add}
             </Button>
           }
         />
@@ -146,10 +149,10 @@ export function FilterBar({
       {complete > 1 && (
         <Select
           size="sm"
-          aria-label="Rows Must Match"
+          aria-label={words.mustMatch}
           items={[
-            { value: "all", label: "Match All" },
-            { value: "any", label: "Match Any" },
+            { value: "all", label: words.matchAll },
+            { value: "any", label: words.matchAny },
           ]}
           value={match}
           onValueChange={(next) => table.setView({ match: next === "any" ? "any" : "all" })}
@@ -163,10 +166,10 @@ export function FilterBar({
           onClick={() => {
             table.setView({ filters: [], filterGroups: [] });
             addButton.current?.focus();
-            announce("Filters cleared.");
+            announce(words.cleared);
           }}
         >
-          Clear
+          {words.clear}
         </Button>
       )}
       {children}
@@ -194,6 +197,7 @@ function ColumnPicker({
   onGroup?: () => void;
   trigger: ReactElement;
 }): ReactElement {
+  const words = useWords("filters", filterWords);
   const list = useRef<HTMLDivElement>(null);
   // Runs once this panel has gone, so the next one does not fight it over focus.
   const after = useRef<(() => void) | null>(null);
@@ -219,14 +223,14 @@ function ColumnPicker({
       <PopoverContent
         width="auto"
         align="start"
-        title="Filter By"
+        title={words.filterBy}
         className="max-w-80"
         initialFocus={() => list.current?.querySelector("input") ?? true}
       >
         <div ref={list} className="-mx-4 -mb-4">
           {columns.length > 0 && (
             <SelectList
-              label="Columns"
+              label={words.columns}
               multiple={false}
               items={columns.map((column) => ({ value: column.id, label: fullHeader(column) }))}
               value={[]}
@@ -242,10 +246,8 @@ function ColumnPicker({
               >
                 <Icon icon={BracketsRound} className="mt-0.5" />
                 <span className="flex flex-col">
-                  <span className="type-body-compact-01 font-medium">Group of Filters</span>
-                  <span className="type-label-01 text-text-muted">
-                    Rows that match one or another
-                  </span>
+                  <span className="type-body-compact-01 font-medium">{words.groupOfFilters}</span>
+                  <span className="type-label-01 text-text-muted">{words.groupHelp}</span>
                 </span>
               </button>
             </div>
@@ -270,11 +272,12 @@ function GroupChip({
   onPicking: (open: boolean) => void;
   onRemove: () => void;
 }): ReactElement {
+  const words = useWords("filters", filterWords);
   const [open, setOpen] = useState<number | null>(null);
   const { filters, match } = group;
   const save = (next: readonly TableFilter[]) =>
     next.length > 0 ? table.setFilterGroup({ ...group, filters: next }) : onRemove();
-  const word = match === "any" ? "or" : "and";
+  const word = match === "any" ? words.or : words.and;
   const add = (id: string) => {
     const column = table.column(id);
     if (!column) return;
@@ -283,7 +286,7 @@ function GroupChip({
   };
   return (
     <fieldset
-      aria-label="Filter Group"
+      aria-label={words.group}
       className="m-0 flex min-w-0 max-w-full flex-wrap items-center gap-1 rounded-filter border border-filter-group-border bg-filter-group-background p-[3px]"
     >
       {filters.map((filter, i) => (
@@ -295,11 +298,7 @@ function GroupChip({
               aria-label={`${word}. Change to ${word === "or" ? "and" : "or"}`}
               onClick={() => {
                 table.setFilterGroup({ ...group, match: match === "any" ? "all" : "any" });
-                announce(
-                  match === "any"
-                    ? "Rows must match every filter in the group."
-                    : "Rows can match any filter in the group.",
-                );
+                announce(match === "any" ? words.nowAll : words.nowAny);
               }}
               className="h-6 cursor-pointer rounded-control px-1.5 type-label-01 font-medium text-filter-join underline decoration-dotted underline-offset-4 outline-none hover:bg-filter-background-hover focus-visible:outline-2 focus-visible:outline-focus max-md:h-8"
             >
@@ -321,7 +320,7 @@ function GroupChip({
         </Fragment>
       ))}
       {filters.length === 0 && (
-        <span className="px-1.5 type-label-01 text-filter-label">New group</span>
+        <span className="px-1.5 type-label-01 text-filter-label">{words.newGroup}</span>
       )}
       <span className="flex shrink-0 items-center">
         <ColumnPicker
@@ -330,11 +329,11 @@ function GroupChip({
           onOpenChange={onPicking}
           onPick={add}
           onDismiss={() => filters.length === 0 && onRemove()}
-          trigger={<IconButton icon={Plus} label="Add to Group" size="sm" variant="ghost" />}
+          trigger={<IconButton icon={Plus} label={words.addToGroup} size="sm" variant="ghost" />}
         />
         <IconButton
           icon={X}
-          label="Remove Filter Group"
+          label={words.removeGroup}
           size="sm"
           variant="ghost"
           onClick={onRemove}
@@ -362,6 +361,7 @@ function FilterChip({
   onChange?: (filter: TableFilter) => void;
   onRemove: () => void;
 }): ReactElement | null {
+  const words = useWords("filters", filterWords);
   const panel = useRef<HTMLDivElement>(null);
   const column = table.column(filter.column);
   if (!column) return null;
@@ -377,12 +377,12 @@ function FilterChip({
         )}
       >
         <PopoverTrigger
+          aria-label={on ? undefined : words.filterByColumn(column.header)}
           className={cn(
             "flex min-w-0 cursor-pointer items-center gap-1 rounded-[inherit] px-2 text-filter-label hover:bg-filter-background-hover",
             "outline-none focus-visible:outline-2 focus-visible:outline-focus",
           )}
         >
-          {!on && <span className="sr-only">Filter by </span>}
           <span className="shrink-0">{column.header}</span>
           {on && (
             <>
@@ -396,7 +396,7 @@ function FilterChip({
         {on && (
           <button
             type="button"
-            aria-label={`Remove ${column.header} Filter`}
+            aria-label={words.remove(column.header)}
             onClick={onRemove}
             className="flex w-6 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] text-filter-icon outline-none hover:bg-filter-background-hover focus-visible:outline-2 focus-visible:outline-focus max-md:w-8"
           >

@@ -574,7 +574,7 @@ const all = [
     name: "Pagination",
     path: "dist/index.js",
     import: "{ Pagination }",
-    limit: "71 kB",
+    limit: "72 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -854,7 +854,7 @@ const all = [
     name: "useCellEditing",
     path: "dist/index.js",
     import: "{ useCellEditing }",
-    limit: "127 kB",
+    limit: "128 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -875,7 +875,7 @@ const all = [
     name: "ComparisonTable",
     path: "dist/index.js",
     import: "{ ComparisonTable }",
-    limit: "89 kB",
+    limit: "90 kB",
     ignore: ["react", "react-dom"],
   },
   {

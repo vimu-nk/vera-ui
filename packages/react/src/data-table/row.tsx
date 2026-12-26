@@ -11,6 +11,7 @@ import {
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { caretMotion } from "../lib/panel";
+import { useWords } from "../lib/use-words";
 import type { CellEdit, RowDrafts } from "./cell-editing";
 import type { AfterEdit } from "./cell-editor";
 import { DataCell } from "./cells";
@@ -24,6 +25,7 @@ import { SelectMark } from "./select-mark";
 import { TitleCell } from "./title";
 import { MarkedValue, paintOf, ToneMark } from "./tone-mark";
 import type { DataTableColumn, RowAction, TableDensity } from "./types";
+import { dataTableWords } from "./words";
 
 /** What a row can ask the table to do. It never changes, so rows only redraw when they must. */
 export interface RowApi<Row> {
@@ -179,6 +181,7 @@ function Row<T>({
   api,
   ref,
 }: RowProps<T>): ReactElement {
+  const words = useWords("dataTable", dataTableWords);
   const td = "border-b border-table-divider";
   const why = highlight?.(row);
   // The colored edge goes in whichever cell is first.
@@ -232,7 +235,7 @@ function Row<T>({
           <button
             type="button"
             data-move=""
-            aria-label={`Move ${name}`}
+            aria-label={words.moveRow(name)}
             aria-haspopup="menu"
             aria-disabled={stuck !== null || undefined}
             onPointerDown={(event) => stuck === null && api.drag?.(event, id)}
@@ -267,7 +270,7 @@ function Row<T>({
           <SelectMark
             one={one !== undefined}
             group={one ?? ""}
-            label={`Select ${name}`}
+            label={words.selectRow(name)}
             checked={selected}
             some={some}
             disabled={!selectable}
@@ -285,7 +288,7 @@ function Row<T>({
           <button
             type="button"
             aria-expanded={expanded}
-            aria-label={`Details of ${name}`}
+            aria-label={words.detailsOf(name)}
             onClick={() => api.expand(id)}
             className="flex size-6 cursor-pointer items-center justify-center rounded-control text-table-icon outline-none hover:bg-table-header-background-hover focus-visible:outline-2 focus-visible:outline-focus"
           >
@@ -372,7 +375,7 @@ function Row<T>({
                   <button
                     type="button"
                     aria-expanded={open}
-                    aria-label={`Rows inside ${name}`}
+                    aria-label={words.rowsInside(name)}
                     onClick={() => api.unfold(id)}
                     className="me-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-table-icon outline-none hover:bg-table-header-background-hover focus-visible:outline-2 focus-visible:outline-focus"
                   >
@@ -383,7 +386,7 @@ function Row<T>({
                 ) : (
                   <span aria-hidden="true" className="w-7 shrink-0" />
                 ))}
-              {depth ? <span className="sr-only">Level {depth + 1}, </span> : null}
+              {depth ? <span className="sr-only">{words.level(depth + 1)}</span> : null}
               {mark ? (
                 <MarkedValue cell={mark} align={align}>
                   {shown}
