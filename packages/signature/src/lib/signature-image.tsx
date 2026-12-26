@@ -1,5 +1,6 @@
-import { cn, prefersReducedMotion } from "@vera-ui/react/kit";
+import { cn, prefersReducedMotion, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { signatureWords } from "../words";
 import { inkBounds, inkPath } from "./ink";
 import { measureName, type SignatureValue } from "./signature";
 
@@ -19,10 +20,12 @@ const LONGEST = 1400;
 /** A signature on its own, in the color of the text around it. */
 export function SignatureImage({
   value,
-  label = "Signature",
+  label: givenLabel,
   play = false,
   className,
 }: SignatureImageProps): ReactElement {
+  const words = useWords("signature", signatureWords);
+  const label = givenLabel ?? words.signature;
   const ink = useRef<SVGPathElement>(null);
   const [wide, setWide] = useState(() => (value.kind === "typed" ? value.name.length * 50 : 0));
   const name = value.kind === "typed" ? value.name : null;

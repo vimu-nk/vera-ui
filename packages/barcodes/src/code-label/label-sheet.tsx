@@ -1,7 +1,8 @@
 import { Printer } from "@phosphor-icons/react";
-import { Button, Icon, NumberInput, SectionMessage } from "@vera-ui/react";
-import { cn, hint, usePaper, useWidth } from "@vera-ui/react/kit";
+import { Button, Icon, NumberInput, SectionMessage, useFormat } from "@vera-ui/react";
+import { cn, hint, usePaper, useWidth, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useRef, useState } from "react";
+import { labelSheetWords } from "../words";
 import { CodeLabel, checkLabel, type LabelContent, type LabelSize, sizeOf } from "./code-label";
 
 /** A sheet of paper with stickers on it. All sizes in millimeters. */
@@ -89,6 +90,8 @@ export function LabelSheet({
   defaultCopies = 1,
   className,
 }: LabelSheetProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("labelSheet", labelSheetWords);
   const [copies, setCopies] = useState(defaultCopies);
   const [start, setStart] = useState(0);
   const [desk, room] = useWidth<HTMLElement>();
@@ -104,7 +107,7 @@ export function LabelSheet({
   const skip = paper ? Math.min(start, perPage - 1) : 0;
   const count = Math.ceil((all.length + skip) / perPage);
   const problems = labels.flatMap((label) => {
-    const problem = checkLabel(label, labelSize);
+    const problem = checkLabel(label, labelSize, settings);
     return problem ? [{ label, problem }] : [];
   });
 
@@ -134,14 +137,14 @@ export function LabelSheet({
     >
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-paper-border bg-paper-background px-4 py-2">
         <span className="type-body-compact-01 text-paper-muted tabular-nums">
-          {all.length} {all.length === 1 ? "Label" : "Labels"}
-          {paper && `, ${count} ${count === 1 ? "Sheet" : "Sheets"} (${paper.name})`}
+          {words.labels(all.length)}
+          {paper && `, ${words.sheets(count, paper.name)}`}
         </span>
         <div className="ms-auto flex items-center gap-3">
           <span className="flex items-center gap-2 type-body-compact-01 text-paper-muted">
-            <span aria-hidden>Copies</span>
+            <span aria-hidden>{words.copies}</span>
             <NumberInput
-              aria-label="Copies of Each Label"
+              aria-label={words.copiesOfEach}
               value={copies}
               min={1}
               max={99}
@@ -154,7 +157,7 @@ export function LabelSheet({
             disabled={all.length === 0}
             onClick={() => window.print()}
           >
-            Print
+            {words.print}
           </Button>
         </div>
       </div>
@@ -165,8 +168,8 @@ export function LabelSheet({
             headingLevel={3}
             title={
               problems.length === 1
-                ? `${problems[0].label.title} Will Not Scan`
-                : `${problems.length} Labels Will Not Scan`
+                ? words.willNotScan(problems[0].label.title)
+                : words.someWillNotScan(problems.length)
             }
           >
             {problems[0].problem}
@@ -177,7 +180,7 @@ export function LabelSheet({
         ref={desk}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a part that scrolls needs the keyboard
         tabIndex={0}
-        aria-label={`Preview of ${title}`}
+        aria-label={words.preview(title)}
         className="min-h-0 flex-1 overflow-auto p-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
         <ol
@@ -214,7 +217,7 @@ export function LabelSheet({
                         {page === 0 && (
                           <button
                             type="button"
-                            aria-label={`Start at sticker ${index + 1}`}
+                            aria-label={words.startAt(index + 1)}
                             aria-pressed={index === skip}
                             onClick={() => setStart(index)}
                             className={cn(
@@ -223,7 +226,7 @@ export function LabelSheet({
                               "outline-none focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-blue-700",
                               index < skip && "bg-gray-100",
                             )}
-                            {...hint(index === skip ? undefined : "Start Printing Here")}
+                            {...hint(index === skip ? undefined : words.startHere)}
                           />
                         )}
                       </div>

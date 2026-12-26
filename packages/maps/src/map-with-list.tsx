@@ -8,11 +8,22 @@ import {
   SearchInput,
   useFormat,
 } from "@vera-ui/react";
-import { cn, folding, formatAgo, readDate, useLeaving, useNow, useWidth } from "@vera-ui/react/kit";
+import {
+  cn,
+  folding,
+  formatAgo,
+  readDate,
+  useLeaving,
+  useNow,
+  useWidth,
+  useWords,
+  withNode,
+} from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type Bounds, inBounds } from "./camera";
 import { type MapHandle, MapView, type MapViewProps } from "./map-view";
 import type { MapPlace, MapTone } from "./types";
+import { mapWithListWords, mapWords } from "./words";
 
 export interface MapWithListProps<Place extends MapPlace = MapPlace>
   extends Omit<MapViewProps<Place>, "card" | "highlighted" | "onHighlight" | "className" | "ref"> {
@@ -42,7 +53,7 @@ const NONE: readonly never[] = [];
 export function MapWithList<Place extends MapPlace = MapPlace>({
   label,
   places,
-  noun = "Places",
+  noun: givenNoun,
   searchText,
   renderEnd,
   renderDetails,
@@ -58,6 +69,9 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
   className,
   ...map
 }: MapWithListProps<Place>): ReactElement {
+  const words = useWords("mapWithList", mapWithListWords);
+  const shared = useWords("map", mapWords);
+  const noun = givenNoun ?? words.noun;
   const { locale } = useFormat();
   const now = useNow();
   const [frame, width] = useWidth<HTMLElement>();
@@ -72,12 +86,12 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
   const narrow = width > 0 && width < 680;
 
   const found = useMemo(() => {
-    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return places;
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return places;
     return places.filter((place) => {
       const text =
         `${place.title} ${place.note ?? ""} ${place.status ?? ""} ${searchText?.(place) ?? ""}`.toLowerCase();
-      return words.every((word) => text.includes(word));
+      return terms.every((word) => text.includes(word));
     });
   }, [places, query, searchText]);
   const shown = useMemo(
@@ -132,8 +146,8 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
         <div className="flex flex-col gap-2 border-map-border border-b p-3">
           <div className="flex items-center gap-2">
             <SearchInput
-              aria-label={`Search ${noun}`}
-              placeholder={`Search ${noun}`}
+              aria-label={words.search(noun)}
+              placeholder={words.search(noun)}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -143,10 +157,13 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
             <Checkbox
               checked={onlySeen}
               onCheckedChange={(on) => setOnlySeen(on === true)}
-              label="Only What the Map Shows"
+              label={words.onlyShown}
             />
             <span className="type-label-01 text-map-tip-text tabular-nums">
-              <LiveValue value={shown.length} /> of {places.length}
+              {withNode(
+                (slot) => words.shownOf(slot, places.length),
+                <LiveValue value={shown.length} />,
+              )}
             </span>
           </div>
         </div>
@@ -154,7 +171,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
           <EmptyState
             kind="no-results"
             size="sm"
-            title={`No ${noun} Here`}
+            title={words.noneHere(noun)}
             actions={
               <Button
                 size="sm"
@@ -164,11 +181,11 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
                   setOnlySeen(false);
                 }}
               >
-                Show All {noun}
+                {words.showAll(noun)}
               </Button>
             }
           >
-            {query ? "Nothing fits the search." : "Move the map, or show everything again."}
+            {query ? words.noMatch : words.moveTheMap}
           </EmptyState>
         ) : (
           <ul
@@ -246,7 +263,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
                         )}
                         {seen && (
                           <span className={cn("type-label-01 text-map-tip-text", old && "italic")}>
-                            Position from {formatAgo(seen, now, locale)}
+                            {shared.positionFrom(formatAgo(seen, now, locale))}
                           </span>
                         )}
                       </span>
@@ -285,7 +302,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
           <MapView
             {...map}
             ref={handle}
-            label={`${label} on the Map`}
+            label={shared.onTheMap(label)}
             places={found}
             routes={routes}
             areas={areas}

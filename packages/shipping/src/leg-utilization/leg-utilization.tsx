@@ -13,8 +13,10 @@ import {
   useDrawn,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import { SpotKey, useSpot } from "../lib/spot-key";
+import { legUtilizationWords } from "../words";
 
 /** What can run out on a vessel. */
 export interface LegAmounts {
@@ -47,10 +49,10 @@ export interface LegUtilizationProps extends Omit<DrawnChartProps, "format"> {
   onSelect?: (leg: VesselLeg) => void;
 }
 
-const MEASURES: { key: keyof LegAmounts; name: string; unit: string; color: ChartColor }[] = [
-  { key: "slots", name: "Slots", unit: "TEU", color: 1 },
-  { key: "weight", name: "Weight", unit: "t", color: 2 },
-  { key: "plugs", name: "Reefer Plugs", unit: "plugs", color: 3 },
+const MEASURES: { key: keyof LegAmounts; color: ChartColor }[] = [
+  { key: "slots", color: 1 },
+  { key: "weight", color: 2 },
+  { key: "plugs", color: 3 },
 ];
 
 /**
@@ -65,6 +67,7 @@ export function LegUtilization({
   onSelect,
   className,
 }: LegUtilizationProps): ReactElement {
+  const words = useWords("legUtilization", legUtilizationWords);
   const lit = useSpot();
   const measures = MEASURES.filter((each) => capacity[each.key] !== undefined);
   const read = legs.map((leg, i) => {
@@ -77,7 +80,7 @@ export function LegUtilization({
       (a, b) => (!a || b.share > a.share ? b : a),
       undefined,
     );
-    return { id: String(i), leg, name: `${leg.from} to ${leg.to}`, parts, tight };
+    return { id: String(i), leg, name: words.fromTo(leg.from, leg.to), parts, tight };
   });
   const { model, scope, settings } = useDrawn((s) => {
     const { share } = writers({}, s);
@@ -89,10 +92,10 @@ export function LegUtilization({
     return drawnModel(
       {
         label,
-        xLabel: "Leg",
+        xLabel: words.leg,
         series: measures.map((measure) => ({
           key: measure.key,
-          name: measure.name,
+          name: words[measure.key],
           color: measure.color,
           write: (value) => share(value),
         })),
@@ -103,15 +106,13 @@ export function LegUtilization({
         })),
         format: { type: "percent" },
         takeaway: worst?.tight
-          ? `${worst.name} is the fullest leg: ${
-              worst.tight.key === "plugs"
-                ? "reefer plugs are"
-                : `${worst.tight.name.toLowerCase()}${worst.tight.key === "slots" ? " are" : " is"}`
-            } at ${share(worst.tight.share)}${
-              worst.tight.key !== "slots" && slots
-                ? `, though slots are only at ${share(slots.share)}`
-                : ""
-            }.`
+          ? worst.tight.key === "slots"
+            ? words.fullestBySlots(worst.name, share(worst.tight.share))
+            : (worst.tight.key === "weight" ? words.fullestByWeight : words.fullestByPlugs)(
+                worst.name,
+                share(worst.tight.share),
+                slots && share(slots.share),
+              )
           : null,
       },
       s,
@@ -128,18 +129,18 @@ export function LegUtilization({
 
   return (
     <Drawing
-      name="Leg Utilization"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
       onSelect={onSelect && ((id) => onSelect(legs[Number(id)] as VesselLeg))}
       header={
         <SpotKey
-          label="What Can Run Out"
+          label={words.canRunOut}
           state={lit}
           items={measures.map((measure) => ({
             key: measure.key,
-            name: measure.name,
+            name: words[measure.key],
             color: chartColor(measure.color),
           }))}
         />
@@ -149,12 +150,22 @@ export function LegUtilization({
         title: row.name,
         rows: row.parts.map((part) => ({
           key: part.key,
-          name: part.name,
-          value: `${share(part.share)}, ${full(part.used)} of ${full(part.room)} ${part.unit}`,
+          name: words[part.key],
+          value: words.used(
+            share(part.share),
+            full(part.used),
+            full(part.room),
+            words[`${part.key}Unit`],
+          ),
           color: part.color,
         })),
         footer:
-          row.tight && `${row.tight.name} ${row.tight.key === "weight" ? "runs" : "run"} out first`,
+          row.tight &&
+          (row.tight.key === "slots"
+            ? words.slotsRunOut
+            : row.tight.key === "weight"
+              ? words.weightRunsOut
+              : words.plugsRunOut),
       }))}
     >
       {(active) => (
@@ -167,7 +178,7 @@ export function LegUtilization({
             domain={domain}
             ticks={[0, 0.25, 0.5, 0.75, 1]}
             tick={(value) => share(value)}
-            lines={[{ at: 1, label: "Full", tone: "danger" }]}
+            lines={[{ at: 1, label: words.full, tone: "danger" }]}
           >
             {(slot, place, i) => {
               const row = read[i] as (typeof read)[number];

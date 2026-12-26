@@ -1,7 +1,6 @@
 import { Warning } from "@phosphor-icons/react";
 import { cn, Icon, RollingNumber } from "@vera-ui/react";
 import {
-  counter,
   Drawing,
   type DrawnChartProps,
   drawnModel,
@@ -10,7 +9,9 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { containerJourneyWords, shippingWords } from "../words";
 
 export interface JourneyStep {
   /** In Title Case: "At Sea". */
@@ -44,6 +45,8 @@ export function ContainerJourney({
   onSelect,
   className,
 }: ContainerJourneyProps): ReactElement {
+  const words = useWords("containerJourney", containerJourneyWords);
+  const common = useWords("shipping", shippingWords);
   const [box, measured] = useWidth<HTMLDivElement>();
   const total = steps.reduce((sum, step) => sum + step.count, 0);
   const days = steps.reduce((sum, step) => sum + step.days, 0) || 1;
@@ -55,20 +58,20 @@ export function ContainerJourney({
     return drawnModel(
       {
         label,
-        xLabel: "Step",
+        xLabel: words.step,
         series: [
-          { key: "count", name: "Containers" },
-          { key: "days", name: "Days" },
-          { key: "planned", name: "Planned Days" },
+          { key: "count", name: common.containers },
+          { key: "days", name: words.days },
+          { key: "planned", name: words.plannedDays },
         ],
         rows: steps.map((step) => ({
           id: step.label,
           label: step.label,
           values: { count: step.count, days: step.days, planned: step.planned ?? null },
         })),
-        takeaway: `One round trip takes ${full(days).replace(/\.0$/, "")} days, with ${counter(s.locale)(total, "container")} on the way.${
+        takeaway: `${words.roundTrip(full(days).replace(/\.0$/, ""), total, writeCount(total, s.locale))}${
           slow && slow.over > 0
-            ? ` ${slow.step.label} takes ${full(slow.over).replace(/\.0$/, "")} ${slow.over === 1 ? "day" : "days"} longer than planned.`
+            ? ` ${words.takesLonger(slow.step.label, slow.over, full(slow.over).replace(/\.0$/, ""))}`
             : ""
         }`,
       },
@@ -91,7 +94,7 @@ export function ContainerJourney({
 
   return (
     <Drawing
-      name="Container Journey"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -106,22 +109,22 @@ export function ContainerJourney({
         id: step.label,
         title: step.label,
         rows: [
-          { key: "count", name: "Containers", value: full(step.count) },
-          { key: "days", name: "Days", value: plain(step.days) },
+          { key: "count", name: common.containers, value: full(step.count) },
+          { key: "days", name: words.days, value: plain(step.days) },
           ...(step.planned === undefined
             ? []
-            : [{ key: "planned", name: "Planned Days", value: plain(step.planned) }]),
+            : [{ key: "planned", name: words.plannedDays, value: plain(step.planned) }]),
         ],
         footer:
           over > 0
-            ? `${plain(over)} ${over === 1 ? "day" : "days"} longer than planned`
-            : `${Math.round((step.count / Math.max(1, total)) * 100)}% of all containers`,
+            ? words.longer(over, plain(over))
+            : words.shareOfAll(writers({}, settings).share(step.count / Math.max(1, total))),
       }))}
       footer={
         laid.some((each) => each.over > 0) && (
           <span className="flex items-center gap-1.5 type-helper-01 text-plot-note">
             <span className="h-2.5 w-4 rounded-drawing bg-meter-fill-warning" />
-            Days over the plan
+            {words.overThePlan}
           </span>
         )
       }
@@ -166,7 +169,7 @@ export function ContainerJourney({
                     </div>
                     <span className="relative h-5 font-condensed type-label-condensed-01 text-plot-tick tabular-nums">
                       <span className={cn("absolute top-1", i > 0 && "-translate-x-1/2")}>
-                        {i === 0 ? "Day 0" : plain(from)}
+                        {i === 0 ? words.firstDay : plain(from)}
                       </span>
                       {i === laid.length - 1 && (
                         <span className="absolute top-1 right-0">{plain(from + step.days)}</span>
@@ -182,7 +185,7 @@ export function ContainerJourney({
                           over > 0 ? "font-semibold text-meter-text-warning" : "text-plot-note",
                         )}
                       >
-                        {plain(step.days)} {step.days === 1 ? "day" : "days"}
+                        {words.dayCount(step.days, plain(step.days))}
                       </span>
                     </span>
                   </div>
@@ -226,7 +229,7 @@ export function ContainerJourney({
                       )}
                     >
                       {over > 0 && <Icon icon={Warning} size={12} weight="fill" />}
-                      {plain(step.days)} {step.days === 1 ? "day" : "days"}
+                      {words.dayCount(step.days, plain(step.days))}
                     </span>
                   </span>
                 </div>

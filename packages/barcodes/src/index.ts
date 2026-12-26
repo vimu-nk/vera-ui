@@ -31,3 +31,4 @@ export type {
   ScanListState,
 } from "./scan-list/use-scan-list";
 export { nothingScanned, useScanList } from "./scan-list/use-scan-list";
+export { englishBarcodeWords } from "./words";

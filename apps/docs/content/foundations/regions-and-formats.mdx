@@ -61,7 +61,7 @@ Vera never adds up two currencies. The total then says "Mixed Currencies".
 ## What Vera Doesn't Do
 
 - **It doesn't exchange money.** 100 stays 100 when the currency changes. Rates belong to your server, with the day they are from.
-- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. For everything in `@vera-ui/react` and for the phone parts there is one place for all of them: `words` on the same provider. The other add-ons will follow.
+- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. There is one place for all of them, also for the add-ons: `words` on the same provider.
 
 ```tsx
 <FormatProvider

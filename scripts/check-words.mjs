@@ -21,6 +21,8 @@ const CODES = /^(?:[yMdHhmsa.,:/\- ]+|[A-Z]{2}(?: [A-Z]{2})+|UTC[^\p{L}]*)$/u;
 const FOR_DEVELOPERS = /^Vera UI: /;
 /** "Move Left", "Rows are sorted." or "Clear". Class names and ids don't look like that. */
 const READS_LIKE_WORDS = /^\p{Lu}[\p{L}’']*(?:[\s.,:?!…]|$)/u;
+/** ", last" */
+const GLUED = /^, \p{L}{2}/u;
 
 function wordsIn(file, code) {
   const found = [];
@@ -41,7 +43,7 @@ function wordsIn(file, code) {
       CODES.test(text)
     )
       return;
-    if (spoken || READS_LIKE_WORDS.test(text)) add(node, text);
+    if (spoken || READS_LIKE_WORDS.test(text) || GLUED.test(text)) add(node, text);
   };
   const enter = (test, count) => (node) => {
     if (test(node)) count(1);
@@ -114,66 +116,32 @@ function wordsIn(file, code) {
   return found;
 }
 
-/**
- * Folders whose words still have to move, by package. It only gets shorter: take a folder out when
- * it is done, and never add one.
- */
-const WAITING = {
-  shipping: `
-    bay-plan berth-plan carbon-rating container-journey crane-plan crane-productivity
-    cut-off-times equipment-balance free-time-clock leg-utilization lib port-rotation
-    reefer-monitor schedule-recovery speed-fuel-curve vessel-map vessel-profile vessel-schedule
-    yard-map
-  `,
-  maps: `
-    controls.tsx journey-playback.tsx location-picker.tsx map-card.tsx map-view.tsx
-    map-with-list.tsx marker.tsx settings.tsx streets
-  `,
-  barcodes: `
-    code-label code-scanner lib qr-code scan-field scan-list
-  `,
-  signature: `
-    lib sign-off signature-field signature-pad signed-record
-  `,
-  editor: `
-    lib mention message-box rich-text-editor rich-text-view template-editor
-  `,
-  rive: `
-    rive-player
-  `,
-};
-const waiting = new Set(
-  Object.entries(WAITING).flatMap(([name, folders]) =>
-    folders
-      .trim()
-      .split(/\s+/)
-      .map((folder) => `${name}/src/${folder}`),
-  ),
-);
+/** Files with English that nobody has to translate, by the reason. */
+const NOT_WORDS = new Set([
+  // Ids of kinds. Their words are in `containerKinds`.
+  "shipping/src/lib/cargo.ts",
+  // The format of a contact and of a Wi-Fi network inside a QR code, and the name of a code.
+  "barcodes/src/lib/qr.ts",
+  "barcodes/src/lib/reader.ts",
+  // Fonts of the map service, and how it wants to be named. An app sets both with `source`.
+  "maps/src/settings.tsx",
+  "maps/src/streets/style.ts",
+]);
 
-// Name folders to see what is left in them: `node scripts/check-words.mjs react/src/dialog`.
+// Name folders to check only them: `node scripts/check-words.mjs react/src/dialog`.
 const only = process.argv.slice(2);
-const unfinished = new Set();
 let wrong = 0;
 for (const path of globSync("*/src/**/*.{ts,tsx}", { cwd: packages }).sort()) {
   const file = path.replaceAll("\\", "/");
   if (/(?:^|\/)(?:words|[\w-]+\.words)\.ts$/.test(file)) continue;
   if (only.length > 0 && !only.some((each) => file.includes(each))) continue;
-  const folder = file.split("/").slice(0, 3).join("/");
-  const found = wordsIn(file, readFileSync(`${packages}/${file}`, "utf8"));
-  if (found.length > 0) unfinished.add(folder);
-  if (only.length === 0 && waiting.has(folder)) continue;
-  for (const { line, text } of found) {
+  if (NOT_WORDS.has(file)) continue;
+  for (const { line, text } of wordsIn(file, readFileSync(`${packages}/${file}`, "utf8"))) {
     wrong += 1;
     console.error(`packages/${file}:${line}  ${text}`);
   }
 }
-if (wrong)
+if (wrong) {
   console.error("\nPut these words in the `words.ts` of the part, and read them with useWords.");
-if (only.length === 0)
-  for (const folder of waiting)
-    if (!unfinished.has(folder)) {
-      wrong += 1;
-      console.error(`${folder} is done, so take it out of the list in scripts/check-words.mjs.`);
-    }
-if (wrong) process.exit(1);
+  process.exit(1);
+}

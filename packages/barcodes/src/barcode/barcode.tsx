@@ -1,8 +1,11 @@
+import { useFormat } from "@vera-ui/react";
+import { useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useMemo, useRef } from "react";
 import { drawBars } from "../lib/bars";
 import { CodeDrawing, CodeWords } from "../lib/code-drawing";
-import { type BarcodeKind, checkCode, kindNames } from "../lib/kinds";
+import { type BarcodeKind, checkCode } from "../lib/kinds";
 import { Plate } from "../lib/plate";
+import { codeKindWords, codeWords } from "../words";
 
 export interface BarcodeProps {
   /** What to put in the code. GS1 kinds take numbers in brackets: "(01)09521234543213(17)261231". */
@@ -43,10 +46,15 @@ export function Barcode({
   actions = false,
   className,
 }: BarcodeProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("codes", codeWords);
+  const names = useWords("codeKinds", codeKindWords);
   const svg = useRef<SVGSVGElement>(null);
   const drawn = useMemo(
-    () => checkCode(kind, value) ?? drawBars(kind, value, Math.max(8, Math.round(height / bar))),
-    [kind, value, height, bar],
+    () =>
+      checkCode(kind, value, settings) ??
+      drawBars(kind, value, Math.max(8, Math.round(height / bar)), settings),
+    [kind, value, height, bar, settings],
   );
   const problem = typeof drawn === "string" ? drawn : undefined;
   const square = kind === "datamatrix" || kind === "gs1-datamatrix";
@@ -75,7 +83,7 @@ export function Barcode({
           <CodeDrawing
             ref={svg}
             drawn={drawn}
-            label={`${kindNames[kind]}${label ? ` of ${label}` : ""}: ${value}`}
+            label={words.picture(names[kind], value, label)}
             className="h-auto max-w-full"
             style={{ width }}
           />

@@ -1,3 +1,6 @@
+import type { FormatSettings } from "@vera-ui/react";
+import { wordsFor } from "@vera-ui/react/kit";
+import { signatureWords } from "../words";
 import { inkBounds, inkLength, inkPath, type Stroke } from "./ink";
 
 /** Drawn by finger, pen or mouse. Plain data, so it can be saved as JSON. */
@@ -19,15 +22,19 @@ export type SignatureValue = DrawnSignature | TypedSignature;
 /** Dark ink for files and paper, whatever the theme on screen. */
 const INK = "#10151f";
 
-/** Says why something is not a signature yet, or gives `null`. */
-export function checkSignature(value: SignatureValue | null | undefined): string | null {
-  if (!value) return "Sign here first.";
-  if (value.kind === "typed")
-    return value.name.trim().length < 2 ? "Type your full name to sign." : null;
-  if (value.strokes.length === 0) return "Sign here first.";
-  return inkLength(value.strokes) < 60
-    ? "That is very short for a signature. Sign again, or type your name."
-    : null;
+/**
+ * Says why something is not a signature yet, or gives `null`. The words are English, unless you
+ * give the settings from `useFormat`.
+ */
+export function checkSignature(
+  value: SignatureValue | null | undefined,
+  settings?: FormatSettings,
+): string | null {
+  const words = wordsFor("signature", signatureWords, settings);
+  if (!value) return words.signFirst;
+  if (value.kind === "typed") return value.name.trim().length < 2 ? words.typeFullName : null;
+  if (value.strokes.length === 0) return words.signFirst;
+  return inkLength(value.strokes) < 60 ? words.tooShort : null;
 }
 
 const quote = (text: string): string =>

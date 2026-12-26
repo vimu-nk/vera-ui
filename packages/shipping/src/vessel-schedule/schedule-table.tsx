@@ -1,9 +1,10 @@
 import { Plus, SignIn, SignOut } from "@phosphor-icons/react";
 import { Icon, type IconComponent } from "@vera-ui/react";
-import { cn, utcOffset } from "@vera-ui/react/kit";
+import { cn, useWords, utcOffset } from "@vera-ui/react/kit";
 import { type KeyboardEvent, type ReactElement, type ReactNode, useState } from "react";
 import { momentOf } from "../lib/calls";
 import { CallChip, CallNode, VesselMark } from "../lib/track";
+import { shippingWords, vesselScheduleWords } from "../words";
 import { type PortClock, sayCall } from "./call-details";
 import type { PlacedCall, ReadSailing, ServiceStop } from "./sailings";
 
@@ -37,6 +38,7 @@ export function ScheduleTable({
   onOpen,
   name,
 }: ScheduleViewProps): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
   // One stop for Tab, and arrows inside: a service has dozens of calls.
   const [focus, setFocus] = useState<string | null>(null);
   const keys = rows.flatMap((row) => [
@@ -84,7 +86,7 @@ export function ScheduleTable({
               className="sticky left-0 z-[4] border-schedule-line-strong border-e border-b bg-schedule-background px-3 py-2 text-start align-bottom type-label-01 font-medium text-schedule-text"
               style={{ width: NAMES }}
             >
-              Vessel
+              {words.vessel}
             </th>
             {stops.map((stop, i) => (
               <th
@@ -136,7 +138,7 @@ export function ScheduleTable({
                       )}
                     >
                       <span className="sr-only">
-                        {sayCall(row, each, clockOf(each.read.call.timeZone))}
+                        {sayCall(row, each, clockOf(each.read.call.timeZone), words)}
                       </span>
                       <span aria-hidden>{children}</span>
                     </button>
@@ -168,7 +170,7 @@ export function ScheduleTable({
                           <Icon icon={Plus} size={14} weight="bold" className="mt-0.5 shrink-0" />
                           <span>
                             <span className="block font-semibold">
-                              {each.read.call.name ?? each.read.call.code}, Extra Call
+                              {words.extraCallAt(each.read.call.name ?? each.read.call.code)}
                             </span>
                             {clockOf(each.read.call.timeZone).short(each.read.arrive)}
                           </span>
@@ -241,12 +243,14 @@ export function CallWords({
   placed: PlacedCall;
   clock: PortClock;
 }): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
+  const common = useWords("shipping", shippingWords);
   const { read } = placed;
   const { call } = read;
   const off = Boolean(row.sailing.canceled);
   const gone = off || read.state === "skipped";
   const plan = clock.short(momentOf(call.arrive.planned));
-  const moved = !gone && read.words !== "On Time";
+  const moved = !gone && !read.onTime;
   return (
     <>
       <span
@@ -261,14 +265,14 @@ export function CallWords({
       </span>
       {moved && (
         <span className="block whitespace-nowrap type-label-01 text-schedule-text">
-          Plan {plan}
+          {common.plan(plan)}
         </span>
       )}
       {!off && (gone || moved) && (
         <CallChip tone={gone ? "skipped" : read.tone}>{read.words}</CallChip>
       )}
-      {call.change === "joins" && <Tag icon={SignIn}>Joins Here</Tag>}
-      {call.change === "leaves" && <Tag icon={SignOut}>Leaves Here</Tag>}
+      {call.change === "joins" && <Tag icon={SignIn}>{words.joinsHere}</Tag>}
+      {call.change === "leaves" && <Tag icon={SignOut}>{words.leavesHere}</Tag>}
     </>
   );
 }

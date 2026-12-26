@@ -1,8 +1,17 @@
 import { Globe } from "@phosphor-icons/react";
 import { EmptyState, Icon, SegmentedControl } from "@vera-ui/react";
-import { cn, type DateValue, readDate, useClock, useNow, useWidth } from "@vera-ui/react/kit";
+import {
+  cn,
+  type DateValue,
+  readDate,
+  useClock,
+  useNow,
+  useWidth,
+  useWords,
+} from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useMemo, useRef, useState } from "react";
 import { CallChip } from "../lib/track";
+import { shippingWords, vesselScheduleWords } from "../words";
 import { CallDetails, type PortClock, portClock } from "./call-details";
 import { SailingList } from "./sailing-list";
 import {
@@ -47,11 +56,6 @@ export interface VesselScheduleProps {
   className?: string;
 }
 
-const VIEWS = [
-  { value: "ports", label: "Ports" },
-  { value: "time", label: "Time" },
-];
-
 /**
  * All vessels of a service and all their ports. It says what is planned, what is expected and
  * what happened, and shows left-out ports, extra ones, canceled sailings, and vessels that join
@@ -73,6 +77,8 @@ export function VesselSchedule({
   toolbar,
   className,
 }: VesselScheduleProps): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
+  const common = useWords("shipping", shippingWords);
   const clock = useClock(timeZone);
   const ticking = useNow();
   const now = givenNow === undefined ? ticking : readDate(givenNow).getTime();
@@ -85,8 +91,8 @@ export function VesselSchedule({
   const lastKey = useRef<string | null>(null);
 
   const rows = useMemo(
-    () => sailings.map((each) => readSailing(each, stops, now, { onTimeWithin, lateFrom })),
-    [sailings, stops, now, onTimeWithin, lateFrom],
+    () => sailings.map((each) => readSailing(each, stops, now, { onTimeWithin, lateFrom }, common)),
+    [sailings, stops, now, onTimeWithin, lateFrom, common],
   );
   const clockOf = useMemo(() => {
     const made = new Map<string | undefined, PortClock>();
@@ -101,9 +107,9 @@ export function VesselSchedule({
   const late = count((row) => row.status.tone === "warn" || row.status.tone === "bad");
   const off = count((row) => Boolean(row.sailing.canceled));
   const summary = [
-    `${rows.length - late - off} on time`,
-    late > 0 && `${late} late`,
-    off > 0 && `${off} canceled`,
+    words.onTime(rows.length - late - off),
+    late > 0 && words.late(late),
+    off > 0 && words.canceled(off),
   ]
     .filter(Boolean)
     .join(", ");
@@ -151,14 +157,17 @@ export function VesselSchedule({
         <span className="type-helper-01 text-schedule-text">{summary}</span>
         <span className="flex items-center gap-1 type-helper-01 text-schedule-text">
           <Icon icon={Globe} size="sm" />
-          {view === "time" && !phone ? clock.zone(now) : "Local time of each port"}
+          {view === "time" && !phone ? clock.zone(now) : words.localTimes}
         </span>
         <div className="ms-auto flex flex-wrap items-center gap-2 empty:hidden">
           {toolbar}
           {!phone && (
             <SegmentedControl
-              aria-label="View"
-              options={VIEWS}
+              aria-label={words.view}
+              options={[
+                { value: "ports", label: common.ports },
+                { value: "time", label: words.time },
+              ]}
               value={view}
               onValueChange={(next) => {
                 if (givenView === undefined) setOwnView(next as VesselScheduleView);
@@ -170,8 +179,8 @@ export function VesselSchedule({
       </div>
       <div ref={body}>
         {rows.length === 0 ? (
-          <EmptyState size="sm" title="No Sailings" headingLevel={4}>
-            Nobody sails this service in these weeks.
+          <EmptyState size="sm" title={words.noSailings} headingLevel={4}>
+            {words.noSailingsText}
           </EmptyState>
         ) : phone ? (
           <SailingList {...shared} />

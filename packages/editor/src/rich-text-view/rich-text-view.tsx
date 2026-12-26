@@ -1,6 +1,6 @@
 import { Check, WarningCircle } from "@phosphor-icons/react";
 import { Icon, Prose } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { createElement, Fragment, type ReactElement, type ReactNode } from "react";
 import {
   isEmptyText,
@@ -14,6 +14,7 @@ import {
 } from "../lib/rich-text";
 import type { TemplateValues } from "../lib/template";
 import { MentionChip } from "../mention/mention-chip";
+import { richTextWords } from "../words";
 
 export interface RichTextViewProps {
   /** The text as it was saved. */
@@ -43,7 +44,7 @@ const MARKS: Record<string, string> = {
   code: "code",
 };
 
-function wrap(inside: ReactNode, mark: RichMark): ReactNode {
+function wrap(inside: ReactNode, mark: RichMark, words: typeof richTextWords): ReactNode {
   if (mark.type === "link") {
     const href = safeLink(mark.attrs?.href);
     if (!href) return inside;
@@ -51,7 +52,7 @@ function wrap(inside: ReactNode, mark: RichMark): ReactNode {
     return (
       <a href={href} {...(away && { target: "_blank", rel: "noopener noreferrer" })}>
         {inside}
-        {away && <span className="sr-only"> (opens in a new tab)</span>}
+        {away && <span className="sr-only"> {words.opensNewTab}</span>}
       </a>
     );
   }
@@ -61,6 +62,7 @@ function wrap(inside: ReactNode, mark: RichMark): ReactNode {
 
 /** How a filled blank and an empty one look, shared with the editor's preview. */
 export function FilledField({ label, value }: { label: string; value?: string }): ReactElement {
+  const words = useWords("richText", richTextWords);
   if (value)
     return (
       <span className="border-b border-dotted border-border-strong-01 text-text-primary">
@@ -71,7 +73,7 @@ export function FilledField({ label, value }: { label: string; value?: string })
     <span className="inline-flex items-center gap-1 rounded-[4px] border border-dashed border-support-danger-icon px-[0.35em] align-baseline text-[0.9em] leading-snug font-medium text-text-error">
       <Icon icon={WarningCircle} size={12} weight="fill" />
       {label}
-      <span className="sr-only"> has no value</span>
+      <span className="sr-only"> {words.noValue}</span>
     </span>
   );
 }
@@ -91,6 +93,7 @@ export function RichTextView({
   empty = null,
   className,
 }: RichTextViewProps): ReactElement | null {
+  const words = useWords("richText", richTextWords);
   if (!value || isEmptyText(value)) return empty ? <div className={className}>{empty}</div> : null;
 
   const all = (nodes: RichNode[] | undefined): ReactNode =>
@@ -128,7 +131,7 @@ export function RichTextView({
               {done && <Icon icon={Check} size={12} weight="bold" />}
             </span>
             <div>
-              <span className="sr-only">{done ? "Done: " : "To do: "}</span>
+              <span className="sr-only">{done ? words.done : words.toDo} </span>
               {inside()}
             </div>
           </li>
@@ -161,7 +164,7 @@ export function RichTextView({
       case "table":
         return (
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a wide table scrolls with the keys
-          <section className="tableWrapper" tabIndex={0} aria-label="Table">
+          <section className="tableWrapper" tabIndex={0} aria-label={words.table}>
             <table>
               <tbody>{inside()}</tbody>
             </table>
@@ -206,7 +209,7 @@ export function RichTextView({
     }
   };
   const draw = (node: RichNode): ReactNode =>
-    (node.marks ?? []).reduce<ReactNode>(wrap, plain(node));
+    (node.marks ?? []).reduce<ReactNode>((inside, mark) => wrap(inside, mark, words), plain(node));
 
   return (
     <Prose size={size} readable={readable} className={cn("vera-rich", className)}>

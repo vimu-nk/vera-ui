@@ -1,6 +1,7 @@
 import { CheckCircle, WarningOctagon } from "@phosphor-icons/react";
 import { cn, Icon } from "@vera-ui/react";
 import {
+  chartWords,
   Drawing,
   type DrawnChartProps,
   drawnModel,
@@ -8,7 +9,9 @@ import {
   useDrawn,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { carbonRatingWords, shippingWords } from "../words";
 import {
   attainedCarbon,
   type CarbonLetter,
@@ -62,6 +65,9 @@ export function CarbonRating({
   rules = containerShipRules,
   className,
 }: CarbonRatingProps): ReactElement {
+  const words = useWords("carbonRating", carbonRatingWords);
+  const common = useWords("shipping", shippingWords);
+  const charts = useWords("chart", chartWords);
   const attained = attainedCarbon(co2, distance, deadweight);
   const first = Math.min(year, ...history.map((each) => each.year));
   const years = Object.keys(rules.cuts)
@@ -92,22 +98,31 @@ export function CarbonRating({
     (each) => each.ahead && each.letter !== null && each.letter > goal && letter <= goal,
   );
 
+  const after = LETTERS[LETTERS.indexOf(goal) + 1] as CarbonLetter;
+  /** "2028, if nothing changes" */
+  const named = (each: (typeof years)[number]) =>
+    each.ahead
+      ? words.ifNothingChanges(String(each.year))
+      : each.year === year
+        ? words.soFar(String(year))
+        : String(each.year);
+
   const { model, scope, settings } = useDrawn((s) => {
     const { full } = writers({ decimals: 2 }, s);
     const round = writers({ decimals: 0 }, s).full;
     return drawnModel(
       {
         label,
-        xLabel: "Year",
+        xLabel: words.year,
         series: [
-          { key: "value", name: "Grams of CO₂ a Tonne-Mile", write: full },
+          { key: "value", name: words.grams, write: full },
           {
             key: "letter",
-            name: "Rating",
+            name: words.rating,
             text: true,
             write: (value) => LETTERS[value] ?? "",
           },
-          { key: "limit", name: `Limit for ${goal}`, write: full },
+          { key: "limit", name: words.limitFor(goal), write: full },
         ],
         rows: years.map((each) => ({
           id: String(each.year),
@@ -124,12 +139,12 @@ export function CarbonRating({
               : undefined,
         })),
         takeaway: [
-          `Rated ${letter} so far in ${year}.`,
+          words.rated(letter, String(year)),
           spare !== null &&
             (spare >= 0
-              ? `${round(spare)} t of CO₂ to spare before ${LETTERS[LETTERS.indexOf(goal) + 1]} at this pace.`
-              : `${round(-spare)} t of CO₂ too much for ${goal} at this pace.`),
-          slips && `The same sailing would be ${slips.letter} in ${slips.year}.`,
+              ? words.spare(common.tonnes(round(spare)), after)
+              : words.over(common.tonnes(round(-spare)), goal)),
+          slips?.letter && words.slips(slips.letter, String(slips.year)),
         ]
           .filter(Boolean)
           .join(" "),
@@ -151,23 +166,27 @@ export function CarbonRating({
 
   return (
     <Drawing
-      name="Carbon Rating"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
       marks={years.map((each) => ({
         id: String(each.year),
-        title: `${each.year}${each.ahead ? ", if nothing changes" : each.year === year ? ", so far" : ""}`,
+        title: named(each),
         rows: [
-          { key: "letter", name: "Rating", value: each.letter },
-          { key: "value", name: "Attained", value: each.value === null ? null : full(each.value) },
+          { key: "letter", name: words.rating, value: each.letter },
+          {
+            key: "value",
+            name: words.attained,
+            value: each.value === null ? null : full(each.value),
+          },
           ...LETTERS.slice(0, 4).map((one, i) => ({
             key: one,
-            name: `${one} up to`,
+            name: words.upTo(one),
             value: full(each.limits[i] as number),
           })),
         ],
-        footer: "Grams of CO₂ a tonne-mile",
+        footer: words.unit,
       }))}
     >
       {(active) => {
@@ -190,12 +209,9 @@ export function CarbonRating({
               </span>
               <span className="flex min-w-40 flex-1 flex-col">
                 <span className="type-heading-03 text-plot-series-text tabular-nums">
-                  {shown.value === null ? "No data" : `${full(shown.value)} g`}
+                  {shown.value === null ? charts.noData : words.gramsShort(full(shown.value))}
                 </span>
-                <span className="type-label-01 text-plot-note">
-                  CO₂ a tonne-mile in {shown.year}
-                  {shown.ahead ? ", if nothing changes" : shown.year === year ? ", so far" : ""}
-                </span>
+                <span className="type-label-01 text-plot-note">{words.unitIn(named(shown))}</span>
               </span>
               {spare !== null && (
                 <span className="flex flex-col">
@@ -210,12 +226,10 @@ export function CarbonRating({
                       size={18}
                       weight="fill"
                     />
-                    {whole(Math.abs(spare))} t
+                    {common.tonnes(whole(Math.abs(spare)))}
                   </span>
                   <span className="type-label-01 text-plot-note">
-                    {spare >= 0
-                      ? `to spare before ${LETTERS[LETTERS.indexOf(goal) + 1]} this year`
-                      : `too much CO₂ for ${goal} this year`}
+                    {spare >= 0 ? words.toSpare(after) : words.tooMuch(goal)}
                   </span>
                 </span>
               )}
@@ -271,9 +285,7 @@ export function CarbonRating({
 
             {years.length > 1 && (
               <div className="flex flex-col gap-1.5">
-                <span className="type-label-01 text-plot-note">
-                  The limits tighten each year. Open dots show the same sailing in later years.
-                </span>
+                <span className="type-label-01 text-plot-note">{words.yearsNote}</span>
                 <div className="relative flex" style={{ height: tall }}>
                   {years.map((each) => {
                     const cuts = [0, ...each.limits.map(up), 100];

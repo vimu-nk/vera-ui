@@ -1,3 +1,7 @@
+import type { FormatSettings } from "@vera-ui/react";
+import { wordsFor } from "@vera-ui/react/kit";
+import { shippingWords } from "../words";
+
 /** What a container is for, read from the third letter of its ISO 6346 size and type code. */
 export type ContainerKind =
   "Dry" | "High Cube" | "Reefer" | "Open Top" | "Flat Rack" | "Tank" | "Other";
@@ -12,6 +16,17 @@ export const CONTAINER_KINDS: readonly ContainerKind[] = [
   "Other",
 ];
 
+/** The key of each kind in the words of `containerKinds`. */
+export const KIND_WORDS = {
+  Dry: "dry",
+  "High Cube": "highCube",
+  Reefer: "reefer",
+  "Open Top": "openTop",
+  "Flat Rack": "flatRack",
+  Tank: "tank",
+  Other: "other",
+} as const satisfies Record<ContainerKind, string>;
+
 /** "45R1" is a 40 ft high cube reefer. The second character says how high it is. */
 export function containerKind(iso: string | undefined): ContainerKind {
   const code = iso?.toUpperCase() ?? "";
@@ -24,10 +39,14 @@ export function containerKind(iso: string | undefined): ContainerKind {
   return "Other";
 }
 
-/** "20 ft", "40 ft" or "45 ft", from the first character of the code. */
-export function containerLength(iso: string | undefined): string | null {
+/**
+ * "20 ft", "40 ft" or "45 ft", from the first character of the code. The unit is English, unless
+ * you give the settings from `useFormat`.
+ */
+export function containerLength(iso: string | undefined, settings?: FormatSettings): string | null {
   const first = iso?.[0]?.toUpperCase();
-  return first === "2" ? "20 ft" : first === "4" ? "40 ft" : first === "L" ? "45 ft" : null;
+  const feet = first === "2" ? "20" : first === "4" ? "40" : first === "L" ? "45" : null;
+  return feet && wordsFor("shipping", shippingWords, settings).feet(feet);
 }
 
 /** A port on a voyage. */

@@ -5,6 +5,7 @@
  */
 export type { ChartX, XAxis } from "./charts/axis";
 export { readAxis, readValues, timeTicks } from "./charts/axis";
+export { chartWords } from "./charts/chart.words";
 export type { ChartColor } from "./charts/colors";
 export { chartColor, colorAt } from "./charts/colors";
 export type { DrawingProps, DrawnChartProps, DrawnMark, DrawnRow } from "./charts/drawing";

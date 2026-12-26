@@ -13,8 +13,10 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useState } from "react";
-import { listed } from "../lib/words";
+import { listed } from "../lib/write";
+import { shippingWords, yardMapWords } from "../words";
 import { YardBlock } from "./yard-block";
 
 /** A box on the map, in units of your own: meters, or squares on paper. */
@@ -63,8 +65,6 @@ export interface YardMapProps extends Omit<DrawnChartProps, "format"> {
   onSelectedChange?: (name: string | null) => void;
 }
 
-const KINDS = { dry: "Dry", reefer: "Reefer", dangerous: "Dangerous Goods", empty: "Empties" };
-
 /** The terminal from above: every yard block with its stacks, darker where they stand higher. Pick one to look inside. */
 export function YardMap({
   label,
@@ -75,6 +75,8 @@ export function YardMap({
   onSelectedChange,
   className,
 }: YardMapProps): ReactElement {
+  const words = useWords("yardMap", yardMapWords);
+  const common = useWords("shipping", shippingWords);
   const [own, setOwn] = useState<string | null>(null);
   const selected = controlled === undefined ? own : controlled;
   const [box, measured] = useWidth<HTMLDivElement>();
@@ -94,26 +96,37 @@ export function YardMap({
     return drawnModel(
       {
         label,
-        xLabel: "Block",
+        xLabel: words.block,
         series: [
-          { key: "containers", name: "Containers" },
-          { key: "capacity", name: "Room For" },
-          { key: "share", name: "Full", write: (value) => share(value) },
+          { key: "containers", name: common.containers },
+          { key: "capacity", name: words.roomFor },
+          { key: "share", name: words.full, write: (value) => share(value) },
         ],
         rows: read.map((each) => ({
           id: each.block.name,
-          label: `${each.block.name}, ${KINDS[each.block.kind ?? "dry"]}`,
+          label: `${each.block.name}, ${words[each.block.kind ?? "dry"]}`,
           values: {
             containers: each.block.containers,
             capacity: each.block.capacity,
             share: each.share,
           },
         })),
-        takeaway: `The yard is ${share(room ? total / room : 0)} full, with ${full(total)} containers.${
-          tight.length > 0
-            ? ` ${tight.length > 4 ? `${tight.length} blocks` : `${tight.length === 1 ? "Block" : "Blocks"} ${listed(tight.map((each) => each.block.name))}`} ${tight.length === 1 ? "is" : "are"} over ${share(limit)}.`
-            : ""
-        }`,
+        takeaway: [
+          words.isFull(share(room ? total / room : 0), full(total)),
+          tight.length > 4
+            ? words.manyOver(tight.length, share(limit))
+            : tight.length > 0 &&
+              words.blocksOver(
+                listed(
+                  tight.map((each) => each.block.name),
+                  common,
+                ),
+                tight.length,
+                share(limit),
+              ),
+        ]
+          .filter(Boolean)
+          .join(" "),
       },
       s,
     );
@@ -137,34 +150,29 @@ export function YardMap({
   return (
     <div className={cn("flex min-w-0 flex-col gap-5", className)}>
       <Drawing
-        name="Yard Map"
+        name={words.name}
         model={model}
         scope={scope}
         onSelect={(id) => choose(id === selected ? null : id)}
         marks={read.map(({ block, share: filled }) => ({
           id: block.name,
-          title: `Block ${block.name}, ${KINDS[block.kind ?? "dry"]}`,
+          title: `${words.blockNamed(block.name)}, ${words[block.kind ?? "dry"]}`,
           rows: [
-            { key: "share", name: "Full", value: share(filled) },
+            { key: "share", name: words.full, value: share(filled) },
             {
               key: "containers",
-              name: "Containers",
-              value: `${full(block.containers)} of ${full(block.capacity)}`,
+              name: common.containers,
+              value: common.of(full(block.containers), full(block.capacity)),
             },
           ],
-          footer:
-            filled >= limit
-              ? "Too full to work quickly"
-              : block.stacks
-                ? "Press to look inside"
-                : undefined,
+          footer: filled >= limit ? words.tooFull : block.stacks ? words.lookInside : undefined,
         }))}
         footer={
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-            <StepKey scale={scale} tick={(value) => share(value)} caption="Full" />
+            <StepKey scale={scale} tick={(value) => share(value)} caption={words.full} />
             <span className="flex items-center gap-1.5 type-helper-01 text-plot-tick">
               <Icon icon={Warning} size={14} weight="fill" className="text-drawing-bad" />
-              Over {share(limit)}
+              {words.over(share(limit))}
             </span>
           </div>
         }
@@ -262,12 +270,12 @@ export function YardMap({
       </Drawing>
       {open?.stacks && scope.view === "chart" && (
         <section
-          aria-label={`Block ${open.name}`}
+          aria-label={words.blockNamed(open.name)}
           className="flex animate-enter flex-col gap-3 border-t border-plot-grid pt-4 reduced-motion:animate-none"
         >
           <div className="flex items-center justify-between gap-3">
             <h3 className="type-heading-compact-02 text-plot-series-text">
-              Block {open.name}, {KINDS[open.kind ?? "dry"]}
+              {words.blockNamed(open.name)}, {words[open.kind ?? "dry"]}
             </h3>
             <Button
               variant="ghost"
@@ -275,11 +283,15 @@ export function YardMap({
               startIcon={<Icon icon={X} />}
               onClick={() => choose(null)}
             >
-              Close
+              {words.close}
             </Button>
           </div>
           <StandAlone>
-            <YardBlock label={`Block ${open.name}`} stacks={open.stacks} tiers={open.tiers ?? 5} />
+            <YardBlock
+              label={words.blockNamed(open.name)}
+              stacks={open.stacks}
+              tiers={open.tiers ?? 5}
+            />
           </StandAlone>
         </section>
       )}

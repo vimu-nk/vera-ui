@@ -1,12 +1,13 @@
 import { ImageBroken } from "@phosphor-icons/react";
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { Button, Icon, PreviewCard, Spinner } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import type { Live } from "../lib/extensions";
 import { mentionOf, safePicture } from "../lib/rich-text";
 import { useStore } from "../lib/store";
 import { mentionLook } from "../mention/mention-chip";
+import { richTextEditorWords } from "../words";
 
 const chosen = "outline-2 outline-offset-1 outline-focus";
 
@@ -48,6 +49,7 @@ export function PictureNode({
   editor,
   getPos,
 }: NodeViewProps): ReactElement {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const live = extension.options.live as Live;
   const uploads = useStore(live.uploads.all);
   const id = node.attrs.pending as string | null;
@@ -74,7 +76,7 @@ export function PictureNode({
         />
       ) : (
         <span className="flex items-center gap-2 p-4 type-body-01 text-text-secondary">
-          <Icon icon={ImageBroken} /> This picture can't be shown.
+          <Icon icon={ImageBroken} /> {words.noPicture}
         </span>
       )}
       {upload && (
@@ -84,16 +86,16 @@ export function PictureNode({
         >
           {upload.state === "busy" ? (
             <>
-              <Spinner size="sm" label="Uploading" /> Uploading {upload.file.name}
+              <Spinner size="sm" label={words.uploading} /> {words.uploadingFile(upload.file.name)}
             </>
           ) : (
             <>
-              <span role="alert">The picture didn't upload.</span>
+              <span role="alert">{words.notUploaded}</span>
               <Button size="sm" variant="secondary" onClick={() => id && live.retry(id)}>
-                Try Again
+                {words.tryAgain}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => deleteNode()}>
-                Remove
+                {words.remove}
               </Button>
             </>
           )}

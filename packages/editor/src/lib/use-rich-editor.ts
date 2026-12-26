@@ -1,8 +1,9 @@
 import type { Editor, JSONContent } from "@tiptap/core";
 import { useEditor } from "@tiptap/react";
 import { announce } from "@vera-ui/react";
-import { isImage } from "@vera-ui/react/kit";
+import { isImage, useWords } from "@vera-ui/react/kit";
 import { type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
+import { richTextEditorWords } from "../words";
 import { cleanPaste } from "./clean-paste";
 import { type Live, type RichTool, richExtensions } from "./extensions";
 import { emptyText, type RichNode, type RichText } from "./rich-text";
@@ -69,6 +70,9 @@ export interface RichEditorState {
 
 /** Everything the Rich Text Editor and the Message Box share. */
 export function useRichEditor(options: RichEditorOptions): RichEditorState {
+  const words = useWords("richTextEditor", richTextEditorWords);
+  const said = useRef(words);
+  said.current = words;
   const latest = useRef(options);
   latest.current = options;
   const root = useRef<HTMLDivElement>(null);
@@ -115,7 +119,7 @@ export function useRichEditor(options: RichEditorOptions): RichEditorState {
             .setMeta("addToHistory", false),
         );
         uploads.done(id);
-        announce(`${file.name} uploaded.`);
+        announce(said.current.uploaded(file.name));
       } catch {
         uploads.mark(id, "failed");
       }
@@ -136,7 +140,12 @@ export function useRichEditor(options: RichEditorOptions): RichEditorState {
   );
 
   const [setup] = useState(() => {
-    const live: Live = { mentions: () => latest.current.mentions ?? [], uploads, retry: send };
+    const live: Live = {
+      mentions: () => latest.current.mentions ?? [],
+      uploads,
+      retry: send,
+      words: () => said.current,
+    };
     const suggests: SuggestSetup[] = (options.mentions ?? []).map(({ trigger }) => ({
       trigger,
       source: () => {
@@ -164,7 +173,7 @@ export function useRichEditor(options: RichEditorOptions): RichEditorState {
         trigger: "{",
         anywhere: true,
         source: () => ({
-          label: "Fields",
+          label: said.current.fields,
           kind: "thing",
           find: (query) => matching(latest.current.fields ?? [], query, 20),
         }),
@@ -178,17 +187,17 @@ export function useRichEditor(options: RichEditorOptions): RichEditorState {
     return { live, suggests };
   });
 
-  const words = useFieldWords(root, () => current.current?.commands.focus());
-  const invalid = options.invalid ?? words.invalid;
+  const around = useFieldWords(root, () => current.current?.commands.focus());
+  const invalid = options.invalid ?? around.invalid;
   const attributes = {
     role: "textbox",
     "aria-multiline": "true",
     ...(options.label
       ? { "aria-label": options.label }
-      : words.labelledBy
-        ? { "aria-labelledby": words.labelledBy }
-        : { "aria-label": "Text" }),
-    "aria-describedby": [words.describedBy, helpId].filter(Boolean).join(" "),
+      : around.labelledBy
+        ? { "aria-labelledby": around.labelledBy }
+        : { "aria-label": words.text }),
+    "aria-describedby": [around.describedBy, helpId].filter(Boolean).join(" "),
     ...(options.required && { "aria-required": "true" }),
     ...(invalid && { "aria-invalid": "true" }),
     ...(options.disabled && { "aria-disabled": "true" }),

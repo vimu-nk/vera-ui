@@ -7,15 +7,16 @@ import {
 } from "@phosphor-icons/react";
 import { cn, formatValue, Icon, type IconComponent } from "@vera-ui/react";
 import {
-  counter,
   Drawing,
   type DrawnChartProps,
   drawnModel,
   minus,
   useDrawn,
 } from "@vera-ui/react/chart-kit";
+import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import { SpotKey, useSpot } from "../lib/spot-key";
+import { reeferMonitorWords } from "../words";
 
 export interface ReeferReading {
   /** "VERU 482910 6" */
@@ -53,40 +54,32 @@ export interface ReeferMonitorProps extends Omit<DrawnChartProps, "format"> {
 }
 
 type State = "alarm" | "off" | "silent" | "drifting" | "ok";
-const STATES: Record<
-  State,
-  { name: string; icon: IconComponent; text: string; box: string; line: string }
-> = {
+const STATES: Record<State, { icon: IconComponent; text: string; box: string; line: string }> = {
   alarm: {
-    name: "Alarm",
     icon: WarningOctagon,
     text: "text-meter-text-danger",
     box: "bg-support-danger-bg-subtle border-support-danger-border",
     line: "stroke-drawing-bad",
   },
   off: {
-    name: "No Power",
     icon: PlugsConnected,
     text: "text-meter-text-danger",
     box: "bg-support-danger-bg-subtle border-support-danger-border",
     line: "stroke-drawing-bad",
   },
   silent: {
-    name: "No Signal",
     icon: Question,
     text: "text-plot-note",
     box: "border-dashed border-plot-axis bg-plot-range",
     line: "stroke-plot-axis",
   },
   drifting: {
-    name: "Drifting",
     icon: Warning,
     text: "text-meter-text-warning",
     box: "bg-support-warning-bg-subtle border-support-warning-border",
     line: "stroke-meter-fill-warning",
   },
   ok: {
-    name: "In Range",
     icon: CheckCircle,
     text: "text-meter-text-success",
     box: "border-plot-tip-border bg-(--vera-plot-surface)",
@@ -108,6 +101,7 @@ export function ReeferMonitor({
   onSelect,
   className,
 }: ReeferMonitorProps): ReactElement {
+  const words = useWords("reeferMonitor", reeferMonitorWords);
   const lit = useSpot();
   const read = containers.map((reefer) => {
     const off = reefer.actual === null ? null : reefer.actual - reefer.set;
@@ -134,18 +128,19 @@ export function ReeferMonitor({
       minus(formatValue(value, { type: "unit", unit: "celsius", decimals: 1 }, s));
     const bad = sorted.filter((each) => each.state === "alarm" || each.state === "off");
     const worst = bad[0];
+    const all = writeCount(read.length, s.locale);
     return drawnModel(
       {
         label,
-        xLabel: "Container",
+        xLabel: words.container,
         series: [
-          { key: "set", name: "Set", write: degrees },
-          { key: "actual", name: "Actual", write: degrees },
+          { key: "set", name: words.set, write: degrees },
+          { key: "actual", name: words.actual, write: degrees },
           {
             key: "state",
-            name: "State",
+            name: words.state,
             text: true,
-            write: (at) => STATES[ORDER[at] as State].name,
+            write: (at) => words[ORDER[at] as State],
           },
         ],
         rows: sorted.map(({ reefer, state }) => ({
@@ -154,14 +149,18 @@ export function ReeferMonitor({
           values: { set: reefer.set, actual: reefer.actual, state: ORDER.indexOf(state) },
         })),
         takeaway: worst
-          ? `${bad.length} of ${counter(s.locale)(read.length, "reefer")} ${bad.length === 1 ? "needs" : "need"} someone now. ${worst.reefer.number} ${
+          ? `${words.needHelp(bad.length, read.length, all)} ${
               worst.state === "off"
-                ? "has no power"
+                ? words.hasNoPower(worst.reefer.number)
                 : worst.reefer.alarm
-                  ? `reports: ${worst.reefer.alarm.toLowerCase()}`
-                  : `is at ${degrees(worst.reefer.actual as number)}, set to ${degrees(worst.reefer.set)}`
-            }.`
-          : `All ${counter(s.locale)(read.length, "reefer")} ${count("drifting") ? "are free of alarms" : "are in range"}.`,
+                  ? words.reports(worst.reefer.number, worst.reefer.alarm)
+                  : words.isAt(
+                      worst.reefer.number,
+                      degrees(worst.reefer.actual as number),
+                      degrees(worst.reefer.set),
+                    )
+            }`
+          : (count("drifting") ? words.noAlarms : words.allInRange)(read.length, all),
       },
       s,
     );
@@ -176,7 +175,7 @@ export function ReeferMonitor({
 
   return (
     <Drawing
-      name="Reefers"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -189,11 +188,11 @@ export function ReeferMonitor({
       }
       header={
         <SpotKey
-          label="States"
+          label={words.states}
           state={lit}
           items={ORDER.filter((state) => count(state) > 0).map((state) => ({
             key: state,
-            name: STATES[state].name,
+            name: words[state],
             mark: (
               <Icon
                 icon={STATES[state].icon}
@@ -210,18 +209,18 @@ export function ReeferMonitor({
         id: reefer.number,
         title: [reefer.number, reefer.cargo].filter(Boolean).join(", "),
         rows: [
-          { key: "set", name: "Set", value: degrees(reefer.set) },
+          { key: "set", name: words.set, value: degrees(reefer.set) },
           {
             key: "actual",
-            name: "Actual",
+            name: words.actual,
             value:
               reefer.actual === null || off === null
                 ? null
                 : `${degrees(reefer.actual)} (${apart(off)})`,
           },
-          ...(reefer.place ? [{ key: "place", name: "Where", value: reefer.place }] : []),
+          ...(reefer.place ? [{ key: "place", name: words.where, value: reefer.place }] : []),
         ],
-        footer: reefer.alarm ?? STATES[state].name,
+        footer: reefer.alarm ?? words[state],
       }))}
     >
       {(active) => (
@@ -281,14 +280,15 @@ export function ReeferMonitor({
                 <Trace reefer={reefer} tolerance={reefer.tolerance ?? tolerance} line={look.line} />
                 <span className="flex justify-between gap-2 type-helper-01 whitespace-nowrap text-plot-note tabular-nums">
                   {!reefer.alarm && (
-                    <span>Set {degrees(reefer.set, Number.isInteger(reefer.set) ? 0 : 1)}</span>
+                    <span>
+                      {words.setTo(degrees(reefer.set, Number.isInteger(reefer.set) ? 0 : 1))}
+                    </span>
                   )}
                   {/* What is wrong: the unit's own words, or how far off it is. */}
                   <span
                     className={cn("truncate", state !== "ok" && cn("font-semibold", look.text))}
                   >
-                    {reefer.alarm ??
-                      (state === "off" || off === null ? STATES[state].name : apart(off))}
+                    {reefer.alarm ?? (state === "off" || off === null ? words[state] : apart(off))}
                   </span>
                 </span>
               </span>

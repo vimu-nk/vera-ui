@@ -10,10 +10,11 @@ import {
   MapWithList,
 } from "@vera-ui/maps";
 import { formatExact, KeyValueList, useFormat } from "@vera-ui/react";
-import { cn, type DateValue, resolveLocale } from "@vera-ui/react/kit";
+import { cn, type DateValue, resolveLocale, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type CallTime, lateness, latest, momentOf } from "../lib/calls";
 import type { Port } from "../lib/cargo";
+import { shippingWords, vesselMapWords } from "../words";
 
 /** A port on the map. */
 export interface MapPort extends Port {
@@ -82,9 +83,8 @@ export interface VesselMapProps
 const NONE: readonly never[] = [];
 const KM_PER_MILE = 1.852;
 /** 292 degrees is "WNW". */
-const COMPASS = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split(" ");
-const compass = (heading: number) =>
-  COMPASS[Math.round((((heading % 360) + 360) % 360) / 22.5) % 16];
+const compass = (heading: number, directions: string) =>
+  directions.split(" ")[Math.round((((heading % 360) + 360) % 360) / 22.5) % 16] ?? "";
 const nameOf = (port: Port) => port.name ?? port.code;
 
 /**
@@ -108,6 +108,8 @@ export function VesselMap({
   height = 560,
   ...map
 }: VesselMapProps): ReactElement {
+  const words = useWords("vesselMap", vesselMapWords);
+  const common = useWords("shipping", shippingWords);
   const settings = useFormat();
   const locale = resolveLocale(settings.locale);
   const [own, setOwn] = useState(defaultSelected);
@@ -119,19 +121,27 @@ export function VesselMap({
       vessels.map((vessel): VesselPlace => {
         const { next, state = "sailing" } = vessel;
         const late = next
-          ? lateness(latest(next.arrive) - momentOf(next.arrive.planned), {
-              onTimeWithin,
-              lateFrom,
-            })
+          ? lateness(
+              latest(next.arrive) - momentOf(next.arrive.planned),
+              {
+                onTimeWithin,
+                lateFrom,
+              },
+              common,
+            )
           : null;
         const where =
           state === "waiting"
-            ? `Waiting off ${next ? nameOf(next) : "Port"}`
+            ? next
+              ? words.waitingOff(nameOf(next))
+              : words.waiting
             : state === "alongside"
-              ? `In ${next ? nameOf(next) : "Port"}`
+              ? next
+                ? words.inPort(nameOf(next))
+                : words.alongside
               : next
-                ? `To ${nameOf(next)}`
-                : "At Sea";
+                ? words.to(nameOf(next))
+                : words.atSea;
         return {
           id: vessel.id,
           at: vessel.at,
@@ -147,7 +157,7 @@ export function VesselMap({
           vessel,
         };
       }),
-    [vessels, onTimeWithin, lateFrom],
+    [vessels, onTimeWithin, lateFrom, words, common],
   );
   const routes = useMemo((): MapRoute[] => {
     if (!chosen) return [];
@@ -157,7 +167,7 @@ export function VesselMap({
         ? [
             {
               id: "ahead",
-              label: `The way ahead of ${name}`,
+              label: words.wayAhead(name),
               points: [at, ...ahead],
               state: "planned" as const,
             },
@@ -167,14 +177,14 @@ export function VesselMap({
         ? [
             {
               id: "sailed",
-              label: `The way ${name} came`,
+              label: words.waySailed(name),
               points: [...sailed, at],
               state: "actual" as const,
             },
           ]
         : []),
     ];
-  }, [chosen]);
+  }, [chosen, words]);
   const next = chosen?.next?.code;
   // The name of her next port comes first, so no other name takes its place.
   const allNames = useMemo(
@@ -196,26 +206,32 @@ export function VesselMap({
     const plan = next && momentOf(next.arrive.planned);
     const items = [
       next && {
-        label: next.arrive.actual === undefined ? "Next Port" : "Port",
+        label: next.arrive.actual === undefined ? words.nextPort : words.port,
         value: nameOf(next),
       },
       moment !== undefined && {
-        label: next?.arrive.actual === undefined ? "Arrives" : "Arrived",
+        label: next?.arrive.actual === undefined ? common.arrives : common.arrived,
         value: formatExact(moment, locale, zone),
       },
       plan !== undefined &&
         plan !== moment && {
-          label: "Planned",
+          label: common.planned,
           value: formatExact(plan, locale, zone),
         },
       miles !== null && {
-        label: "Still to Sail",
-        value: `${Math.round(miles).toLocaleString(locale)} nautical miles`,
+        label: words.stillToSail,
+        value: words.nauticalMiles(Math.round(miles), Math.round(miles).toLocaleString(locale)),
       },
       vessel.speed !== undefined &&
         state === "sailing" && {
-          label: "Speed",
-          value: `${vessel.speed.toLocaleString(locale)} kn${vessel.heading === undefined ? "" : `, ${compass(vessel.heading)}`}`,
+          label: words.speed,
+          value:
+            vessel.heading === undefined
+              ? words.knots(vessel.speed.toLocaleString(locale))
+              : words.knotsTo(
+                  vessel.speed.toLocaleString(locale),
+                  compass(vessel.heading, words.compass),
+                ),
         },
     ].filter((each) => each !== false && each !== undefined);
     return (
@@ -251,7 +267,7 @@ export function VesselMap({
   return (
     <MapWithList<VesselPlace>
       {...shared}
-      noun="Vessels"
+      noun={words.vessels}
       searchText={({ vessel }) => (vessel.next ? `${nameOf(vessel.next)} ${vessel.next.code}` : "")}
     />
   );

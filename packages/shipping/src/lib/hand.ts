@@ -4,10 +4,12 @@ import {
   closeHint,
   justDragged,
   MINUTE,
+  scheduleWords,
   snapTo,
   type TimeScale,
   takeIn,
   trackDrag,
+  useWords,
 } from "@vera-ui/react/kit";
 import {
   type KeyboardEvent,
@@ -17,6 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { quayPlanWords } from "../words";
 
 /** Where something is on a plan: from when to when, and how far down: meters of quay, or a bay. */
 export interface Spot {
@@ -81,6 +84,8 @@ interface HandOptions<Item> {
  * is saved, so people see a problem while it is still in their hand.
  */
 export function useHand<Item extends { id: string }>(options: HandOptions<Item>) {
+  const words = useWords("schedule", scheduleWords);
+  const plans = useWords("quayPlans", quayPlanWords);
   const [held, setHeld] = useState<InHand<Item> | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const hold = useRef<InHand<Item> | null>(null);
@@ -116,8 +121,8 @@ export function useHand<Item extends { id: string }>(options: HandOptions<Item>)
     const area = now.current.body.current?.getBoundingClientRect();
     return { x: at.x - (area?.left ?? 0), y: at.y - (area?.top ?? 0) };
   };
-  const refuse = (words: readonly string[]) =>
-    announce(`Not moved. ${words.join(". ")}.`, "assertive");
+  const refuse = (reasons: readonly string[]) =>
+    announce(words.notMoved(reasons.join(". ")), "assertive");
 
   const drag = (event: PointerEvent, item: Item, grip: Grip) => {
     const { freedom, items, scale } = now.current;
@@ -241,17 +246,12 @@ export function useHand<Item extends { id: string }>(options: HandOptions<Item>)
       event.preventDefault();
       const free = freedom(item);
       if (!free.start && !free.end && !free.row) {
-        announce(`${title(item)} can't be moved.`);
+        announce(words.cantMove(title(item)));
         return;
       }
       now.current.open(null);
       take({ how: "keys", item, spot });
-      announce(
-        free.start
-          ? "Picked up. Use the arrow keys to move it, Shift and the arrow keys to change when it ends, Space to put it down, Escape to leave it where it was."
-          : "Picked up. Use the left and right arrow keys to change when it ends, Space to put it down, Escape to leave it as it was.",
-        "assertive",
-      );
+      announce(free.start ? plans.pickedUp : plans.pickedUpToEnd, "assertive");
       return;
     }
     if (carrying && mine) {
@@ -259,11 +259,11 @@ export function useHand<Item extends { id: string }>(options: HandOptions<Item>)
         event.preventDefault();
         event.stopPropagation();
         take(null);
-        announce(`${title(item)} stays where it was.`, "assertive");
+        announce(words.stays(title(item)), "assertive");
       } else if (key === " " || key === "Enter") {
         event.preventDefault();
         if (mine.verdict.blocked) {
-          announce(`It can't go here. ${mine.verdict.words.join(". ")}.`, "assertive");
+          announce(words.cantGoHere(mine.verdict.words.join(". ")), "assertive");
           return;
         }
         take(null);

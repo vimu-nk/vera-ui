@@ -1,7 +1,8 @@
 import { Popover, PopoverContent, PopoverTrigger, PreviewCard } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import type { ReactElement, ReactNode } from "react";
 import type { Mention } from "../lib/rich-text";
+import { richTextWords } from "../words";
 
 export const mentionLook = cn(
   "rounded-[4px] bg-interactive-subtle px-[0.25em] py-[0.05em] font-medium text-link-text no-underline",
@@ -24,16 +25,17 @@ export interface MentionChipProps {
 
 /** A name in a text. It is a link when it has an address, and a button when it only has details. */
 export function MentionChip({ mention, details, mine = false }: MentionChipProps): ReactElement {
-  const words = `${mention.trigger}${mention.label}`;
+  const words = useWords("richText", richTextWords);
+  const name = `${mention.trigger}${mention.label}`;
   const look = cn(
     mentionLook,
     mine && "bg-interactive text-text-on-color hover:bg-interactive-hover",
   );
-  const named = mine ? <span className="sr-only"> (you)</span> : null;
+  const named = mine ? <span className="sr-only"> {words.you}</span> : null;
   if (mention.href) {
     const link = (
       <a href={mention.href} className={cn(look, press)}>
-        {words}
+        {name}
         {named}
       </a>
     );
@@ -56,7 +58,7 @@ export function MentionChip({ mention, details, mine = false }: MentionChipProps
             />
           }
         >
-          {words}
+          {name}
           {named}
         </PopoverTrigger>
         <PopoverContent aria-label={mention.label} align="start">
@@ -66,7 +68,7 @@ export function MentionChip({ mention, details, mine = false }: MentionChipProps
     );
   return (
     <span className={look}>
-      {words}
+      {name}
       {named}
     </span>
   );

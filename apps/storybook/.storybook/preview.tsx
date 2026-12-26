@@ -3,11 +3,15 @@ import "./preview.css";
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/react-vite";
-import { configureScanner } from "@vera-ui/barcodes";
+import { configureScanner, englishBarcodeWords } from "@vera-ui/barcodes";
+import { englishEditorWords } from "@vera-ui/editor";
+import { englishMapWords } from "@vera-ui/maps";
 import { phoneWords } from "@vera-ui/phone";
 import { ConfirmHost, FormatProvider, TooltipProvider } from "@vera-ui/react";
 import { englishWords, type WordSettings } from "@vera-ui/react/words";
-import { configureRive } from "@vera-ui/rive";
+import { configureRive, riveWords } from "@vera-ui/rive";
+import { englishShippingWords } from "@vera-ui/shipping";
+import { signatureWords } from "@vera-ui/signature";
 import readerFile from "../../../packages/barcodes/node_modules/zxing-wasm/dist/reader/zxing_reader.wasm?url";
 import engineFile from "../../../packages/rive/node_modules/@rive-app/canvas-lite/rive.wasm?url";
 import { DocsPage } from "./docs-page";
@@ -30,7 +34,16 @@ const marked = (word: unknown): unknown => {
     Object.entries(word as object).map(([key, each]) => [key, marked(each)]),
   );
 };
-const MARKED = marked({ ...englishWords, phone: phoneWords }) as WordSettings;
+const MARKED = marked({
+  ...englishWords,
+  ...englishBarcodeWords,
+  ...englishEditorWords,
+  ...englishMapWords,
+  ...englishShippingWords,
+  phone: phoneWords,
+  rive: riveWords,
+  signature: signatureWords,
+}) as WordSettings;
 
 configureScanner({ readerFile });
 configureRive({ engineFile });

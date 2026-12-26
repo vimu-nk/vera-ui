@@ -30,6 +30,7 @@ import {
   useCount,
   useNow,
   useWidth,
+  useWords,
   writeLength,
 } from "@vera-ui/react/kit";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
@@ -46,6 +47,7 @@ import {
 import { type MapHandle, type MapName, MapView } from "./map-view";
 import type { MapBase } from "./settings";
 import type { MapPlace, MapRoute } from "./types";
+import { journeyPlaybackWords, mapWords } from "./words";
 
 export interface JourneyPlaybackProps {
   /** Names the trip, in Title Case: "UTT-6173 to Portland". */
@@ -76,11 +78,6 @@ export interface JourneyPlaybackProps {
   className?: string;
 }
 
-const PACE = [
-  { value: "0.5", label: "Slow" },
-  { value: "1", label: "Normal" },
-  { value: "3", label: "Fast" },
-];
 const BARS = 52;
 const NONE: readonly never[] = [];
 
@@ -101,6 +98,8 @@ export function JourneyPlayback({
   height = 360,
   className,
 }: JourneyPlaybackProps): ReactElement {
+  const words = useWords("journeyPlayback", journeyPlaybackWords);
+  const shared = useWords("map", mapWords);
   const write = useCount();
   const clock = useClock(timeZone);
   const { units } = useFormat();
@@ -117,9 +116,14 @@ export function JourneyPlayback({
   const zone = clock.timeZone;
   const miles = units === "imperial";
   const far = (km: number) =>
-    `${write(Math.round(miles ? km / 1.609344 : km))} ${miles ? "mi" : "km"}`;
+    miles
+      ? shared.miles(write(Math.round(km / 1.609344)))
+      : shared.kilometers(write(Math.round(km)));
   const fast = (kmh: number) =>
-    `${Math.round(miles ? kmh / 1.609344 : kmh)} ${miles ? "mph" : "km/h"}`;
+    miles
+      ? shared.milesAnHour(`${Math.round(kmh / 1.609344)}`)
+      : shared.kilometersAnHour(`${Math.round(kmh)}`);
+  const length = (minutes: number) => writeLength(minutes, clock.words);
 
   const now = momentAt(track, at);
   const live = useRef({ at, spot: now.at });
@@ -159,12 +163,12 @@ export function JourneyPlayback({
   const before = stops.filter((stop) => readDate(stop.left ?? stop.arrived).getTime() <= at).at(-1);
   const after = stops.find((stop) => readDate(stop.arrived).getTime() > at);
   const where = stopNow
-    ? `At ${stopNow.title}`
+    ? words.at(stopNow.title)
     : before && after
-      ? `${before.title} to ${after.title}`
+      ? words.between(before.title, after.title)
       : after
-        ? `On the Way to ${after.title}`
-        : "On the Way";
+        ? words.onTheWayTo(after.title)
+        : words.onTheWay;
 
   const drive = useMemo(() => {
     const stood = stops.reduce(
@@ -190,7 +194,7 @@ export function JourneyPlayback({
         title: stop.title,
         at: stop.at,
         icon: stop.left === undefined ? Flag : MapPin,
-        ...(late >= 5 ? { tone: "warning", status: `${writeLength(late)} Late` } : {}),
+        ...(late >= 5 ? { tone: "warning", status: words.lateStatus(length(late)) } : {}),
       };
     }),
     {
@@ -212,14 +216,14 @@ export function JourneyPlayback({
           {
             id: "planned",
             points: planned,
-            label: "Planned way",
+            label: words.planned,
             state: "planned" as const,
             tone: "neutral" as const,
           },
         ]
       : []),
-    { id: "ahead", points: ahead, label: "Still to come", state: "ahead" as const },
-    { id: "done", points: done, label: "Driven" },
+    { id: "ahead", points: ahead, label: words.ahead, state: "ahead" as const },
+    { id: "done", points: done, label: words.driven },
     // Only the last piece grows with every picture, so the long line is not worked out again.
     { id: "tip", points: [track.spots[now.index] ?? now.at, now.at], label: "" },
   ];
@@ -235,7 +239,7 @@ export function JourneyPlayback({
     >
       <MapView
         ref={map}
-        label={`${label} on the Map`}
+        label={shared.onTheMap(label)}
         places={places}
         routes={routes}
         names={names}
@@ -255,7 +259,7 @@ export function JourneyPlayback({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button
             iconOnly
-            aria-label={ended ? "Play Again" : playing ? "Pause" : "Play"}
+            aria-label={ended ? words.playAgain : playing ? words.pause : words.play}
             startIcon={
               <Icon icon={ended ? ArrowCounterClockwise : playing ? Pause : Play} weight="fill" />
             }
@@ -266,7 +270,7 @@ export function JourneyPlayback({
                 return go(readDate(after.arrived).getTime());
               setPlaying(!playing);
             }}
-            {...hint(ended ? "Play Again" : playing ? "Pause" : "Play")}
+            {...hint(ended ? words.playAgain : playing ? words.pause : words.play)}
           />
           <div className="flex min-w-0 grow flex-col">
             <span className="flex items-baseline gap-2">
@@ -274,17 +278,21 @@ export function JourneyPlayback({
                 {clock.time(at)}
               </span>
               <span className="type-body-01 text-journey-text tabular-nums">
-                {stopNow ? "Standing" : fast(now.speed)}
+                {stopNow ? words.standing : fast(now.speed)}
               </span>
               <span className="type-body-01 text-journey-text tabular-nums">{far(now.km)}</span>
             </span>
             <span className="truncate type-body-01 text-journey-title">{where}</span>
           </div>
-          <Switch size="sm" checked={follow} onCheckedChange={setFollow} label="Follow" />
+          <Switch size="sm" checked={follow} onCheckedChange={setFollow} label={words.follow} />
           <SegmentedControl
-            aria-label="Speed of the Playback"
+            aria-label={words.pace}
             size="sm"
-            options={PACE}
+            options={[
+              { value: "0.5", label: words.slow },
+              { value: "1", label: words.normal },
+              { value: "3", label: words.fast },
+            ]}
             value={pace}
             onValueChange={setPace}
           />
@@ -296,11 +304,11 @@ export function JourneyPlayback({
           onTime={go}
           timeZone={zone}
           speedLimit={speedLimit}
-          words={`${where}, ${stopNow ? "standing" : fast(now.speed)}`}
+          spoken={`${where}, ${stopNow ? words.standingInside : fast(now.speed)}`}
           fast={fast}
         />
         <ol
-          aria-label="Stops"
+          aria-label={words.stops}
           className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 @xl:grid-cols-2"
         >
           {stops.map((stop) => {
@@ -326,7 +334,7 @@ export function JourneyPlayback({
                     <span className="type-label-01 text-journey-text">
                       {[
                         stop.left !== undefined &&
-                          `Stood ${writeLength((readDate(stop.left).getTime() - arrived) / MINUTE)}`,
+                          words.stood(length((readDate(stop.left).getTime() - arrived) / MINUTE)),
                         stop.note,
                       ]
                         .filter(Boolean)
@@ -349,10 +357,10 @@ export function JourneyPlayback({
                         />
                       )}
                       {late >= 1
-                        ? `${writeLength(late)} late`
+                        ? words.late(length(late))
                         : late <= -1
-                          ? `${writeLength(-late)} early`
-                          : "On time"}
+                          ? words.early(length(-late))
+                          : words.onTime}
                     </span>
                   )}
                 </button>
@@ -361,8 +369,12 @@ export function JourneyPlayback({
           })}
         </ol>
         <p className="type-label-01 text-journey-text">
-          {far(drive.km)}, {writeLength(drive.driven)} driving, {writeLength(drive.stood)} standing.
-          Times in {clock.zone(track.from)}.
+          {words.summary(
+            far(drive.km),
+            length(drive.driven),
+            length(drive.stood),
+            clock.zone(track.from),
+          )}
         </p>
       </div>
     </section>
@@ -377,7 +389,7 @@ function Strip({
   onTime,
   timeZone,
   speedLimit,
-  words,
+  spoken,
   fast,
 }: {
   track: Track;
@@ -386,9 +398,10 @@ function Strip({
   onTime: (at: number) => void;
   timeZone?: string;
   speedLimit?: number;
-  words: string;
+  spoken: string;
   fast: (kmh: number) => string;
 }): ReactElement {
+  const words = useWords("journeyPlayback", journeyPlaybackWords);
   const [frame, width] = useWidth<HTMLDivElement>();
   const clock = useClock(timeZone);
   const today = toDay(useNow(), timeZone);
@@ -514,8 +527,8 @@ function Strip({
         )}
         <input
           type="range"
-          aria-label="Time on the Trip"
-          aria-valuetext={`${clock.time(at)}, ${words}`}
+          aria-label={words.time}
+          aria-valuetext={`${clock.time(at)}, ${spoken}`}
           min={Math.round(track.from / MINUTE)}
           max={Math.round(track.to / MINUTE)}
           step={1}
@@ -528,11 +541,11 @@ function Strip({
       <p aria-hidden className="mt-1 flex flex-wrap gap-x-4 type-label-01 text-journey-text">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-1.5 bg-journey-speed" />
-          Speed
+          {words.speed}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-3 rounded-[2px] bg-journey-stop" />
-          Stop
+          {words.stop}
         </span>
         {stops.some((stop) => lateBy(stop) >= 5) && (
           <span className="flex items-center gap-1.5">
@@ -541,19 +554,19 @@ function Strip({
               <span className="h-px w-2 bg-journey-late" />
               <span className="h-2 w-2.5 rounded-[2px] bg-journey-late" />
             </span>
-            Late Arrival
+            {words.lateArrival}
           </span>
         )}
         {speedLimit !== undefined && (
           <span className="flex items-center gap-1.5">
             <span className="w-3 border-journey-stop border-t border-dashed" />
-            Limit {fast(speedLimit)}
+            {words.limit(fast(speedLimit))}
           </span>
         )}
         {over && (
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-1.5 bg-journey-late" />
-            Over the Limit
+            {words.overTheLimit}
           </span>
         )}
       </p>

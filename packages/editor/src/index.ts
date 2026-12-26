@@ -8,3 +8,4 @@ export { RichTextEditor } from "./rich-text-editor/rich-text-editor";
 export type { TemplateEditorProps, TemplateSample } from "./template-editor/template-editor";
 export { TemplateEditor } from "./template-editor/template-editor";
 export * from "./view";
+export { englishEditorWords } from "./words";

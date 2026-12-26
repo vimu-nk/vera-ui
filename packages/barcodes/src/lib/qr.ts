@@ -1,4 +1,7 @@
+import type { FormatSettings } from "@vera-ui/react";
+import { wordsFor } from "@vera-ui/react/kit";
 import { encode } from "uqr";
+import { codeWords } from "../words";
 import type { Drawn } from "./bars";
 
 /** Joins squares that touch into one path, row by row. */
@@ -29,6 +32,7 @@ export const LOGO = 0.22;
 export function drawQr(
   value: string,
   { correction = "medium", logo = false }: { correction?: Correction; logo?: boolean } = {},
+  settings?: FormatSettings,
 ): (Drawn & { hole: number }) | string {
   try {
     const { data, size } = encode(value, {
@@ -51,7 +55,7 @@ export function drawQr(
       hole,
     };
   } catch {
-    return "This text is too long for a QR Code. Put it behind a link instead.";
+    return wordsFor("codes", codeWords, settings).tooLongForQr;
   }
 }
 

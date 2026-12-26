@@ -16,10 +16,11 @@ import {
   Toolbar,
   type ToolbarAction,
 } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { readAddress } from "../lib/rich-text";
 import { useLive } from "../lib/use-live";
+import { richTextEditorWords } from "../words";
 
 type Place = "link" | "picture" | "table" | null;
 
@@ -85,7 +86,7 @@ export function Strip({
             editor={editor}
             href={at.href}
             typing={linking}
-            words={linking && at.bare && !at.href}
+            withWords={linking && at.bare && !at.href}
             onTyping={onLinking}
           />
         )}
@@ -98,12 +99,20 @@ export function Strip({
   );
 }
 
-function Shell({ label, children }: { label: string; children: ReactNode }): ReactElement {
+function Shell({
+  label,
+  tools,
+  children,
+}: {
+  label: string;
+  tools: string;
+  children: ReactNode;
+}): ReactElement {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would join the form around it
     <div
       role="group"
-      aria-label={`${label} Tools`}
+      aria-label={tools}
       className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-input-border bg-layer-sunken px-3 py-1.5"
     >
       <span aria-hidden="true" className="type-label-01 font-semibold text-text-secondary">
@@ -118,15 +127,17 @@ function LinkStrip({
   editor,
   href,
   typing,
-  words,
+  withWords,
   onTyping,
 }: {
   editor: Editor;
   href: string;
   typing: boolean;
-  words: boolean;
+  /** Asks for the words as well, because none are chosen. */
+  withWords: boolean;
   onTyping: (typing: boolean) => void;
 }): ReactElement {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const [address, setAddress] = useState(href.replace(/^mailto:/, ""));
   const [text, setText] = useState("");
   const [wrong, setWrong] = useState(false);
@@ -145,7 +156,7 @@ function LinkStrip({
     }
     onTyping(false);
     run(editor, () => {
-      if (words)
+      if (withWords)
         editor
           .chain()
           .focus()
@@ -167,25 +178,25 @@ function LinkStrip({
   };
   if (!typing)
     return (
-      <Shell label="Link">
+      <Shell label={words.link} tools={words.linkTools}>
         <span className="min-w-0 flex-1 truncate type-body-compact-01 text-text-primary">
           {href.replace(/^(https?:\/\/|mailto:)/, "")}
         </span>
         <span className="flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={() => onTyping(true)}>
-            Change
+            {words.change}
           </Button>
           <IconButton
             size="sm"
             icon={ArrowSquareOut}
-            label="Open Link"
+            label={words.openLink}
             href={href}
             {...{ target: "_blank", rel: "noopener noreferrer" }}
           />
           <IconButton
             size="sm"
             icon={LinkBreak}
-            label="Remove Link"
+            label={words.removeLink}
             onClick={() =>
               run(editor, () => editor.chain().focus().extendMarkRange("link").unsetLink().run())
             }
@@ -194,7 +205,7 @@ function LinkStrip({
       </Shell>
     );
   return (
-    <Shell label="Link">
+    <Shell label={words.link} tools={words.linkTools}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: keys pressed in the boxes inside */}
       <div
         ref={form}
@@ -210,11 +221,11 @@ function LinkStrip({
           }
         }}
       >
-        {words && (
+        {withWords && (
           <TextInput
             size="sm"
-            aria-label="Words"
-            placeholder="Words"
+            aria-label={words.linkWords}
+            placeholder={words.linkWords}
             value={text}
             onValueChange={setText}
             className="min-w-32 flex-1"
@@ -223,9 +234,9 @@ function LinkStrip({
         <TextInput
           size="sm"
           data-address=""
-          aria-label="Address"
+          aria-label={words.address}
           aria-invalid={wrong || undefined}
-          placeholder="Web or email address"
+          placeholder={words.addressHint}
           inputMode="url"
           value={address}
           onValueChange={(next) => {
@@ -236,15 +247,15 @@ function LinkStrip({
         />
         <span className="flex gap-1">
           <Button size="sm" onClick={save}>
-            {href ? "Save" : "Add Link"}
+            {href ? words.save : words.addLink}
           </Button>
           <Button size="sm" variant="ghost" onClick={leave}>
-            Cancel
+            {words.cancel}
           </Button>
         </span>
         {wrong && (
           <p role="alert" className="w-full type-helper-01 text-text-error">
-            Enter an address such as example.com/help or name@company.com.
+            {words.wrongAddress}
           </p>
         )}
       </div>
@@ -261,12 +272,13 @@ function PictureStrip({
   alt: string;
   size: string;
 }): ReactElement {
+  const words = useWords("richTextEditor", richTextEditorWords);
   return (
-    <Shell label="Picture">
+    <Shell label={words.picture} tools={words.pictureTools}>
       <TextInput
         size="sm"
-        aria-label="What the Picture Shows"
-        placeholder="What it shows, for people who can't see it"
+        aria-label={words.pictureShows}
+        placeholder={words.pictureShowsHint}
         value={alt}
         onValueChange={(next) => editor.commands.updateAttributes("image", { alt: next })}
         onKeyDown={(event) => {
@@ -280,11 +292,11 @@ function PictureStrip({
       <span className="flex items-center gap-2">
         <SegmentedControl
           size="sm"
-          aria-label="Picture Size"
+          aria-label={words.pictureSize}
           options={[
-            { value: "small", label: "Small" },
-            { value: "medium", label: "Medium" },
-            { value: "full", label: "Full" },
+            { value: "small", label: words.small },
+            { value: "medium", label: words.medium },
+            { value: "full", label: words.full },
           ]}
           value={size}
           onValueChange={(next) => editor.commands.updateAttributes("image", { size: next })}
@@ -292,7 +304,7 @@ function PictureStrip({
         <IconButton
           size="sm"
           icon={Trash}
-          label="Remove Picture"
+          label={words.removePicture}
           onClick={() => run(editor, () => editor.commands.deleteSelection())}
         />
       </span>
@@ -301,62 +313,63 @@ function PictureStrip({
 }
 
 function TableStrip({ editor }: { editor: Editor }): ReactElement {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const heading = useLive(editor, (now) => now.isActive("tableHeader"));
   const act = (change: () => unknown) => () => run(editor, change);
   const { commands } = editor;
   const actions: ToolbarAction[] = [
     {
       id: "above",
-      label: "Add Row Above",
+      label: words.addRowAbove,
       icon: RowsPlusTop,
       onClick: act(() => commands.addRowBefore()),
       disabled: heading,
     },
     {
       id: "below",
-      label: "Add Row Below",
+      label: words.addRowBelow,
       icon: RowsPlusBottom,
       onClick: act(() => commands.addRowAfter()),
     },
     {
       id: "before",
-      label: "Add Column Before",
+      label: words.addColumnBefore,
       icon: ColumnsPlusLeft,
       onClick: act(() => commands.addColumnBefore()),
     },
     {
       id: "after",
-      label: "Add Column After",
+      label: words.addColumnAfter,
       icon: ColumnsPlusRight,
       onClick: act(() => commands.addColumnAfter()),
     },
     {
       id: "row",
       group: "remove",
-      label: "Remove Row",
+      label: words.removeRow,
       showLabel: true,
       onClick: act(() => commands.deleteRow()),
     },
     {
       id: "column",
       group: "remove",
-      label: "Remove Column",
+      label: words.removeColumn,
       showLabel: true,
       onClick: act(() => commands.deleteColumn()),
     },
     {
       id: "table",
       group: "remove",
-      label: "Remove Table",
+      label: words.removeTable,
       showLabel: true,
       tone: "danger",
       onClick: act(() => commands.deleteTable()),
     },
   ];
   return (
-    <Shell label="Table">
+    <Shell label={words.table} tools={words.tableTools}>
       <div className="min-w-0 flex-1">
-        <Toolbar aria-label="Table" size="sm" actions={actions} />
+        <Toolbar aria-label={words.table} size="sm" actions={actions} />
       </div>
     </Shell>
   );

@@ -27,10 +27,12 @@ import {
   useDataTable,
 } from "@vera-ui/react";
 import type { WordSettings } from "@vera-ui/react/words";
+import { BerthPlan } from "@vera-ui/shipping";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { at, TODAY, ZONE } from "../planning/data";
+import { TODAY as PORT_TODAY, ZONE as PORT_ZONE, quay, vessels } from "../shipping/data-port";
 
 const meta = preview.meta({
   title: "Foundations/Words",
@@ -454,6 +456,45 @@ export const AddOns = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "(212) 555-0123 anrufen" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Nummer kopieren" })).toBeVisible();
+  },
+});
+
+const quayWords: WordSettings = {
+  schedule: { cantGoHere: (reasons) => `Hier geht es nicht. ${reasons}.` },
+  berthPlan: {
+    overlaps: (vessel) => `Überschneidet sich mit ${vessel}`,
+    freeCranes: "Freie Kräne",
+  },
+};
+
+/** A plan that refuses an overlap also refuses it in another language. */
+export const ShippingInAnotherLanguage = meta.story({
+  name: "Shipping in Another Language",
+  render: () => (
+    <FormatProvider words={quayWords}>
+      <BerthPlan
+        label="South Terminal"
+        quay={quay}
+        vessels={vessels}
+        timeZone={PORT_ZONE}
+        defaultDate={PORT_TODAY}
+        cranes={11}
+        whenBusy="block"
+        onChange={async () => {
+          throw new Error("Nothing may be saved here.");
+        }}
+      />
+    </FormatProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText("Freie Kräne")[0]).toBeVisible();
+    canvas.getByRole("button", { name: /^Vera Pearl/ }).focus();
+    // Down the quay until she lies where another vessel is.
+    await userEvent.keyboard(` ${"{ArrowDown}".repeat(20)} `);
+    await waitFor(() =>
+      expect(document.body).toHaveTextContent(/Hier geht es nicht\. Überschneidet sich mit Vera/),
+    );
+    await userEvent.keyboard("{Escape}");
   },
 });
 

@@ -1,7 +1,8 @@
 import { CaretRight, FlagCheckered, Warning } from "@phosphor-icons/react";
-import { announce, EmptyState, Icon } from "@vera-ui/react";
+import { announce, EmptyState, Icon, useFormat } from "@vera-ui/react";
 import {
   type Clock,
+  clockWords,
   cn,
   type DateValue,
   hint,
@@ -12,12 +13,14 @@ import {
   readDate,
   type Saving,
   ScheduleToolbar,
+  scheduleWords,
   TimeRuler,
   toDay,
   useClock,
   useNow,
   usePending,
   useWidth,
+  useWords,
 } from "@vera-ui/react/kit";
 import {
   type ReactElement,
@@ -35,6 +38,7 @@ import { SaveFailure } from "../lib/save-failure";
 import { spanScale } from "../lib/span-scale";
 import { SpotKey, useSpot } from "../lib/spot-key";
 import type { VesselStructure } from "../vessel-profile/vessel-profile";
+import { cranePlanWords, quayPlanWords, shippingWords } from "../words";
 import { CraneDetails } from "./crane-details";
 import {
   type CraneColor,
@@ -155,6 +159,12 @@ export function CranePlan({
   maxHeight,
   className,
 }: CranePlanProps): ReactElement {
+  const words = useWords("cranePlan", cranePlanWords);
+  const common = useWords("shipping", shippingWords);
+  const plans = useWords("quayPlans", quayPlanWords);
+  const schedule = useWords("schedule", scheduleWords);
+  const times = useWords("clock", clockWords);
+  const settings = useFormat();
   const clock = useClock(timeZone);
   const zone = clock.timeZone;
   const now = useNow();
@@ -200,6 +210,7 @@ export function CranePlan({
     const index = cranes.findIndex((each) => each.id === crane);
     return LOOK[cranes[index]?.color ?? (ORDER[Math.max(0, index) % ORDER.length] as CraneColor)];
   };
+  const count = (moves: number | undefined) => moves && plans.moves(moves, String(moves));
   const nameOf = (crane: string) => cranes.find((each) => each.id === crane)?.name ?? crane;
   const place = (job: CraneJob, spot: Spot) => ({
     crane: job.crane,
@@ -208,27 +219,33 @@ export function CranePlan({
     end: new Date(spot.to),
   });
   const judge = (job: CraneJob, spot: Spot) => {
-    const words = craneProblems(job, spot, shown, { cranes, bays, firstCraneAt, apart });
+    const found = craneProblems(job, spot, shown, { cranes, bays, firstCraneAt, apart }, settings);
     const said = check?.(job, place(job, spot));
-    if (said) words.unshift(typeof said === "string" ? said : said.warning);
-    return { words, blocked: typeof said === "string" };
+    if (said) found.unshift(typeof said === "string" ? said : said.warning);
+    return { words: found, blocked: typeof said === "string" };
   };
   const wrong = useMemo(() => {
     const all = new Map<string, string[]>();
     for (const job of shown) {
       if (readDate(job.end).getTime() < now) continue;
-      const words = craneProblems(job, spotOfJob(job, bays), shown, {
-        cranes,
-        bays,
-        firstCraneAt,
-        apart,
-      });
-      if (words.length > 0) all.set(job.id, words);
+      const found = craneProblems(
+        job,
+        spotOfJob(job, bays),
+        shown,
+        {
+          cranes,
+          bays,
+          firstCraneAt,
+          apart,
+        },
+        settings,
+      );
+      if (found.length > 0) all.set(job.id, found);
     }
     return all;
-  }, [shown, bays, cranes, firstCraneAt, apart, now]);
+  }, [shown, bays, cranes, firstCraneAt, apart, now, settings]);
   const say = (job: CraneJob, spot: Spot) =>
-    `${nameOf(job.crane)} on Bay ${twoDigits(bays[spot.row] ?? job.bay)}, ${clock.when({ start: new Date(spot.from), end: new Date(spot.to) })}`;
+    `${words.craneOnBay(nameOf(job.crane), twoDigits(bays[spot.row] ?? job.bay))}, ${clock.when({ start: new Date(spot.from), end: new Date(spot.to) })}`;
   const commit = (job: CraneJob, spot: Spot) => {
     const to = place(job, spot);
     // The form hands over a job that may have another crane already, the plan has the old one.
@@ -236,9 +253,9 @@ export function CranePlan({
     pending.run(
       [{ id: job.id, to }],
       () => onChange?.({ job: old, ...to }),
-      `${nameOf(old.crane)}, Bay ${twoDigits(old.bay)}`,
+      `${nameOf(old.crane)}, ${common.bay(twoDigits(old.bay))}`,
     );
-    announce(`Now ${say(job, spot)}.`);
+    announce(words.isNow(say(job, spot)));
   };
   const canMove = (job: CraneJob) =>
     Boolean(onChange) &&
@@ -263,7 +280,7 @@ export function CranePlan({
     yOf: (row) => BOW + row * ROW,
     settle: (_job, row) => clamp(Math.round(row)),
     nextRow: (_job, row, by) => clamp(row + by),
-    title: (job) => `${nameOf(job.crane)} on Bay ${twoDigits(job.bay)}`,
+    title: (job) => words.craneOnBay(nameOf(job.crane), twoDigits(job.bay)),
     freedom: (job) => {
       const free = canMove(job);
       const here = job.state === "actual";
@@ -321,7 +338,7 @@ export function CranePlan({
       <SaveFailure failure={pending.failure} onDismiss={pending.forget} />
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
         <SpotKey
-          label="Cranes"
+          label={words.cranes}
           state={lit}
           items={cranes
             .filter((each) => ends.has(each.id))
@@ -331,10 +348,7 @@ export function CranePlan({
               color: lookOf(each.id).key,
               value: (
                 <span className="font-normal text-plot-note">
-                  {[
-                    moves.get(each.id) && `${moves.get(each.id)} moves`,
-                    `until ${clock.time(ends.get(each.id) ?? 0)}`,
-                  ]
+                  {[count(moves.get(each.id)), words.until(clock.time(ends.get(each.id) ?? 0))]
                     .filter(Boolean)
                     .join(", ")}
                 </span>
@@ -344,21 +358,19 @@ export function CranePlan({
         {longest && (
           <span className="ms-auto flex items-center gap-1.5 type-label-01 text-schedule-title">
             {over > 0 ? (
-              <PlaceProblem
-                words={[`${nameOf(longest)} finishes ${clock.length(over)} after she should leave`]}
-              />
+              <PlaceProblem words={[words.finishesLate(nameOf(longest), clock.length(over))]} />
             ) : (
               <>
                 <Icon icon={FlagCheckered} size="sm" />
-                {nameOf(longest)} finishes last, at {clock.time(finish)}
+                {words.finishesLast(nameOf(longest), clock.time(finish))}
               </>
             )}
           </span>
         )}
       </div>
       {jobs.length === 0 ? (
-        <EmptyState size="sm" title="No Work Planned" headingLevel={4}>
-          No crane has a bay on this vessel yet.
+        <EmptyState size="sm" title={words.noWork} headingLevel={4}>
+          {words.noWorkText}
         </EmptyState>
       ) : phone ? (
         <CraneList
@@ -382,8 +394,8 @@ export function CranePlan({
                 className="sticky left-0 z-10 flex shrink-0 items-end justify-between border-schedule-line-strong border-e border-b bg-schedule-background px-3 pb-1.5 type-label-01 font-medium text-schedule-text"
                 style={{ width: names }}
               >
-                <span>Bay</span>
-                <span>Moves</span>
+                <span>{words.bay}</span>
+                <span>{words.moves}</span>
               </div>
               <div className="border-schedule-line-strong border-b bg-schedule-background">
                 <TimeRuler
@@ -436,7 +448,7 @@ export function CranePlan({
                         scale.width - scale.x(due) < 150 ? "end-1" : "start-1",
                       )}
                     >
-                      Should Leave {clock.time(due)}
+                      {words.shouldLeave(clock.time(due))}
                     </span>
                   </span>
                 )}
@@ -504,18 +516,16 @@ export function CranePlan({
                         words={[
                           say(item, spot),
                           item.work,
-                          item.moves && `${item.moves} moves`,
-                          item.state === "actual" ? "started" : "",
-                          item.locked ? "locked" : "",
+                          count(item.moves),
+                          item.state === "actual" ? times.started : "",
+                          item.locked ? times.locked : "",
                           ...problems,
                         ]
                           .filter(Boolean)
                           .join(", ")}
                         tip={[
-                          `${nameOf(item.crane)}, Bay ${twoDigits(item.bay)}`,
-                          [item.work, item.moves && `${item.moves} moves`]
-                            .filter(Boolean)
-                            .join(", "),
+                          `${nameOf(item.crane)}, ${common.bay(twoDigits(item.bay))}`,
+                          [item.work, count(item.moves)].filter(Boolean).join(", "),
                           clock.when(item),
                           ...problems,
                         ]
@@ -591,9 +601,7 @@ export function CranePlan({
         )
       )}
       <p id={helpId} hidden>
-        {onChange
-          ? "Press Enter for details, or Space to pick it up and move it with the arrow keys."
-          : "Press Enter for details."}
+        {onChange ? schedule.help : schedule.helpReadOnly}
       </p>
       <CraneDetails
         job={opened}
@@ -628,7 +636,11 @@ function JobWords({
   inset?: number;
   problem?: boolean;
 }): ReactElement | null {
+  const words = useWords("cranePlan", cranePlanWords);
+  const common = useWords("shipping", shippingWords);
+  const plans = useWords("quayPlans", quayPlanWords);
   if (width < 20) return null;
+  const started = job.done && job.moves !== undefined && job.done < job.moves ? job.done : 0;
   return (
     <span
       aria-hidden
@@ -642,8 +654,11 @@ function JobWords({
       {width > 44 && <span className="truncate font-semibold">{name}</span>}
       {width > 118 && job.moves !== undefined && (
         <span className="truncate tabular-nums">
-          {job.done && job.done < job.moves ? `${job.done} of ${job.moves}` : job.moves}
-          {width > 160 && " moves"}
+          {started
+            ? (width > 160 ? words.movesOf : common.of)(String(started), String(job.moves))
+            : width > 160
+              ? plans.moves(job.moves, String(job.moves))
+              : job.moves}
         </span>
       )}
     </span>
@@ -667,6 +682,7 @@ function Deck({
   /** The bay under what is in the hand. */
   row?: number;
 }): ReactElement {
+  const common = useWords("shipping", shippingWords);
   const beam = 48;
   const left = 10;
   const foot = BOW + bays.length * ROW + 5;
@@ -722,7 +738,7 @@ function Deck({
             <span
               className="shrink-0 text-center font-semibold text-schedule-title"
               style={{ width: beam }}
-              {...hint(`Bay ${twoDigits(bay)}`)}
+              {...hint(common.bay(twoDigits(bay)))}
             >
               {twoDigits(bay)}
             </span>
@@ -752,6 +768,8 @@ function CraneList({
   onOpen: (id: string) => void;
   body: RefObject<HTMLDivElement | null>;
 }): ReactElement {
+  const common = useWords("shipping", shippingWords);
+  const plans = useWords("quayPlans", quayPlanWords);
   return (
     <div ref={body} className="flex flex-col gap-4">
       {cranes.map((crane) => {
@@ -785,10 +803,10 @@ function CraneList({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block type-body-compact-01 font-medium text-schedule-title">
-                        Bay {twoDigits(item.bay)}
+                        {common.bay(twoDigits(item.bay))}
                       </span>
                       <span className="block truncate type-helper-01 text-schedule-text tabular-nums">
-                        {[item.work, item.moves && `${item.moves} moves`]
+                        {[item.work, item.moves && plans.moves(item.moves, String(item.moves))]
                           .filter(Boolean)
                           .join(", ")}
                       </span>

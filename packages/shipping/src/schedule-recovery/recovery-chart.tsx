@@ -1,7 +1,8 @@
-import { cn, useWidth } from "@vera-ui/react/kit";
+import { cn, useWidth, useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import { shortPort } from "../lib/cargo";
-import { roughly } from "../lib/words";
+import { roughly } from "../lib/write";
+import { shippingWords } from "../words";
 
 const HOUR = 3_600_000;
 const TALL = 176;
@@ -28,6 +29,7 @@ export function RecoveryChart({
   chosen: string | null;
   onTimeWithin: number;
 }): ReactElement {
+  const common = useWords("shipping", shippingWords);
   const [box, width] = useWidth<HTMLDivElement>();
   const most = Math.max(
     HOUR * 12,
@@ -120,7 +122,7 @@ export function RecoveryChart({
               className="absolute -translate-y-1/2 whitespace-nowrap text-end text-plot-tick"
               style={{ top: y(hours * HOUR), left: 0, width: LEFT - 8 }}
             >
-              {hours === 0 ? "On Time" : roughly(hours * HOUR)}
+              {hours === 0 ? common.onTime : roughly(hours * HOUR, common)}
             </span>
           ))}
           {ports.map((port, i) => (
@@ -139,7 +141,7 @@ export function RecoveryChart({
                 className="absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[2px] bg-schedule-background px-0.5 font-semibold text-schedule-title"
                 style={{ left: x(i), top: y(late) - 7 }}
               >
-                {roughly(late)}
+                {roughly(late, common)}
               </span>
             ),
           )}

@@ -9,11 +9,12 @@ import {
   type TextInputProps,
   useDialog,
 } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useRef, useState } from "react";
 import { CodeScanner, type CodeScannerProps } from "../code-scanner/code-scanner";
 import type { CodeKind } from "../lib/kinds";
 import { type ScannedCode, scanned } from "../lib/reader";
+import { scanFieldWords } from "../words";
 import { Burst } from "./handheld";
 
 export interface ScanFieldProps
@@ -52,7 +53,7 @@ export function ScanField({
   check,
   kinds,
   clearOnScan = false,
-  scanLabel = "Scan a Code",
+  scanLabel: givenLabel,
   source,
   className,
   inputClassName,
@@ -61,6 +62,8 @@ export function ScanField({
   onKeyDown,
   ...rest
 }: ScanFieldProps): ReactElement {
+  const words = useWords("scanField", scanFieldWords);
+  const scanLabel = givenLabel ?? words.scan;
   const [own, setOwn] = useState(defaultValue);
   const text = value ?? own;
   const [problem, setProblem] = useState<string | null>(null);
@@ -85,7 +88,7 @@ export function ScanField({
     }
     write(clearOnScan ? "" : code.value);
     setFlash(true);
-    announce(`${code.value} entered`);
+    announce(words.entered(code.value));
     onScan?.(code);
   };
 

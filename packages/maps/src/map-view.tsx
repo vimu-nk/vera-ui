@@ -1,12 +1,14 @@
 import { ArrowClockwise } from "@phosphor-icons/react";
 import { Button, Icon, type Status, StatusIndicator, useFormat } from "@vera-ui/react";
 import {
+  clockWords,
   cn,
   formatAgo,
   MINUTE,
   prefersReducedMotion,
   readDate,
   useNow,
+  useWords,
   writeLength,
 } from "@vera-ui/react/kit";
 import {
@@ -46,6 +48,7 @@ import { MapShapes, ScaleBar } from "./shapes";
 import { StreetBase } from "./streets/street-base";
 import type { MapArea, MapContext, MapPlace, MapRoute, MapTone } from "./types";
 import { useCamera } from "./use-camera";
+import { mapWords } from "./words";
 
 /** A name on the plain map, such as a town. */
 export interface MapName {
@@ -160,6 +163,8 @@ export function MapView<Place extends MapPlace = MapPlace>({
   ref,
   className,
 }: MapViewProps<Place>): ReactElement {
+  const words = useWords("map", mapWords);
+  const clock = useWords("clock", clockWords);
   const settings = useMapSettings();
   const { units, locale } = useFormat();
   const now = useNow();
@@ -179,16 +184,15 @@ export function MapView<Place extends MapPlace = MapPlace>({
   const most = MAX_ZOOM[wanted === "plain" || streets === "failed" ? "plain" : "streets"];
 
   const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const onPageScroll = useCallback((how: "wheel" | "touch") => {
-    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-    setNotice(
-      how === "touch"
-        ? "Use two fingers to move the map."
-        : `Hold ${mac ? "⌘" : "Ctrl"} while you scroll to zoom the map.`,
-    );
-    clearTimeout(quiet.current);
-    quiet.current = setTimeout(() => setNotice(""), 1400);
-  }, []);
+  const onPageScroll = useCallback(
+    (how: "wheel" | "touch") => {
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+      setNotice(how === "touch" ? words.twoFingers : words.holdToZoom(mac ? "⌘" : "Ctrl"));
+      clearTimeout(quiet.current);
+      quiet.current = setTimeout(() => setNotice(""), 1400);
+    },
+    [words],
+  );
   useEffect(() => () => clearTimeout(quiet.current), []);
 
   const [startX, startY] = center ?? [0, 0];
@@ -289,14 +293,15 @@ export function MapView<Place extends MapPlace = MapPlace>({
     const minutes = (now - Number(readDate(place.seen))) / MINUTE;
     if (minutes < staleAfter) return;
     return minutes < 1440
-      ? writeLength(minutes < 60 ? minutes : Math.round(minutes / 60) * 60)
-      : `${Math.round(minutes / 1440)} ${minutes < 2160 ? "day" : "days"}`;
+      ? writeLength(minutes < 60 ? minutes : Math.round(minutes / 60) * 60, clock)
+      : clock.days(Math.round(minutes / 1440));
   };
-  const wordsOf = (place: MapPlace) =>
+  const spokenOf = (place: MapPlace) =>
     [
       place.title,
       place.status,
-      place.seen !== undefined && `position from ${formatAgo(readDate(place.seen), now, locale)}`,
+      place.seen !== undefined &&
+        words.positionFromInside(formatAgo(readDate(place.seen), now, locale)),
     ]
       .filter(Boolean)
       .join(", ");
@@ -499,14 +504,14 @@ export function MapView<Place extends MapPlace = MapPlace>({
       style={{ height }}
     >
       <p id={helpId} className="sr-only">
-        Arrow keys move the map, plus and minus change how close it is, and 0 shows everything.
-        {onPress && " Enter chooses the middle of the map."}
+        {words.help}
+        {onPress && ` ${words.helpEnter}`}
       </p>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields */}
       <div
         ref={box}
         role="group"
-        aria-label="Map"
+        aria-label={words.map}
         aria-describedby={helpId}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the map itself moves with the arrow keys
         tabIndex={0}
@@ -588,7 +593,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
             })}
             {children?.(context)}
             <ul
-              aria-label="Places"
+              aria-label={words.places}
               className="absolute top-0 left-0 m-0 list-none p-0"
               style={{ translate: `${slide.x.toFixed(2)}px ${slide.y.toFixed(2)}px` }}
             >
@@ -610,12 +615,19 @@ export function MapView<Place extends MapPlace = MapPlace>({
                       x={marker.x}
                       y={marker.y}
                       tabStop={marker.key === firstTab}
-                      words={`${marker.places.length} places close together: ${marker.places
-                        .slice(0, 6)
-                        .map((each) => each.title)
-                        .join(
-                          ", ",
-                        )}${marker.places.length > 6 ? " and more" : ""}${danger + warning > 0 ? `. ${danger + warning} need attention` : ""}`}
+                      spoken={[
+                        words.closeTogether(
+                          marker.places.length,
+                          marker.places
+                            .slice(0, 6)
+                            .map((each) => each.title)
+                            .join(", "),
+                          marker.places.length > 6,
+                        ),
+                        danger + warning > 0 && words.needAttention(danger + warning),
+                      ]
+                        .filter(Boolean)
+                        .join(". ")}
                       onOpen={onOpenGroup}
                       onFocus={onFocusMarker}
                       onKeyDown={onMarkerKey}
@@ -647,7 +659,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
                     selected={place.id === selected}
                     lit={place.id === highlighted}
                     tabStop={marker.key === firstTab}
-                    words={wordsOf(place)}
+                    spoken={spokenOf(place)}
                     onOpen={onPick}
                     onOver={onHighlight}
                     onFocus={onFocusMarker}
@@ -670,7 +682,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
                     )}
                     {chosen.seen !== undefined && (
                       <span className="mt-1 type-label-01 text-map-tip-text">
-                        Position from {formatAgo(readDate(chosen.seen), now, locale)}
+                        {words.positionFrom(formatAgo(readDate(chosen.seen), now, locale))}
                       </span>
                     )}
                   </>
@@ -686,7 +698,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
             )}
             {members && groupAt && (
               <MapCard
-                title={`${members.length} Places Here`}
+                title={words.placesHere(members.length)}
                 x={groupAt.x}
                 y={groupAt.y}
                 size={size}
@@ -697,7 +709,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
               >
                 <GroupList
                   places={members}
-                  words={(place) => place.status ?? place.note ?? ""}
+                  note={(place) => place.status ?? place.note ?? ""}
                   onPick={pick}
                 />
               </MapCard>
@@ -724,7 +736,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
         </span>
       </div>
       {routes.length + areas.length > 0 && (
-        <ul aria-label="Routes and Areas" className="sr-only">
+        <ul aria-label={words.routesAndAreas} className="sr-only">
           {[...routes, ...areas].map((each) => each.label && <li key={each.id}>{each.label}</li>)}
         </ul>
       )}
@@ -771,7 +783,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
           role="status"
           className="absolute end-2 bottom-2 z-40 flex max-w-[calc(100%-9rem)] animate-enter items-center gap-2 rounded-control border border-map-control-border bg-map-control py-1 ps-3 pe-1 shadow-raised"
         >
-          <span className="type-body-01 text-map-tip-title">Streets could not load.</span>
+          <span className="type-body-01 text-map-tip-title">{words.noStreets}</span>
           <Button
             variant="ghost"
             size="sm"
@@ -781,7 +793,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
               setStreets("loading");
             }}
           >
-            Try Again
+            {words.tryAgain}
           </Button>
         </div>
       )}

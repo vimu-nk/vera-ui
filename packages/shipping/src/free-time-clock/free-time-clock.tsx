@@ -11,7 +11,9 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { freeTimeClockWords } from "../words";
 import { addDays, type FreeTimeTerms, freeTimeDays, freeTimeOn } from "./free-time";
 
 export interface FreeTimeClockProps extends Omit<DrawnChartProps, "format">, FreeTimeTerms {
@@ -30,7 +32,6 @@ export interface FreeTimeClockProps extends Omit<DrawnChartProps, "format">, Fre
 }
 
 const colorOf = (step: number) => `var(--vera-color-chart-age-0${Math.min(5, step + 2)})`;
-const plural = (count: number) => `${count} ${count === 1 ? "Day" : "Days"}`;
 
 /**
  * Days left before demurrage or detention starts, then what it costs. The steps are as wide as
@@ -38,7 +39,7 @@ const plural = (count: number) => `${count} ${count === 1 ? "Day" : "Days"}`;
  */
 export function FreeTimeClock({
   label,
-  charge = "Demurrage",
+  charge: givenCharge,
   currency,
   stopped,
   today: given,
@@ -51,6 +52,8 @@ export function FreeTimeClock({
   skip,
   workingDays,
 }: FreeTimeClockProps): ReactElement {
+  const words = useWords("freeTimeClock", freeTimeClockWords);
+  const charge = givenCharge ?? words.charge;
   const clock = useNow();
   const [box, measured] = useWidth<HTMLDivElement>();
   const terms: FreeTimeTerms = { start, freeDays, steps, skip, workingDays };
@@ -61,15 +64,13 @@ export function FreeTimeClock({
     const now = stopped ?? given ?? toDay(clock, zone);
     return { now, ...freeTimeOn(terms, now) };
   };
-  const words = (at: ReturnType<typeof read>) =>
+  const textOf = (at: ReturnType<typeof read>) =>
     at.daysLeft > 0
-      ? stopped
-        ? `${plural(at.daysLeft)} to Spare`
-        : `${plural(at.daysLeft)} Left`
+      ? (stopped ? words.daysToSpare : words.daysLeft)(at.daysLeft)
       : at.daysLeft === 0
         ? stopped
-          ? "On the Last Free Day"
-          : "Last Free Day"
+          ? words.onLastFreeDay
+          : words.lastFreeDay
         : null;
 
   const { model, scope, settings } = useDrawn((s) => {
@@ -80,14 +81,13 @@ export function FreeTimeClock({
     const later = freeTimeDays(terms, addDays(at.now, 60)).find(
       (each) => each.day > at.now && each.rate > at.rate,
     );
-    const name = charge.toLowerCase();
     return drawnModel(
       {
         label,
-        xLabel: "Day",
+        xLabel: words.day,
         series: [
-          { key: "rate", name: "That Day" },
-          { key: "cost", name: "In All" },
+          { key: "rate", name: words.thatDay },
+          { key: "cost", name: words.inAll },
         ],
         rows: freeTimeDays(terms, horizon(terms, at.now)).map((each) => ({
           id: each.day,
@@ -97,14 +97,14 @@ export function FreeTimeClock({
         })),
         format: money,
         takeaway: stopped
-          ? `Stopped on ${formatExact(stopped, locale)}. ${at.cost > 0 ? `The ${name} is ${full(at.cost)}.` : `There is no ${name} to pay.`}`
+          ? `${words.stoppedOn(formatExact(stopped, locale))} ${at.cost > 0 ? words.costs(charge, full(at.cost)) : words.nothingToPay(charge)}`
           : `${
               at.daysLeft >= 0
-                ? `The last free day is ${formatExact(at.lastFreeDay, locale)}.`
-                : `${charge} is ${full(at.cost)} so far, and ${full(at.rate)} more each day.`
+                ? words.lastFreeDayIs(formatExact(at.lastFreeDay, locale))
+                : words.soFar(charge, full(at.cost), full(at.rate))
             }${
               later
-                ? ` From ${formatExact(later.day, locale)} it ${at.rate > 0 ? "goes up to" : "costs"} ${full(later.rate)} a day.`
+                ? ` ${(at.rate > 0 ? words.goesUp : words.startsCosting)(formatExact(later.day, locale), full(later.rate))}`
                 : ""
             }`,
       },
@@ -119,7 +119,7 @@ export function FreeTimeClock({
     month: "short",
     timeZone: "UTC",
   });
-  const text = words(at);
+  const text = textOf(at);
   const state = at.daysLeft < 0 ? "bad" : at.daysLeft <= warnDays && !stopped ? "warn" : "good";
   const [icon, color] = (
     {
@@ -146,7 +146,7 @@ export function FreeTimeClock({
           )}
         >
           <Icon icon={icon} size={14} weight="fill" className="shrink-0" />
-          {text ?? `${full(at.cost)} ${charge}`}
+          {text ?? words.chargeOf(full(at.cost), charge)}
         </span>
         <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-meter-track">
           <span
@@ -183,7 +183,7 @@ export function FreeTimeClock({
 
   return (
     <Drawing
-      name="Free Time"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -196,26 +196,26 @@ export function FreeTimeClock({
           <span className="type-body-compact-01 text-plot-note">
             {text === null
               ? stopped
-                ? `${charge} in All`
-                : `${charge} So Far, ${full(at.rate)} More Each Day`
-              : `Free Until ${short.format(Date.parse(at.lastFreeDay))}`}
+                ? words.chargeInAll(charge)
+                : words.chargeSoFar(charge, full(at.rate))
+              : words.freeUntil(short.format(Date.parse(at.lastFreeDay)))}
           </span>
         </div>
       }
       marks={days.map((each, i) => ({
         id: each.day,
-        title: `${short.format(Date.parse(each.day))}, day ${i + 1}`,
+        title: words.numbered(short.format(Date.parse(each.day)), i + 1),
         rows:
           each.kind === "charged"
             ? [
-                { key: "rate", name: "That Day", value: full(each.rate) },
-                { key: "cost", name: "In All", value: full(each.cost) },
+                { key: "rate", name: words.thatDay, value: full(each.rate) },
+                { key: "cost", name: words.inAll, value: full(each.cost) },
               ]
             : [
                 {
                   key: "free",
-                  name: "Cost",
-                  value: each.kind === "skipped" ? "Free, not counted" : "Free",
+                  name: words.cost,
+                  value: each.kind === "skipped" ? words.notCounted : words.free,
                 },
               ],
       }))}
@@ -229,7 +229,8 @@ export function FreeTimeClock({
               const tall = free ? LOW : LOW + (run.rate / most) * (HIGH - LOW);
               const past = Math.max(0, Math.min(run.count, here + 1 - run.from));
               const wide = run.count * cell;
-              const words = free ? plural(run.count).replace("D", "d") : full(run.rate);
+              const brief = free ? words.days(run.count) : full(run.rate);
+              const whole = free ? words.daysFree(run.count) : words.aDay(full(run.rate));
               return (
                 <span
                   key={run.from}
@@ -250,11 +251,7 @@ export function FreeTimeClock({
                     />
                   )}
                   <span className="absolute bottom-full left-0 pb-0.5 type-label-01 whitespace-nowrap text-plot-series-text tabular-nums">
-                    {wide > words.length * 6.8 + 38
-                      ? `${words} ${free ? "free" : "a day"}`
-                      : wide > words.length * 6.8
-                        ? words
-                        : ""}
+                    {wide > whole.length * 6.8 ? whole : wide > brief.length * 6.8 ? brief : ""}
                   </span>
                 </span>
               );
@@ -297,7 +294,7 @@ export function FreeTimeClock({
                 style={{ left: Math.max(24, Math.min(width - 26, (here + 0.5) * cell)) }}
                 className="absolute top-2 -translate-x-1/2 rounded-[2px] bg-drawing-pin-background px-1.5 py-px font-semibold whitespace-nowrap text-drawing-pin-text"
               >
-                {stopped ? "Stopped" : "Today"}
+                {stopped ? words.stopped : words.today}
               </span>
             )}
           </div>

@@ -19,8 +19,16 @@ import {
   RollingNumber,
   SegmentedControl,
 } from "@vera-ui/react";
-import { cn, folding, prefersReducedMotion, useLeaving } from "@vera-ui/react/kit";
+import {
+  cn,
+  folding,
+  prefersReducedMotion,
+  useLeaving,
+  useWords,
+  withNode,
+} from "@vera-ui/react/kit";
 import { type ReactElement, useEffect, useRef, useState } from "react";
+import { scanListWords } from "../words";
 import type { ScanItem, ScanListState } from "./use-scan-list";
 
 export interface ScanListProps {
@@ -46,27 +54,26 @@ interface Row {
 
 type View = "all" | "missing" | "found" | "extra";
 
-const stateOf = ({
-  item,
-  count,
-  quantity,
-}: Row): { icon: IconComponent; color: string; words: string } => {
-  if (!item) return { icon: Question, color: "text-support-danger-icon", words: "Not on the List" };
+const stateOf = (
+  { item, count, quantity }: Row,
+  words: typeof scanListWords,
+): { icon: IconComponent; color: string; said: string } => {
+  if (!item) return { icon: Question, color: "text-support-danger-icon", said: words.notOnList };
   if (count > quantity)
     return {
       icon: Warning,
       color: "text-support-warning-icon",
-      words: `${count - quantity} Too Many`,
+      said: words.tooMany(count - quantity),
     };
   if (count === quantity)
-    return { icon: CheckCircle, color: "text-support-success-icon", words: "Complete" };
+    return { icon: CheckCircle, color: "text-support-success-icon", said: words.complete };
   if (count > 0)
     return {
       icon: CircleHalf,
       color: "text-support-info-icon",
-      words: `${quantity - count} to Find`,
+      said: words.toFind(quantity - count),
     };
-  return { icon: CircleDashed, color: "text-text-helper", words: "Not Found Yet" };
+  return { icon: CircleDashed, color: "text-text-helper", said: words.notFound };
 };
 
 /**
@@ -77,10 +84,12 @@ const stateOf = ({
 export function ScanList({
   title,
   list,
-  noun = ["item", "items"],
+  noun: givenNoun,
   headingLevel = 2,
   className,
 }: ScanListProps): ReactElement {
+  const words = useWords("scanList", scanListWords);
+  const noun = givenNoun ?? [words.item, words.items];
   const { items, value, expected, found, surplus, missing, last, undo } = list;
   const [view, setView] = useState<View>("all");
   const rows: Row[] = [
@@ -125,43 +134,47 @@ export function ScanList({
             {title}
           </Heading>
           <p className="m-0 shrink-0 type-body-01 text-text-secondary">
-            <RollingNumber
-              value={found}
-              className={cn(
-                "type-heading-03",
-                done ? "text-support-success-text" : "text-text-primary",
-              )}
-            />{" "}
-            of {expected} {expected === 1 ? noun[0] : noun[1]}
+            {withNode(
+              (slot) => words.foundOf(slot, expected, expected === 1 ? noun[0] : noun[1]),
+              <RollingNumber
+                value={found}
+                className={cn(
+                  "type-heading-03",
+                  done ? "text-support-success-text" : "text-text-primary",
+                )}
+              />,
+            )}
           </p>
         </div>
         <Track found={found} expected={expected} surplus={surplus} />
         <SegmentedControl
-          aria-label="Show"
+          aria-label={words.show}
           size="sm"
           fullWidth
           value={now}
           onValueChange={(next) => setView(next as View)}
           options={[
-            { value: "all", label: "All" },
-            { value: "missing", label: "Missing", count: views.missing.length },
-            { value: "found", label: "Found", count: views.found.length },
-            ...(surplus > 0 ? [{ value: "extra", label: "Extra", count: views.extra.length }] : []),
+            { value: "all", label: words.all },
+            { value: "missing", label: words.missing, count: views.missing.length },
+            { value: "found", label: words.found, count: views.found.length },
+            ...(surplus > 0
+              ? [{ value: "extra", label: words.extra, count: views.extra.length }]
+              : []),
           ]}
         />
       </header>
       <LastScan list={list} undo={undo} />
-      <Rows rows={views[now]} list={list} lit={last} empty={EMPTY[now]} />
+      <Rows rows={views[now]} list={list} lit={last} empty={words[EMPTY[now]]} />
     </section>
   );
 }
 
-const EMPTY: Record<View, string> = {
-  all: "There is nothing on this list.",
-  missing: "Nothing is missing. Everything is here.",
-  found: "Nothing found yet. Scan the first one.",
-  extra: "Nothing extra.",
-};
+const EMPTY = {
+  all: "noItems",
+  missing: "noneMissing",
+  found: "noneFound",
+  extra: "noneExtra",
+} as const;
 
 /** Found in green, and what does not belong at the far end. */
 function Track({
@@ -217,6 +230,7 @@ function LastScan({
   list: ScanListState;
   undo: (() => void) | null;
 }): ReactElement {
+  const words = useWords("scanList", scanListWords);
   // It keeps its words while it folds away.
   const [kept, setKept] = useState(last);
   if (last && last !== kept) setKept(last);
@@ -254,10 +268,10 @@ function LastScan({
                 startIcon={<Icon icon={ArrowUUpLeft} />}
                 onClick={() => {
                   undo();
-                  announce("Last scan taken back");
+                  announce(words.takenBack);
                 }}
               >
-                Undo
+                {words.undo}
               </Button>
             )}
           </div>
@@ -278,6 +292,7 @@ function Rows({
   lit: ScanListState["last"];
   empty: string;
 }): ReactElement {
+  const words = useWords("scanList", scanListWords);
   // Only a real change of the rows counts as leaving, not a new array with the same ones.
   const key = rows.map((row) => `${row.id} ${row.count}`).join("|");
   const [steady, setSteady] = useState({ key, rows });
@@ -316,7 +331,7 @@ function Rows({
       ref={box}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a list that scrolls needs the keyboard
       tabIndex={0}
-      aria-label="Items"
+      aria-label={words.list}
       className="m-0 min-h-0 flex-1 list-none overflow-y-auto overscroll-contain p-0 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
     >
       {shown.map(({ item: each, leaving }) => {
@@ -350,7 +365,8 @@ function RowLine({
   onCount: (count: number) => void;
 }): ReactElement {
   const { item, name, note, quantity, count } = row;
-  const { icon, color, words } = stateOf(row);
+  const words = useWords("scanList", scanListWords);
+  const { icon, color, said } = stateOf(row, words);
   return (
     <div
       className={cn(
@@ -375,29 +391,31 @@ function RowLine({
         </p>
         <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 type-helper-01 text-text-secondary">
           {quantity > 1 && quantity <= 12 && <Pieces count={count} quantity={quantity} />}
-          <span>{words}</span>
+          <span>{said}</span>
           {note && <span className="text-text-helper">{note}</span>}
         </p>
       </div>
       <span className="shrink-0 type-body-compact-01 tabular-nums text-text-secondary">
-        <RollingNumber value={count} className="font-semibold text-text-primary" />
-        {item && ` of ${quantity}`}
+        {withNode(
+          (slot) => (item ? words.countOf(slot, quantity) : slot),
+          <RollingNumber value={count} className="font-semibold text-text-primary" />,
+        )}
       </span>
       {item ? (
         <span className="flex shrink-0">
           <IconButton
             size="sm"
             icon={Minus}
-            label={`One Less of ${name}`}
-            tooltip="One Less"
+            label={words.oneLessOf(name)}
+            tooltip={words.oneLess}
             disabled={count === 0}
             onClick={() => onCount(count - 1)}
           />
           <IconButton
             size="sm"
             icon={Plus}
-            label={`One More of ${name}`}
-            tooltip="One More"
+            label={words.oneMoreOf(name)}
+            tooltip={words.oneMore}
             onClick={() => onCount(count + 1)}
           />
         </span>
@@ -406,8 +424,8 @@ function RowLine({
           <IconButton
             size="sm"
             icon={Trash}
-            label={`Remove ${name}`}
-            tooltip="Remove"
+            label={words.removeNamed(name)}
+            tooltip={words.remove}
             onClick={() => onCount(0)}
           />
         </span>

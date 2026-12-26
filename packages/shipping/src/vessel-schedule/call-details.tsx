@@ -1,8 +1,9 @@
 import { Popover, PopoverContent } from "@vera-ui/react";
-import { cn, makeClock, toDay } from "@vera-ui/react/kit";
+import { cn, makeClock, toDay, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useState } from "react";
 import { type CallTime, momentOf } from "../lib/calls";
 import { CallChip } from "../lib/track";
+import { shippingWords, vesselScheduleWords } from "../words";
 import type { PlacedCall, ReadSailing } from "./sailings";
 
 export interface OpenCall {
@@ -21,31 +22,32 @@ export function portClock(locale: string, timeZone?: string) {
 export type PortClock = ReturnType<typeof portClock>;
 
 /** "in New York, planned Dec 21, 11:30 AM, expected Dec 22, 1:30 AM, 14 h Late" */
-export function sayCall({ sailing, status }: ReadSailing, { read }: PlacedCall, clock: PortClock) {
-  const { call, state, words } = read;
+export function sayCall(
+  { sailing }: ReadSailing,
+  { read }: PlacedCall,
+  clock: PortClock,
+  words: typeof vesselScheduleWords,
+) {
+  const { call, state } = read;
   const plan = clock.short(momentOf(call.arrive.planned));
   const off = Boolean(sailing.canceled);
   return [
-    `${sailing.vessel} in ${call.name ?? call.code}`,
+    words.vesselIn(sailing.vessel, call.name ?? call.code),
     off
-      ? `${status.words}, was planned ${plan}`
+      ? words.saidCanceled(plan)
       : state === "skipped"
-        ? `Skipped, was planned ${plan}`
-        : `${call.arrive.actual !== undefined ? "arrived" : "expected"} ${clock.short(read.arrive)}`,
-    !off && state !== "skipped" && words !== "On Time" ? `planned ${plan}, ${words}` : "",
-    call.change === "joins" ? "joins the service here" : "",
-    call.change === "leaves" ? "leaves the service here" : "",
-    call.change === "extra" ? "extra call" : "",
+        ? words.saidSkipped(plan)
+        : (call.arrive.actual !== undefined ? words.saidArrived : words.saidExpected)(
+            clock.short(read.arrive),
+          ),
+    !off && state !== "skipped" && !read.onTime ? words.saidPlanned(plan, read.words) : "",
+    call.change === "joins" ? words.saidJoins : "",
+    call.change === "leaves" ? words.saidLeaves : "",
+    call.change === "extra" ? words.saidExtra : "",
   ]
     .filter(Boolean)
     .join(", ");
 }
-
-const CHANGES = {
-  joins: "She joins the service here.",
-  leaves: "She leaves the service here.",
-  extra: "An extra call, outside the service.",
-};
 
 /** Opens beside a call: planned, expected and actual, for arriving and leaving. */
 export function CallDetails({
@@ -61,6 +63,7 @@ export function CallDetails({
   locale: string;
   children?: ReactNode;
 }): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
   // Keeps the words while it closes.
   const [last, setLast] = useState(open);
   if (open && open !== last) setLast(open);
@@ -72,7 +75,10 @@ export function CallDetails({
           side="bottom"
           align="start"
           width="md"
-          title={`${last.row.sailing.vessel} in ${last.placed.read.call.name ?? last.placed.read.call.code}`}
+          title={words.vesselIn(
+            last.row.sailing.vessel,
+            last.placed.read.call.name ?? last.placed.read.call.code,
+          )}
           finalFocus={() => anchor() ?? true}
         >
           <Facts open={last} locale={locale} />
@@ -84,6 +90,8 @@ export function CallDetails({
 }
 
 function Facts({ open, locale }: { open: OpenCall; locale: string }): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
+  const common = useWords("shipping", shippingWords);
   const { sailing } = open.row;
   const { read } = open.placed;
   const { call } = read;
@@ -92,29 +100,31 @@ function Facts({ open, locale }: { open: OpenCall; locale: string }): ReactEleme
   const why = typeof sailing.canceled === "string" ? sailing.canceled : call.reason;
   const newer = (time: CallTime) =>
     time.actual !== undefined
-      ? { words: "Actual", at: momentOf(time.actual) }
+      ? { words: words.actual, at: momentOf(time.actual) }
       : time.expected !== undefined
-        ? { words: "Expected", at: momentOf(time.expected) }
+        ? { words: common.expected, at: momentOf(time.expected) }
         : null;
   const lines = [
-    { name: "Arrives", time: call.arrive },
-    { name: "Leaves", time: call.depart },
+    { name: common.arrives, time: call.arrive },
+    { name: common.leaves, time: call.depart },
   ];
   return (
     <div className="flex flex-col gap-2 type-body-compact-01 text-popover-text">
       <span>
-        {[sailing.voyage && `Voyage ${sailing.voyage}`, call.terminal].filter(Boolean).join(", ")}
+        {[sailing.voyage && common.voyage(sailing.voyage), call.terminal]
+          .filter(Boolean)
+          .join(", ")}
       </span>
       <table className="w-full border-collapse tabular-nums">
         <thead className="type-label-01 text-text-secondary">
           <tr>
             <td />
             <th scope="col" className="pb-1 text-start font-normal">
-              Planned
+              {common.planned}
             </th>
             {!off && (
               <th scope="col" className="pb-1 text-start font-normal">
-                Now
+                {common.now}
               </th>
             )}
           </tr>
@@ -140,7 +150,7 @@ function Facts({ open, locale }: { open: OpenCall; locale: string }): ReactEleme
                         </span>
                       </>
                     ) : (
-                      "As planned"
+                      words.asPlanned
                     )}
                   </td>
                 )}
@@ -151,13 +161,13 @@ function Facts({ open, locale }: { open: OpenCall; locale: string }): ReactEleme
       </table>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <CallChip tone={off ? "skipped" : read.tone}>
-          {sailing.canceled ? "Canceled" : read.words}
+          {sailing.canceled ? common.canceled : read.words}
         </CallChip>
         {why && <span>{why}</span>}
       </span>
-      {call.change && <span>{CHANGES[call.change]}</span>}
+      {call.change && <span>{words[call.change]}</span>}
       <span className="type-helper-01 text-text-secondary">
-        Port time, {clock.zone(read.arrive)}
+        {words.portTime(clock.zone(read.arrive))}
       </span>
     </div>
   );

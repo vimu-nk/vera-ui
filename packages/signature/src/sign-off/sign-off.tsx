@@ -8,8 +8,9 @@ import {
   SectionMessage,
   TextArea,
   TextInput,
+  useFormat,
 } from "@vera-ui/react";
-import { cn, folding } from "@vera-ui/react/kit";
+import { cn, folding, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useId, useRef, useState } from "react";
 import { checkSignature, type SignatureValue } from "../lib/signature";
 import { SignaturePad, type SignatureWay } from "../signature-pad/signature-pad";
@@ -18,6 +19,7 @@ import {
   type SignedRecordProps,
   type SignRecord,
 } from "../signed-record/signed-record";
+import { signatureWords } from "../words";
 
 export interface SignOffProps {
   /** In Title Case: "Receive the Goods". */
@@ -70,7 +72,7 @@ export function SignOff({
   title,
   statement,
   children,
-  consent = "I have read this and I agree.",
+  consent,
   defaultName = "",
   defaultRole = "",
   roleLabel,
@@ -79,10 +81,12 @@ export function SignOff({
   onDecline,
   record = null,
   timeZone,
-  signLabel = "Sign",
+  signLabel,
   headingLevel = 2,
   className,
 }: SignOffProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("signature", signatureWords);
   const [done, setDone] = useState<SignRecord | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [name, setName] = useState(defaultName);
@@ -122,7 +126,7 @@ export function SignOff({
     setFailed(false);
     try {
       setDone((await send(made)) ?? made);
-      announce(way === "sign" ? `Signed by ${made.name}` : "Declined");
+      announce(way === "sign" ? words.signedBy(made.name) : words.declined);
     } catch {
       setFailed(true);
     } finally {
@@ -135,19 +139,19 @@ export function SignOff({
     statement,
     signedAt: new Date().toISOString(),
   });
-  const noName = name.trim() ? undefined : "Enter your full name.";
+  const noName = name.trim() ? undefined : words.enterName;
 
   const sign = () => {
     if (
       stop({
-        consent: agreed ? undefined : "Check this to sign.",
+        consent: agreed ? undefined : words.checkToSign,
         name: noName,
-        role: roleLabel && !role.trim() ? `Enter your ${roleLabel.toLowerCase()}.` : undefined,
+        role: roleLabel && !role.trim() ? words.enterRole(roleLabel) : undefined,
         // Without a name there is nothing to type yet, and one message is enough.
         signature:
           noName && signature?.kind !== "drawn"
             ? undefined
-            : (checkSignature(signature) ?? undefined),
+            : (checkSignature(signature, settings) ?? undefined),
       }) ||
       !signature
     )
@@ -156,8 +160,7 @@ export function SignOff({
   };
   const decline = () => {
     if (!onDecline) return;
-    if (stop({ name: noName, reason: reason.trim() ? undefined : "Say why in a few words." }))
-      return;
+    if (stop({ name: noName, reason: reason.trim() ? undefined : words.sayWhy })) return;
     save("decline", onDecline, { ...who(), declined: true, reason: reason.trim() });
   };
 
@@ -195,7 +198,7 @@ export function SignOff({
           <div className="-m-1 min-h-0 overflow-hidden p-1">
             <div data-problem={problems.consent ? "" : undefined} className="flex flex-col gap-1">
               <Checkbox
-                label={consent}
+                label={consent ?? words.consent}
                 checked={agreed}
                 aria-invalid={problems.consent ? true : undefined}
                 aria-describedby={problems.consent ? consentId : undefined}
@@ -209,7 +212,7 @@ export function SignOff({
           </div>
         </div>
         <div className={cn("grid gap-4", roleLabel && "@lg:grid-cols-2")}>
-          <Field label="Full Name" required error={problems.name}>
+          <Field label={words.fullName} required error={problems.name}>
             <TextInput
               autoComplete="name"
               value={name}
@@ -254,7 +257,7 @@ export function SignOff({
         {onDecline && (
           <div className={cn("-mt-5", folding(!declining))} inert={!declining}>
             <div className="-m-1 min-h-0 overflow-hidden p-1">
-              <Field label="Why Not?" required error={problems.reason}>
+              <Field label={words.whyNot} required error={problems.reason}>
                 <TextArea
                   value={reason}
                   onChange={(event) => {
@@ -267,8 +270,8 @@ export function SignOff({
           </div>
         )}
         {failed && (
-          <SectionMessage tone="danger" title="Not Saved" headingLevel={3}>
-            Check your connection and try again. Everything you entered is still here.
+          <SectionMessage tone="danger" title={words.notSaved} headingLevel={3}>
+            {words.notSavedText}
           </SectionMessage>
         )}
       </div>
@@ -283,16 +286,16 @@ export function SignOff({
               setFailed(false);
             }}
           >
-            {declining ? "Back to Signing" : "Decline"}
+            {declining ? words.backToSigning : words.decline}
           </Button>
         )}
         {declining ? (
           <Button variant="danger" loading={saving === "decline"} onClick={decline}>
-            Decline to Sign
+            {words.declineToSign}
           </Button>
         ) : (
           <Button loading={saving === "sign"} onClick={sign}>
-            {signLabel}
+            {signLabel ?? words.sign}
           </Button>
         )}
       </footer>

@@ -1,6 +1,6 @@
 import { Crosshair, MapPin, X } from "@phosphor-icons/react";
 import { announce, Button, Combobox, Icon, type SelectOption } from "@vera-ui/react";
-import { cn, hint } from "@vera-ui/react/kit";
+import { cn, hint, useWords } from "@vera-ui/react/kit";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -13,6 +13,7 @@ import type { LngLat } from "./camera";
 import { type MapHandle, type MapName, MapView } from "./map-view";
 import { type MapBase, useMapSettings } from "./settings";
 import type { MapArea, MapContext, MapPlace } from "./types";
+import { locationPickerWords } from "./words";
 
 export interface PickedLocation {
   /** Longitude, then latitude. */
@@ -64,8 +65,8 @@ export interface LocationPickerProps {
   className?: string;
 }
 
-const write = ([lng, lat]: LngLat) =>
-  `${Math.abs(lat).toFixed(4)}° ${lat < 0 ? "S" : "N"}, ${Math.abs(lng).toFixed(4)}° ${lng < 0 ? "W" : "E"}`;
+const inDegrees = ([lng, lat]: LngLat, words: typeof locationPickerWords) =>
+  `${Math.abs(lat).toFixed(4)}° ${lat < 0 ? words.south : words.north}, ${Math.abs(lng).toFixed(4)}° ${lng < 0 ? words.west : words.east}`;
 
 /**
  * Chooses a spot by its address, with a press on the map or by moving the pin. The pin also moves
@@ -88,10 +89,12 @@ export function LocationPicker({
   base,
   name,
   disabled = false,
-  placeholder = "Search for an Address",
+  placeholder,
   height = 300,
   className,
 }: LocationPickerProps): ReactElement {
+  const words = useWords("locationPicker", locationPickerWords);
+  const write = (at: LngLat) => inDegrees(at, words);
   const [own, setOwn] = useState(defaultValue);
   const value = valueProp === undefined ? own : valueProp;
   const map = useRef<MapHandle>(null);
@@ -142,7 +145,7 @@ export function LocationPicker({
     asked.current?.abort();
     change({ at });
     if (!onDescribe) {
-      announce(`Pin at ${write(at)}`);
+      announce(words.pinAt(write(at)));
       return;
     }
     const stop = new AbortController();
@@ -154,7 +157,7 @@ export function LocationPicker({
         if (stop.signal.aborted) return;
         setLooking(false);
         if (address) change({ at, address });
-        announce(address ? `Pin at ${address}` : `Pin at ${write(at)}`);
+        announce(words.pinAt(address || write(at)));
       });
   };
 
@@ -166,10 +169,7 @@ export function LocationPicker({
         place(at);
         map.current?.show(at, { zoom: close });
       },
-      () =>
-        setProblem(
-          "Your location is not available. Search for the address, or press the spot on the map.",
-        ),
+      () => setProblem(words.noLocation),
       { enableHighAccuracy: true, timeout: 10_000 },
     );
   };
@@ -194,12 +194,12 @@ export function LocationPicker({
           loading={state === "searching"}
           emptyText={
             state === "failed"
-              ? "The search does not answer. Press the spot on the map instead."
+              ? words.searchFailed
               : query.trim().length < 2
-                ? "Type a street, a town or a name."
-                : "No address like this. Press the spot on the map instead."
+                ? words.typeMore
+                : words.noMatch
           }
-          placeholder={placeholder}
+          placeholder={placeholder ?? words.placeholder}
           disabled={disabled}
           onInputValueChange={setQuery}
           onValueChange={(id) => {
@@ -233,7 +233,7 @@ export function LocationPicker({
             <Pin
               context={context}
               at={value.at}
-              words={value.address ?? write(value.at)}
+              place={value.address ?? write(value.at)}
               disabled={disabled}
               onPlace={place}
             />
@@ -247,7 +247,7 @@ export function LocationPicker({
               <>
                 {(looking || value.address) && (
                   <span className={cn(looking && "text-map-tip-text")}>
-                    {looking ? "Looking up the address…" : value.address}{" "}
+                    {looking ? words.looking : value.address}{" "}
                   </span>
                 )}
                 <span className="whitespace-nowrap text-map-tip-text tabular-nums">
@@ -255,7 +255,7 @@ export function LocationPicker({
                 </span>
               </>
             ) : (
-              <span className="text-map-tip-text">Search, or press the spot on the map.</span>
+              <span className="text-map-tip-text">{words.start}</span>
             ))}
         </p>
         {useMyLocation && (
@@ -266,7 +266,7 @@ export function LocationPicker({
             startIcon={<Icon icon={Crosshair} />}
             onClick={locate}
           >
-            Use My Location
+            {words.useMyLocation}
           </Button>
         )}
         {value && !disabled && (
@@ -276,7 +276,7 @@ export function LocationPicker({
             startIcon={<Icon icon={X} />}
             onClick={() => change(null)}
           >
-            Remove Pin
+            {words.removePin}
           </Button>
         )}
       </div>
@@ -291,16 +291,17 @@ export function LocationPicker({
 function Pin({
   context,
   at,
-  words,
+  place,
   disabled,
   onPlace,
 }: {
   context: MapContext;
   at: LngLat;
-  words: string;
+  place: string;
   disabled: boolean;
   onPlace: (at: LngLat) => void;
 }): ReactElement {
+  const words = useWords("locationPicker", locationPickerWords);
   const [held, setHeld] = useState<{ x: number; y: number } | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const spot = context.toPixels(at);
@@ -374,9 +375,9 @@ function Pin({
           "group/pin absolute -left-4 bottom-0 flex h-11 w-8 cursor-grab touch-none flex-col items-center bg-transparent p-0 outline-none transition-[translate] duration-fast-02 ease-out active:cursor-grabbing disabled:cursor-not-allowed reduced-motion:transition-none",
           held && "-translate-y-2.5",
         )}
-        {...hint("Drag, or Move With the Arrow Keys")}
+        {...hint(words.pinHint)}
       >
-        <span className="sr-only">Pin at {words}. Move it with the arrow keys.</span>
+        <span className="sr-only">{`${words.pinAt(place)}. ${words.pinHelp}`}</span>
         <span
           aria-hidden
           className={cn(

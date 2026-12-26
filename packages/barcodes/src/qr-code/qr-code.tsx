@@ -1,7 +1,10 @@
+import { useFormat } from "@vera-ui/react";
+import { useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useMemo, useRef } from "react";
 import { CodeDrawing } from "../lib/code-drawing";
 import { Plate } from "../lib/plate";
 import { type Correction, drawQr } from "../lib/qr";
+import { codeWords } from "../words";
 
 export interface QrCodeProps {
   /** The text or link inside. `qrText` writes the ones for networks, contacts and emails. */
@@ -39,13 +42,12 @@ export function QrCode({
   actions = false,
   className,
 }: QrCodeProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("codes", codeWords);
   const svg = useRef<SVGSVGElement>(null);
   const drawn = useMemo(
-    () =>
-      value
-        ? drawQr(value, { correction, logo: Boolean(logo) })
-        : "There is nothing to put in the code yet.",
-    [value, correction, logo],
+    () => (value ? drawQr(value, { correction, logo: Boolean(logo) }, settings) : words.nothing),
+    [value, correction, logo, settings, words],
   );
   const problem = typeof drawn === "string" ? drawn : undefined;
   return (
@@ -64,7 +66,7 @@ export function QrCode({
           <CodeDrawing
             ref={svg}
             drawn={drawn}
-            label={`QR code: ${label}`}
+            label={words.qrPicture(label)}
             logo={logo}
             hole={drawn.hole}
             className="h-auto max-w-full"

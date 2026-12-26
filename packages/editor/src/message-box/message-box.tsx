@@ -19,7 +19,7 @@ import {
   Toolbar,
   TruncatedText,
 } from "@vera-ui/react";
-import { cn, iconFor, isImage, readStored, writeStored } from "@vera-ui/react/kit";
+import { cn, iconFor, isImage, readStored, useWords, writeStored } from "@vera-ui/react/kit";
 import {
   type ReactElement,
   type ReactNode,
@@ -46,6 +46,7 @@ import { CharactersLeft, useOver } from "../rich-text-editor/rich-text-editor";
 import { Strip } from "../rich-text-editor/strips";
 import { SuggestList } from "../rich-text-editor/suggest-list";
 import { useTools } from "../rich-text-editor/tools";
+import { messageBoxWords, richTextEditorWords } from "../words";
 
 export interface RichMessage {
   /** To store, and to show with a Rich Text View. */
@@ -136,9 +137,9 @@ const takes = (accept: string | undefined, file: File) =>
  */
 export function MessageBox({
   onSend,
-  label = "Message",
-  placeholder = "Write a message",
-  submitLabel = "Send",
+  label,
+  placeholder,
+  submitLabel,
   defaultValue,
   mentions,
   tools = TOOLS,
@@ -156,6 +157,8 @@ export function MessageBox({
   ref,
   className,
 }: MessageBoxProps): ReactElement {
+  const words = useWords("messageBox", messageBoxWords);
+  const shared = useWords("richTextEditor", richTextEditorWords);
   const [start] = useState(() => readDraft(draftKey) ?? defaultValue ?? null);
   const [draft, setDraft] = useState<"none" | "kept">(() =>
     readDraft(draftKey) ? "kept" : "none",
@@ -176,9 +179,9 @@ export function MessageBox({
     const large = added.find((file) => maxFileSize && file.size > maxFileSize);
     setRefused(
       wrong
-        ? `${wrong.name} is not a kind of file you can add here.`
+        ? words.wrongKind(wrong.name)
         : large && maxFileSize
-          ? `${large.name} is too large. Files can be up to ${formatBytes(maxFileSize)}.`
+          ? words.tooLarge(large.name, formatBytes(maxFileSize))
           : null,
     );
     const fine = added.filter(
@@ -187,8 +190,9 @@ export function MessageBox({
     count.current += fine.length;
     const first = count.current - fine.length;
     setFiles((now) => [...now, ...fine.map((file, index) => ({ id: first + index, file }))]);
-    if (fine.length > 0)
-      announce(fine.length === 1 ? `${fine[0]?.name} added.` : `${fine.length} files added.`);
+    const [only] = fine;
+    if (only)
+      announce(fine.length === 1 ? words.fileAdded(only.name) : words.filesAdded(fine.length));
   };
 
   const {
@@ -209,8 +213,8 @@ export function MessageBox({
         setDraft(isEmptyText(next) ? "none" : "kept");
       }, 400);
     },
-    label,
-    placeholder,
+    label: label ?? words.label,
+    placeholder: placeholder ?? words.placeholder,
     tools,
     mentions,
     disabled: off,
@@ -307,7 +311,7 @@ export function MessageBox({
       requestAnimationFrame(() => !editor.isDestroyed && editor.commands.focus());
     } catch {
       setState("failed");
-      announce("The message didn't send.");
+      announce(words.notSentShort);
     }
   };
   const type = (sign: string) => {
@@ -341,7 +345,7 @@ export function MessageBox({
           )}
         </div>
         {files.length > 0 && (
-          <ul aria-label="Files" className="flex flex-wrap gap-2 px-3 pb-2">
+          <ul aria-label={words.files} className="flex flex-wrap gap-2 px-3 pb-2">
             {files.map(({ id, file }) => (
               <FileChip
                 key={id}
@@ -349,7 +353,7 @@ export function MessageBox({
                 disabled={off}
                 onRemove={() => {
                   setFiles((now) => now.filter((each) => each.id !== id));
-                  announce(`${file.name} removed.`);
+                  announce(words.fileRemoved(file.name));
                   editor?.commands.focus();
                 }}
               />
@@ -368,7 +372,7 @@ export function MessageBox({
         >
           <div className="min-w-0 overflow-hidden">
             <div className="border-t border-toolbar-divider px-1.5 py-1">
-              <Toolbar aria-label="Text Tools" size="sm" actions={actions} />
+              <Toolbar aria-label={shared.tools} size="sm" actions={actions} />
             </div>
           </div>
         </div>
@@ -383,7 +387,7 @@ export function MessageBox({
               onPressedChange={setFormat}
               disabled={off}
             >
-              Text Tools
+              {shared.tools}
             </ToggleButton>
           )}
           {mentions?.map(({ trigger, label: name }) => (
@@ -391,7 +395,7 @@ export function MessageBox({
               key={trigger}
               size="sm"
               icon={trigger === "@" ? At : Hash}
-              label={`Mention ${name}`}
+              label={words.mention(name)}
               disabled={off}
               onClick={() => type(trigger)}
             />
@@ -400,7 +404,7 @@ export function MessageBox({
             <IconButton
               size="sm"
               icon={Paperclip}
-              label="Add Files"
+              label={words.addFiles}
               disabled={off}
               onClick={() => picker.current?.click()}
             />
@@ -408,13 +412,13 @@ export function MessageBox({
           <span className="ms-auto flex min-w-0 items-center gap-2">
             {draft === "kept" && !empty && !sending && (
               <span className="animate-enter truncate type-helper-01 text-text-secondary max-sm:hidden reduced-motion:animate-none">
-                Draft saved
+                {words.draftSaved}
               </span>
             )}
             {end}
             {onCancel && (
               <Button size="sm" variant="ghost" onClick={onCancel} disabled={sending}>
-                Cancel
+                {words.cancel}
               </Button>
             )}
             <Button
@@ -425,15 +429,13 @@ export function MessageBox({
               onClick={send}
               title={sendOnEnter ? "Enter" : formatShortcut(["mod", "Enter"])}
             >
-              {submitLabel}
+              {submitLabel ?? words.send}
             </Button>
           </span>
         </div>
         <SuggestList list={list} id={listId} textbox={textbox} />
         <span id={`${listId}-help`} className="sr-only">
-          {sendOnEnter
-            ? "Press Enter to send, and Shift with Enter for a new line."
-            : "Press Control and Enter to send."}
+          {sendOnEnter ? words.helpEnter : words.help}
         </span>
         {withFiles && (
           <input
@@ -442,7 +444,7 @@ export function MessageBox({
             multiple
             hidden
             accept={accept}
-            aria-label="Choose Files"
+            aria-label={words.chooseFiles}
             onChange={(event) => {
               addFiles([...(event.currentTarget.files ?? [])]);
               event.currentTarget.value = "";
@@ -457,9 +459,7 @@ export function MessageBox({
           className="flex animate-enter items-start gap-1.5 type-helper-01 text-text-error reduced-motion:animate-none"
         >
           <Icon icon={WarningCircle} size={14} weight="fill" className="mt-px shrink-0" />
-          {state === "failed"
-            ? "It didn't send. Everything is still here, so you can try again."
-            : refused}
+          {state === "failed" ? words.notSent : refused}
         </p>
       )}
       {maxCount !== undefined && left < Math.max(20, maxCount * 0.1) && (
@@ -480,6 +480,7 @@ function FileChip({
   disabled: boolean;
   onRemove: () => void;
 }): ReactElement {
+  const words = useWords("messageBox", messageBoxWords);
   const picture = useMemo(() => (isImage(file) ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => void (picture && URL.revokeObjectURL(picture)), [picture]);
   return (
@@ -498,7 +499,7 @@ function FileChip({
       <IconButton
         size="sm"
         icon={X}
-        label={`Remove ${file.name}`}
+        label={words.removeFile(file.name)}
         disabled={disabled}
         onClick={onRemove}
       />

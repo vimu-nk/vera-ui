@@ -7,9 +7,17 @@ import {
   PopoverContent,
   Select,
 } from "@vera-ui/react";
-import { type Clock, MINUTE, PlaceProblem, readDate } from "@vera-ui/react/kit";
+import {
+  type Clock,
+  MINUTE,
+  PlaceProblem,
+  readDate,
+  scheduleWords,
+  useWords,
+} from "@vera-ui/react/kit";
 import { type FormEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { Spot, SpotVerdict } from "../lib/hand";
+import { berthPlanWords, quayPlanWords, shippingWords } from "../words";
 import { type BerthVessel, berthOf, type Quay, spotOf } from "./berths";
 
 interface BerthDetailsProps {
@@ -37,10 +45,16 @@ export function BerthDetails({ vessel, onClose, ...rest }: BerthDetailsProps): R
   );
 }
 
-/** "Berth 2, from 340 m to 539 m" */
-export function writePlace(quay: Quay, position: number, length: number): string {
+/** "Berth 2, 340 m to 539 m" */
+export function writePlace(
+  quay: Quay,
+  position: number,
+  length: number,
+  words: typeof berthPlanWords,
+): string {
   const berth = berthOf(quay, position, length);
-  return `${berth ? `${berth.name}, ` : ""}${Math.round(position)} m to ${Math.round(position + length)} m`;
+  const meters = words.meters(String(Math.round(position)), String(Math.round(position + length)));
+  return berth ? words.atBerth(berth.name, meters) : meters;
 }
 
 function Details({
@@ -54,25 +68,33 @@ function Details({
   onMove,
   children,
 }: BerthDetailsProps & { vessel: BerthVessel }): ReactElement {
+  const words = useWords("berthPlan", berthPlanWords);
+  const common = useWords("shipping", shippingWords);
+  const plans = useWords("quayPlans", quayPlanWords);
+  const schedule = useWords("schedule", scheduleWords);
   const [moving, setMoving] = useState(false);
   const spot = spotOf(vessel);
   const late = vessel.planned
     ? Math.round((spot.from - readDate(vessel.planned.start).getTime()) / MINUTE)
     : 0;
   const facts = [
-    [vessel.voyage && `Voyage ${vessel.voyage}`, vessel.service].filter(Boolean).join(", "),
+    [vessel.voyage && common.voyage(vessel.voyage), vessel.service].filter(Boolean).join(", "),
     `${clock.when(vessel)} (${clock.length((spot.to - spot.from) / MINUTE)})`,
-    vessel.position !== undefined && writePlace(quay, vessel.position, vessel.length),
-    `${vessel.length} m long${vessel.draft ? `, ${vessel.draft} m deep` : ""}${vessel.draftOut && vessel.draftOut !== vessel.draft ? `, ${vessel.draftOut} m when she leaves` : ""}`,
-    `${vessel.side === "starboard" ? "Starboard" : "Port"} side at the quay`,
+    vessel.position !== undefined && writePlace(quay, vessel.position, vessel.length, words),
+    words.size(
+      vessel.length,
+      vessel.draft,
+      vessel.draftOut === vessel.draft ? undefined : vessel.draftOut,
+    ),
+    vessel.side === "starboard" ? words.starboardSide : words.portSide,
     [
-      vessel.cranes && `${vessel.cranes} ${vessel.cranes === 1 ? "crane" : "cranes"}`,
-      vessel.moves && `${vessel.moves.toLocaleString(clock.locale)} moves`,
+      vessel.cranes && plans.cranes(vessel.cranes),
+      vessel.moves && plans.moves(vessel.moves, vessel.moves.toLocaleString(clock.locale)),
     ]
       .filter(Boolean)
       .join(", "),
-    late !== 0 && `${clock.length(Math.abs(late))} ${late > 0 ? "later" : "earlier"} than planned`,
-    vessel.locked && "Locked, so she can't be moved.",
+    late !== 0 && (late > 0 ? plans.later : plans.earlier)(clock.length(Math.abs(late))),
+    vessel.locked && words.isLocked,
   ].filter(Boolean) as string[];
   return (
     <PopoverContent
@@ -80,12 +102,12 @@ function Details({
       side="bottom"
       align="start"
       width={moving ? "auto" : "md"}
-      title={moving ? `Move ${vessel.name}` : vessel.name}
+      title={moving ? schedule.moveNamed(vessel.name) : vessel.name}
       finalFocus={() => anchor() ?? true}
       footer={
         onMove && !moving ? (
           <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-            Move To…
+            {schedule.moveTo}
           </Button>
         ) : undefined
       }
@@ -133,12 +155,13 @@ function MoveForm({
   onCancel: () => void;
   onSubmit: (spot: Spot) => void;
 }): ReactElement {
+  const words = useWords("berthPlan", berthPlanWords);
+  const schedule = useWords("schedule", scheduleWords);
+  const common = useWords("shipping", shippingWords);
   const [spot, setSpot] = useState(() => spotOf(vessel));
   const here = vessel.state === "actual";
   const right = spot.to < spot.from + MINUTE;
-  const verdict = right
-    ? { words: ["She leaves before she arrives"], blocked: true }
-    : judge(vessel, spot);
+  const verdict = right ? { words: [words.leavesTooEarly], blocked: true } : judge(vessel, spot);
   const most = Math.max(0, quay.length - vessel.length);
   return (
     <form
@@ -150,7 +173,7 @@ function MoveForm({
     >
       {!here && (
         <div className="flex gap-3">
-          <Field label="Berth" className="flex-1">
+          <Field label={words.berth} className="flex-1">
             <Select
               value={berthOf(quay, spot.row, vessel.length)?.id ?? null}
               onValueChange={(id) => {
@@ -160,7 +183,7 @@ function MoveForm({
               items={quay.berths.map((each) => ({ value: each.id, label: each.name }))}
             />
           </Field>
-          <Field label="Starts at (m)" className="w-32">
+          <Field label={words.startsAt} className="w-32">
             <NumberInput
               value={Math.round(spot.row)}
               min={0}
@@ -173,14 +196,14 @@ function MoveForm({
       )}
       {!here && (
         <Moment
-          label="Alongside"
+          label={words.comesAlongside}
           at={spot.from}
           clock={clock}
           onChange={(from) => setSpot({ ...spot, from, to: from + (spot.to - spot.from) })}
         />
       )}
       <Moment
-        label="Leaves"
+        label={common.leaves}
         at={spot.to}
         clock={clock}
         onChange={(to) => setSpot({ ...spot, to })}
@@ -192,11 +215,11 @@ function MoveForm({
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {schedule.cancel}
         </Button>
         <Button type="submit" disabled={verdict.blocked}>
-          Move
-          <span className="sr-only"> {vessel.name}</span>
+          <span aria-hidden>{schedule.move}</span>
+          <span className="sr-only">{schedule.moveNamed(vessel.name)}</span>
         </Button>
       </div>
     </form>

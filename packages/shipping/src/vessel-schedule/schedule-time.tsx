@@ -1,6 +1,7 @@
 import {
   addDays,
   type Clock,
+  clockWords,
   cn,
   daysBetween,
   hint,
@@ -8,11 +9,13 @@ import {
   RulerLines,
   TimeRuler,
   toDay,
+  useWords,
 } from "@vera-ui/react/kit";
 import { type ReactElement, useLayoutEffect, useMemo, useRef } from "react";
 import { momentOf } from "../lib/calls";
 import { shortPort } from "../lib/cargo";
 import { VesselMark } from "../lib/track";
+import { shippingWords, vesselScheduleWords } from "../words";
 import { sayCall } from "./call-details";
 import type { ReadSailing } from "./sailings";
 import { callKey, type ScheduleViewProps } from "./schedule-table";
@@ -34,6 +37,9 @@ export function ScheduleTime({
   name,
   room,
 }: Omit<ScheduleViewProps, "stops"> & { clock: Clock; room: number }): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
+  const common = useWords("shipping", shippingWords);
+  const times = useWords("clock", clockWords);
   const box = useRef<HTMLDivElement>(null);
   const zone = clock.timeZone;
   const ends = rows.flatMap((row) =>
@@ -71,7 +77,7 @@ export function ScheduleTime({
           className="sticky left-0 z-20 flex shrink-0 items-end border-schedule-line-strong border-e border-b bg-schedule-background px-3 pb-1.5 type-label-01 font-medium text-schedule-text"
           style={{ width: NAMES }}
         >
-          Vessel
+          {words.vessel}
         </div>
         <div className="border-schedule-line-strong border-b">
           <TimeRuler scale={scale} clock={clock} today={toDay(now, zone)} now={now} inset={NAMES} />
@@ -108,7 +114,7 @@ export function ScheduleTime({
                   const to = gone ? plan[1] : read.depart;
                   const x = scale.x(from);
                   const width = Math.max(34, scale.x(to) - x);
-                  const away = !gone && read.words !== "On Time";
+                  const away = !gone && !read.onTime;
                   const port = clockOf(call.timeZone);
                   return (
                     <li
@@ -145,16 +151,16 @@ export function ScheduleTime({
                             call.name ?? call.code,
                             gone
                               ? row.sailing.canceled
-                                ? "Canceled"
-                                : "Skipped"
-                              : `${port.short(read.arrive)} to ${port.short(read.depart)}`,
+                                ? common.canceled
+                                : common.skipped
+                              : times.to(port.short(read.arrive), port.short(read.depart)),
                             !gone && read.words,
                           ]
                             .filter(Boolean)
                             .join("\n"),
                         )}
                       >
-                        <span className="sr-only">{sayCall(row, placed, port)}</span>
+                        <span className="sr-only">{sayCall(row, placed, port, words)}</span>
                         <span aria-hidden>{shortPort(call.code)}</span>
                       </button>
                     </li>

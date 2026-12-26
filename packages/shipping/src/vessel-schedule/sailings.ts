@@ -1,5 +1,6 @@
 import { type CallTone, type PortCall, type ReadCall, readCalls, wayMade } from "../lib/calls";
 import type { Port } from "../lib/cargo";
+import { shippingWords } from "../words";
 
 /** A port of the service, in the order it is served. */
 export interface ServiceStop extends Port {
@@ -57,8 +58,9 @@ export function readSailing(
   stops: readonly ServiceStop[],
   now: number,
   limits: { onTimeWithin: number; lateFrom: number },
+  words = shippingWords,
 ): ReadSailing {
-  const calls = readCalls(sailing.calls, limits);
+  const calls = readCalls(sailing.calls, limits, words);
   const byStop = new Map<number, PlacedCall>();
   const extras = new Map<number, PlacedCall[]>();
   const columns: number[] = [];
@@ -101,7 +103,7 @@ export function readSailing(
       : -1,
     atSea,
     status: sailing.canceled
-      ? { tone: "skipped", words: "Canceled" }
-      : { tone: current?.tone ?? "good", words: current?.words ?? "On Time" },
+      ? { tone: "skipped", words: words.canceled }
+      : { tone: current?.tone ?? "good", words: current?.words ?? words.onTime },
   };
 }
