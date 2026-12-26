@@ -20,6 +20,8 @@ export const chartWords = {
 
   chart: "Chart",
   series: "Series",
+  /** Names the list of colors over a chart. */
+  seriesOf: (chart: string) => `${chart}, Series`,
   noData: "No data",
   /** Names the table behind a chart that has no name. */
   chartData: "Chart Data",
@@ -233,6 +235,14 @@ export const flowDiagramWords = {
   /** `share` is left out when everything goes the same way. */
   largest: (from: string, to: string, amount: string, share?: string) =>
     `The largest flow is ${from} to ${to}, ${amount}${share ? `, or ${share} of ${from}` : ""}.`,
+};
+
+export const heatmapWords = {
+  highestAndLowest: (
+    high: { row: string; column: string; amount: string },
+    low: { row: string; column: string; amount: string },
+  ) =>
+    `${high.row}, ${high.column} is highest at ${high.amount}. ${low.row}, ${low.column} is lowest at ${low.amount}.`,
 };
 
 export const funnelChartWords = {

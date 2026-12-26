@@ -78,6 +78,7 @@ export function StackedHeaders({
   headingLevel = 2,
   className,
 }: StackedHeadersProps): ReactElement {
+  const words = useWords("stackedHeaders", stackedHeadersWords);
   const box = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<{ header: HTMLElement; title: ReactNode }[]>([]);
   const frame = useRef(0);
@@ -149,7 +150,7 @@ export function StackedHeaders({
   if (maxHeight === undefined) return inner;
   return (
     <section
-      aria-label={label ? `${label}, Scrollable` : undefined}
+      aria-label={label ? words.scrollable(label) : undefined}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: what scrolls must be reachable by keyboard
       tabIndex={0}
       style={{ maxHeight }}

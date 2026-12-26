@@ -165,7 +165,7 @@ export function ColorRules({
               variant="ghost"
               iconOnly
               {...hint(label)}
-              aria-label={active ? `${label}, ${active} On` : label}
+              aria-label={active ? words.active(label, active) : label}
             />
           ) : (
             <Button

@@ -1,6 +1,8 @@
 import { type KeyboardEvent, type PointerEvent, type ReactElement, useRef, useState } from "react";
 import { cn } from "./cn";
 import { holdPointer } from "./hold-pointer";
+import { splitterWords } from "./splitter.words";
+import { useWords } from "./use-words";
 
 export interface SplitterProps {
   /** What it changes, in Title Case: "Resize Invoices". */
@@ -44,6 +46,7 @@ export function Splitter({
   onToggle,
   className,
 }: SplitterProps): ReactElement {
+  const words = useWords("splitter", splitterWords);
   const [dragging, setDragging] = useState(false);
   const last = useRef<[number, number] | null>(null);
   const top = Math.max(min, max);
@@ -102,7 +105,7 @@ export function Splitter({
       aria-valuemin={Math.round(min)}
       aria-valuemax={Math.round(top)}
       aria-valuenow={clamp(size)}
-      aria-valuetext={`${Math.round(size)} pixels`}
+      aria-valuetext={words.size(Math.round(size))}
       data-dragging={dragging || undefined}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}

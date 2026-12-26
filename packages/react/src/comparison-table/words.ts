@@ -8,6 +8,8 @@ export const comparisonTableWords = {
   /** In place of the table, when only differences show. */
   nothingDiffers:
     "These are the same in every fact. Turn off Show Only Differences to see them all.",
+  /** Names the area that scrolls, for screen readers. */
+  scrollable: (label: string) => `${label}, Scrollable`,
   about: (fact: string) => `About ${fact}`,
 
   // Read out after a fact, and after the best value.

@@ -15,6 +15,8 @@ import { useFieldContext } from "../field/field";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { mergeRefs } from "../lib/refs";
+import { useWords } from "../lib/use-words";
+import { textAreaWords } from "./words";
 
 export interface TextAreaProps
   extends Omit<
@@ -59,6 +61,7 @@ export function TextArea({
   ...rest
 }: TextAreaProps): ReactElement {
   const write = useCount();
+  const words = useWords("textArea", textAreaWords);
   const field = useFieldContext();
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const countId = useId();
@@ -89,8 +92,8 @@ export function TextArea({
     maxCount === undefined
       ? ""
       : left >= 0
-        ? `${write(left)} ${left === 1 ? "character" : "characters"} left`
-        : `${write(-left)} ${left === -1 ? "character" : "characters"} too many`;
+        ? words.left(left, write(left))
+        : words.tooMany(-left, write(-left));
 
   // Screen readers hear the count once typing pauses, not on every key.
   useEffect(() => {

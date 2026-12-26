@@ -1,5 +1,6 @@
 // Every word inside Vera's parts, in English: the file to start a translation from. The parts
 // themselves never read this one, so an app only carries the words of the parts it uses.
+
 import { accountMenuWords } from "./account-menu/words";
 import { actionBarWords } from "./action-bar/words";
 import { activityFeedWords } from "./activity-feed/words";
@@ -32,6 +33,7 @@ import {
   dotPlotWords,
   flowDiagramWords,
   funnelChartWords,
+  heatmapWords,
   histogramWords,
   paretoChartWords,
   radarChartWords,
@@ -99,7 +101,9 @@ import { keyFigureWords } from "./key-figure/words";
 import { keyValueListWords } from "./key-value-list/words";
 import { keyboardShortcutsWords } from "./keyboard-shortcuts/words";
 import { moveHandleWords } from "./lib/move-handle.words";
+import { splitterWords } from "./lib/splitter.words";
 import { toneWords } from "./lib/tones.words";
+import { linkWords } from "./link/words";
 import { loadingBarWords } from "./loading-bar/words";
 import { measureTreeWords } from "./measure-tree/words";
 import { menuButtonWords } from "./menu-button/words";
@@ -142,6 +146,7 @@ import { sideNavigationWords } from "./side-navigation/words";
 import { sidePanelsWords } from "./side-panels/words";
 import { skipLinkWords } from "./skip-link/words";
 import { sliderWords } from "./slider/words";
+import { sparklineWords } from "./sparkline/words";
 import { splitViewWords } from "./split-view/words";
 import { stackedHeadersWords } from "./stacked-headers/words";
 import { stepsWords } from "./steps/words";
@@ -151,6 +156,7 @@ import { tagWords } from "./tag/words";
 import { tagInputWords } from "./tag-input/words";
 import { targetBarWords } from "./target-bar/words";
 import { taskTrayWords } from "./task-tray/words";
+import { textAreaWords } from "./text-area/words";
 import { textInputWords } from "./text-input/words";
 import { timeInputWords } from "./time-input/words";
 import { timelineWords } from "./timeline/words";
@@ -243,6 +249,7 @@ export const englishWords = {
   ganttChart: ganttChartWords,
   gauge: gaugeWords,
   groupBy: groupByWords,
+  heatmap: heatmapWords,
   histogram: histogramWords,
   imageViewer: imageViewerWords,
   importSteps: importStepsWords,
@@ -251,9 +258,10 @@ export const englishWords = {
   inlineMessage: inlineMessageWords,
   kanbanBoard: kanbanBoardWords,
   kbd: kbdWords,
+  keyboardShortcuts: keyboardShortcutsWords,
   keyFigure: keyFigureWords,
   keyValueList: keyValueListWords,
-  keyboardShortcuts: keyboardShortcutsWords,
+  link: linkWords,
   loadingBar: loadingBarWords,
   measureTree: measureTreeWords,
   menuButton: menuButtonWords,
@@ -261,8 +269,8 @@ export const englishWords = {
   navigationMenu: navigationMenuWords,
   notifications: notificationWords,
   numberInput: numberInputWords,
-  onThisPage: onThisPageWords,
   oneTimeCode: oneTimeCodeWords,
+  onThisPage: onThisPageWords,
   orgChart: orgChartWords,
   pageHeader: pageHeaderWords,
   pagination: paginationWords,
@@ -282,9 +290,9 @@ export const englishWords = {
   recordPager: recordPagerWords,
   recordPresence: recordPresenceWords,
   repeat: repeatWords,
+  repeatingRows: repeatingRowsWords,
   repeatPicker: repeatPickerWords,
   repeatScope: repeatScopeWords,
-  repeatingRows: repeatingRowsWords,
   resizablePanels: resizablePanelsWords,
   resourceSchedule: resourceScheduleWords,
   saveBar: saveBarWords,
@@ -306,6 +314,8 @@ export const englishWords = {
   skipLink: skipLinkWords,
   slider: sliderWords,
   smallMultiples: smallMultiplesWords,
+  sparkline: sparklineWords,
+  splitter: splitterWords,
   splitView: splitViewWords,
   stackedHeaders: stackedHeadersWords,
   steps: stepsWords,
@@ -318,6 +328,7 @@ export const englishWords = {
   tagInput: tagInputWords,
   targetBar: targetBarWords,
   taskTray: taskTrayWords,
+  textArea: textAreaWords,
   textInput: textInputWords,
   timeInput: timeInputWords,
   timeline: timelineWords,
@@ -332,8 +343,8 @@ export const englishWords = {
   viewSwitcher: viewSwitcherWords,
   waterfallChart: waterfallChartWords,
   wizard: wizardWords,
-  workQueue: workQueueWords,
   workingHours: workingHoursWords,
+  workQueue: workQueueWords,
   workspaceSwitcher: workspaceSwitcherWords,
   workspaceTabs: workspaceTabsWords,
 };

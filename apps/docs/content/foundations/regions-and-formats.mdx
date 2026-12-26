@@ -1,8 +1,8 @@
 ---
 title: Regions and Formats
-description: Change the currency, the language of numbers and dates, units, the clock, the first day of the week, paper and time zone, once for the whole app.
+description: Change the currency, the language of numbers and dates, units, the clock, the first day of the week, paper, time zone and the words inside every part, once for the whole app.
 order: 12
-keywords: [currency, dollar, euro, pound, locale, language, region, internationalization, i18n, units, metric, imperial, time zone, 24 hour clock, week, paper, letter, a4]
+keywords: [currency, dollar, euro, pound, locale, language, region, internationalization, i18n, translate, translation, words, units, metric, imperial, time zone, 24 hour clock, week, paper, letter, a4]
 ---
 
 Vera's own examples are American: US dollars, US dates, a week that starts on Sunday. Your app decides for itself.
@@ -35,6 +35,7 @@ Put it around your app, with values from the settings of the company or of the p
 | `hourCycle` | `12` for AM and PM, `24` for 14:30 | What the country is used to |
 | `weekStartsOn` | `0` for Sunday, `1` for Monday, `6` for Saturday | What the country is used to |
 | `paper` | `"letter"` or `"a4"`, for the [Print Sheet](/components/print-sheet) | What the country is used to |
+| `words` | [The words inside Vera's parts](#translate-the-words) | English |
 
 All of them are optional. For most apps `locale`, `currency` and `timeZone` are enough.
 
@@ -58,22 +59,54 @@ One amount can name its own currency as well, and a table column can take it fro
 
 Vera never adds up two currencies. The total then says "Mixed Currencies".
 
+## Translate the Words
+
+`locale` writes numbers, dates, months and countries in your language. The words inside Vera's parts, such as "Clear" or "Next Month", are English until you give your own. That takes one setting, `words`, for every part and every add-on.
+
+<Demo of="regions/words" wide />
+
+- **Give only the words you want to change.** The rest stay English. That is also the way to say "Go On" in place of "Next" in an English app.
+- **A setting on a part wins.** After that comes the nearest Format Provider, then the ones around it, then English.
+- **A word with a value in it is a function.** Your language decides about the order and the plural: ``thenBy: (column) => `Dann nach ${column}` ``.
+- **Keep the words outside your component,** in a file of their own. Then Vera sees the same words each time and has nothing to work out again.
+
+TypeScript knows every name, so a typing mistake shows up as an error:
+
+```ts title="src/words/german.ts"
+import type { WordSettings } from "@vera-ui/react";
+
+export const german: WordSettings = {
+  columnMenu: { moveLeft: "Nach links", thenBy: (column) => `Dann nach ${column}` },
+  calendar: { nextMonth: "Nächster Monat" },
+};
+```
+
+### Where to Find Them All
+
+Each package has its English words in one object. Copy it and translate what your app uses. The comments say where a word appears, and which ones only screen readers hear.
+
+| Package | Its Words |
+| --- | --- |
+| `@vera-ui/react` | `englishWords`, from `@vera-ui/react/words` |
+| `@vera-ui/shipping` | `englishShippingWords` |
+| `@vera-ui/barcodes` | `englishBarcodeWords` |
+| `@vera-ui/maps` | `englishMapWords` |
+| `@vera-ui/editor` | `englishEditorWords` |
+| `@vera-ui/phone` | `phoneWords`, under `phone` |
+| `@vera-ui/signature` | `signatureWords`, under `signature` |
+| `@vera-ui/rive` | `riveWords`, under `rive` |
+
+### Good to Know
+
+- **In Next.js** this provider belongs in a file that starts with `"use client"`, because a server can't send functions to the browser.
+- **Your own texts stay yours.** Labels, column headers and messages that you give to a part are not in `words`.
+- **`noun` knows two forms,** one and many: `["invoice", "invoices"]`. Languages with more forms, such as Polish, need a sentence that fits all of them.
+- **One word can't be changed yet.** Lists that open under a box you type in have a hidden "Dismiss" button for screen readers. It comes from Base UI, which Vera is built on, and has no setting there.
+
 ## What Vera Doesn't Do
 
 - **It doesn't exchange money.** 100 stays 100 when the currency changes. Rates belong to your server, with the day they are from.
-- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. There is one place for all of them, also for the add-ons: `words` on the same provider.
-
-```tsx
-<FormatProvider
-  locale="de-DE"
-  words={{
-    pagination: { nextPage: "Nächste Seite" },
-    columnMenu: { moveLeft: "Nach links", thenBy: (column) => `Dann nach ${column}` },
-  }}
->
-```
-
-Words you leave out stay English, and a prop on a part wins. `englishWords` from `@vera-ui/react/words` has every word to start from. In Next.js this provider belongs in a client file, because some words are functions.
+- **It doesn't come with translations.** You bring the words, and Vera puts them in the right places.
 - **It doesn't mirror the page.** Languages that are written from right to left aren't supported yet.
 
 ## See It on This Website

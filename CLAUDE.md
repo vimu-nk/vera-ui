@@ -63,7 +63,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - US spelling, names, cities and dollars. Plain, warm words, no blame, no em-dashes.
 - Title Case for titles, labels, buttons, tabs, column headers and statuses ("Docks and Yards").
   Sentences keep normal case. Units stay lowercase ("Delayed 25 min").
-- Every word a part shows can be changed by the app.
+- Every word a part shows or reads out can be changed by the app: keep it in the part's `words.ts`, add it to
+  `src/words.ts` and read it with `useWords`. Never compare a word in code. `scripts/check-words.mjs` finds misses.
 - Language, currency, units, time zone, clock and first weekday come from `FormatProvider`. Never
   name a currency in an example, and never format a number or a date by hand.
 

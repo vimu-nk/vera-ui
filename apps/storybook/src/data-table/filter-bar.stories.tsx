@@ -275,11 +275,11 @@ export const FilterGroups = meta.story({
   play: async ({ canvas }) => {
     const group = canvas.getByRole("group", { name: "Filter Group" });
     const before = document.querySelectorAll("tbody tr[data-row]").length;
-    await userEvent.click(within(group).getByRole("button", { name: /^or/ }));
+    await userEvent.click(within(group).getByRole("button", { name: "or. Change to and" }));
     await waitFor(() =>
       expect(document.querySelectorAll("tbody tr[data-row]").length).toBeLessThan(before),
     );
-    await userEvent.click(within(group).getByRole("button", { name: /^and/ }));
+    await userEvent.click(within(group).getByRole("button", { name: "and. Change to or" }));
     await waitFor(() =>
       expect(document.querySelectorAll("tbody tr[data-row]").length).toBe(before),
     );

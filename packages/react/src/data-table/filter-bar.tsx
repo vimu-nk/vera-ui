@@ -278,6 +278,7 @@ function GroupChip({
   const save = (next: readonly TableFilter[]) =>
     next.length > 0 ? table.setFilterGroup({ ...group, filters: next }) : onRemove();
   const word = match === "any" ? words.or : words.and;
+  const other = match === "any" ? words.and : words.or;
   const add = (id: string) => {
     const column = table.column(id);
     if (!column) return;
@@ -295,7 +296,7 @@ function GroupChip({
           {i > 0 && (
             <button
               type="button"
-              aria-label={`${word}. Change to ${word === "or" ? "and" : "or"}`}
+              aria-label={words.changeJoin(word, other)}
               onClick={() => {
                 table.setFilterGroup({ ...group, match: match === "any" ? "all" : "any" });
                 announce(match === "any" ? words.nowAll : words.nowAny);

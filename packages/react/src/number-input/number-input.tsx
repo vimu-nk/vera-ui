@@ -85,6 +85,7 @@ export function NumberInput({
           placeholder={placeholder}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
+          aria-roledescription={words.kind}
           style={inputWidth(width).style}
           className={cn(styles.input(), inputWidth(width).input, "tabular-nums")}
         />

@@ -397,7 +397,7 @@ export function Plot({
           at={at}
           mark={mark}
           total={total && !percent}
-          label={`${label}, Series`}
+          label={words.seriesOf(label)}
         />
       ) : (
         many && (
@@ -407,7 +407,7 @@ export function Plot({
             onToggle={scope.toggle}
             onActiveChange={scope.setActive}
             mark={mark}
-            label={`${label}, Series`}
+            label={words.seriesOf(label)}
           />
         )
       )}

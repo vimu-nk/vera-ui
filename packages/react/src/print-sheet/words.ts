@@ -5,6 +5,8 @@ export const printSheetWords = {
   /** Above the preview. `paper` is "A4" or the word below. */
   pages: (pages: number, paper: string) => `${pages} ${pages === 1 ? "Page" : "Pages"}, ${paper}`,
   letter: "Letter",
+  /** Names the rest of a table on the next page, for screen readers. */
+  continued: (table: string) => `${table}, Continued`,
   zoomIn: "Zoom In",
   zoomOut: "Zoom Out",
   /** Names the button with the zoom, which fits the page again. */

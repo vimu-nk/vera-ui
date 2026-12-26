@@ -3,7 +3,7 @@ import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
-import { chartWords } from "./chart.words";
+import { chartWords, heatmapWords } from "./chart.words";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
 import { drawnModel } from "./model";
 import type { Readout } from "./plot";
@@ -46,6 +46,7 @@ export function Heatmap({
   className,
 }: HeatmapProps): ReactElement {
   const words = useWords("chart", chartWords);
+  const own = useWords("heatmap", heatmapWords);
   const valueLabel = givenValue ?? words.amount;
   const cells = rows.flatMap((row, r) =>
     columns.map((column, c) => ({
@@ -80,7 +81,10 @@ export function Heatmap({
         format,
         takeaway:
           top && low
-            ? `${top.row}, ${top.column} is highest at ${short(top.value)}. ${low.row}, ${low.column} is lowest at ${short(low.value)}.`
+            ? own.highestAndLowest(
+                { ...top, amount: short(top.value) },
+                { ...low, amount: short(low.value) },
+              )
             : null,
       },
       s,

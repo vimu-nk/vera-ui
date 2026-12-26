@@ -424,7 +424,7 @@ function Screen({
             <Button
               variant="ghost"
               className="w-15 px-0 tabular-nums"
-              aria-label={`${percent}, Reset Zoom`}
+              aria-label={words.resetZoom(percent)}
               disabled={state === "failed"}
               focusableWhenDisabled
               onClick={() => {
@@ -564,7 +564,7 @@ function Screen({
               <button
                 key={each.id}
                 type="button"
-                aria-label={`${each.name ?? each.alt}, ${at + 1} of ${images.length}`}
+                aria-label={words.picture(each.name ?? each.alt, at + 1, images.length)}
                 aria-current={at === index ? "true" : undefined}
                 onClick={() => go(at)}
                 className={cn(

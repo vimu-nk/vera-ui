@@ -257,11 +257,13 @@ export function ToastProvider({
   limit = 3,
   className,
 }: ToastProviderProps): ReactElement {
+  const words = useWords("toast", toastWords);
   return (
     <BaseToast.Provider toastManager={toaster?.manager} limit={limit}>
       {children}
       <BaseToast.Portal>
         <BaseToast.Viewport
+          aria-label={words.label}
           className={cn(
             "fixed z-(--vera-z-toast) outline-none",
             "right-1/2 bottom-[calc(1rem+var(--vera-toast-lift,0px))] w-[calc(100vw-2rem)] translate-x-1/2",

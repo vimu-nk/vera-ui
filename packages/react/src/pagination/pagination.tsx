@@ -64,6 +64,8 @@ const cell = [
   "aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent",
   "max-md:h-control-lg max-md:min-w-control-lg",
 ].join(" ");
+/** Beside the page box, the four arrows give up some width on the smallest phones. */
+const tight = "max-md:w-control-lg max-md:min-w-control-md max-md:*:w-full max-md:*:min-w-0";
 
 /**
  * Moves through a long list page by page, and says which rows are on screen. In a long list people
@@ -148,13 +150,13 @@ export function Pagination({
       <nav aria-label={label ?? words.label} className="max-md:w-full">
         <ul className="relative flex items-center gap-0.5 max-md:justify-between">
           {jumps && (
-            <li>
+            <li className={tight}>
               <Cell {...link(1, page > 1)} disabled={page <= 1} aria-label={words.firstPage}>
                 <Icon icon={CaretLineLeft} size="sm" />
               </Cell>
             </li>
           )}
-          <li>
+          <li className={cn(jumps && tight)}>
             <Cell
               {...link(page - 1, page > 1)}
               disabled={page <= 1}
@@ -164,7 +166,7 @@ export function Pagination({
               {!jumps && <span className="pe-1 md:hidden">{words.previous}</span>}
             </Cell>
           </li>
-          <li className={cn("tabular-nums", count !== undefined && "md:hidden", "px-2")}>
+          <li className={cn("tabular-nums", count !== undefined && "md:hidden", "px-1")}>
             {where}
           </li>
           {count !== undefined &&
@@ -211,14 +213,14 @@ export function Pagination({
                 </li>
               );
             })}
-          <li>
+          <li className={cn(jumps && tight)}>
             <Cell {...link(page + 1, more)} disabled={!more} aria-label={words.nextPage}>
               {!jumps && <span className="ps-1 md:hidden">{words.next}</span>}
               <Icon icon={CaretRight} size="sm" />
             </Cell>
           </li>
           {jumps && (
-            <li>
+            <li className={tight}>
               <Cell {...link(count, more)} disabled={!more} aria-label={words.lastPage}>
                 <Icon icon={CaretLineRight} size="sm" />
               </Cell>

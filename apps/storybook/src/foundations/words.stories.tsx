@@ -15,14 +15,19 @@ import {
   FilterBar,
   FormatProvider,
   LineChart,
+  Link,
+  NumberInput,
   Pagination,
   PasswordInput,
   passwordRules,
   RepeatingRows,
   RepeatPicker,
   Select,
+  Slider,
+  Sparkline,
   Steps,
   TableToolbar,
+  TextArea,
   TextInput,
   useDataTable,
 } from "@vera-ui/react";
@@ -403,6 +408,52 @@ export const ChartsAndSchedules = meta.story({
     await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+});
+
+const germanSmall: WordSettings = {
+  link: { newTab: "(öffnet in einem neuen Tab)" },
+  numberInput: { kind: "Zahlenfeld" },
+  slider: { start: (value) => `ab ${value}`, end: (value) => `bis ${value}` },
+  sparkline: {
+    summary: (label, latest, lowest, highest) =>
+      `${label}: zuletzt ${latest}, zwischen ${lowest} und ${highest}`,
+  },
+  textArea: { left: (_characters, written) => `Noch ${written} Zeichen` },
+};
+
+/** Also the words that only screen readers hear, such as what kind of box a number goes in. */
+export const ReadOut = meta.story({
+  render: () => (
+    <FormatProvider locale="de-DE" words={germanSmall}>
+      <div className="flex max-w-sm flex-col gap-6">
+        <Link href="https://example.com" external>
+          Zur Anleitung
+        </Link>
+        <NumberInput aria-label="Menge" defaultValue={4} />
+        <Slider label="Gewicht" defaultValue={[20, 60]} />
+        <Sparkline label="Bestellungen" values={[3, 8, 5]} />
+        <TextArea aria-label="Notiz" defaultValue="Danke" maxCount={40} />
+      </div>
+    </FormatProvider>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Zur Anleitung (öffnet in einem neuen Tab)" }),
+    ).toBeVisible();
+    await expect(canvas.getByLabelText("Menge")).toHaveAttribute(
+      "aria-roledescription",
+      "Zahlenfeld",
+    );
+    const handles = [...canvasElement.querySelectorAll("input[type=range]")];
+    await expect(handles.map((each) => each.getAttribute("aria-valuetext"))).toEqual([
+      "ab 20",
+      "bis 60",
+    ]);
+    await expect(
+      canvas.getByRole("img", { name: "Bestellungen: zuletzt 5, zwischen 3 und 8" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Noch 35 Zeichen")).toBeVisible();
   },
 });
 

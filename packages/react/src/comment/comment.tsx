@@ -261,7 +261,7 @@ export function Comment({
             ) : (
               <>
                 <RelativeTime date={comment.date} />
-                {comment.edited && " · Edited"}
+                {comment.edited && ` · ${words.edited}`}
               </>
             )}
           </span>

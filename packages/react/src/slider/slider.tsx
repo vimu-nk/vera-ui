@@ -173,6 +173,11 @@ export function Slider({
                   key={index}
                   index={index}
                   aria-label={range ? thumbLabels[index] : undefined}
+                  getAriaValueText={
+                    values.length === 2
+                      ? (written) => (index === 0 ? words.start : words.end)(written)
+                      : undefined
+                  }
                   className={cn(
                     "size-4 rounded-full border-2 border-slider-thumb-border bg-slider-thumb shadow-raised",
                     "transition-[scale,box-shadow] duration-fast-02 ease-productive-standard",

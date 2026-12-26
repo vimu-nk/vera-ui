@@ -39,6 +39,9 @@ import { FormatProvider } from "@vera-ui/react";
 </FormatProvider>;
 ```
 
+The words inside the parts are English. `words` on the same provider translates or changes any of
+them, and `englishWords` from `@vera-ui/react/words` has them all.
+
 `units`, `hourCycle`, `weekStartsOn` and `paper` are there as well. All of them are optional.
 
 ## Only a Part of It

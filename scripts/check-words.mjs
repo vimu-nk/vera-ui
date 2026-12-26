@@ -21,8 +21,8 @@ const CODES = /^(?:[yMdHhmsa.,:/\- ]+|[A-Z]{2}(?: [A-Z]{2})+|UTC[^\p{L}]*)$/u;
 const FOR_DEVELOPERS = /^Vera UI: /;
 /** "Move Left", "Rows are sorted." or "Clear". Class names and ids don't look like that. */
 const READS_LIKE_WORDS = /^\p{Lu}[\p{L}’']*(?:[\s.,:?!…]|$)/u;
-/** ", last" */
-const GLUED = /^, \p{L}{2}/u;
+/** ", last", " · Edited" or "(opens in a new tab)". What is left out are CSS values. */
+const GLUED = /^(?:[,.:·]| ·) (?!(?:auto|left|linear)\b|\p{L}+\()\p{L}{2}|^\(\p{Ll}+ \p{L}/u;
 
 function wordsIn(file, code) {
   const found = [];
@@ -64,7 +64,9 @@ function wordsIn(file, code) {
   const takesNames = (node) =>
     /^(?:useWords|wordsFor|formatShortcut)$/.test(node.callee.name ?? "");
   const isId = (node) => node.key.name === "id";
-  const isSpoken = (node) => SPOKEN.test(node.name.name ?? "") && node.value?.type === "Literal";
+  const isSpoken = (node) =>
+    SPOKEN.test(node.name.name ?? "") &&
+    /^(?:Literal|TemplateLiteral)$/.test((node.value?.expression ?? node.value)?.type ?? "");
   new Visitor({
     ImportDeclaration: enter(always, quiet),
     "ImportDeclaration:exit": leave(always, quiet),
@@ -107,8 +109,10 @@ function wordsIn(file, code) {
       const text = node.quasis.map((each) => each.value.cooked).join("…");
       if (CODES.test(text) || FOR_DEVELOPERS.test(text)) return;
       const plain = node.quasis.map((each) => each.value.cooked).join(" ");
-      // A sentence can also begin with a value: `${name} is hidden.`
-      const sentence = /^\s+\p{L}+\s/u.test(node.quasis[1]?.value.cooked ?? "");
+      // A sentence can also begin with a value: `${name} is hidden.` or `${name}, Continued`
+      const sentence = node.quasis
+        .slice(1)
+        .some(({ value }) => /^ \p{L}+ \p{L}/u.test(value.cooked) || GLUED.test(value.cooked));
       if (!silent && LETTERS.test(plain) && (spoken || READS_LIKE_WORDS.test(text) || sentence))
         add(node, text);
     },

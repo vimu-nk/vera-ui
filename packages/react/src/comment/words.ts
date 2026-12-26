@@ -11,6 +11,8 @@ export const commentWords = {
   // One comment.
   by: (person: string) => `Comment by ${person}`,
   sending: "Sending",
+  /** After the time, when somebody changed it later. */
+  edited: "Edited",
   notSent: "Didn't send",
   tryAgain: "Try Again",
   reply: "Reply",

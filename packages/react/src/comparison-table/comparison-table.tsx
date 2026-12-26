@@ -166,7 +166,7 @@ export function ComparisonTable<Item>({
       </div>
       <section
         // Something that scrolls must be reachable by keyboard.
-        aria-label={`${label}, Scrollable`}
+        aria-label={words.scrollable(label)}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: see above
         tabIndex={0}
         style={{ maxHeight }}
