@@ -15,8 +15,10 @@ import { hint } from "../lib/hint";
 import { NavAnchor } from "../lib/nav-link";
 import { useOverflow } from "../lib/overflow";
 import { usePassed } from "../lib/scroller";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuTrigger } from "../menu/menu";
 import { PageContext } from "../page/page";
+import { pageHeaderWords } from "./words";
 
 export interface PageAction {
   id: string;
@@ -257,6 +259,7 @@ function Actions({
   actions: readonly PageAction[];
   title: string;
 }) {
+  const words = useWords("pageHeader", pageHeaderWords);
   const row = actions.filter((each) => !each.menuOnly);
   const always = actions.filter((each) => each.menuOnly);
   const signature = row.map((each) => each.label).join("|");
@@ -300,8 +303,8 @@ function Actions({
                   <IconButton
                     icon={DotsThree}
                     iconWeight="bold"
-                    label={`More Actions for ${title}`}
-                    tooltip="More Actions"
+                    label={words.moreActionsFor(title)}
+                    tooltip={words.moreActions}
                     tooltipSide="bottom"
                     variant="secondary"
                   />

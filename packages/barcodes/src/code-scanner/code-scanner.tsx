@@ -19,7 +19,7 @@ import {
   Spinner,
   TextInput,
 } from "@vera-ui/react";
-import { cn, hint, useStored } from "@vera-ui/react/kit";
+import { cn, hint, useStored, useWords } from "@vera-ui/react/kit";
 import {
   type ReactElement,
   type ReactNode,
@@ -30,10 +30,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { type CodeKind, kindNames } from "../lib/kinds";
+import type { CodeKind } from "../lib/kinds";
 import { type FoundCode, loadReader, type Point, type ScannedCode, scanned } from "../lib/reader";
 import { signal } from "../lib/signal";
 import { judgeScan, type OnScan, type ScanVerdict, type VerdictTone } from "../lib/verdict";
+import { codeKindWords, codeScannerWords } from "../words";
 import { Frame } from "./frame";
 import { type CameraState, useCamera } from "./use-camera";
 
@@ -88,6 +89,7 @@ export function CodeScanner({
   source,
   className,
 }: CodeScannerProps): ReactElement {
+  const words = useWords("codeScanner", codeScannerWords);
   const video = useRef<HTMLVideoElement>(null);
   const still = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -136,7 +138,7 @@ export function CodeScanner({
 
   const take = async (code: ScannedCode): Promise<ScanVerdict> => {
     const late = setTimeout(() => setWaiting(true), 250);
-    const answer = await judgeScan(code, onScan);
+    const answer = await judgeScan(code, onScan, words.notSaved);
     clearTimeout(late);
     setWaiting(false);
     setSlow(false);
@@ -260,9 +262,9 @@ export function CodeScanner({
         await take(scanned(code.value, "photo", code.kind));
         return;
       }
-      say("No code found in this photo. Try one that is closer and sharp.");
+      say(words.nothingInPhoto);
     } catch {
-      say("This photo could not be opened. Try a JPG or PNG.");
+      say(words.photoNotOpened);
     }
   };
   const say = (message: string) => {
@@ -281,7 +283,7 @@ export function CodeScanner({
     else if (once) setHeld("code");
   };
 
-  const cover = held ? null : coverOf(camera.state, reader, resting);
+  const cover = held ? null : coverOf(camera.state, reader, resting, words);
   const showVideo = !held && !cover;
   return (
     <section aria-label={label} className={cn("@container flex w-full flex-col gap-3", className)}>
@@ -363,15 +365,11 @@ export function CodeScanner({
               key={waiting ? "waiting" : (verdict?.id ?? (slow ? "slow" : "hint"))}
               verdict={waiting ? null : verdict}
             >
-              {waiting
-                ? "Checking…"
-                : slow
-                  ? "Nothing yet. Move closer, or look for more light."
-                  : "Point the camera at a code"}
+              {waiting ? words.checking : slow ? words.nothingYet : words.pointAtCode}
             </Answer>
             {held && !waiting && (
               <Button size="sm" startIcon={<Icon icon={ArrowsClockwise} />} onClick={again}>
-                Scan Again
+                {words.scanAgain}
               </Button>
             )}
           </div>
@@ -381,7 +379,7 @@ export function CodeScanner({
             {camera.lamp !== null && (
               <RoundButton
                 icon={Flashlight}
-                label="Light"
+                label={words.light}
                 pressed={camera.lamp}
                 onClick={camera.toggleLamp}
               />
@@ -389,13 +387,13 @@ export function CodeScanner({
             {camera.nextCamera && (
               <RoundButton
                 icon={ArrowsClockwise}
-                label="Switch Camera"
+                label={words.switchCamera}
                 onClick={camera.nextCamera}
               />
             )}
             <RoundButton
               icon={sound ? SpeakerHigh : SpeakerSlash}
-              label="Sound"
+              label={words.sound}
               pressed={sound}
               onClick={() => {
                 setSound(!sound);
@@ -410,8 +408,8 @@ export function CodeScanner({
           {typed && (
             <>
               <TextInput
-                aria-label="Type the Code"
-                placeholder="Or type the code"
+                aria-label={words.typeCode}
+                placeholder={words.typeHint}
                 value={text}
                 onChange={(event) => setText(event.currentTarget.value)}
                 onKeyDown={(event) => {
@@ -429,7 +427,7 @@ export function CodeScanner({
                 className="min-w-0 flex-1"
               />
               <Button variant="secondary" disabled={!text.trim()} onClick={enter}>
-                {once ? "Use Code" : "Add Code"}
+                {once ? words.useCode : words.addCode}
               </Button>
             </>
           )}
@@ -440,7 +438,7 @@ export function CodeScanner({
                 type="file"
                 accept="image/*"
                 hidden
-                aria-label="Photo of a Code"
+                aria-label={words.photo}
                 onChange={(event) => {
                   const [file] = event.currentTarget.files ?? [];
                   // The same photo can be picked twice.
@@ -452,7 +450,7 @@ export function CodeScanner({
                 <IconButton
                   variant="secondary"
                   icon={ImageSquare}
-                  label="Read From a Photo"
+                  label={words.readPhoto}
                   onClick={() => files.current?.click()}
                 />
               ) : (
@@ -461,7 +459,7 @@ export function CodeScanner({
                   startIcon={<Icon icon={ImageSquare} />}
                   onClick={() => files.current?.click()}
                 >
-                  Read From a Photo
+                  {words.readPhoto}
                 </Button>
               )}
             </>
@@ -499,57 +497,58 @@ function coverOf(
   state: CameraState,
   reader: "loading" | "ready" | "failed",
   resting: boolean,
+  words: typeof codeScannerWords,
 ): Cover | null {
-  if (state === "checking") return { title: "Looking for the Camera" };
+  if (state === "checking") return { title: words.looking };
   if (state === "asleep")
     return {
       icon: Camera,
-      title: "Scan With the Camera",
-      text: "Your browser asks you first. The picture stays on this device.",
-      action: "Turn On Camera",
+      title: words.asleep,
+      text: words.asleepText,
+      action: words.turnOn,
     };
   if (state === "blocked")
     return {
       icon: CameraSlash,
-      title: "The Camera Is Blocked",
-      text: "Allow it for this site in your browser, from the icon beside the address. Then try again.",
-      action: "Try Again",
+      title: words.blocked,
+      text: words.blockedText,
+      action: words.tryAgain,
     };
   if (state === "missing")
     return {
       icon: CameraSlash,
-      title: "No Camera Found",
-      text: "Plug one in and try again, or type the code below.",
-      action: "Try Again",
+      title: words.missing,
+      text: words.missingText,
+      action: words.tryAgain,
     };
   if (state === "busy")
     return {
       icon: CameraSlash,
-      title: "The Camera Is in Use",
-      text: "Another app is using it. Close that app, then try again.",
-      action: "Try Again",
+      title: words.busy,
+      text: words.busyText,
+      action: words.tryAgain,
     };
   if (state === "unsupported")
     return {
       icon: CameraSlash,
-      title: "No Camera Here",
-      text: "This page cannot use a camera. Type the code below, or read it from a photo.",
+      title: words.unsupported,
+      text: words.unsupportedText,
     };
   if (reader === "failed")
     return {
       icon: Warning,
-      title: "The Scanner Did Not Load",
-      text: "Check your connection and try again, or type the code below.",
-      action: "Try Again",
+      title: words.failed,
+      text: words.failedText,
+      action: words.tryAgain,
     };
   if (resting)
     return {
       icon: Camera,
-      title: "The Camera Is Resting",
-      text: "It went off to save your battery.",
-      action: "Scan Again",
+      title: words.resting,
+      text: words.restingText,
+      action: words.scanAgain,
     };
-  if (state === "starting" || reader === "loading") return { title: "Starting the Camera" };
+  if (state === "starting" || reader === "loading") return { title: words.starting };
   return null;
 }
 
@@ -560,6 +559,7 @@ function Answer({
   verdict: (ScanVerdict & { kind?: CodeKind }) | null;
   children: ReactNode;
 }): ReactElement {
+  const names = useWords("codeKinds", codeKindWords);
   const tone = verdict && TONES[verdict.tone];
   return (
     <p
@@ -573,9 +573,7 @@ function Answer({
         {verdict ? verdict.message : children}
       </span>
       {verdict?.kind && (
-        <span className="shrink-0 type-helper-01 text-scanner-muted">
-          {kindNames[verdict.kind]}
-        </span>
+        <span className="shrink-0 type-helper-01 text-scanner-muted">{names[verdict.kind]}</span>
       )}
     </p>
   );

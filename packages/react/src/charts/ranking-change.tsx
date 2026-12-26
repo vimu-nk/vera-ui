@@ -1,11 +1,14 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { writeCount } from "../lib/count";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
+import { rankingChangeWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { drawnModel } from "./model";
-import { counter, writers } from "./words";
+import { writers } from "./words";
 
 export interface RankingChangeProps extends DrawnChartProps {
   /** The periods, oldest first, in Title Case: "Q1", "Q2". */
@@ -32,6 +35,7 @@ export function RankingChange({
   onSelect,
   className,
 }: RankingChangeProps): ReactElement {
+  const words = useWords("rankingChange", rankingChangeWords);
   const ranks = items.map((item) =>
     periods.map((_, p) => {
       const own = item.values[p] ?? null;
@@ -56,6 +60,8 @@ export function RankingChange({
     const at = lit.indexOf(name);
     return own ?? (at < 0 ? ("other" as const) : colorAt(at));
   };
+  const placesIn = (move: number, locale?: string) =>
+    words.places(Math.abs(move), writeCount(Math.abs(move), locale));
   const { model, scope, settings } = useDrawn((s) => {
     const up = [...lines].sort((a, b) => b.move - a.move)[0];
     const down = [...lines].sort((a, b) => a.move - b.move)[0];
@@ -71,11 +77,13 @@ export function RankingChange({
         })),
         format: {},
         takeaway: last
-          ? `${last.item.label} is first.${
-              up && up.move > 0
-                ? ` ${up.item.label} climbed the most, up ${counter(s.locale)(up.move, "place")}.`
-                : ""
-            }${down && down.move < 0 ? ` ${down.item.label} fell the most, down ${counter(s.locale)(-down.move, "place")}.` : ""}`
+          ? [
+              words.first(last.item.label),
+              up && up.move > 0 && words.climbed(up.item.label, placesIn(up.move, s.locale)),
+              down && down.move < 0 && words.fell(down.item.label, placesIn(down.move, s.locale)),
+            ]
+              .filter(Boolean)
+              .join(" ")
           : null,
       },
       s,
@@ -91,8 +99,8 @@ export function RankingChange({
   const y = (rank: number) => (rank - 0.5) * ROW;
   const said = (move: number) =>
     move === 0
-      ? "No change"
-      : `${move > 0 ? "Up" : "Down"} ${counter(settings.locale)(Math.abs(move), "place")}`;
+      ? words.noChange
+      : (move > 0 ? words.up : words.down)(placesIn(move, settings.locale));
 
   return (
     <Drawing
@@ -111,7 +119,7 @@ export function RankingChange({
             name: period,
             value:
               rank === null
-                ? "Not placed"
+                ? words.notPlaced
                 : ranked || amount === null
                   ? `#${rank}`
                   : `#${rank}, ${full(amount)}`,

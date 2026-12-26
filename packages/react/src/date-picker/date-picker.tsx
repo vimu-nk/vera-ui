@@ -13,7 +13,9 @@ import { cn } from "../lib/cn";
 import { type InputSize, inputActionStyles, inputBoxStyles } from "../lib/input-styles";
 import { resolveLocale } from "../lib/locale";
 import { mergeRefs } from "../lib/refs";
+import { useWords } from "../lib/use-words";
 import { popupMotion } from "../tooltip/tooltip";
+import { datePickerWords } from "./words";
 
 /** Month names, written or short, in either order. Tried after the numeric formats. */
 const WORD_FORMATS = [
@@ -140,13 +142,15 @@ export function DatePicker({
   name,
   id,
   "aria-label": ariaLabel,
-  invalidText = (example) => `Enter a date like ${example}.`,
+  invalidText,
   outOfRangeText,
-  openLabel = "Choose Date",
-  todayLabel = "Today",
+  openLabel: ownOpen,
+  todayLabel,
   className,
   ref,
 }: DatePickerProps): ReactElement {
+  const words = useWords("datePicker", datePickerWords);
+  const openLabel = ownOpen ?? words.choose;
   const field = useFieldContext();
   const settings = useFormat();
   const locale = resolveLocale(localeProp ?? settings.locale);
@@ -163,7 +167,7 @@ export function DatePicker({
   const box = inputBoxStyles({ size });
   const example = formatDate(new Date(), format);
   const nameOf = (d: Date) => long?.format(d) ?? formatDate(d, format);
-  const shownPlaceholder = placeholder ?? format.toUpperCase();
+  const shownPlaceholder = placeholder ?? words.placeholder(format);
   // Every month (and weekday, when shown) at its widest, so no date is ever cut off.
   const sizers = [
     ...new Set([
@@ -191,15 +195,15 @@ export function DatePicker({
     if (!input) return;
     const parsed = parseDate(next, format);
     let message = "";
-    if (next.trim() && !parsed) message = invalidText(example);
+    if (next.trim() && !parsed) message = (invalidText ?? words.invalid)(example);
     else if (parsed && outOfRange(parsed))
       message =
         outOfRangeText ??
         (min && max
-          ? `Choose a date from ${nameOf(min)} to ${nameOf(max)}.`
+          ? words.outside(nameOf(min), nameOf(max))
           : min
-            ? `Choose a date on or after ${nameOf(min)}.`
-            : `Choose a date on or before ${nameOf(max as Date)}.`);
+            ? words.tooEarly(nameOf(min))
+            : words.tooLate(nameOf(max as Date)));
     input.setCustomValidity(message);
   };
 
@@ -319,7 +323,7 @@ export function DatePicker({
                 disabled={outOfRange(startOfDay(new Date())) || undefined}
                 onClick={() => pick(startOfDay(new Date()))}
               >
-                {todayLabel}
+                {todayLabel ?? words.today}
               </Button>
             </div>
           </Popover.Popup>

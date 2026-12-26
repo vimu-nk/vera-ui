@@ -2,6 +2,8 @@ import { Check, WarningCircle } from "@phosphor-icons/react";
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { stepsWords } from "./words";
 
 export interface StepItem {
   id: string;
@@ -50,6 +52,7 @@ export function Steps({
   className,
   "aria-label": label,
 }: StepsProps): ReactElement {
+  const words = useWords("steps", stepsWords);
   const at = complete ? steps.length : steps.findIndex((step) => step.id === current);
   const statusOf = (index: number): Status =>
     index < at ? "done" : index === at ? "current" : "todo";
@@ -67,12 +70,12 @@ export function Steps({
           </div>
           <p className="mt-2 flex items-baseline justify-between gap-3 type-body-compact-01">
             <span className="min-w-0 truncate font-medium text-steps-label-current">
-              {complete ? "All Done" : now?.label}
+              {complete ? words.allDone : now?.label}
             </span>
             <span className="shrink-0 type-label-01 text-steps-description tabular-nums">
               {complete
-                ? `${steps.length} of ${steps.length}`
-                : `Step ${at + 1} of ${steps.length}`}
+                ? words.doneOf(steps.length, steps.length)
+                : words.place(at + 1, steps.length)}
             </span>
           </p>
         </div>
@@ -106,17 +109,17 @@ export function Steps({
                     {step.label}
                     <span className="sr-only">
                       {step.error
-                        ? ", needs fixing"
+                        ? words.needsFixing
                         : status === "done"
-                          ? ", done"
+                          ? words.done
                           : status === "todo"
-                            ? ", not started"
+                            ? words.notStarted
                             : ""}
                     </span>
                   </span>
                   {(step.description || step.optional) && (
                     <span className="type-helper-01 text-steps-description">
-                      {step.description ?? "Optional"}
+                      {step.description ?? words.optional}
                     </span>
                   )}
                 </span>

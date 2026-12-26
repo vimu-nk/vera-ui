@@ -11,12 +11,13 @@ import {
   SegmentedControl,
   Select,
 } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { Fragment, type ReactElement, useState } from "react";
 import { emptyText, type RichText } from "../lib/rich-text";
 import { fieldsIn, missingFields, type TemplateField, type TemplateValues } from "../lib/template";
 import { InnerEditor, type RichTextEditorProps } from "../rich-text-editor/rich-text-editor";
 import { RichTextView } from "../rich-text-view/rich-text-view";
+import { templateEditorWords } from "../words";
 
 /** Somebody the letter could go to, to see it filled in. */
 export interface TemplateSample {
@@ -52,6 +53,7 @@ export function TemplateEditor({
   rows = 8,
   ...editor
 }: TemplateEditorProps): ReactElement {
+  const words = useWords("templateEditor", templateEditorWords);
   const [view, setView] = useState(defaultView);
   const [own, setOwn] = useState<RichText>(value ?? defaultValue ?? emptyText);
   const text = value ?? own;
@@ -60,24 +62,25 @@ export function TemplateEditor({
   const values = sample?.values ?? {};
   const missing = missingFields(text, values);
   const used = fieldsIn(text).length;
+  const person = sample?.label ?? words.thisPreview;
   const lacking = samples.filter(({ values: each }) => missingFields(text, each).length > 0).length;
   return (
     <div className={cn("flex w-full min-w-0 flex-col gap-3", className)}>
       <div className="flex min-h-control-md flex-wrap items-center gap-x-4 gap-y-2">
         <SegmentedControl
-          aria-label="View"
+          aria-label={words.view}
           options={[
-            { value: "write", label: "Write" },
-            { value: "preview", label: "Preview" },
+            { value: "write", label: words.write },
+            { value: "preview", label: words.preview },
           ]}
           value={view}
           onValueChange={(next) => setView(next as typeof view)}
         />
         {view === "preview" && samples.length > 0 && (
           <span className="flex min-w-0 animate-enter items-center gap-2 type-body-compact-01 text-text-secondary reduced-motion:animate-none">
-            For
+            {words.previewFor}
             <Select
-              aria-label="Preview For"
+              aria-label={words.previewForLabel}
               items={samples.map(({ id, label }) => ({ value: id, label }))}
               value={who}
               onValueChange={(next) => setWho(next as string)}
@@ -105,14 +108,14 @@ export function TemplateEditor({
       {view === "preview" && (
         <section
           key={who}
-          aria-label="Preview"
+          aria-label={words.preview}
           className="min-w-0 animate-enter rounded-container border border-border-subtle-01 bg-layer-01 px-4 py-3 reduced-motion:animate-none"
         >
           <RichTextView
             value={text}
             values={values}
             size={size}
-            empty={<p className="type-body-01 text-text-secondary">There is no text yet.</p>}
+            empty={<p className="type-body-01 text-text-secondary">{words.noText}</p>}
           />
         </section>
       )}
@@ -120,12 +123,10 @@ export function TemplateEditor({
         <p aria-live="polite" className="type-helper-01 text-text-secondary">
           {view === "preview"
             ? missing.length === 0
-              ? `All ${used} fields have a value for ${sample?.label ?? "this preview"}.`
-              : `No value for ${sample?.label ?? "this preview"}: ${missing.map(({ label }) => label).join(", ")}.`
-            : `${used} ${used === 1 ? "field" : "fields"} in this text.${
-                lacking > 0
-                  ? ` ${lacking} of ${samples.length} people ${lacking === 1 ? "has" : "have"} a blank without a value.`
-                  : ""
+              ? words.allFilled(used, person)
+              : words.noValueFor(person, missing.map(({ label }) => label).join(", "))
+            : `${words.fieldsUsed(used)}${
+                lacking > 0 ? ` ${words.peopleLacking(lacking, samples.length)}` : ""
               }`}
         </p>
       )}
@@ -140,6 +141,7 @@ function FieldMenu({
   fields: readonly TemplateField[];
   onChoose: (field: TemplateField) => void;
 }): ReactElement {
+  const words = useWords("templateEditor", templateEditorWords);
   const groups = [...new Set(fields.map(({ group }) => group ?? ""))];
   const rows = (group: string) =>
     fields
@@ -161,7 +163,7 @@ function FieldMenu({
           />
         }
       >
-        <span className="max-sm:sr-only">Insert Field</span>
+        <span className="max-sm:sr-only">{words.insertField}</span>
       </MenuTrigger>
       <MenuContent className="min-w-52">
         {groups.map((group) => (

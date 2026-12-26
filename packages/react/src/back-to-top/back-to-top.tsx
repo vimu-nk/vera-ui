@@ -4,7 +4,9 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { focusTarget } from "../lib/focus-target";
 import { prefersReducedMotion } from "../lib/motion";
+import { useWords } from "../lib/use-words";
 import { Tooltip } from "../tooltip/tooltip";
+import { backToTopWords } from "./words";
 
 export interface BackToTopProps {
   /** The part of the page that scrolls. Left out, the window. */
@@ -28,10 +30,12 @@ const LENGTH = 2 * Math.PI * RADIUS;
 export function BackToTop({
   scrollRef,
   after = 1.5,
-  label = "Back to Top",
+  label: given,
   position = "fixed",
   className,
 }: BackToTopProps): ReactElement {
+  const words = useWords("backToTop", backToTopWords);
+  const label = given ?? words.label;
   const [shown, setShown] = useState(false);
   const ring = useRef<SVGCircleElement>(null);
 

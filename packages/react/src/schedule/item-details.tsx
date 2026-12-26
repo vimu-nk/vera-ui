@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useState } from "react";
 import { Button } from "../button/button";
+import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent } from "../popover/popover";
 import type { Clock } from "./clock";
 import { isAllDay, type ScheduleItem, type SchedulePlace, spanOf } from "./items";
@@ -7,6 +8,7 @@ import type { Verdict } from "./judge";
 import { PlaceForm } from "./place-form";
 import { PlaceProblem } from "./problem";
 import { MINUTE } from "./time-scale";
+import { scheduleWords } from "./words";
 
 export interface ItemDetailsProps<Item extends ScheduleItem> {
   item: Item | null;
@@ -51,6 +53,7 @@ function Details<Item extends ScheduleItem>({
   onMove,
   children,
 }: Omit<ItemDetailsProps<Item>, "item"> & { item: Item }): ReactElement {
+  const words = useWords("schedule", scheduleWords);
   const [moving, setMoving] = useState(false);
   const { from, to } = spanOf(item, clock.timeZone);
   const row = resources?.find((each) => each.id === item.resource)?.name;
@@ -63,12 +66,12 @@ function Details<Item extends ScheduleItem>({
       side="bottom"
       align="start"
       width={moving ? "auto" : "md"}
-      title={moving ? `Move ${item.title}` : item.title}
+      title={moving ? words.moveNamed(item.title) : item.title}
       finalFocus={() => anchor() ?? true}
       footer={
         canMove && !moving ? (
           <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-            Move To…
+            {words.moveTo}
           </Button>
         ) : undefined
       }
@@ -97,21 +100,23 @@ function Details<Item extends ScheduleItem>({
           {item.note && <span>{item.note}</span>}
           {late !== 0 && planned && (
             <span>
-              {clock.length(Math.abs(late))} {late > 0 ? "later" : "earlier"} than planned, which
-              was {clock.times(planned.from, planned.to)}
+              {(late > 0 ? words.later : words.earlier)(
+                clock.length(Math.abs(late)),
+                clock.times(planned.from, planned.to),
+              )}
             </span>
           )}
           {item.travel && (
             <span>
               {[
-                item.travel.before && `${clock.length(item.travel.before)} travel before`,
-                item.travel.after && `${clock.length(item.travel.after)} travel after`,
+                item.travel.before && words.travelBefore(clock.length(item.travel.before)),
+                item.travel.after && words.travelAfter(clock.length(item.travel.after)),
               ]
                 .filter(Boolean)
                 .join(", ")}
             </span>
           )}
-          {item.locked && <span>Locked, so it can't be moved.</span>}
+          {item.locked && <span>{words.isLocked}</span>}
           {problems.length > 0 && <PlaceProblem words={problems} className="self-start" />}
           {children}
         </div>

@@ -6,9 +6,11 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn, tv } from "../lib/cn";
 import { type InputSize, inputBoxStyles } from "../lib/input-styles";
 import type { Tone } from "../lib/tones";
+import { useWords } from "../lib/use-words";
 import type { TagColor } from "../tag/tag";
 import { popupMotion } from "../tooltip/tooltip";
 import { OptionIcon, OptionName } from "./option-label";
+import { selectWords } from "./words";
 
 export interface SelectOption {
   value: string;
@@ -105,7 +107,7 @@ export interface SelectProps {
  */
 export function Select({
   items,
-  placeholder = "Choose",
+  placeholder,
   multiple = false,
   value,
   defaultValue,
@@ -120,6 +122,7 @@ export function Select({
   className,
   renderValue,
 }: SelectProps): ReactElement {
+  const words = useWords("select", selectWords);
   const field = useFieldContext();
   const all = flattenOptions(items);
   const box = inputBoxStyles({ size });
@@ -148,7 +151,7 @@ export function Select({
             const chosen = (Array.isArray(selected) ? selected : selected ? [selected] : [])
               .map(find)
               .filter((option): option is SelectOption => option !== undefined);
-            if (chosen.length === 0) return placeholder;
+            if (chosen.length === 0) return placeholder ?? words.placeholder;
             if (renderValue) return renderValue(chosen);
             const [first] = chosen;
             return (

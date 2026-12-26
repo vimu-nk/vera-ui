@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
+import { chartWords, flowDiagramWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { type FlowLink, layoutFlow, type PlacedLink } from "./flow-layout";
@@ -47,6 +49,8 @@ export function FlowDiagram({
   onSelect,
   className,
 }: FlowDiagramProps): ReactElement {
+  const words = useWords("flowDiagram", flowDiagramWords);
+  const shared = useWords("chart", chartWords);
   const ids = [
     ...new Set([...given.map((node) => node.id), ...links.flatMap((link) => [link.from, link.to])]),
   ];
@@ -64,18 +68,21 @@ export function FlowDiagram({
     return drawnModel(
       {
         label,
-        xLabel: "From and To",
-        series: [{ key: "value", name: "Amount" }],
+        xLabel: words.fromAndTo,
+        series: [{ key: "value", name: shared.amount }],
         rows: links.map((link) => ({
           id: `${link.from} to ${link.to}`,
-          label: `${name(link.from)} to ${name(link.to)}`,
+          label: words.link(name(link.from), name(link.to)),
           values: { value: link.value },
         })),
         format,
         takeaway: top
-          ? `The largest flow is ${name(top.from)} to ${name(top.to)}, ${short(top.value)}${
-              source > top.value ? `, or ${share(top.value / source)} of ${name(top.from)}` : ""
-            }.`
+          ? words.largest(
+              name(top.from),
+              name(top.to),
+              short(top.value),
+              source > top.value ? share(top.value / source) : undefined,
+            )
           : null,
       },
       s,
@@ -134,22 +141,36 @@ export function FlowDiagram({
             title: name(node.id),
             rows: [
               ...(into > 0
-                ? [{ key: "in", name: "Comes In", value: full(into), color: colors.get(node.id) }]
+                ? [
+                    {
+                      key: "in",
+                      name: words.comesIn,
+                      value: full(into),
+                      color: colors.get(node.id),
+                    },
+                  ]
                 : []),
               ...(out > 0
-                ? [{ key: "out", name: "Goes Out", value: full(out), color: colors.get(node.id) }]
+                ? [
+                    {
+                      key: "out",
+                      name: words.goesOut,
+                      value: full(out),
+                      color: colors.get(node.id),
+                    },
+                  ]
                 : []),
             ],
             footer:
               into > 0 && out > 0 && into - out > into * 0.001
-                ? `${full(into - out)} stays here`
+                ? words.staysHere(full(into - out))
                 : undefined,
           };
         }),
         ...flow.links.map((link) => ({
           id: link.id,
-          title: `${name(link.from)} to ${name(link.to)}`,
-          rows: [{ key: "value", name: "Amount", value: full(link.value) }],
+          title: words.link(name(link.from), name(link.to)),
+          rows: [{ key: "value", name: shared.amount, value: full(link.value) }],
         })),
       ]}
     >
@@ -165,7 +186,7 @@ export function FlowDiagram({
             ref={box}
             {...(measured > 0 && width > measured
               ? // Something that scrolls must be reachable by keyboard.
-                { role: "group", "aria-label": "Scrollable", tabIndex: 0 }
+                { role: "group", "aria-label": words.scrollable, tabIndex: 0 }
               : {})}
             className="min-w-0 overflow-x-auto rounded-plot outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
           >

@@ -5,6 +5,8 @@ import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { useShortcut } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";
+import { useWords } from "../lib/use-words";
+import { recordPagerWords } from "./words";
 
 export interface RecordPagerProps {
   /** Shows the record above. Leave out on the first one. */
@@ -30,13 +32,15 @@ export interface RecordPagerProps {
 export function RecordPager({
   onPrevious,
   onNext,
-  noun = "Record",
+  noun: given,
   position,
   total,
   shortcuts = true,
   size = "md",
   className,
 }: RecordPagerProps): ReactElement {
+  const words = useWords("recordPager", recordPagerWords);
+  const noun = given ?? words.noun;
   const write = useCount();
   useShortcut(["alt", "arrowup"], () => onPrevious?.(), shortcuts && Boolean(onPrevious));
   useShortcut(["alt", "arrowdown"], () => onNext?.(), shortcuts && Boolean(onNext));
@@ -49,13 +53,12 @@ export function RecordPager({
           className="me-1.5 whitespace-nowrap type-body-compact-01 text-pager-text tabular-nums"
         >
           <span className="sr-only">{noun} </span>
-          {write(position)}
-          {total !== undefined && ` of ${write(total)}`}
+          {words.place(write(position), total === undefined ? undefined : write(total))}
         </span>
       )}
       <IconButton
         icon={CaretUp}
-        label={`Previous ${noun}`}
+        label={words.previous(noun)}
         shortcut={shortcuts ? ["alt", "up"] : undefined}
         size={size}
         disabled={!onPrevious}
@@ -64,7 +67,7 @@ export function RecordPager({
       />
       <IconButton
         icon={CaretDown}
-        label={`Next ${noun}`}
+        label={words.next(noun)}
         shortcut={shortcuts ? ["alt", "down"] : undefined}
         size={size}
         disabled={!onNext}

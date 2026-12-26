@@ -6,6 +6,8 @@ import {
 } from "../formatted-value/formatted-value";
 import { plainSpaces, resolveLocale } from "../lib/locale";
 import { daysBetween, formatExact, isDayOnly, readDate, toDay, toInstant } from "../lib/time";
+import { wordsFor } from "../lib/words";
+import { chartWords } from "./chart.words";
 import { minus } from "./words";
 
 /** Where a point sits along a chart: a name, a day, a month ("2026-12") or a moment. */
@@ -143,7 +145,7 @@ export function readAxis(values: readonly ChartX[], settings: FormatSettings): X
           ? spokenMonth(at(x))
           : grain === "day"
             ? spokenDay(at(x))
-            : `${clock(at(x))} on ${spokenDay(at(x))}`,
+            : wordsFor("chart", chartWords, settings).timeOnDay(clock(at(x)), spokenDay(at(x))),
     ticks: (from, to, count) => timeTicks(from, to, Math.max(2, count), grain, zone),
   };
 }

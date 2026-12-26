@@ -1,3 +1,5 @@
+import type { FormatSettings } from "@vera-ui/react";
+import { wordsFor } from "@vera-ui/react/kit";
 import {
   code39,
   code128,
@@ -9,6 +11,7 @@ import {
   itf14,
   pdf417,
 } from "bwip-js/browser";
+import { codeWords } from "../words";
 import type { BarcodeKind } from "./kinds";
 
 export interface Letter {
@@ -98,7 +101,12 @@ const DOT = 25.4 / 72;
  * Turns a value into bars, or says that it does not fit. `height` is in modules and only counts
  * for codes made of bars.
  */
-export function drawBars(kind: BarcodeKind, value: string, height: number): Drawn | string {
+export function drawBars(
+  kind: BarcodeKind,
+  value: string,
+  height: number,
+  settings?: FormatSettings,
+): Drawn | string {
   try {
     const square = kind === "datamatrix" || kind === "gs1-datamatrix" || kind === "pdf417";
     const ean = kind === "ean13" || kind === "ean8";
@@ -113,8 +121,9 @@ export function drawBars(kind: BarcodeKind, value: string, height: number): Draw
     );
     return { ...drawn, quiet: QUIET[kind] };
   } catch {
+    const words = wordsFor("codes", codeWords, settings);
     return kind === "datamatrix" || kind === "gs1-datamatrix" || kind === "pdf417"
-      ? "This text is too long for one code. Make it shorter, or put it behind a link."
-      : "This value does not fit this kind of code.";
+      ? words.tooLong
+      : words.doesNotFit;
   }
 }

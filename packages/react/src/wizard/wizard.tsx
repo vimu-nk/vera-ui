@@ -16,9 +16,11 @@ import { Icon } from "../icon/icon";
 import { type KeyValueItem, KeyValueList } from "../key-value-list/key-value-list";
 import { cn } from "../lib/cn";
 import { useStepMotion } from "../lib/step-motion";
+import { useWords, withNode } from "../lib/use-words";
 import { RelativeTime } from "../relative-time/relative-time";
 import { SectionMessage } from "../section-message/section-message";
 import { Steps } from "../steps/steps";
+import { wizardWords } from "./words";
 
 /** Every answer so far, by the `name` of its field. */
 export type WizardValues = Record<string, unknown>;
@@ -120,10 +122,11 @@ export function Wizard({
   onDirtyChange,
   review = true,
   reviewFooter,
-  reviewTitle = "Check Your Answers",
+  reviewTitle,
   stepsPosition = "top",
   className,
 }: WizardProps): ReactElement {
+  const words = useWords("wizard", wizardWords);
   const formId = useId();
   const first = defaultStep ?? steps[0]?.id ?? REVIEW;
   const [current, setCurrent] = useState(first);
@@ -230,10 +233,7 @@ export function Wizard({
     try {
       wrong = (await onFinish(all)) || null;
     } catch (error) {
-      wrong =
-        error instanceof Error && error.message
-          ? error.message
-          : "This didn't go through. Try again in a moment.";
+      wrong = error instanceof Error && error.message ? error.message : words.failed;
     }
     if (!mounted.current) return;
     setBusy(null);
@@ -254,7 +254,7 @@ export function Wizard({
       try {
         found = await step.check(all);
       } catch {
-        found = "We couldn't check this step. Try again in a moment.";
+        found = words.checkFailed;
       }
       if (!mounted.current) return;
       setBusy(null);
@@ -285,7 +285,7 @@ export function Wizard({
       error: problem?.step === step.id && step.id !== current,
       description: done.includes(step.id) ? step.chosen?.(values) : undefined,
     })),
-    ...(review ? [{ id: REVIEW, label: "Review" }] : []),
+    ...(review ? [{ id: REVIEW, label: words.review }] : []),
   ];
   const side = stepsPosition === "side";
   const now = shown.find((step) => step.id === current);
@@ -321,7 +321,7 @@ export function Wizard({
   const message = (step: string) =>
     problem?.step === step &&
     typeof problem.found === "string" && (
-      <SectionMessage tone="danger" title="This Step Needs Attention" headingLevel={3} live>
+      <SectionMessage tone="danger" title={words.needsAttention} headingLevel={3} live>
         {problem.found}
       </SectionMessage>
     );
@@ -373,7 +373,7 @@ export function Wizard({
           })}
           {current === REVIEW && (
             <Form id={`${formId}-${REVIEW}`} onFormSubmit={() => void next(null, {})}>
-              {title(reviewTitle, "Read it once more. You can still change every part.")}
+              {title(reviewTitle ?? words.reviewTitle, words.reviewText)}
               {message(REVIEW)}
               <div className="flex flex-col">
                 {shown.map((step) => (
@@ -401,24 +401,16 @@ export function Wizard({
               disabled={busy === "next"}
               startIcon={<Icon icon={ArrowLeft} />}
             >
-              Back
+              {words.back}
             </Button>
           )
         }
-        error={
-          draftFailed ? "The draft couldn't be saved. Your answers are still here." : undefined
-        }
-        note={
-          saved && (
-            <>
-              Draft saved <RelativeTime date={saved} format="relative" />
-            </>
-          )
-        }
+        error={draftFailed ? words.draftFailed : undefined}
+        note={saved && withNode(words.draftSaved, <RelativeTime date={saved} format="relative" />)}
       >
         {now?.optional && !returning && (
           <Button variant="ghost" onClick={() => void next(now, {}, true)} disabled={busy !== null}>
-            Skip This Step
+            {words.skip}
           </Button>
         )}
         {onSaveDraft && (
@@ -427,7 +419,7 @@ export function Wizard({
             loading={busy === "draft"}
             onClick={() => void saveDraft(merge(withNow()), current, true)}
           >
-            Save Draft
+            {words.saveDraft}
           </Button>
         )}
         <Button
@@ -436,7 +428,7 @@ export function Wizard({
           loading={busy === "next"}
           endIcon={!lastOne && !returning && <Icon icon={ArrowRight} />}
         >
-          {lastOne ? finishLabel : returning ? "Back to Review" : "Continue"}
+          {lastOne ? finishLabel : returning ? words.backToReview : words.continue}
         </Button>
       </ActionBar>
     </div>
@@ -457,6 +449,7 @@ function ReviewPart({
   skipped: boolean;
   onChange: () => void;
 }): ReactElement {
+  const words = useWords("wizard", wizardWords);
   const summary = skipped ? null : step.summary?.(values);
   return (
     <section className="border-t border-wizard-divider py-4 first:border-t-0 first:pt-0">
@@ -469,14 +462,14 @@ function ReviewPart({
           size="sm"
           onClick={onChange}
           startIcon={<Icon icon={PencilSimple} />}
-          aria-label={`Change ${step.label}`}
+          aria-label={words.changeStep(step.label)}
         >
-          Change
+          {words.change}
         </Button>
       </div>
       <div className="mt-2">
         {skipped ? (
-          <p className="m-0 type-body-compact-01 text-wizard-skipped">You skipped this step.</p>
+          <p className="m-0 type-body-compact-01 text-wizard-skipped">{words.skipped}</p>
         ) : isValidElement(summary) ? (
           summary
         ) : (

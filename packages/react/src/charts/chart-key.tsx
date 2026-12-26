@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
+import { useWords } from "../lib/use-words";
+import { chartWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
 
 export interface ChartKeyItem {
@@ -41,13 +43,14 @@ export function ChartKey({
   onActiveChange,
   mark = "square",
   values,
-  label = "Series",
+  label,
   className,
 }: ChartKeyProps): ReactElement {
+  const words = useWords("chart", chartWords);
   const showing = items.filter((item) => !hidden?.has(item.key)).length;
   return (
     <ul
-      aria-label={label}
+      aria-label={label ?? words.series}
       className={cn(
         "-mx-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 type-label-01",
         className,
@@ -80,9 +83,7 @@ export function ChartKey({
           <li
             key={item.key}
             className="min-w-0"
-            {...hint(
-              onToggle && last ? "The last one stays, so the chart is never empty." : undefined,
-            )}
+            {...hint(onToggle && last ? words.lastSeries : undefined)}
           >
             {onToggle ? (
               <button

@@ -12,6 +12,7 @@ import {
   useWidth,
   utcOffset,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import {
   momentOf as at,
@@ -22,7 +23,8 @@ import {
   wayMade,
 } from "../lib/calls";
 import { CallChip, CallNode, VesselMark } from "../lib/track";
-import { roughly } from "../lib/words";
+import { listed, roughly } from "../lib/write";
+import { portRotationWords, shippingWords } from "../words";
 
 export interface PortRotationProps extends Omit<DrawnChartProps, "format"> {
   /** In the order of the plan. */
@@ -49,10 +51,12 @@ export function PortRotation({
   onSelect,
   className,
 }: PortRotationProps): ReactElement {
+  const words = useWords("portRotation", portRotationWords);
+  const common = useWords("shipping", shippingWords);
   const clock = useNow();
   const now = given === undefined ? clock : readDate(given).getTime();
   const [box, measured] = useWidth<HTMLDivElement>();
-  const read = readCalls(calls, { onTimeWithin, lateFrom });
+  const read = readCalls(calls, { onTimeWithin, lateFrom }, common);
   type Stop = ReadCall;
 
   const { model, scope, settings } = useDrawn((s) => {
@@ -61,9 +65,9 @@ export function PortRotation({
     const next = read.find((stop) => stop.state === "next");
     const skipped = read.filter((stop) => stop.state === "skipped");
     const spoken = (stop: Stop) =>
-      stop.words === "On Time"
-        ? "on time"
-        : stop.words.replace(/ (Late|Early)$/, (w) => w.toLowerCase());
+      stop.onTime
+        ? words.onTime
+        : (stop.late > 0 ? words.late : words.early)(roughly(stop.late, common));
     const name = (stop: Stop) => stop.call.name ?? stop.call.code;
     // Every moment is read on the clock of its own port, in the table and the download too.
     const written = (time: (stop: Stop) => number) => (value: number) =>
@@ -75,19 +79,24 @@ export function PortRotation({
     return drawnModel(
       {
         label,
-        xLabel: "Port",
+        xLabel: words.port,
         series: [
           {
             key: "plan",
-            name: "Planned Arrival",
+            name: words.plannedArrival,
             text: true,
             write: written((stop) => at(stop.call.arrive.planned)),
           },
-          { key: "arrive", name: "Arrival", text: true, write: written((stop) => stop.arrive) },
-          { key: "depart", name: "Departure", text: true, write: written((stop) => stop.depart) },
+          { key: "arrive", name: words.arrival, text: true, write: written((stop) => stop.arrive) },
+          {
+            key: "depart",
+            name: words.departure,
+            text: true,
+            write: written((stop) => stop.depart),
+          },
           {
             key: "late",
-            name: "Against the Plan",
+            name: words.againstThePlan,
             text: true,
             write: (value) => read[value]?.words ?? "",
           },
@@ -103,11 +112,10 @@ export function PortRotation({
           },
         })),
         takeaway: [
-          here && `In ${name(here)} now, arrived ${spoken(here)}.`,
+          here && words.inPort(name(here), spoken(here)),
           next &&
-            `Next is ${name(next)}, ${spoken(next)}, in ${roughly(Math.max(0, next.arrive - now))}.`,
-          skipped.length > 0 &&
-            `${skipped.map(name).join(" and ")} ${skipped.length === 1 ? "is" : "are"} skipped.`,
+            words.next(name(next), spoken(next), roughly(Math.max(0, next.arrive - now), common)),
+          skipped.length > 0 && words.areSkipped(listed(skipped.map(name), common), skipped.length),
         ]
           .filter(Boolean)
           .join(" "),
@@ -126,20 +134,24 @@ export function PortRotation({
   const exact = (stop: Stop, ms: number) =>
     `${day(stop, ms)}, ${hour(stop, ms)} (${utcOffset(ms, stop.call.timeZone ?? settings.timeZone)})`;
   const said = (time: CallTime) =>
-    time.actual !== undefined ? "Arrived" : time.expected !== undefined ? "Expected" : "Planned";
+    time.actual !== undefined
+      ? common.arrived
+      : time.expected !== undefined
+        ? common.expected
+        : common.planned;
 
   const tell = (stop: Stop): DrawnMark => ({
     id: stop.id,
     title: [stop.call.name ?? stop.call.code, stop.call.terminal].filter(Boolean).join(", "),
     rows:
       stop.state === "skipped"
-        ? [{ key: "plan", name: "Planned", value: exact(stop, at(stop.call.arrive.planned)) }]
+        ? [{ key: "plan", name: common.planned, value: exact(stop, at(stop.call.arrive.planned)) }]
         : [
-            { key: "plan", name: "Planned", value: exact(stop, at(stop.call.arrive.planned)) },
+            { key: "plan", name: common.planned, value: exact(stop, at(stop.call.arrive.planned)) },
             { key: "arrive", name: said(stop.call.arrive), value: exact(stop, stop.arrive) },
             {
               key: "depart",
-              name: stop.call.depart.actual === undefined ? "Leaves" : "Left",
+              name: stop.call.depart.actual === undefined ? common.leaves : common.left,
               value: exact(stop, stop.depart),
             },
           ],
@@ -161,7 +173,7 @@ export function PortRotation({
   );
   const dates = (stop: Stop) => {
     const plan = at(stop.call.arrive.planned);
-    const moved = stop.words !== "On Time" && stop.state !== "skipped";
+    const moved = !stop.onTime && stop.state !== "skipped";
     return (
       <>
         <span
@@ -175,7 +187,7 @@ export function PortRotation({
         </span>
         {moved && (
           <span className="type-helper-01 whitespace-nowrap text-plot-note tabular-nums">
-            Plan {day(stop, plan)}, {hour(stop, plan)}
+            {common.plan(`${day(stop, plan)}, ${hour(stop, plan)}`)}
           </span>
         )}
       </>
@@ -221,7 +233,7 @@ export function PortRotation({
 
   return (
     <Drawing
-      name="Port Rotation"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -230,9 +242,9 @@ export function PortRotation({
       footer={
         <p className="type-helper-01 text-plot-note">
           {view === "time"
-            ? "The thin bar is the plan, the thick one is what happened or is expected."
+            ? words.barsNote
             : calls.some((call) => call.timeZone)
-              ? "Times are local to each port."
+              ? words.localTimes
               : null}
         </p>
       }
@@ -330,6 +342,7 @@ function Clock({
   planned: (stop: ReadCall) => [number, number];
   chip: (stop: ReadCall) => ReactElement;
 }): ReactElement {
+  const common = useWords("shipping", shippingWords);
   const ends = stops.flatMap((stop) =>
     stop.state === "skipped" ? planned(stop) : [...planned(stop), stop.arrive, stop.depart],
   );
@@ -441,7 +454,7 @@ function Clock({
                   style={{ left: x(now) }}
                   className="absolute -top-6 z-1 -translate-x-1/2 rounded-[2px] bg-drawing-pin-background px-1 font-condensed type-label-condensed-01 text-drawing-pin-text"
                 >
-                  Now
+                  {common.now}
                 </span>
               )}
             </span>

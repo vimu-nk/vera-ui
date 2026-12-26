@@ -15,9 +15,11 @@ import { CloseButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useMediaQuery } from "../lib/media";
 import { isTyping, layer, scrim, smooth, springStyle } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import { SearchInput } from "../search-input/search-input";
 import { filterSections, NavList, type NavSection } from "./nav-list";
 import { RailContext, SideNavigationProvider, useSideNavigation } from "./state";
+import { sideNavigationWords } from "./words";
 
 const MIN_WIDTH = 200;
 const MAX_WIDTH = 400;
@@ -64,7 +66,7 @@ export function SideNavigation(props: SideNavigationProps): ReactElement {
 function Inner({
   sections,
   current,
-  label = "Main",
+  label: given,
   header,
   footer,
   children,
@@ -73,6 +75,8 @@ function Inner({
   goToShortcuts = true,
   className,
 }: SideNavigationProps): ReactElement {
+  const words = useWords("sideNavigation", sideNavigationWords);
+  const label = given ?? words.label;
   const nav = useSideNavigation();
   if (!nav) throw new Error("SideNavigation needs a SideNavigationProvider");
   const phone = useMediaQuery("(width < 42rem)");
@@ -102,8 +106,8 @@ function Inner({
         <div className="shrink-0 px-2 pt-2">
           <SearchInput
             size={phone ? "lg" : "md"}
-            aria-label="Filter Pages"
-            placeholder="Filter Pages"
+            aria-label={words.filter}
+            placeholder={words.filter}
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
             onSearch={() => {
@@ -127,7 +131,7 @@ function Inner({
         </NavList>
         {filtering && shown.length === 0 && (
           <p className="px-4 py-2 type-body-compact-01 text-side-nav-text-muted">
-            No pages match “{query.trim()}”.
+            {words.noMatch(query.trim())}
           </p>
         )}
       </div>
@@ -165,7 +169,7 @@ function Inner({
                 <BaseDrawer.Title className="type-heading-compact-02 text-side-nav-text">
                   {label}
                 </BaseDrawer.Title>
-                <BaseDrawer.Close render={<CloseButton size="lg" label="Close Menu" />} />
+                <BaseDrawer.Close render={<CloseButton size="lg" label={words.closeMenu} />} />
               </div>
               <RailContext.Provider value={false}>
                 <nav aria-label={label} className="flex min-h-0 flex-1 flex-col">
@@ -264,6 +268,7 @@ function Resizer({
     window.addEventListener("pointerup", up);
   };
 
+  const words = useWords("sideNavigation", sideNavigationWords);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 48 : 16;
     if (event.key === "ArrowLeft") onDone(clamp(measured() - step));
@@ -282,7 +287,7 @@ function Resizer({
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"
-      aria-label="Resize Navigation"
+      aria-label={words.resize}
       aria-valuenow={rail ? 48 : (width ?? 232)}
       aria-valuemin={48}
       aria-valuemax={MAX_WIDTH}

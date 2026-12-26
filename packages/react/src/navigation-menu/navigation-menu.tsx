@@ -6,6 +6,8 @@ import { cn, tv } from "../lib/cn";
 import { Marker } from "../lib/marker";
 import { NavAnchor } from "../lib/nav-link";
 import { layer } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
+import { navigationMenuWords } from "./words";
 
 export interface NavigationMenuLink {
   id: string;
@@ -81,13 +83,14 @@ export function NavigationMenu({
   items,
   current,
   surface = "header",
-  label = "Areas",
+  label,
   className,
 }: NavigationMenuProps): ReactElement {
+  const words = useWords("navigationMenu", navigationMenuWords);
   const s = styles({ surface });
   return (
     <BaseNavigationMenu.Root
-      aria-label={label}
+      aria-label={label ?? words.label}
       delay={80}
       closeDelay={160}
       className={cn("flex h-full items-center", className)}

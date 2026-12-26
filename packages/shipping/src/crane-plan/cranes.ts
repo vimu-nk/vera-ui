@@ -1,5 +1,7 @@
-import { type DateValue, readDate } from "@vera-ui/react/kit";
+import type { FormatSettings } from "@vera-ui/react";
+import { type DateValue, readDate, wordsFor } from "@vera-ui/react/kit";
 import type { Spot } from "../lib/hand";
+import { cranePlanWords } from "../words";
 
 export type CraneColor = "blue" | "teal" | "purple" | "orange" | "magenta" | "green";
 
@@ -69,13 +71,18 @@ export const spotOfJob = (job: CraneJob, bays: readonly number[]): Spot => ({
   row: rowOfBay(bays, job.bay),
 });
 
-/** What is wrong with a place for a crane, in short sentences, the worst first. */
+/**
+ * What is wrong with a place for a crane, in short sentences, the worst first. The words are
+ * English, unless you give the settings from `useFormat`.
+ */
 export function craneProblems(
   job: CraneJob,
   spot: Spot,
   others: readonly CraneJob[],
   { cranes, bays, firstCraneAt = "bow", apart = 1 }: CraneRules,
+  settings?: FormatSettings,
 ): string[] {
+  const words = wordsFor("cranePlan", cranePlanWords, settings);
   const place = (id: string) => cranes.findIndex((each) => each.id === id);
   const name = (id: string) => cranes[place(id)]?.name ?? id;
   const mine = place(job.crane);
@@ -87,16 +94,16 @@ export function craneProblems(
     const there = spotOfJob(other, bays);
     if (there.from >= spot.to || there.to <= spot.from) continue;
     if (other.crane === job.crane) {
-      busy.add(`${name(job.crane)} is on Bay ${twoDigits(other.bay)} then`);
+      busy.add(words.isOnBay(name(job.crane), twoDigits(other.bay)));
       continue;
     }
     const gap = spot.row - there.row;
     const order = Math.sign(mine - place(other.crane)) * (firstCraneAt === "bow" ? 1 : -1);
-    if (gap !== 0 && Math.sign(gap) !== order) cross.add(`Would cross ${name(other.crane)}`);
-    else if (Math.abs(gap) <= apart) close.add(`Too close to ${name(other.crane)}`);
+    if (gap !== 0 && Math.sign(gap) !== order) cross.add(words.wouldCross(name(other.crane)));
+    else if (Math.abs(gap) <= apart) close.add(words.tooClose(name(other.crane)));
   }
   const away = (cranes[mine]?.away ?? [])
     .filter((each) => at(each.start) < spot.to && at(each.end) > spot.from)
-    .map((each) => `${name(job.crane)} is away for ${each.label}`);
+    .map((each) => words.isAway(name(job.crane), each.label));
   return [...busy, ...cross, ...away, ...close];
 }

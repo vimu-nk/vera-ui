@@ -3,8 +3,10 @@ import { type ReactElement, type ReactNode, useRef, useState } from "react";
 import { Button } from "../button/button";
 import { cn } from "../lib/cn";
 import { layer } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import { popoverSurface } from "../popover/popover";
 import { popupMotion } from "../tooltip/tooltip";
+import { confirmPopoverWords } from "./words";
 
 export interface ConfirmPopoverProps {
   /** The button that asks. It must take a ref, for example an IconButton or Button. */
@@ -35,11 +37,12 @@ export function ConfirmPopover({
   title,
   description,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   tone = "danger",
   onConfirm,
   side = "bottom",
 }: ConfirmPopoverProps): ReactElement {
+  const words = useWords("confirmPopover", confirmPopoverWords);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -86,7 +89,7 @@ export function ConfirmPopover({
                 disabled={pending}
                 render={<Button variant="secondary" size="sm" />}
               >
-                {cancelLabel}
+                {cancelLabel ?? words.cancel}
               </BasePopover.Close>
               <Button
                 variant={tone === "danger" ? "danger" : "primary"}

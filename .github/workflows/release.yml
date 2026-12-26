@@ -32,6 +32,10 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
+      # Without a name git makes no tags, and changesets doesn't say so.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - run: pnpm run release
       - run: git push --tags
       # One entry for all packages, under the tag of @vera-ui/react. Before 1.0 it is a pre-release.

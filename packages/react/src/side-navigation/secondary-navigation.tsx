@@ -4,6 +4,7 @@ import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import {
   Menu,
   MenuContent,
@@ -14,6 +15,7 @@ import {
 } from "../menu/menu";
 import { NavList, type NavSection } from "./nav-list";
 import { RailContext, useSideNavigation } from "./state";
+import { sideNavigationWords } from "./words";
 
 export interface SecondaryNavigationProps {
   /** The area these pages belong to, in Title Case: "Settings". */
@@ -42,6 +44,7 @@ export function SecondaryNavigation({
   children,
   className,
 }: SecondaryNavigationProps): ReactElement {
+  const words = useWords("sideNavigation", sideNavigationWords);
   const holdRail = useSideNavigation()?.holdRail;
   useEffect(() => (foldMain ? holdRail?.() : undefined), [foldMain, holdRail]);
   const page = sections.flatMap((s) => s.items).find((item) => item.id === current);
@@ -78,7 +81,7 @@ export function SecondaryNavigation({
           >
             <span className="min-w-0 truncate">
               <span className="font-normal text-side-nav-text-muted">{title}: </span>
-              {page?.label ?? "Choose a Page"}
+              {page?.label ?? words.choosePage}
             </span>
           </MenuTrigger>
           <MenuContent>

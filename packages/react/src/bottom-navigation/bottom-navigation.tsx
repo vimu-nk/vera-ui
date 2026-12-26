@@ -5,7 +5,9 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { Marker } from "../lib/marker";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { useSideNavigation } from "../side-navigation/state";
+import { bottomNavigationWords } from "./words";
 
 export interface BottomNavigationItem {
   id: string;
@@ -54,16 +56,17 @@ export function BottomNavigation({
   current,
   more,
   onMore,
-  label = "Quick",
+  label,
   position = "fixed",
   className,
 }: BottomNavigationProps): ReactElement {
+  const words = useWords("bottomNavigation", bottomNavigationWords);
   const nav = useSideNavigation();
   const showMore = more ?? Boolean(onMore ?? nav);
   const places = items.slice(0, showMore ? 4 : 5);
   return (
     <nav
-      aria-label={label}
+      aria-label={label ?? words.label}
       className={cn(
         "inset-x-0 bottom-0 z-(--vera-z-nav) border-bottom-nav-border border-t bg-bottom-nav-background pb-[env(safe-area-inset-bottom)] md:hidden",
         position,
@@ -104,7 +107,7 @@ export function BottomNavigation({
               className={itemClasses}
             >
               <Icon icon={DotsThree} size="lg" weight="bold" />
-              More
+              {words.more}
             </button>
           </li>
         )}

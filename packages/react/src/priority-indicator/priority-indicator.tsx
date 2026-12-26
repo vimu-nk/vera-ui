@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { priorityWords } from "./words";
 
 export type Priority = "critical" | "high" | "medium" | "low";
 
@@ -9,12 +11,6 @@ const FILL: Record<Priority, string> = {
   medium: "fill-priority-medium",
   high: "fill-priority-high",
   critical: "fill-priority-critical",
-};
-const DEFAULT_LABELS: Record<Priority, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
 };
 
 export interface PriorityIndicatorProps {
@@ -37,7 +33,8 @@ export function PriorityIndicator({
   labels,
   className,
 }: PriorityIndicatorProps): ReactElement {
-  const word = labels?.[priority] ?? DEFAULT_LABELS[priority];
+  const words = useWords("priority", priorityWords);
+  const word = labels?.[priority] ?? words[priority];
   const level = LEVEL[priority];
   return (
     <span
@@ -46,7 +43,7 @@ export function PriorityIndicator({
         "inline-flex items-center gap-1.5 align-middle type-body-compact-01 text-priority-text whitespace-nowrap",
         className,
       )}
-      {...(showLabel ? {} : { role: "img", "aria-label": `Priority: ${word}`, title: word })}
+      {...(showLabel ? {} : { role: "img", "aria-label": words.spoken(word), title: word })}
     >
       <svg viewBox="0 0 16 16" className="size-icon-sm shrink-0" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (

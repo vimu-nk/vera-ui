@@ -3,11 +3,13 @@ import { Avatar } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { DatePicker } from "../date-picker/date-picker";
 import { daysBetween, fromLocal, toLocal } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent } from "../popover/popover";
 import { ProgressBar } from "../progress-bar/progress-bar";
 import type { Clock } from "../schedule/clock";
 import { PlaceProblem } from "../schedule/problem";
 import { addDays } from "../schedule/time-scale";
+import { scheduleWords } from "../schedule/words";
 import {
   countWorkdays,
   type Days,
@@ -16,6 +18,7 @@ import {
   type Plan,
   type PlanRow,
 } from "./plan";
+import { ganttChartWords } from "./words";
 
 /** What a move would do, told before it happens. */
 export interface MoveVerdict {
@@ -24,9 +27,6 @@ export interface MoveVerdict {
   /** Good to know, nothing is wrong: "2 others move along". */
   also: readonly string[];
 }
-
-/** "1 day", "12 days" */
-export const writeDays = (count: number): string => `${count} ${count === 1 ? "day" : "days"}`;
 
 interface TaskDetailsProps<Task extends GanttTask> {
   row: PlanRow<Task> | null;
@@ -67,6 +67,8 @@ function Details<Task extends GanttTask>({
   onMove,
   children,
 }: Omit<TaskDetailsProps<Task>, "row"> & { row: PlanRow<Task> }): ReactElement {
+  const words = useWords("ganttChart", ganttChartWords);
+  const shared = useWords("schedule", scheduleWords);
   const [moving, setMoving] = useState(false);
   const { task, start, end, leaves, spare, early } = row;
   const phase = leaves.length > 0;
@@ -80,12 +82,12 @@ function Details<Task extends GanttTask>({
       side="bottom"
       align="start"
       width={moving ? "auto" : "md"}
-      title={moving ? `Move ${task.title}` : task.title}
+      title={moving ? shared.moveNamed(task.title) : task.title}
       finalFocus={() => anchor() ?? true}
       footer={
         onMove && !task.locked && !moving ? (
           <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-            Move To…
+            {shared.moveTo}
           </Button>
         ) : undefined
       }
@@ -106,10 +108,10 @@ function Details<Task extends GanttTask>({
           <span className="tabular-nums">
             {start === end
               ? clock.longDay(start)
-              : `${clock.longDay(start)} to ${clock.longDay(end)}`}
-            {!task.milestone && ` (${writeDays(countWorkdays(start, end, off))} of work)`}
+              : clock.words.to(clock.longDay(start), clock.longDay(end))}
+            {!task.milestone && ` (${words.work(countWorkdays(start, end, off))})`}
           </span>
-          {!task.milestone && <ProgressBar value={row.progress} label="Done" size="sm" />}
+          {!task.milestone && <ProgressBar value={row.progress} label={words.done} size="sm" />}
           {task.owner && (
             <span className="flex items-center gap-2">
               <Avatar name={task.owner.name} image={task.owner.image} size="xs" decorative />
@@ -118,27 +120,25 @@ function Details<Task extends GanttTask>({
           )}
           {late !== 0 && task.planned && (
             <span>
-              Ends {writeDays(Math.abs(late))} {late > 0 ? "later" : "earlier"} than planned, which
-              was {clock.shortDay(task.planned.end)}.
+              {(late > 0 ? words.endsLater : words.endsEarlier)(
+                Math.abs(late),
+                clock.shortDay(task.planned.end),
+              )}
             </span>
           )}
           {waits.length > 0 && (
-            <span>Waits for {waits.map((link) => titleOf(link.from)).join(", ")}.</span>
+            <span>{words.waitsFor(waits.map((link) => titleOf(link.from)).join(", "))}</span>
           )}
           {holds.length > 0 && (
-            <span>Must finish before {holds.map((link) => titleOf(link.to)).join(", ")}.</span>
+            <span>{words.finishBefore(holds.map((link) => titleOf(link.to)).join(", "))}</span>
           )}
           {!phase && row.progress < 100 && (
-            <span>
-              {spare === 0
-                ? "Decides the end date: a day later here is a day later for the whole plan."
-                : `Can slip ${writeDays(spare)} before the end date moves.`}
-            </span>
+            <span>{spare === 0 ? words.decidesEnd : words.canSlip(spare)}</span>
           )}
-          {task.locked && <span>Locked, so it can't be moved.</span>}
+          {task.locked && <span>{shared.isLocked}</span>}
           {early.length > 0 && (
             <PlaceProblem
-              words={[`Starts before ${early.map((each) => each.title).join(" and ")} finishes`]}
+              words={[words.startsBefore(early.map((each) => each.title))]}
               className="self-start"
             />
           )}
@@ -163,6 +163,8 @@ function MoveForm<Task extends GanttTask>({
   onSubmit: (to: Days) => void;
   onCancel: () => void;
 }): ReactElement {
+  const words = useWords("ganttChart", ganttChartWords);
+  const shared = useWords("schedule", scheduleWords);
   const [draft, setDraft] = useState<Days>({ start: row.start, end: row.end });
   const point = row.task.milestone;
   // A phase moves as a whole, so its end follows from its tasks.
@@ -178,9 +180,9 @@ function MoveForm<Task extends GanttTask>({
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <span className="type-label-01 text-field-label">{point ? "Day" : "Starts"}</span>
+        <span className="type-label-01 text-field-label">{point ? shared.day : shared.starts}</span>
         <DatePicker
-          aria-label={point ? "Day" : "Starts"}
+          aria-label={point ? shared.day : shared.starts}
           value={toLocal(draft.start)}
           disabledDays={off.length ? { dayOfWeek: [...off] } : undefined}
           onValueChange={(date) => {
@@ -196,18 +198,16 @@ function MoveForm<Task extends GanttTask>({
       </div>
       {!point && !whole && (
         <div className="flex flex-col gap-1.5">
-          <span className="type-label-01 text-field-label">Ends</span>
+          <span className="type-label-01 text-field-label">{shared.ends}</span>
           <DatePicker
-            aria-label="Ends"
+            aria-label={shared.ends}
             value={toLocal(draft.end)}
             min={toLocal(draft.start)}
             disabledDays={off.length ? { dayOfWeek: [...off] } : undefined}
             onValueChange={(date) => date && setDraft({ ...draft, end: fromLocal(date) })}
           />
           <span className="type-helper-01 text-field-description">
-            {wrong
-              ? "The end is before the start."
-              : `${writeDays(countWorkdays(draft.start, draft.end, off))} of work`}
+            {wrong ? shared.endBeforeStart : words.work(countWorkdays(draft.start, draft.end, off))}
           </span>
         </div>
       )}
@@ -219,10 +219,10 @@ function MoveForm<Task extends GanttTask>({
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {shared.cancel}
         </Button>
         <Button type="submit" disabled={wrong || verdict.blocked}>
-          Move
+          {shared.move}
           <span className="sr-only"> {row.task.title}</span>
         </Button>
       </div>

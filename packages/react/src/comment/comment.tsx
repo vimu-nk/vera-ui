@@ -23,10 +23,12 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { Spinner } from "../lib/spinner";
 import type { DateValue } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { Link } from "../link/link";
 import { announce } from "../live-announcer/live-announcer";
 import { RelativeTime } from "../relative-time/relative-time";
 import { TextArea } from "../text-area/text-area";
+import { commentWords } from "./words";
 
 export interface CommentAuthor {
   name: string;
@@ -107,13 +109,17 @@ export function CommentComposer({
   author,
   onSubmit,
   onCancel,
-  label = "Comment",
-  placeholder = "Write a comment",
-  submitLabel = "Comment",
+  label: givenLabel,
+  placeholder: givenPlaceholder,
+  submitLabel: givenSubmit,
   defaultValue = "",
   autoFocus = false,
   className,
 }: CommentComposerProps): ReactElement {
+  const words = useWords("comment", commentWords);
+  const label = givenLabel ?? words.comment;
+  const placeholder = givenPlaceholder ?? words.placeholder;
+  const submitLabel = givenSubmit ?? words.submit;
   const [text, setText] = useState(defaultValue);
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
   const errorId = useId();
@@ -165,7 +171,7 @@ export function CommentComposer({
             className="mt-1.5 flex items-center gap-1 type-helper-01 text-comment-error"
           >
             <Icon icon={WarningCircle} size={14} weight="fill" />
-            It didn't send. Your text is still here, so you can try again.
+            {words.failed}
           </p>
         )}
         <div
@@ -185,7 +191,7 @@ export function CommentComposer({
           </Button>
           {onCancel && (
             <Button size="sm" variant="ghost" onClick={onCancel}>
-              Cancel
+              {words.cancel}
             </Button>
           )}
         </div>
@@ -222,12 +228,13 @@ export function Comment({
   composer,
   className,
 }: CommentProps): ReactElement {
+  const words = useWords("comment", commentWords);
   const [editing, setEditing] = useState(false);
   const { author, status } = comment;
   const settled = status === undefined;
   return (
     <article
-      aria-label={`Comment by ${author.name}`}
+      aria-label={words.by(author.name)}
       data-status={status}
       className={cn(
         "flex min-w-0 gap-3 rounded-comment",
@@ -249,12 +256,12 @@ export function Comment({
           <span className="type-helper-01 text-comment-time">
             {status === "sending" ? (
               <span className="inline-flex items-center gap-1">
-                <Spinner className="size-3" /> Sending
+                <Spinner className="size-3" /> {words.sending}
               </span>
             ) : (
               <>
                 <RelativeTime date={comment.date} />
-                {comment.edited && " · Edited"}
+                {comment.edited && ` · ${words.edited}`}
               </>
             )}
           </span>
@@ -264,22 +271,22 @@ export function Comment({
             {composer({
               kind: "edit",
               comment,
-              label: "Edit Comment",
+              label: words.edit,
               close: () => setEditing(false),
             })}
           </div>
         ) : editing ? (
           <CommentComposer
             className="mt-1.5"
-            label="Edit Comment"
-            submitLabel="Save"
+            label={words.edit}
+            submitLabel={words.save}
             defaultValue={comment.text}
             autoFocus
             onCancel={() => setEditing(false)}
             onSubmit={async (text) => {
               await onEdit?.(text);
               setEditing(false);
-              announce("Comment saved.");
+              announce(words.saved);
             }}
           />
         ) : comment.content ? (
@@ -292,7 +299,7 @@ export function Comment({
         {status === "failed" && (
           <p className="mt-1 flex flex-wrap items-center gap-x-2 type-helper-01 text-comment-error">
             <span className="flex items-center gap-1">
-              <Icon icon={WarningCircle} size={14} weight="fill" /> Didn't send
+              <Icon icon={WarningCircle} size={14} weight="fill" /> {words.notSent}
             </span>
             {onRetry && (
               <Button
@@ -301,7 +308,7 @@ export function Comment({
                 startIcon={<Icon icon={ArrowClockwise} />}
                 onClick={onRetry}
               >
-                Try Again
+                {words.tryAgain}
               </Button>
             )}
           </p>
@@ -315,26 +322,26 @@ export function Comment({
                 className="font-normal text-text-secondary"
                 startIcon={<Icon icon={ArrowBendUpLeft} />}
                 onClick={onReply}
+                aria-label={words.replyTo(author.name)}
               >
-                Reply
-                <span className="sr-only"> to {author.name}</span>
+                {words.reply}
               </Button>
             )}
             {comment.mine && (onEdit || composer) && (
               <IconButton
                 icon={PencilSimple}
-                label="Edit Comment"
+                label={words.edit}
                 size="sm"
                 onClick={() => setEditing(true)}
               />
             )}
             {comment.mine && onDelete && (
               <ConfirmPopover
-                title="Delete This Comment?"
-                confirmLabel="Delete"
+                title={words.deleteTitle}
+                confirmLabel={words.deleteConfirm}
                 onConfirm={onDelete}
               >
-                <IconButton icon={Trash} label="Delete Comment" size="sm" />
+                <IconButton icon={Trash} label={words.delete} size="sm" />
               </ConfirmPopover>
             )}
           </div>
@@ -385,6 +392,7 @@ export function CommentThread({
   composer,
   className,
 }: CommentThreadProps): ReactElement {
+  const words = useWords("comment", commentWords);
   const [replying, setReplying] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const render = (comment: CommentData, parent: string, size: "md" | "sm") => (
@@ -399,7 +407,7 @@ export function CommentThread({
         onDelete
           ? async () => {
               await onDelete(comment.id);
-              announce("Comment deleted.");
+              announce(words.deleted);
               // Focus was on something that is gone now.
               root.current?.focus();
             }
@@ -433,14 +441,14 @@ export function CommentThread({
                         composer({
                           kind: "reply",
                           comment,
-                          label: `Reply to ${comment.author.name}`,
+                          label: words.replyTo(comment.author.name),
                           close: () => setReplying(null),
                         })
                       ) : (
                         <CommentComposer
-                          label={`Reply to ${comment.author.name}`}
-                          placeholder="Write a reply"
-                          submitLabel="Reply"
+                          label={words.replyTo(comment.author.name)}
+                          placeholder={words.replyPlaceholder}
+                          submitLabel={words.reply}
                           autoFocus
                           onCancel={() => setReplying(null)}
                           onSubmit={async (text) => {
@@ -459,7 +467,7 @@ export function CommentThread({
       )}
       {me &&
         (composer
-          ? composer({ kind: "new", label: "Comment", close: () => {} })
+          ? composer({ kind: "new", label: words.comment, close: () => {} })
           : onAdd && <CommentComposer author={me} onSubmit={(text) => onAdd(text)} />)}
     </section>
   );

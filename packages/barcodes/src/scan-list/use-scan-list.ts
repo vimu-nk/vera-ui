@@ -1,8 +1,10 @@
+import { useWords } from "@vera-ui/react/kit";
 import { useEffectEvent, useMemo, useRef, useState } from "react";
 import { sameCode } from "../lib/gs1";
 import type { ScannedCode } from "../lib/reader";
 import type { ScanVerdict } from "../lib/verdict";
 import { useHandheldScanner } from "../scan-field/handheld";
+import { scanListWords } from "../words";
 
 export interface ScanItem {
   id: string;
@@ -88,6 +90,7 @@ export function useScanList({
   onValueChange,
   handheld = true,
 }: ScanListOptions): ScanListState {
+  const words = useWords("scanList", scanListWords);
   const [own, setOwn] = useState(defaultValue);
   const [last, setLast] = useState<LastScan | null>(null);
   const shown = value ?? own;
@@ -119,7 +122,7 @@ export function useScanList({
     if (!item) {
       const count = (before.extras[code.value] ?? 0) + 1;
       write({ ...before, extras: { ...before.extras, [code.value]: count } });
-      return say({ tone: "bad", message: `${code.value} is not on the list` }, code.value, true);
+      return say({ tone: "bad", message: words.codeNotOnList(code.value) }, code.value, true);
     }
     const quantity = item.quantity ?? 1;
     const count = before.counts[item.id] ?? 0;
@@ -129,8 +132,8 @@ export function useScanList({
           tone: "warn",
           message:
             quantity === 1
-              ? `${item.name} was scanned already`
-              : `${item.name} is complete, all ${quantity} are here`,
+              ? words.alreadyScanned(item.name)
+              : words.alreadyComplete(item.name, quantity),
         },
         item.id,
         false,
@@ -139,7 +142,7 @@ export function useScanList({
     return say(
       {
         tone: "good",
-        message: quantity === 1 ? item.name : `${item.name}, ${count + 1} of ${quantity}`,
+        message: quantity === 1 ? item.name : words.counted(item.name, count + 1, quantity),
       },
       item.id,
       true,

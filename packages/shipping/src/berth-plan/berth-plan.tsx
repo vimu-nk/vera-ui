@@ -10,6 +10,7 @@ import {
 import {
   addDays,
   type Clock,
+  clockWords,
   cn,
   dayTicks,
   MINUTE,
@@ -19,6 +20,7 @@ import {
   readDate,
   type Saving,
   ScheduleToolbar,
+  scheduleWords,
   TimeRuler,
   type TimeScale,
   toDay,
@@ -26,6 +28,7 @@ import {
   useNow,
   usePending,
   useWidth,
+  useWords,
 } from "@vera-ui/react/kit";
 import {
   type ReactElement,
@@ -41,12 +44,14 @@ import { type Spot, useHand } from "../lib/hand";
 import { Hull } from "../lib/hull";
 import { PlanBar, PlanGhost } from "../lib/plan-bar";
 import { SaveFailure } from "../lib/save-failure";
+import { berthPlanWords, quayPlanWords, shippingWords } from "../words";
 import { BerthDetails, writePlace } from "./berth-details";
 import {
   type BerthPlace,
   type BerthRules,
   type BerthVessel,
   berthProblems,
+  overlapsAny,
   spotOf,
   tideWindows,
 } from "./berths";
@@ -105,11 +110,7 @@ export interface BerthPlanProps extends BerthRules {
   className?: string;
 }
 
-const VIEWS = [
-  { value: "1", label: "1 Day" },
-  { value: "3", label: "3 Days" },
-  { value: "7", label: "7 Days" },
-];
+const VIEWS = [1, 3, 7];
 const LIGHT =
   "rounded-event border border-event-blue-border bg-event-blue-background text-event-blue-text";
 const SOLID =
@@ -158,9 +159,15 @@ export function BerthPlan({
   height = 440,
   className,
 }: BerthPlanProps): ReactElement {
+  const words = useWords("berthPlan", berthPlanWords);
+  const common = useWords("shipping", shippingWords);
+  const plans = useWords("quayPlans", quayPlanWords);
+  const schedule = useWords("schedule", scheduleWords);
+  const times = useWords("clock", clockWords);
   const clock = useClock(timeZone);
   const zone = clock.timeZone;
-  const { locale } = useFormat();
+  const settings = useFormat();
+  const { locale } = settings;
   const now = useNow();
   const today = toDay(now, zone);
   const [frame, width] = useWidth<HTMLElement>();
@@ -204,45 +211,45 @@ export function BerthPlan({
     !(vessel.state === "actual" && readDate(vessel.end).getTime() <= now);
   const rules: BerthRules = { quay, closures, tide, clearance, underKeel };
   const problemsOf = (vessel: BerthVessel, spot: Spot) =>
-    berthProblems(vessel, spot, placed, rules, clock.time);
+    berthProblems(vessel, spot, placed, rules, clock.time, settings);
   const place = (spot: Spot): BerthPlace => ({
     position: spot.row,
     start: new Date(spot.from),
     end: new Date(spot.to),
   });
   const judge = (vessel: BerthVessel, spot: Spot) => {
-    const words = problemsOf(vessel, spot);
+    const found = problemsOf(vessel, spot);
     const said = check?.(vessel, place(spot));
     const blocked =
-      typeof said === "string" ||
-      (whenBusy === "block" && words.some((each) => each.startsWith("Overlaps")));
-    if (said) words.unshift(typeof said === "string" ? said : said.warning);
-    if (vessel.state !== "actual" && spot.from < now) words.push("She would arrive in the past");
-    return { words, blocked };
+      typeof said === "string" || (whenBusy === "block" && overlapsAny(vessel, spot, placed));
+    if (said) found.unshift(typeof said === "string" ? said : said.warning);
+    if (vessel.state !== "actual" && spot.from < now) found.push(words.inThePast);
+    return { words: found, blocked };
   };
   const wrong = useMemo(() => {
     const all = new Map<string, string[]>();
     for (const vessel of placed) {
       if (vessel.state === "actual" && readDate(vessel.end).getTime() < now) continue;
-      const words = berthProblems(
+      const found = berthProblems(
         vessel,
         spotOf(vessel),
         placed,
         { quay, closures, tide, clearance, underKeel },
         clock.time,
+        settings,
       );
-      if (words.length > 0) all.set(vessel.id, words);
+      if (found.length > 0) all.set(vessel.id, found);
     }
     return all;
-  }, [placed, quay, closures, tide, clearance, underKeel, clock, now]);
+  }, [placed, quay, closures, tide, clearance, underKeel, clock, now, settings]);
 
   const commit = (vessel: BerthVessel, spot: Spot) => {
     const to = place(spot);
     pending.run([{ id: vessel.id, to }], () => onChange?.({ vessel, ...to }), vessel.name);
-    announce(`${vessel.name} is now at ${say(vessel, spot)}.`);
+    announce(words.isNowAt(vessel.name, say(vessel, spot)));
   };
   const say = (vessel: BerthVessel, spot: Spot) =>
-    `${writePlace(quay, spot.row, vessel.length)}, ${clock.when({ start: new Date(spot.from), end: new Date(spot.to) })}`;
+    `${writePlace(quay, spot.row, vessel.length, words)}, ${clock.when({ start: new Date(spot.from), end: new Date(spot.to) })}`;
   const most = (vessel: BerthVessel) => Math.max(0, quay.length - vessel.length);
 
   const shown = useMemo(
@@ -309,7 +316,7 @@ export function BerthPlan({
   };
   const nowX = now >= scale.from && now < scale.to ? scale.x(now) : null;
   const opened = open ? (pending.shown.find((each) => each.id === open) ?? null) : null;
-  const meters = (value: number) => Math.round(value).toLocaleString(locale);
+  const meters = (value: number) => common.meters(Math.round(value).toLocaleString(locale));
 
   // What lies at the quay at this moment, or at the time of what is in the hand.
   const moment = held ? held.spot.from : Math.max(scale.from, Math.min(scale.to - MINUTE, now));
@@ -332,11 +339,11 @@ export function BerthPlan({
     <section aria-label={label} className={cn("min-w-0", className)} ref={frame}>
       <ScheduleToolbar
         title={days === 1 ? clock.longDay(date) : clock.range(date, lastDay)}
-        step={days === 1 ? "Day" : `${days} Days`}
+        step={days === 1 ? "day" : days}
         onStep={(by) => go(addDays(date, by * days))}
         onToday={() => go(today)}
         atToday={today >= date && today <= lastDay}
-        views={VIEWS}
+        views={VIEWS.map((each) => ({ value: String(each), label: plans.view(each) }))}
         view={view}
         onView={(next) => {
           if (givenView === undefined) setOwnView(next as BerthPlanView);
@@ -354,7 +361,7 @@ export function BerthPlan({
           vessels={shown.filter(({ spot }) => scale.shows(spot.from, spot.to)).map((e) => e.item)}
           problems={wrong}
           clock={clock}
-          where={(vessel) => writePlace(quay, vessel.position ?? 0, vessel.length)}
+          where={(vessel) => writePlace(quay, vessel.position ?? 0, vessel.length, words)}
           onOpen={(vessel) => {
             setOpen(vessel.id);
             onSelect?.(vessel);
@@ -376,9 +383,9 @@ export function BerthPlan({
                   className="flex items-end justify-between ps-3 pb-1.5"
                   style={{ height: RULER }}
                 >
-                  <span className="font-medium">Quay</span>
+                  <span className="font-medium">{words.quay}</span>
                   <span className="text-center tabular-nums" style={{ width: water }}>
-                    {held || moment !== now ? clock.time(moment) : "Now"}
+                    {held || moment !== now ? clock.time(moment) : common.now}
                   </span>
                 </div>
                 {tide && (
@@ -386,7 +393,7 @@ export function BerthPlan({
                     className="flex items-center border-schedule-line border-t ps-3"
                     style={{ height: TIDE }}
                   >
-                    Tide
+                    {words.tide}
                   </div>
                 )}
               </div>
@@ -456,7 +463,7 @@ export function BerthPlan({
                       >
                         {closure.label}
                         <span className="sr-only">
-                          {`, closed from ${meters(closure.from)} m to ${meters(closure.to)} m, ${clock.when(closure)}`}
+                          {`, ${words.closed(meters(closure.from), meters(closure.to), clock.when(closure))}`}
                         </span>
                       </span>
                     </div>
@@ -502,18 +509,18 @@ export function BerthPlan({
                           item.name,
                           say(item, spot),
                           item.state !== "actual"
-                            ? "expected"
+                            ? words.expected
                             : spot.to <= now
-                              ? "left"
-                              : "alongside",
-                          item.locked ? "locked" : "",
+                              ? words.left
+                              : words.alongside,
+                          item.locked ? times.locked : "",
                           ...problems,
                         ]
                           .filter(Boolean)
                           .join(", ")}
                         tip={[
                           item.name,
-                          writePlace(quay, spot.row, item.length),
+                          writePlace(quay, spot.row, item.length, words),
                           clock.when(item),
                         ].join("\n")}
                         look={lookOf(item, now)}
@@ -562,7 +569,7 @@ export function BerthPlan({
                         x={heldBox.x + Math.min(heldBox.width, 120) / 2}
                         top={gap.from * perMeter}
                         height={(gap.to - gap.from) * perMeter}
-                        words={`${Math.round(gap.to - gap.from)} m`}
+                        words={common.meters(String(Math.round(gap.to - gap.from)))}
                         tight={gap.vessel && gap.to - gap.from < clearance}
                       />
                     ))}
@@ -606,7 +613,7 @@ export function BerthPlan({
                     </span>
                     {berth.depth !== undefined && (
                       <span className="truncate type-label-01 text-schedule-text">
-                        {berth.depth} m deep
+                        {words.depth(String(berth.depth))}
                       </span>
                     )}
                   </div>
@@ -627,7 +634,7 @@ export function BerthPlan({
                     className="absolute flex h-5 -translate-y-1/2 items-center rounded-[3px] bg-tooltip-background px-1.5 type-label-01 text-tooltip-text tabular-nums"
                     style={{ top: Math.max(10, held.spot.row * perMeter), right: water + 4 }}
                   >
-                    {meters(held.spot.row)} m
+                    {meters(held.spot.row)}
                   </span>
                 )}
               </div>
@@ -641,10 +648,10 @@ export function BerthPlan({
                   className="sticky left-0 z-10 flex shrink-0 items-center border-schedule-line-strong border-e bg-schedule-background px-3 type-label-01 font-medium text-schedule-title"
                   style={{ width: names }}
                 >
-                  Free Cranes
+                  {words.freeCranes}
                 </div>
                 <CapacityRow
-                  label="Free Cranes"
+                  label={words.freeCranes}
                   hideLabel
                   className="flex-1"
                   spans={capacity}
@@ -659,9 +666,7 @@ export function BerthPlan({
         )
       )}
       <p id={helpId} hidden>
-        {onChange
-          ? "Press Enter for details, or Space to pick her up and move her with the arrow keys."
-          : "Press Enter for details."}
+        {onChange ? words.help : schedule.helpReadOnly}
       </p>
       <BerthDetails
         vessel={opened}
@@ -704,6 +709,8 @@ function VesselWords({
   problem?: string;
   clock: Clock;
 }): ReactElement | null {
+  const plans = useWords("quayPlans", quayPlanWords);
+  const times = useWords("clock", clockWords);
   if (width < 24) return null;
   const day = (at: number) => clock.weekday(toDay(at, clock.timeZone));
   const from = day(spot.from);
@@ -713,10 +720,10 @@ function VesselWords({
     [vessel.voyage, vessel.service].filter(Boolean).join(", "),
     from === to
       ? clock.times(spot.from, spot.to)
-      : `${from} ${clock.time(spot.from)} to ${to} ${clock.time(spot.to)}`,
+      : times.to(`${from} ${clock.time(spot.from)}`, `${to} ${clock.time(spot.to)}`),
     [
-      vessel.cranes && `${vessel.cranes} ${vessel.cranes === 1 ? "crane" : "cranes"}`,
-      vessel.moves && `${vessel.moves.toLocaleString(clock.locale)} moves`,
+      vessel.cranes && plans.cranes(vessel.cranes),
+      vessel.moves && plans.moves(vessel.moves, vessel.moves.toLocaleString(clock.locale)),
     ]
       .filter(Boolean)
       .join(", "),
@@ -995,10 +1002,11 @@ function BerthList({
   onOpen: (vessel: BerthVessel) => void;
   body: RefObject<HTMLDivElement | null>;
 }): ReactElement {
+  const words = useWords("berthPlan", berthPlanWords);
   if (vessels.length === 0)
     return (
-      <EmptyState size="sm" title="No Vessels" headingLevel={4}>
-        Nobody is planned at the quay on these days.
+      <EmptyState size="sm" title={words.noVessels} headingLevel={4}>
+        {words.noVesselsText}
       </EmptyState>
     );
   return (

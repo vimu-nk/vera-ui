@@ -80,6 +80,7 @@ export { VesselProfile } from "./vessel-profile/vessel-profile";
 export type { Sailing, SailingCall, ServiceStop } from "./vessel-schedule/sailings";
 export type { VesselScheduleProps, VesselScheduleView } from "./vessel-schedule/vessel-schedule";
 export { VesselSchedule } from "./vessel-schedule/vessel-schedule";
+export { englishShippingWords } from "./words";
 export type { YardBlockProps } from "./yard-map/yard-block";
 export { YardBlock } from "./yard-map/yard-block";
 export type { YardBlockInfo, YardLandmark, YardMapProps, YardPlace } from "./yard-map/yard-map";

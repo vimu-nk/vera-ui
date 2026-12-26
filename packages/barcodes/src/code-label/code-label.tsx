@@ -1,7 +1,9 @@
-import { cn } from "@vera-ui/react/kit";
+import { type FormatSettings, useFormat } from "@vera-ui/react";
+import { cn, useWords, wordsFor } from "@vera-ui/react/kit";
 import type { CSSProperties, ReactElement } from "react";
 import { CodeDrawing, CodeWords, drawCode } from "../lib/code-drawing";
-import { type CodeKind, checkCode, isSquare, kindNames } from "../lib/kinds";
+import { type CodeKind, checkCode, isSquare } from "../lib/kinds";
+import { codeKindWords, codeWords } from "../words";
 
 export interface LabelFact {
   /** In Title Case: "Weight". */
@@ -58,19 +60,23 @@ const THINNEST = 0.19;
 
 /**
  * Says when a code would print too fine to scan on a label of that size, with a way out, or `null`
- * when it is fine.
+ * when it is fine. The words are English, unless you give the settings from `useFormat`.
  */
-export function checkLabel({ code }: Pick<LabelContent, "code">, size: LabelSize): string | null {
-  const problem = checkCode(code.kind, code.value);
+export function checkLabel(
+  { code }: Pick<LabelContent, "code">,
+  size: LabelSize,
+  settings?: FormatSettings,
+): string | null {
+  const problem = checkCode(code.kind, code.value, settings);
   if (problem) return problem;
-  const drawn = drawCode(code.kind, code.value);
+  const drawn = drawCode(code.kind, code.value, undefined, settings);
   if (typeof drawn === "string") return drawn;
   const { width, height, edge, beside } = measure(size, code.kind);
   const inside = width - edge * 2;
   const room = beside ? Math.min(height - edge * 2, inside * 0.44) : inside;
   const bar = room / (drawn.width + (isSquare(code.kind) ? 0 : drawn.quiet * 2));
   if (bar >= THINNEST) return null;
-  return `The bars would be ${bar.toFixed(2)} mm wide, too fine for most scanners. Choose a bigger label${isSquare(code.kind) ? "" : ", or a QR Code"}.`;
+  return wordsFor("codes", codeWords, settings).tooFine(bar.toFixed(2), isSquare(code.kind));
 }
 
 /**
@@ -86,6 +92,9 @@ export function CodeLabel({
   size = "shelf",
   className,
 }: CodeLabelProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("codes", codeWords);
+  const names = useWords("codeKinds", codeKindWords);
   const { width, height, word, edge, beside } = measure(size, code.kind);
   const inside = width - edge * 2;
   const square = isSquare(code.kind);
@@ -94,24 +103,24 @@ export function CodeLabel({
 
   // The bars take about a third of the height, and are as wide as the label.
   const barsTall = tall ? height * 0.38 : Math.min(height * 0.36, 30);
-  const first = drawCode(code.kind, code.value);
+  const first = drawCode(code.kind, code.value, undefined, settings);
   const bar =
     typeof first === "string" ? 0 : Math.min(0.5, inside / (first.width + first.quiet * 2));
   const drawn =
     square || typeof first === "string"
       ? first
-      : drawCode(code.kind, code.value, Math.max(8, Math.round(barsTall / bar)));
+      : drawCode(code.kind, code.value, Math.max(8, Math.round(barsTall / bar)), settings);
   // Beside words, the code leaves them more than half of the label.
   const side = beside
     ? Math.min(height - edge * 2, inside * 0.44)
     : Math.min(inside, height * 0.42);
 
-  const words = note ? 1.3 : 0;
+  const noteLines = note ? 1.3 : 0;
   const rows = beside
-    ? Math.floor((lines - words - 3.4) / 1.35)
+    ? Math.floor((lines - noteLines - 3.4) / 1.35)
     : tall
       ? 6
-      : Math.floor((lines - words - 2.1 - barsTall / word - 1.5) / 2.3) * 3;
+      : Math.floor((lines - noteLines - 2.1 - barsTall / word - 1.5) / 2.3) * 3;
   const shown = facts.slice(0, Math.max(0, rows));
 
   const value = (
@@ -164,7 +173,7 @@ export function CodeLabel({
         <CodeDrawing
           drawn={drawn}
           edge={false}
-          label={`${kindNames[code.kind]}: ${code.value}`}
+          label={words.picture(names[code.kind], code.value)}
           className="shrink-0"
           style={{ width: `${side}mm`, height: `${side}mm` }}
         />
@@ -217,7 +226,7 @@ export function CodeLabel({
               <CodeDrawing
                 drawn={drawn}
                 edge={!square}
-                label={`${kindNames[code.kind]}: ${code.value}`}
+                label={words.picture(names[code.kind], code.value)}
                 style={
                   square
                     ? { width: `${side}mm`, height: `${side}mm` }

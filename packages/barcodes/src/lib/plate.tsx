@@ -1,7 +1,8 @@
 import { Check, CopySimple, DownloadSimple, WarningCircle } from "@phosphor-icons/react";
 import { announce, Icon, IconButton, MenuButton, MenuItem } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useState } from "react";
+import { codeWords } from "../words";
 import { fileName, pngBlob, saveFile, svgText } from "./picture";
 
 /** White paper under a code, in both themes, with what it says and what people can do with it. */
@@ -68,6 +69,7 @@ function Actions({
   code: RefObject<SVGSVGElement | null>;
   name: string;
 }): ReactElement {
+  const words = useWords("codes", codeWords);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -81,9 +83,9 @@ function Actions({
       // Safari only allows it when the promise itself is handed over within the press.
       await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob(svg) })]);
       setCopied(true);
-      announce("Picture copied");
+      announce(words.pictureCopied);
     } catch {
-      announce("The picture could not be copied. Download it instead.", "assertive");
+      announce(words.notCopied, "assertive");
     }
   };
   const save = async (kind: "png" | "svg") => {
@@ -101,7 +103,7 @@ function Actions({
         variant="ghost"
         size="sm"
         icon={copied ? Check : CopySimple}
-        label={copied ? "Copied" : "Copy Picture"}
+        label={copied ? words.copied : words.copyPicture}
         onClick={copy}
       />
       <MenuButton
@@ -110,13 +112,13 @@ function Actions({
         label={
           <>
             <Icon icon={DownloadSimple} />
-            <span className="sr-only">Download</span>
+            <span className="sr-only">{words.download}</span>
           </>
         }
         align="end"
       >
-        <MenuItem onClick={() => save("png")}>Picture (PNG)</MenuItem>
-        <MenuItem onClick={() => save("svg")}>Drawing for Print (SVG)</MenuItem>
+        <MenuItem onClick={() => save("png")}>{words.png}</MenuItem>
+        <MenuItem onClick={() => save("svg")}>{words.svg}</MenuItem>
       </MenuButton>
     </span>
   );

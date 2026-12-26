@@ -6,6 +6,8 @@ import { CloseButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { Spinner } from "../lib/spinner";
 import { type Tone, toneIcons } from "../lib/tones";
+import { useWords } from "../lib/use-words";
+import { toastWords } from "./words";
 
 /** A toast's look: one of the six tones, or loading for a task that is still running. */
 export type ToastTone = Tone | "loading";
@@ -194,6 +196,7 @@ const ROOT = [
 ].join(" ");
 
 function ToastList(): ReactElement[] {
+  const words = useWords("toast", toastWords);
   const { toasts } = BaseToast.useToastManager<ToastData>();
   return toasts.map((toast) => {
     const tone = (toast.type ?? "neutral") as ToastTone;
@@ -217,7 +220,7 @@ function ToastList(): ReactElement[] {
             {tone === "loading" && progress !== undefined && (
               <div
                 role="progressbar"
-                aria-label="Progress"
+                aria-label={words.progress}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress ?? undefined}
@@ -236,7 +239,7 @@ function ToastList(): ReactElement[] {
               className={cn(buttonStyles({ variant: "secondary", size: "sm" }), "mt-2 self-start")}
             />
           </div>
-          <BaseToast.Close render={<CloseButton label="Dismiss" />} />
+          <BaseToast.Close render={<CloseButton label={words.dismiss} />} />
         </BaseToast.Content>
       </BaseToast.Root>
     );
@@ -254,11 +257,13 @@ export function ToastProvider({
   limit = 3,
   className,
 }: ToastProviderProps): ReactElement {
+  const words = useWords("toast", toastWords);
   return (
     <BaseToast.Provider toastManager={toaster?.manager} limit={limit}>
       {children}
       <BaseToast.Portal>
         <BaseToast.Viewport
+          aria-label={words.label}
           className={cn(
             "fixed z-(--vera-z-toast) outline-none",
             "right-1/2 bottom-[calc(1rem+var(--vera-toast-lift,0px))] w-[calc(100vw-2rem)] translate-x-1/2",

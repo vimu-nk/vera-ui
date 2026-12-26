@@ -8,7 +8,9 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { equipmentBalanceWords } from "../words";
 
 export interface DepotBalance {
   /** In Title Case: "New York". */
@@ -40,6 +42,7 @@ export function EquipmentBalance({
   onSelect,
   className,
 }: EquipmentBalanceProps): ReactElement {
+  const words = useWords("equipmentBalance", equipmentBalanceWords);
   const [box, measured] = useWidth<HTMLDivElement>();
   const types = given ?? [...new Set(depots.flatMap((depot) => Object.keys(depot.balance)))];
   const cells = depots.flatMap((depot, d) =>
@@ -57,7 +60,7 @@ export function EquipmentBalance({
     return drawnModel(
       {
         label,
-        xLabel: "Depot",
+        xLabel: words.depot,
         series: types.map((type) => ({ key: type, name: type })),
         rows: depots.map((depot) => ({
           id: depot.name,
@@ -67,12 +70,12 @@ export function EquipmentBalance({
         format: { signed: true },
         takeaway:
           short && short.value < 0
-            ? `${short.depot.name} is ${full(-short.value)} short on ${short.type} containers.${
+            ? `${words.isShort(short.depot.name, full(-short.value), short.type)} ${
                 spare && spare.value > 0
-                  ? ` ${spare.depot.name} has ${full(spare.value)} to spare.`
-                  : " No depot has any to spare."
+                  ? words.hasToSpare(spare.depot.name, full(spare.value))
+                  : words.noneToSpare
               }`
-            : "Every depot has enough of every type.",
+            : words.enough,
       },
       s,
     );
@@ -86,7 +89,7 @@ export function EquipmentBalance({
 
   return (
     <Drawing
-      name="Equipment Balance"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -103,7 +106,7 @@ export function EquipmentBalance({
         rows: [
           {
             key: "value",
-            name: cell.value !== null && cell.value < 0 ? "Short" : "To Spare",
+            name: cell.value !== null && cell.value < 0 ? words.short : words.toSpare,
             value: cell.value === null ? null : full(Math.abs(cell.value)),
           },
         ],
@@ -201,7 +204,7 @@ export function EquipmentBalance({
               </div>
             ))}
             <span className="flex h-9 items-center border-t-2 border-plot-axis pe-4 type-label-01 font-semibold text-plot-series-text">
-              All Depots
+              {words.allDepots}
             </span>
             {types.map((type, t) => (
               <span

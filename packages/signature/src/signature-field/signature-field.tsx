@@ -7,12 +7,14 @@ import {
   DialogContent,
   Icon,
   InlineMessage,
+  useFormat,
 } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useState } from "react";
 import { checkSignature, type SignatureValue } from "../lib/signature";
 import { SignatureImage } from "../lib/signature-image";
 import { Paper, SignaturePad, type SignatureWay } from "../signature-pad/signature-pad";
+import { signatureWords } from "../words";
 
 export interface SignatureFieldProps {
   value?: SignatureValue | null;
@@ -48,6 +50,8 @@ export function SignatureField({
   disabled = false,
   className,
 }: SignatureFieldProps): ReactElement {
+  const settings = useFormat();
+  const words = useWords("signature", signatureWords);
   const [own, setOwn] = useState(defaultValue);
   const shown = value === undefined ? own : value;
   const [open, setOpen] = useState(false);
@@ -90,14 +94,14 @@ export function SignatureField({
           )}
         >
           <Icon icon={PencilLine} size="md" />
-          Sign Here
+          {words.signHere}
           <span className="sr-only">: {label}</span>
         </button>
       )}
       {shown && !disabled && (
         <div className="flex gap-1">
           <Button size="sm" variant="secondary" onClick={start}>
-            Sign Again
+            {words.signAgain}
           </Button>
           <Button
             size="sm"
@@ -105,10 +109,10 @@ export function SignatureField({
             onClick={() => {
               write(null);
               setFresh(false);
-              announce("Signature removed");
+              announce(words.removed);
             }}
           >
-            Remove
+            {words.remove}
           </Button>
         </div>
       )}
@@ -119,10 +123,10 @@ export function SignatureField({
           size="lg"
           footer={
             <>
-              <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+              <DialogClose render={<Button variant="secondary" />}>{words.cancel}</DialogClose>
               <Button
                 onClick={() => {
-                  const wrong = checkSignature(draft);
+                  const wrong = checkSignature(draft, settings);
                   setProblem(wrong);
                   if (wrong) return;
                   write(draft);
@@ -131,7 +135,7 @@ export function SignatureField({
                   setOpen(false);
                 }}
               >
-                Use Signature
+                {words.use}
               </Button>
             </>
           }

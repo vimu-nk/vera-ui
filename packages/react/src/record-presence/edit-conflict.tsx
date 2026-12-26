@@ -6,8 +6,10 @@ import { ChangeList } from "../change-list/change-list";
 import { Dialog, DialogClose, DialogContent } from "../dialog/dialog";
 import { EmptyValue } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
+import { useWords, withNode } from "../lib/use-words";
 import { RadioMark, radioStyles } from "../radio-group/radio-group";
 import { RelativeTime } from "../relative-time/relative-time";
+import { editConflictWords } from "./words";
 
 export interface ConflictField {
   id: string;
@@ -75,6 +77,7 @@ export function EditConflict({
   fields,
   onResolve,
 }: EditConflictProps): ReactElement {
+  const words = useWords("editConflict", editConflictWords);
   const { conflicts, onlyMine, onlyTheirs } = useMemo(() => mergeEdits(fields), [fields]);
   const [picked, setPicked] = useState<Record<string, "mine" | "theirs">>({});
   const [saving, setSaving] = useState(false);
@@ -114,18 +117,14 @@ export function EditConflict({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size="lg"
-        title={`${first} Changed This Too`}
+        title={words.title(first)}
         description={
-          <>
-            {person.name} saved while you were editing
-            {savedAt && (
-              <>
-                {", "}
-                <RelativeTime date={savedAt} format="relative" />
-              </>
-            )}
-            . Choose what to keep where you both changed the same thing.
-          </>
+          savedAt
+            ? withNode(
+                (ago) => words.description(person.name, ago),
+                <RelativeTime date={savedAt} format="relative" />,
+              )
+            : words.description(person.name)
         }
         footer={
           <>
@@ -136,11 +135,11 @@ export function EditConflict({
                 asked && left > 0 ? "text-field-error" : "text-presence-text",
               )}
             >
-              {left > 0 ? `${left} left to choose` : "All chosen"}
+              {words.left(left)}
             </span>
-            <DialogClose render={<Button variant="ghost" />}>Back to Editing</DialogClose>
+            <DialogClose render={<Button variant="ghost" />}>{words.back}</DialogClose>
             <Button onClick={() => void save()} loading={saving}>
-              Save Changes
+              {words.save}
             </Button>
           </>
         }
@@ -149,10 +148,10 @@ export function EditConflict({
           {conflicts.length > 1 && (
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" onClick={() => all("mine")}>
-                Keep All Mine
+                {words.keepMine}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => all("theirs")}>
-                Take All of {first}'s
+                {words.takeTheirs(first)}
               </Button>
             </div>
           )}
@@ -172,11 +171,10 @@ export function EditConflict({
           {onlyTheirs.length > 0 && (
             <section className="flex flex-col gap-2">
               <h3 className="m-0 type-heading-compact-01 text-presence-name">
-                {first} Also Changed
+                {words.alsoChanged(first)}
               </h3>
               <p className="m-0 type-helper-01 text-presence-text">
-                You didn't touch {onlyTheirs.length === 1 ? "this" : "these"}, so{" "}
-                {onlyTheirs.length === 1 ? "it stays" : "they stay"}.
+                {words.notTouched(onlyTheirs.length)}
               </p>
               <ChangeList
                 changes={onlyTheirs.map((field) => ({
@@ -212,6 +210,7 @@ function Choice({
   missing: boolean;
   onChange: (which: "mine" | "theirs") => void;
 }): ReactElement {
+  const words = useWords("editConflict", editConflictWords);
   const labelId = useId();
   const beforeId = useId();
   const side = (which: "mine" | "theirs", who: string, content: ReactNode) => (
@@ -231,7 +230,7 @@ function Choice({
       <span className="min-w-0">
         <span className="block type-label-01 text-presence-label">{who}</span>
         <span className="block type-body-compact-01 text-presence-value [overflow-wrap:anywhere]">
-          {content ?? <EmptyValue label="Cleared" />}
+          {content ?? <EmptyValue label={words.cleared} />}
         </span>
       </span>
     </label>
@@ -243,7 +242,7 @@ function Choice({
           {label}
         </h3>
         <span id={beforeId} className="type-helper-01 text-presence-text">
-          Before: {before ?? <EmptyValue />}
+          {withNode(words.before, before ?? <EmptyValue />)}
         </span>
       </div>
       <RadioGroup
@@ -253,8 +252,8 @@ function Choice({
         onValueChange={(next) => onChange(next as "mine" | "theirs")}
         className="grid grid-cols-1 gap-2 md:grid-cols-2"
       >
-        {side("mine", "Yours", mine)}
-        {side("theirs", `${theirName}'s`, theirs)}
+        {side("mine", words.yours, mine)}
+        {side("theirs", words.theirs(theirName), theirs)}
       </RadioGroup>
     </section>
   );

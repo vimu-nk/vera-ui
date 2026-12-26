@@ -1,6 +1,8 @@
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { AlertDialog, AlertDialogContent } from "../alert-dialog/alert-dialog";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { sessionTimeoutWords } from "./words";
 
 export interface SessionTimeoutWarningProps {
   /** When the session ends if nothing happens: a Date or a timestamp in milliseconds. */
@@ -25,15 +27,6 @@ function clock(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function spoken(seconds: number): string {
-  const s = Math.max(0, Math.ceil(seconds));
-  if (s >= 60) {
-    const minutes = Math.round(s / 60);
-    return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-  }
-  return `${s} seconds`;
-}
-
 /**
  * Warns before signing someone out for inactivity, with a live countdown and Stay Signed In.
  * Escape counts as being there, so it keeps the session too. Screen readers hear the time
@@ -46,6 +39,7 @@ export function SessionTimeoutWarning({
   onSignOut,
   onTimeout,
 }: SessionTimeoutWarningProps): ReactElement {
+  const words = useWords("sessionTimeout", sessionTimeoutWords);
   const end = toMs(expiresAt);
   const [now, setNow] = useState(() => Date.now());
   const [handled, setHandled] = useState<number | null>(null);
@@ -76,27 +70,24 @@ export function SessionTimeoutWarning({
     if (!warning) return;
     const s = Math.ceil(left);
     const due = s === Math.ceil(warnBefore) || s % 60 === 0 || s === 20;
-    const words = `You’ll be signed out in ${spoken(left)}.`;
-    if (due && lastSpoken.current !== words) {
-      lastSpoken.current = words;
-      announce(words, "assertive");
+    const text = words.signedOutIn(Math.max(0, s));
+    if (due && lastSpoken.current !== text) {
+      lastSpoken.current = text;
+      announce(text, "assertive");
     }
-  }, [warning, left, warnBefore]);
+  }, [warning, left, warnBefore, words]);
 
   return (
     <AlertDialog open={warning}>
       <AlertDialogContent
         tone="warning"
-        title="Are You Still There?"
-        description={
-          <>
-            For your security, we’ll sign you out in{" "}
-            <strong className="font-semibold text-modal-title tabular-nums">{clock(left)}</strong>{" "}
-            because there’s been no activity. Anything you haven’t saved may be lost.
-          </>
-        }
-        actionLabel="Stay Signed In"
-        cancelLabel="Sign Out"
+        title={words.title}
+        description={withNode(
+          words.description,
+          <strong className="font-semibold text-modal-title tabular-nums">{clock(left)}</strong>,
+        )}
+        actionLabel={words.staySignedIn}
+        cancelLabel={words.signOut}
         escapeAction="action"
         onAction={async () => {
           await onStaySignedIn();

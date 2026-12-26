@@ -3,6 +3,8 @@ import { CheckCircle, XCircle } from "@phosphor-icons/react";
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { progressBarWords } from "./words";
 
 export interface ProgressBarProps {
   /** From 0 to `max`, or null when the length is unknown. */
@@ -56,9 +58,10 @@ export function ProgressBar({
   segmented,
   className,
 }: ProgressBarProps): ReactElement {
+  const words = useWords("progressBar", progressBarWords);
   const percent = value === null ? null : Math.max(0, Math.min(100, (value / max) * 100));
   const ended = status !== "active";
-  const valueText = ended ? (status === "success" ? "Complete" : "Failed") : undefined;
+  const valueText = ended ? (status === "success" ? words.complete : words.failed) : undefined;
 
   if (shape === "ring") {
     const r = 9;

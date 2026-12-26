@@ -14,6 +14,8 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { formatBytes, iconFor } from "../lib/files";
 import { hint } from "../lib/hint";
+import { useWords } from "../lib/use-words";
+import { fileUploadWords } from "./words";
 
 export type UploadStatus = "ready" | "uploading" | "done" | "error";
 
@@ -97,13 +99,14 @@ export function FileUpload({
   onFilesChange,
   variant = "dropzone",
   hint,
-  dropText = "Drag files here or",
+  dropText,
   buttonLabel,
   name,
   disabled = false,
   "aria-label": ariaLabel,
   className,
 }: FileUploadProps): ReactElement {
+  const words = useWords("fileUpload", fileUploadWords);
   const [files, setFiles] = useState<UploadFile[]>([]);
   const [dragging, setDragging] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -113,7 +116,7 @@ export function FileUpload({
   const controllers = useRef(new Map<string, AbortController>());
   const hintId = useId();
   const listId = useId();
-  const label = buttonLabel ?? (multiple ? "Choose Files" : "Choose File");
+  const label = buttonLabel ?? (multiple ? words.chooseFiles : words.chooseFile);
 
   const update = (updater: (previous: UploadFile[]) => UploadFile[]) => {
     setFiles((previous) => updater(previous));
@@ -161,18 +164,17 @@ export function FileUpload({
         update((list) =>
           list.map((f) => (f.id === item.id ? { ...f, status: "done", progress: 100 } : f)),
         );
-        setAnnouncement(`${item.file.name} uploaded.`);
+        setAnnouncement(words.wasUploaded(item.file.name));
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
-        const message =
-          reason instanceof Error && reason.message ? reason.message : "Upload failed. Try again.";
+        const message = reason instanceof Error && reason.message ? reason.message : words.failed;
         update((list) =>
           list.map((f) =>
             f.id === item.id ? { ...f, status: "error", error: message, retryable: true } : f,
           ),
         );
-        setAnnouncement(`${item.file.name} did not upload. ${message}`);
+        setAnnouncement(words.notUploaded(item.file.name, message));
       })
       .finally(() => controllers.current.delete(item.id));
   };
@@ -187,11 +189,10 @@ export function FileUpload({
     const added: UploadFile[] = chosen.map((file, index) => {
       const id = `${Date.now()}-${index}-${file.name}`;
       let error: string | undefined;
-      if (!matchesAccept(file, accept)) error = "This file type isn't allowed.";
+      if (!matchesAccept(file, accept)) error = words.wrongType;
       else if (maxSize !== undefined && file.size > maxSize)
-        error = `This file is larger than ${formatBytes(maxSize)}.`;
-      else if (index >= room)
-        error = `You can add up to ${maxFiles} ${maxFiles === 1 ? "file" : "files"}.`;
+        error = words.tooLarge(formatBytes(maxSize));
+      else if (index >= room) error = words.tooMany(maxFiles ?? 0);
       return {
         id,
         file,
@@ -202,7 +203,7 @@ export function FileUpload({
       };
     });
     update((list) => (multiple ? [...list, ...added] : added));
-    setAnnouncement(`${added.length} ${added.length === 1 ? "file" : "files"} added.`);
+    setAnnouncement(words.wereAdded(added.length));
     for (const item of added) if (item.status === "uploading") upload(item);
   };
 
@@ -210,7 +211,7 @@ export function FileUpload({
     controllers.current.get(item.id)?.abort();
     controllers.current.delete(item.id);
     update((list) => list.filter((f) => f.id !== item.id));
-    setAnnouncement(`${item.file.name} removed.`);
+    setAnnouncement(words.wasRemoved(item.file.name));
     buttonRef.current?.focus();
   };
 
@@ -277,7 +278,7 @@ export function FileUpload({
         >
           <Icon icon={UploadSimple} size="xl" weight="light" className="text-upload-icon" />
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 type-body-compact-01 text-upload-text">
-            <span className="max-md:hidden pointer-coarse:hidden">{dropText}</span>
+            <span className="max-md:hidden pointer-coarse:hidden">{dropText ?? words.drop}</span>
             {picker}
           </div>
           {hint && (
@@ -297,7 +298,7 @@ export function FileUpload({
         </div>
       )}
       {files.length > 0 && (
-        <ul id={listId} aria-label="Files" className="m-0 flex list-none flex-col gap-2 p-0">
+        <ul id={listId} aria-label={words.files} className="m-0 flex list-none flex-col gap-2 p-0">
           {files.map((item) => (
             <FileRow
               key={item.id}
@@ -338,6 +339,7 @@ function FileRow({
   onRetry: () => void;
   canRetry: boolean;
 }): ReactElement {
+  const words = useWords("fileUpload", fileUploadWords);
   const { file, status, progress, error } = item;
   return (
     <li
@@ -364,7 +366,7 @@ function FileRow({
           <div className="flex items-center gap-2">
             <div
               role="progressbar"
-              aria-label={`Uploading ${file.name}`}
+              aria-label={words.uploading(file.name)}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={progress}
@@ -388,7 +390,7 @@ function FileRow({
               weight="fill"
               className="animate-pop text-upload-success reduced-motion:animate-none"
             />
-            Uploaded
+            {words.uploaded}
           </span>
         )}
         {status === "error" && (
@@ -401,14 +403,14 @@ function FileRow({
       {canRetry && (
         <IconButton
           icon={ArrowClockwise}
-          label={`Retry ${file.name}`}
+          label={words.retry(file.name)}
           size="sm"
           onClick={onRetry}
         />
       )}
       <IconButton
         icon={X}
-        label={status === "uploading" ? `Cancel ${file.name}` : `Remove ${file.name}`}
+        label={status === "uploading" ? words.cancel(file.name) : words.remove(file.name)}
         size="sm"
         onClick={onRemove}
       />

@@ -19,7 +19,9 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { caretMotion, panelMotion } from "../lib/panel";
 import { scrollerOf } from "../lib/scroller";
+import { useWords } from "../lib/use-words";
 import { arrange, goTo, mark } from "./tracker";
+import { stackedHeadersWords } from "./words";
 
 /**
  * - `nested`: each header stays until its section ends, with the headers around it above it.
@@ -76,6 +78,7 @@ export function StackedHeaders({
   headingLevel = 2,
   className,
 }: StackedHeadersProps): ReactElement {
+  const words = useWords("stackedHeaders", stackedHeadersWords);
   const box = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<{ header: HTMLElement; title: ReactNode }[]>([]);
   const frame = useRef(0);
@@ -147,7 +150,7 @@ export function StackedHeaders({
   if (maxHeight === undefined) return inner;
   return (
     <section
-      aria-label={label ? `${label}, Scrollable` : undefined}
+      aria-label={label ? words.scrollable(label) : undefined}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: what scrolls must be reachable by keyboard
       tabIndex={0}
       style={{ maxHeight }}
@@ -168,12 +171,13 @@ function PathBar({
   path: { header: HTMLElement; title: ReactNode }[];
   progress: boolean;
 }): ReactElement {
+  const words = useWords("stackedHeaders", stackedHeadersWords);
   const shown = path.length > 0;
   return (
     // No height of its own, so nothing on the page moves when it comes and goes.
     <div data-stack-bar="" className="sticky top-(--stack-top) z-30 h-0">
       <nav
-        aria-label="Where You Are"
+        aria-label={words.path}
         inert={!shown}
         className={cn(
           "relative flex h-(--stack-row) items-center overflow-hidden border-b border-stack-border-held bg-stack-background-held px-3",

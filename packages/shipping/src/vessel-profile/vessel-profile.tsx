@@ -10,9 +10,11 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import type { Port } from "../lib/cargo";
 import { SpotKey, useSpot } from "../lib/spot-key";
+import { shippingWords, vesselProfileWords } from "../words";
 
 export interface BayLoad {
   /** How much fits. */
@@ -70,7 +72,7 @@ export function VesselProfile({
   label,
   bays,
   structures = [],
-  unit = "TEU",
+  unit: givenUnit,
   bow = "right",
   ports = [],
   draft,
@@ -78,6 +80,9 @@ export function VesselProfile({
   onSelect,
   className,
 }: VesselProfileProps): ReactElement {
+  const words = useWords("vesselProfile", vesselProfileWords);
+  const common = useWords("shipping", shippingWords);
+  const unit = givenUnit ?? words.unit;
   const [box, measured] = useWidth<HTMLDivElement>();
   const lit = useSpot();
   const width = measured || 900;
@@ -100,24 +105,24 @@ export function VesselProfile({
     return drawnModel(
       {
         label,
-        xLabel: "Bay",
+        xLabel: words.bay,
         series: [
-          { key: "deck", name: `On Deck, ${unit}` },
-          { key: "hold", name: `In Hold, ${unit}` },
-          { key: "share", name: "Full", write: (value) => share(value) },
+          { key: "deck", name: words.onDeckIn(unit) },
+          { key: "hold", name: words.inHoldIn(unit) },
+          { key: "share", name: words.full, write: (value) => share(value) },
         ],
         rows: rows.map((row) => ({
           id: String(row.bay.bay),
-          label: `Bay ${String(row.bay.bay).padStart(2, "0")}`,
+          label: common.bay(String(row.bay.bay).padStart(2, "0")),
           values: {
             deck: row.bay.deck ? amount(row.bay.deck) : null,
             hold: row.bay.hold ? amount(row.bay.hold) : null,
             share: row.share,
           },
         })),
-        takeaway: `${share(room ? used / room : 0)} full, with ${full(used)} of ${full(room)} ${unit}.${
+        takeaway: `${words.isFull(share(room ? used / room : 0), full(used), full(room), unit)}${
           least
-            ? ` Bay ${String(least.bay.bay).padStart(2, "0")} has the most room, at ${share(least.share)}.`
+            ? ` ${words.mostRoom(String(least.bay.bay).padStart(2, "0"), share(least.share))}`
             : ""
         }`,
       },
@@ -235,10 +240,10 @@ export function VesselProfile({
     );
   };
 
-  const meters = (value: number) => `${value.toFixed(1)} m`;
+  const meters = (value: number) => common.meters(value.toFixed(1));
   return (
     <Drawing
-      name="Vessel Profile"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -252,7 +257,7 @@ export function VesselProfile({
       header={
         split && (
           <SpotKey
-            label="Ports"
+            label={common.ports}
             state={lit}
             items={ports.map((port) => ({
               key: port.code,
@@ -277,14 +282,14 @@ export function VesselProfile({
       }
       marks={rows.map(({ bay, used: here, room: fits, share: filled }) => ({
         id: String(bay.bay),
-        title: `Bay ${String(bay.bay).padStart(2, "0")}`,
+        title: common.bay(String(bay.bay).padStart(2, "0")),
         rows: [
           ...(bay.deck
             ? [
                 {
                   key: "deck",
-                  name: "On Deck",
-                  value: `${full(amount(bay.deck))} of ${full(bay.deck.capacity)} ${unit}`,
+                  name: words.onDeck,
+                  value: words.used(full(amount(bay.deck)), full(bay.deck.capacity), unit),
                 },
               ]
             : []),
@@ -292,15 +297,16 @@ export function VesselProfile({
             ? [
                 {
                   key: "hold",
-                  name: "In Hold",
-                  value: `${full(amount(bay.hold))} of ${full(bay.hold.capacity)} ${unit}`,
+                  name: words.inHold,
+                  value: words.used(full(amount(bay.hold)), full(bay.hold.capacity), unit),
                 },
               ]
             : []),
         ],
-        footer: `${share(filled)} full, room for ${full(Math.max(0, fits - here))}${
-          onSelect ? ". Press to open" : ""
-        }`,
+        footer: (onSelect ? words.roomLeftAndOpen : words.roomLeft)(
+          share(filled),
+          full(Math.max(0, fits - here)),
+        ),
       }))}
     >
       {(active) => (
@@ -378,13 +384,13 @@ export function VesselProfile({
               flip && "flex-row-reverse",
             )}
           >
-            <span>Bow{draft && `, ${meters(draft.forward)}`}</span>
+            <span>{draft ? words.bowDraft(meters(draft.forward)) : words.bow}</span>
             {draft && (
               <span className="text-plot-note">
-                {draft.limit && `Draft limit ${meters(draft.limit)}`}
+                {draft.limit && words.draftLimit(meters(draft.limit))}
               </span>
             )}
-            <span>Stern{draft && `, ${meters(draft.aft)}`}</span>
+            <span>{draft ? words.sternDraft(meters(draft.aft)) : words.stern}</span>
           </span>
         </div>
       )}

@@ -1,7 +1,8 @@
 import { Button } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useId, useState } from "react";
 import { CallNode } from "../lib/track";
+import { vesselScheduleWords } from "../words";
 import { sayCall } from "./call-details";
 import type { ReadSailing } from "./sailings";
 import { CallWords, callKey, type ScheduleViewProps } from "./schedule-table";
@@ -33,6 +34,7 @@ function Vessel({
 }: Pick<ScheduleViewProps, "clockOf" | "opened" | "onOpen" | "name"> & {
   row: ReadSailing;
 }): ReactElement {
+  const words = useWords("vesselSchedule", vesselScheduleWords);
   const [all, setAll] = useState(false);
   const id = useId();
   const off = Boolean(row.sailing.canceled);
@@ -72,7 +74,7 @@ function Vessel({
                   opened === key && "bg-schedule-background-hover",
                 )}
               >
-                <span className="sr-only">{sayCall(row, placed, clock)}</span>
+                <span className="sr-only">{sayCall(row, placed, clock, words)}</span>
                 <span aria-hidden className="flex size-6 shrink-0 items-center justify-center">
                   <CallNode
                     state={off ? "skipped" : read.state}
@@ -94,7 +96,9 @@ function Vessel({
                   >
                     {read.call.name ?? read.call.code}
                     {read.call.change === "extra" && (
-                      <span className="block type-label-01 text-schedule-text">Extra Call</span>
+                      <span className="block type-label-01 text-schedule-text">
+                        {words.extraCall}
+                      </span>
                     )}
                   </span>
                   <span className="flex flex-col items-end pt-1">
@@ -115,7 +119,7 @@ function Vessel({
           onClick={() => setAll(!all)}
           className="-ms-2"
         >
-          {all ? "Show Less" : `Show All ${row.calls.length} Ports`}
+          {all ? words.showLess : words.showAll(row.calls.length)}
         </Button>
       )}
     </li>

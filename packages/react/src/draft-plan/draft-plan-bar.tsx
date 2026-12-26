@@ -10,15 +10,18 @@ import { Button } from "../button/button";
 import { ConfirmPopover } from "../confirm-popover/confirm-popover";
 import { Icon } from "../icon/icon";
 import { formatShortcut } from "../kbd/kbd";
+import { kbdWords } from "../kbd/words";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { folding, useLeaving } from "../lib/leaving";
 import { isTyping } from "../lib/overlay";
 import { useIsApple } from "../lib/platform";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LiveValue } from "../live-value/live-value";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import type { DraftPlanState } from "./use-draft-plan";
+import { draftPlanWords } from "./words";
 
 export interface DraftChange {
   id: string;
@@ -64,11 +67,13 @@ export interface DraftPlanBarProps {
 export function DraftPlanBar({
   plan,
   changes,
-  publishLabel = "Publish",
+  publishLabel,
   position = "sticky",
   className,
 }: DraftPlanBarProps): ReactElement | null {
+  const words = useWords("draftPlan", draftPlanWords);
   const apple = useIsApple();
+  const keys = useWords("kbd", kbdWords);
   const [open, setOpen] = useState(false);
   const rows = useLeaving(changes);
   const people = [...new Set(changes.flatMap((each) => each.people ?? []))];
@@ -84,17 +89,17 @@ export function DraftPlanBar({
       event.preventDefault();
       if (back) undo();
       else redo();
-      announce(back ? "Undone." : "Done again.");
+      announce(back ? words.undone : words.redone);
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [apple, undo, redo, canUndo, canRedo]);
+  }, [apple, undo, redo, canUndo, canRedo, words]);
 
   if (changes.length === 0 && !canUndo && !canRedo) return null;
-  const count = `${changes.length} ${changes.length === 1 ? "change" : "changes"}`;
+  const count = words.changes(changes.length);
   return (
     <section
-      aria-label="Draft Plan"
+      aria-label={words.label}
       className={cn(
         "z-30 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-draft border border-draft-border bg-draft-background py-2 ps-4 pe-2 shadow-overlay",
         "animate-rise reduced-motion:animate-none",
@@ -105,17 +110,14 @@ export function DraftPlanBar({
       )}
     >
       <p className="m-0 min-w-0 flex-1 basis-40 type-body-compact-01 text-draft-text">
-        <span className="font-medium">Draft</span>, <LiveValue value={count} />
+        <span className="font-medium">{words.draft}</span>, <LiveValue value={count} />
         {people.length > 0 && (
-          <span className="text-draft-row-text">
-            {" "}
-            for {people.length} {people.length === 1 ? "person" : "people"}
-          </span>
+          <span className="text-draft-row-text"> {words.forPeople(people.length)}</span>
         )}
         {problems > 0 && (
           <span className="ms-2 inline-flex items-center gap-1 text-schedule-clash-text">
             <Icon icon={Warning} size="sm" weight="fill" />
-            {problems} to check
+            {words.toCheck(problems)}
           </span>
         )}
         {plan.error && (
@@ -129,10 +131,10 @@ export function DraftPlanBar({
           variant="ghost"
           size="sm"
           iconOnly
-          aria-label="Undo"
+          aria-label={words.undo}
           disabled={!canUndo}
           onClick={undo}
-          {...hint(`Undo ${formatShortcut(["mod", "z"], apple)}`)}
+          {...hint(`${words.undo} ${formatShortcut(["mod", "z"], apple, keys)}`)}
         >
           <Icon icon={ArrowCounterClockwise} />
         </Button>
@@ -140,10 +142,10 @@ export function DraftPlanBar({
           variant="ghost"
           size="sm"
           iconOnly
-          aria-label="Redo"
+          aria-label={words.redo}
           disabled={!canRedo}
           onClick={redo}
-          {...hint(`Redo ${formatShortcut(["mod", "shift", "z"], apple)}`)}
+          {...hint(`${words.redo} ${formatShortcut(["mod", "shift", "z"], apple, keys)}`)}
         >
           <Icon icon={ArrowClockwise} />
         </Button>
@@ -151,11 +153,17 @@ export function DraftPlanBar({
           <PopoverTrigger
             render={
               <Button variant="ghost" size="sm" disabled={changes.length === 0}>
-                Review
+                {words.review}
               </Button>
             }
           />
-          <PopoverContent title="What Changes" side="top" align="end" width="lg" padding="none">
+          <PopoverContent
+            title={words.whatChanges}
+            side="top"
+            align="end"
+            width="lg"
+            padding="none"
+          >
             <ul className="m-0 max-h-96 list-none overflow-y-auto border-draft-border border-t p-0">
               {rows.map(({ item: each, leaving }) => (
                 <li key={each.id} aria-hidden={leaving || undefined} className={folding(leaving)}>
@@ -166,14 +174,14 @@ export function DraftPlanBar({
                           {each.title}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-1.5 type-helper-01 tabular-nums">
-                          <span className="text-draft-from">{each.from ?? "Not planned"}</span>
+                          <span className="text-draft-from">{each.from ?? words.notPlanned}</span>
                           <Icon icon={ArrowRight} size="sm" className="text-draft-arrow" />
-                          <span className="sr-only">to</span>
+                          <span className="sr-only">{words.to}</span>
                           <span className="font-medium text-draft-to">{each.to}</span>
                         </div>
                         {each.people && each.people.length > 0 && (
                           <div className="type-helper-01 text-draft-row-text">
-                            Affects {each.people.join(", ")}
+                            {words.affects(each.people.join(", "))}
                           </div>
                         )}
                         {each.problem && (
@@ -187,9 +195,9 @@ export function DraftPlanBar({
                         variant="ghost"
                         size="sm"
                         iconOnly
-                        aria-label={`Put Back ${each.title}`}
+                        aria-label={words.putBackNamed(each.title)}
                         onClick={() => plan.revert(each.id)}
-                        {...hint("Put Back")}
+                        {...hint(words.putBack)}
                       >
                         <Icon icon={ArrowUUpLeft} />
                       </Button>
@@ -201,14 +209,14 @@ export function DraftPlanBar({
           </PopoverContent>
         </Popover>
         <ConfirmPopover
-          title="Discard This Draft?"
-          description="Everything goes back to the live plan."
-          confirmLabel="Discard"
+          title={words.discardTitle}
+          description={words.discardText}
+          confirmLabel={words.discard}
           side="top"
           onConfirm={plan.discard}
         >
           <Button variant="ghost" size="sm" disabled={plan.publishing}>
-            Discard
+            {words.discard}
           </Button>
         </ConfirmPopover>
         <Button
@@ -218,7 +226,7 @@ export function DraftPlanBar({
           disabled={changes.length === 0}
           onClick={plan.publish}
         >
-          {publishLabel}
+          {publishLabel ?? words.publish}
         </Button>
       </div>
     </section>

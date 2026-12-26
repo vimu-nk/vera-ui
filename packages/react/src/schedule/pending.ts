@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import type { Saving } from "./items";
+import { scheduleWords } from "./words";
 
 export interface MoveFailure {
   /** "Brake Check" */
@@ -27,6 +29,7 @@ export function usePending<Item extends { id: string }>(
   const [waiting, setWaiting] = useState<readonly { key: number; id: string; to: Partial<Item> }[]>(
     [],
   );
+  const shared = useWords("schedule", scheduleWords);
   const [failure, setFailure] = useState<MoveFailure | null>(null);
   const count = useRef(0);
   const shown = useMemo(
@@ -51,12 +54,9 @@ export function usePending<Item extends { id: string }>(
       count.current += 1;
       const key = count.current;
       const fail = (error: unknown) => {
-        const words =
-          error instanceof Error && error.message
-            ? error.message
-            : "This couldn't be saved. Try again in a moment.";
+        const words = error instanceof Error && error.message ? error.message : shared.notSaved;
         setFailure({ title, words });
-        announce(`${title} is back where it was. ${words}`, "assertive");
+        announce(`${shared.isBack(title)}. ${words}`, "assertive");
       };
       let saving: Saving;
       try {

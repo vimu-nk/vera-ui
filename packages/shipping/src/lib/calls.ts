@@ -1,7 +1,8 @@
 import type { DateValue } from "@vera-ui/react";
 import { readDate } from "@vera-ui/react/kit";
+import { shippingWords } from "../words";
 import type { Port } from "./cargo";
-import { roughly } from "./words";
+import { roughly } from "./write";
 
 /** A moment as it was planned, and as it is expected or happened. */
 export interface CallTime {
@@ -45,6 +46,7 @@ export interface ReadCall<Call extends PortCall = PortCall> {
   tone: CallTone;
   /** "On Time", "6 h Late", "Skipped" */
   words: string;
+  onTime: boolean;
 }
 
 const HOUR = 3_600_000;
@@ -55,11 +57,16 @@ export const latest = (time: CallTime) => momentOf(time.actual ?? time.expected 
 export function lateness(
   late: number,
   { onTimeWithin = 2, lateFrom = 24 }: { onTimeWithin?: number; lateFrom?: number } = {},
-): { tone: CallTone; words: string } {
+  words = shippingWords,
+): { tone: CallTone; words: string; onTime: boolean } {
   const size = Math.abs(late) / HOUR;
   return {
     tone: size <= onTimeWithin || late < 0 ? "good" : size < lateFrom ? "warn" : "bad",
-    words: size <= onTimeWithin ? "On Time" : `${roughly(late)} ${late > 0 ? "Late" : "Early"}`,
+    words:
+      size <= onTimeWithin
+        ? words.onTime
+        : (late > 0 ? words.late : words.early)(roughly(late, words)),
+    onTime: size <= onTimeWithin,
   };
 }
 
@@ -67,6 +74,7 @@ export function lateness(
 export function readCalls<Call extends PortCall>(
   calls: readonly Call[],
   limits?: { onTimeWithin?: number; lateFrom?: number },
+  words = shippingWords,
 ): ReadCall<Call>[] {
   const nextUp = calls.findIndex(
     (call) => !call.skipped && call.arrive.actual === undefined && call.depart.actual === undefined,
@@ -83,7 +91,7 @@ export function readCalls<Call extends PortCall>(
           : i === nextUp
             ? "next"
             : "later";
-    const { tone, words } = lateness(late, limits);
+    const read = lateness(late, limits, words);
     return {
       id: String(i),
       call,
@@ -91,8 +99,8 @@ export function readCalls<Call extends PortCall>(
       depart: latest(call.depart),
       late,
       state,
-      tone,
-      words: state === "skipped" ? "Skipped" : words,
+      ...read,
+      words: state === "skipped" ? words.skipped : read.words,
     };
   });
 }

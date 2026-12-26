@@ -50,7 +50,8 @@ const all = [
     ([, url]) => url,
   ),
 ];
-const wanted = process.argv.slice(2);
+// Without the first slash too: Git Bash on Windows turns "/components/button" into a folder.
+const wanted = process.argv.slice(2).map((path) => (path.startsWith("/") ? path : `/${path}`));
 const pages = wanted.length ? wanted : all;
 
 const engine = process.env.VERA_BROWSER ?? "chromium";

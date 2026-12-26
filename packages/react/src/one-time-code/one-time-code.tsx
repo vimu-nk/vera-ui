@@ -2,6 +2,8 @@ import { OTPField } from "@base-ui/react/otp-field";
 import { Fragment, type ReactElement, useId } from "react";
 import { useFieldContext } from "../field/field";
 import { cn, tv } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { oneTimeCodeWords } from "./words";
 
 const otpStyles = tv({
   slots: {
@@ -49,6 +51,7 @@ export function OneTimeCode({
   className,
   ...rest
 }: OneTimeCodeProps): ReactElement {
+  const words = useWords("oneTimeCode", oneTimeCodeWords);
   const field = useFieldContext();
   const nameId = useId();
   const name = rest["aria-label"];
@@ -79,7 +82,7 @@ export function OneTimeCode({
             <OTPField.Separator className={styles.separator()} />
           )}
           <OTPField.Input
-            aria-label={index === 0 ? undefined : `Character ${index + 1} of ${length}`}
+            aria-label={index === 0 ? undefined : words.character(index + 1, length)}
             aria-labelledby={index === 0 && name ? nameId : undefined}
             className={cn(styles.slot())}
           />

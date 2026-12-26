@@ -784,7 +784,7 @@ const all = [
     name: "DataTable",
     path: "dist/index.js",
     import: "{ DataTable, useDataTable }",
-    limit: "176 kB",
+    limit: "177 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -847,7 +847,7 @@ const all = [
     name: "DataGrid",
     path: "dist/index.js",
     import: "{ DataGrid, useDataTable, useCellEditing }",
-    limit: "216 kB",
+    limit: "217 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -868,7 +868,7 @@ const all = [
     name: "ColorRules",
     path: "dist/index.js",
     import: "{ ColorRules, HighlightKey }",
-    limit: "154 kB",
+    limit: "155 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -883,7 +883,7 @@ const all = [
     path: "dist/index.js",
     import:
       "{ DataTable, useDataTable, TableToolbar, FilterBar, SavedViews, useSavedViews, TableSettings, BulkActionBar, ExportMenu }",
-    limit: "236 kB",
+    limit: "237 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -1416,7 +1416,7 @@ const all = [
     name: "Whole library",
     path: "dist/index.js",
     import: "*",
-    limit: "560 kB",
+    limit: "564 kB",
     ignore: ["react", "react-dom"],
   },
 ];

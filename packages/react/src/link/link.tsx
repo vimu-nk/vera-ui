@@ -3,6 +3,8 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import { type ReactElement, useContext } from "react";
 import { tv, type VariantProps } from "../lib/cn";
 import { isAppHref, LinkContext } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
+import { linkWords } from "./words";
 
 export const linkStyles = tv({
   base: [
@@ -52,12 +54,13 @@ export function Link({
   variant,
   visited,
   external = false,
-  externalLabel = "(opens in a new tab)",
+  externalLabel,
   className,
   render,
   children,
   ...rest
 }: LinkProps): ReactElement {
+  const words = useWords("link", linkWords);
   const Router = useContext(LinkContext);
   const routed = Router && !external && isAppHref(rest.href);
   return useRender({
@@ -73,7 +76,7 @@ export function Link({
           {external && (
             <>
               <ArrowUpRight aria-hidden="true" focusable="false" weight="bold" />
-              <span className="sr-only">{externalLabel}</span>
+              <span className="sr-only">{externalLabel ?? words.newTab}</span>
             </>
           )}
         </>

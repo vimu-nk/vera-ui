@@ -1,8 +1,10 @@
 import { type PointerEvent, type ReactElement, useState } from "react";
 import { useFormat } from "../formatted-value/format-provider";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { readValues } from "./axis";
+import { chartWords, smallMultiplesWords } from "./chart.words";
 import { ModelTable, SpokenTable } from "./chart-table";
 import { type ChartColor, chartColor } from "./colors";
 import { useSame } from "./drawing";
@@ -45,6 +47,8 @@ export function SmallMultiples<Row>({
   className,
   ...props
 }: SmallMultiplesProps<Row>): ReactElement {
+  const words = useWords("smallMultiples", smallMultiplesWords);
+  const shared = useWords("chart", chartWords);
   const settings = useFormat();
   const model = useSame(buildModel(props, "trend", settings));
   const scope = useChartScope(model);
@@ -89,7 +93,7 @@ export function SmallMultiples<Row>({
 
   return (
     <figure
-      aria-label={model.label || scope.title || "Small Charts"}
+      aria-label={model.label || scope.title || words.label}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys move the date in every chart
       tabIndex={0}
       onKeyDown={(event) => {
@@ -106,7 +110,7 @@ export function SmallMultiples<Row>({
     >
       <p aria-live="polite" className="type-label-01 text-plot-note">
         {row?.label}
-        {row?.state === "so-far" && ", So Far"}
+        {row?.state === "so-far" && `, ${shared["so-far"]}`}
       </p>
       <ul
         className="grid gap-x-5 gap-y-5"
@@ -130,7 +134,7 @@ export function SmallMultiples<Row>({
                 {series.name}
               </span>
               <span className="type-heading-compact-01 text-plot-series-text">
-                <RollingNumber {...format} value={value} emptyLabel="No data" />
+                <RollingNumber {...format} value={value} emptyLabel={shared.noData} />
               </span>
             </span>
           );
@@ -247,7 +251,7 @@ export function SmallMultiples<Row>({
             aria-hidden="true"
             className="w-4 border-t-[1.5px] border-dashed border-plot-reference"
           />
-          Target {tick(target)}
+          {words.target(tick(target))}
         </p>
       )}
       {!scope.framed && (

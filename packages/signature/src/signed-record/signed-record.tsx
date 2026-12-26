@@ -1,9 +1,10 @@
 import { CaretDown, ProhibitInset } from "@phosphor-icons/react";
 import { Icon, Lozenge, RelativeTime } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import type { SignatureValue } from "../lib/signature";
 import { SignatureImage } from "../lib/signature-image";
+import { signatureWords } from "../words";
 
 /** What is kept of a signature: the mark, who made it, when, and the words they agreed to. */
 export interface SignRecord {
@@ -49,6 +50,7 @@ export function SignedRecord({
   play = false,
   className,
 }: SignedRecordProps): ReactElement {
+  const words = useWords("signature", signatureWords);
   const { signature, name, role, signedAt, statement, declined = false, reason } = record;
   const mark = declined ? (
     <Icon icon={ProhibitInset} size="lg" className="text-support-danger-icon" />
@@ -56,7 +58,7 @@ export function SignedRecord({
     signature && (
       <SignatureImage
         value={signature}
-        label={`Signature of ${name}`}
+        label={words.signatureOf(name)}
         play={play}
         className="h-full"
       />
@@ -76,7 +78,7 @@ export function SignedRecord({
           {role && <p className="m-0 truncate type-helper-01 text-text-secondary">{role}</p>}
         </div>
         <div className="shrink-0 text-end type-helper-01 text-text-secondary">
-          {declined && <Lozenge tone="danger">Declined</Lozenge>}
+          {declined && <Lozenge tone="danger">{words.declined}</Lozenge>}
           <RelativeTime date={signedAt} timeZone={timeZone} className="block print:hidden" />
           <span className="hidden print:block">
             <RelativeTime date={signedAt} timeZone={timeZone} format="exact" interactive={false} />
@@ -87,7 +89,7 @@ export function SignedRecord({
   return (
     <article
       data-vera-signed=""
-      aria-label={declined ? `Declined by ${name}` : `Signed by ${name}`}
+      aria-label={declined ? words.declinedBy(name) : words.signedBy(name)}
       className={cn(
         "flex w-full min-w-0 break-inside-avoid flex-col rounded-container border border-border-subtle-01 bg-layer-01",
         className,
@@ -98,7 +100,7 @@ export function SignedRecord({
           <div className="flex items-start gap-3">
             {mark}
             <div className="min-w-0">
-              <p className="m-0 type-heading-01 text-text-primary">Declined</p>
+              <p className="m-0 type-heading-01 text-text-primary">{words.declined}</p>
               {reason && (
                 <p className="mt-1 mb-0 type-body-01 break-words text-text-primary">{reason}</p>
               )}
@@ -134,6 +136,7 @@ export function SignedRecord({
 
 /** Folded, because most readers only want the name. On paper it is always open. */
 function Statement({ declined, children }: { declined: boolean; children: string }): ReactElement {
+  const words = useWords("signature", signatureWords);
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -145,7 +148,7 @@ function Statement({ declined, children }: { declined: boolean; children: string
         onClick={() => setOpen(!open)}
         className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-b-container px-5 py-2.5 text-start type-body-compact-01 font-medium text-text-secondary outline-none transition-colors duration-fast-02 hover:bg-layer-01-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus print:pb-1"
       >
-        {declined ? "What Was Asked" : "What Was Agreed"}
+        {declined ? words.whatWasAsked : words.whatWasAgreed}
         <Icon
           icon={CaretDown}
           size="sm"

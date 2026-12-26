@@ -9,7 +9,9 @@ import {
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { type GoodDirection, Trend } from "../trend/trend";
+import { measureTreeWords } from "./words";
 
 /** How a measure joins the ones before it to make the measure above. */
 export type MeasureSign = "+" | "−" | "×" | "÷";
@@ -48,12 +50,12 @@ export interface MeasureTreeProps {
   className?: string;
 }
 
-const SPOKEN: Record<MeasureSign, string> = {
+const SPOKEN = {
   "+": "plus",
   "−": "minus",
   "×": "times",
-  "÷": "divided by",
-};
+  "÷": "dividedBy",
+} as const satisfies Record<MeasureSign, string>;
 
 /** Enough for a card and the lines after it. */
 const LEVEL = 248;
@@ -74,6 +76,7 @@ export function MeasureTree({
   layout = "auto",
   className,
 }: MeasureTreeProps): ReactElement {
+  const words = useWords("measureTree", measureTreeWords);
   const [box, width] = useWidth<HTMLElement>();
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(defaultClosed));
   const list =
@@ -141,7 +144,7 @@ export function MeasureTree({
                     )}
                   >
                     <span aria-hidden>{node.sign ?? "+"}</span>
-                    <span className="sr-only">{SPOKEN[node.sign ?? "+"]}</span>
+                    <span className="sr-only">{words[SPOKEN[node.sign ?? "+"]]}</span>
                   </span>
                 )}
               </>
@@ -189,6 +192,7 @@ function Measure({
   onToggle?: () => void;
   onSelect?: (node: MeasureNode) => void;
 }): ReactElement {
+  const words = useWords("measureTree", measureTreeWords);
   const settings = useFormat();
   const id = useId();
   const inside = (
@@ -199,7 +203,7 @@ function Measure({
       <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span className="type-heading-02 text-driver-value tabular-nums">
           {node.value === null ? (
-            <EmptyValue label="No data yet" />
+            <EmptyValue label={words.noData} />
           ) : (
             formatValue(node.value, node.format, settings)
           )}
@@ -210,7 +214,7 @@ function Measure({
             change={node.change}
             goodWhen={node.goodWhen}
             comparison={comparison}
-            emptyText="New"
+            emptyText={words.new}
           />
         )}
       </span>
@@ -241,7 +245,7 @@ function Measure({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={`Parts of ${node.label}`}
+          aria-label={words.partsOf(node.label)}
           onClick={onToggle}
           className="m-1 ms-0 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-driver-note outline-none hover:bg-driver-background-hover focus-visible:outline-2 focus-visible:outline-focus"
         >

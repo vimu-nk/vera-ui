@@ -11,7 +11,7 @@ const scenes: { name: SceneName; words: string }[] = [
 
 export default function Example() {
   return (
-    <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 p-0 sm:grid-cols-3">
+    <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 p-0 md:grid-cols-3">
       {scenes.map(({ name, words }) => (
         <li key={name} className="flex flex-col items-center gap-2 text-center">
           <AnimatedScene name={name} />

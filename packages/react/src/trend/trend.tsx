@@ -4,6 +4,8 @@ import { useFormat } from "../formatted-value/format-provider";
 import { type FormatValueOptions, formatValue } from "../formatted-value/formatted-value";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { trendWords } from "./words";
 
 /** Which way is good news. More sales is `up`; more late payments is `down`. */
 export type GoodDirection = "up" | "down" | "neutral";
@@ -48,16 +50,19 @@ export function Trend({
   change,
   goodWhen = "up",
   comparison,
-  emptyText = "Nothing to compare yet",
+  emptyText,
   size = "md",
   className,
   type = "percent",
   ...format
 }: TrendProps): ReactElement {
+  const words = useWords("trend", trendWords);
   const settings = useFormat();
   if (change === null || change === undefined || Number.isNaN(change)) {
     return (
-      <span className={cn("type-helper-01 text-trend-comparison", className)}>{emptyText}</span>
+      <span className={cn("type-helper-01 text-trend-comparison", className)}>
+        {emptyText ?? words.nothing}
+      </span>
     );
   }
   const options: FormatValueOptions = {
@@ -90,12 +95,12 @@ export function Trend({
         )}
       >
         <Icon icon={flat ? Minus : up ? ArrowUp : ArrowDown} size="xs" weight="bold" />
-        {!flat && <span className="sr-only">{up ? "Up " : "Down "}</span>}
-        {flat ? "No Change" : shown}
+        {!flat && <span className="sr-only">{up ? words.up : words.down} </span>}
+        {flat ? words.noChange : shown}
       </span>
       {comparison && <span className="text-trend-comparison">{comparison}</span>}
       {verdict !== "neutral" && (
-        <span className="sr-only">{verdict === "good" ? ", better" : ", worse"}</span>
+        <span className="sr-only">{verdict === "good" ? words.better : words.worse}</span>
       )}
     </span>
   );

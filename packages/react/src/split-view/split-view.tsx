@@ -17,6 +17,8 @@ import { Splitter } from "../lib/splitter";
 import { useStepMotion } from "../lib/step-motion";
 import { useStored } from "../lib/stored";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
+import { splitViewWords } from "./words";
 
 export interface SplitColumn {
   /** Stays the same while the column shows another record: "list", "invoice". */
@@ -71,6 +73,7 @@ export function SplitView({
   storageKey,
   className,
 }: SplitViewProps): ReactElement {
+  const words = useWords("splitView", splitViewWords);
   const base = useId();
   const [attach, room, box] = useWidth<HTMLDivElement>();
   const [saved, save] = useStored<Record<string, number>>(storageKey, {});
@@ -200,7 +203,7 @@ export function SplitView({
                 {back && full < 0 && (
                   <IconButton
                     icon={ArrowLeft}
-                    label={`Back to ${columns[i - 1]?.title}`}
+                    label={words.backTo(columns[i - 1]?.title ?? "")}
                     className="-ms-2 max-md:size-control-lg"
                     onClick={() => onClose(each.id)}
                   />
@@ -218,14 +221,14 @@ export function SplitView({
                 {expandable && i > 0 && columns.length > 1 && (full === i || !back) && (
                   <IconButton
                     icon={full === i ? ArrowsIn : ArrowsOut}
-                    label={full === i ? "Show the Others Again" : `Expand ${each.title}`}
-                    tooltip={full === i ? "Show the Others Again" : "Expand"}
+                    label={full === i ? words.showOthers : words.expandColumn(each.title)}
+                    tooltip={full === i ? words.showOthers : words.expand}
                     size="sm"
                     onClick={() => setExpanded(full === i ? null : each.id)}
                   />
                 )}
                 {i > 0 && !(back && full < 0) && (
-                  <CloseButton label={`Close ${each.title}`} onClick={() => onClose(each.id)} />
+                  <CloseButton label={words.close(each.title)} onClick={() => onClose(each.id)} />
                 )}
               </header>
               <div
@@ -245,7 +248,7 @@ export function SplitView({
             </section>
             {visible && (!last || withEmpty) && (
               <Splitter
-                label={`Resize ${each.title}`}
+                label={words.resize(each.title)}
                 controls={`${base}-${each.id}`}
                 axis="x"
                 size={sized ?? 0}

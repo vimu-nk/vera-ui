@@ -1,6 +1,7 @@
 import { toInstant } from "../lib/time";
 import { addDays } from "../schedule/time-scale";
 import type { TagColor } from "../tag/tag";
+import { shiftScheduleWords } from "./words";
 
 export interface ShiftPerson {
   id: string;
@@ -78,19 +79,23 @@ export function shiftHours(
   return Math.max(0, (to - from) / HOUR - rest / 60);
 }
 
-/** What is wrong with a shift for one person, in short sentences. */
+/**
+ * What is wrong with a shift for one person, in short sentences. For another language than
+ * English, give it your own words last.
+ */
 export function shiftProblems(
   shift: PlannedShift,
   shifts: readonly PlannedShift[],
   leave: readonly ShiftLeave[],
   { minRest = 11, timeZone }: { minRest?: number; timeZone?: string } = {},
+  say: typeof shiftScheduleWords = shiftScheduleWords,
 ): string[] {
   if (!shift.person) return [];
   const words: string[] = [];
   const away = leave.find(
     (each) => each.person === shift.person && each.from <= shift.day && each.to >= shift.day,
   );
-  if (away) words.push(`On ${away.name.toLowerCase()}`);
+  if (away) words.push(say.onLeave(away.name));
   const span = shiftSpan(shift, timeZone);
   let rest = Number.POSITIVE_INFINITY;
   let overlaps = false;
@@ -105,9 +110,8 @@ export function shiftProblems(
       if (gap > 4 * HOUR) rest = Math.min(rest, gap);
     }
   }
-  if (overlaps) words.push("Overlaps another shift");
+  if (overlaps) words.push(say.overlaps);
   const hours = rest / HOUR;
-  if (hours < minRest)
-    words.push(`Only ${Math.round(hours * 10) / 10} h rest, ${minRest} h needed`);
+  if (hours < minRest) words.push(say.shortRest(Math.round(hours * 10) / 10, minRest));
   return words;
 }

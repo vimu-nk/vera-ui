@@ -2,6 +2,8 @@ import { X } from "@phosphor-icons/react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { tagWords } from "./words";
 
 /** The ten accent colors a Tag can take. Color names a category; it never means good or bad. */
 export type TagColor =
@@ -77,6 +79,7 @@ export function Tag({
   size = "md",
   className,
 }: TagProps): ReactElement {
+  const words = useWords("tag", tagWords);
   const text = typeof children === "string" ? children : "";
   const box = cn(
     "inline-flex max-w-full shrink-0 items-center gap-1 rounded-chip border align-middle whitespace-nowrap",
@@ -120,7 +123,7 @@ export function Tag({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={removeLabel ?? `Remove ${text}`.trim()}
+          aria-label={removeLabel ?? words.remove(text)}
           className="-mr-1 inline-flex size-4 cursor-pointer items-center justify-center rounded-chip opacity-70 hover:bg-chip-remove-hover hover:opacity-100"
         >
           <Icon icon={X} size={10} weight="bold" />

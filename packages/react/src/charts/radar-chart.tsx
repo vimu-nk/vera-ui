@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { radarChartWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { drawnModel } from "./model";
@@ -32,6 +34,7 @@ export function RadarChart({
   onSelect,
   className,
 }: RadarChartProps): ReactElement {
+  const words = useWords("radarChart", radarChartWords);
   const items = given.slice(0, 3).map((item, i) => ({
     ...item,
     color: item.color ?? colorAt(i),
@@ -56,11 +59,10 @@ export function RadarChart({
       (at, value, i) => ((value ?? -Infinity) > (own[at] ?? -Infinity) ? i : at),
       0,
     );
-    const best = `strongest in ${measures[high]} (${full(own[high] ?? 0)}) and weakest in ${measures[low]} (${full(own[low] ?? 0)})`;
     return drawnModel(
       {
         label,
-        xLabel: "Measure",
+        xLabel: words.measure,
         series: items.map((item) => ({ key: item.name, name: item.name, color: item.color })),
         rows: measures.map((measure, m) => ({
           id: measure,
@@ -69,9 +71,13 @@ export function RadarChart({
         })),
         format,
         takeaway: lead
-          ? items.length > 1
-            ? `${lead.item.name} scores highest on average, ${best}.`
-            : `${lead.item.name} is ${best}.`
+          ? (items.length > 1 ? words.best : words.only)(
+              lead.item.name,
+              measures[high] ?? "",
+              full(own[high] ?? 0),
+              measures[low] ?? "",
+              full(own[low] ?? 0),
+            )
           : null,
       },
       s,
@@ -120,7 +126,7 @@ export function RadarChart({
             key: item.name,
             name: item.name,
             color: item.color,
-            value: value === null ? null : `${full(value)} of ${full(max)}`,
+            value: value === null ? null : words.outOf(full(value), full(max)),
           };
         }),
       }))}

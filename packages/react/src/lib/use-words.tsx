@@ -13,15 +13,33 @@ export function useWords<Part extends keyof VeraWords>(
 const SLOT = "\uFFFC";
 /**
  * A sentence with something drawn in the middle, such as a bold number. The sentence stays one
- * piece, so another language can put the number somewhere else.
+ * piece, so another language can put the number somewhere else. `className` is for the words
+ * around it.
  */
-export function withNode(write: (slot: string) => string, node: ReactNode): ReactNode {
-  const [before, after] = write(SLOT).split(SLOT);
+export function withNode(
+  write: (slot: string) => string,
+  node: ReactNode,
+  className?: string,
+): ReactNode {
+  const [before = "", after = ""] = write(SLOT).split(SLOT);
+  if (!className)
+    return (
+      <>
+        {before}
+        {node}
+        {after}
+      </>
+    );
+  const lead = before.trimEnd();
+  const tail = after.trimStart();
+  // The spaces stay outside: inside a flex box, one at the edge of a span is lost.
   return (
     <>
-      {before}
+      {lead && <span className={className}>{lead}</span>}
+      {before.slice(lead.length)}
       {node}
-      {after}
+      {after.slice(0, after.length - tail.length)}
+      {tail && <span className={className}>{tail}</span>}
     </>
   );
 }

@@ -1,8 +1,16 @@
 import { Button, Field, Popover, PopoverContent, Select } from "@vera-ui/react";
-import { type Clock, MINUTE, PlaceProblem, readDate } from "@vera-ui/react/kit";
+import {
+  type Clock,
+  MINUTE,
+  PlaceProblem,
+  readDate,
+  scheduleWords,
+  useWords,
+} from "@vera-ui/react/kit";
 import { type FormEvent, type ReactElement, type ReactNode, useState } from "react";
 import { Moment } from "../berth-plan/berth-details";
 import type { Spot, SpotVerdict } from "../lib/hand";
+import { cranePlanWords, quayPlanWords, shippingWords } from "../words";
 import { type CraneJob, type PlannedCrane, spotOfJob, twoDigits } from "./cranes";
 
 interface CraneDetailsProps {
@@ -43,10 +51,14 @@ function Details({
   onMove,
   children,
 }: CraneDetailsProps & { job: CraneJob }): ReactElement {
+  const words = useWords("cranePlan", cranePlanWords);
+  const common = useWords("shipping", shippingWords);
+  const plans = useWords("quayPlans", quayPlanWords);
+  const schedule = useWords("schedule", scheduleWords);
   const [moving, setMoving] = useState(false);
   const spot = spotOfJob(job, bays);
   const name = cranes.find((each) => each.id === job.crane)?.name ?? job.crane;
-  const title = `${name}, Bay ${twoDigits(job.bay)}`;
+  const title = `${name}, ${common.bay(twoDigits(job.bay))}`;
   const late = job.planned
     ? Math.round((spot.from - readDate(job.planned.start).getTime()) / MINUTE)
     : 0;
@@ -54,9 +66,11 @@ function Details({
     job.work,
     `${clock.when(job)} (${clock.length((spot.to - spot.from) / MINUTE)})`,
     job.moves !== undefined &&
-      (job.done ? `${job.done} of ${job.moves} moves done` : `${job.moves} moves`),
-    late !== 0 && `${clock.length(Math.abs(late))} ${late > 0 ? "later" : "earlier"} than planned`,
-    job.locked && "Locked, so it can't be moved.",
+      (job.done
+        ? words.movesDone(String(job.done), String(job.moves))
+        : plans.moves(job.moves, String(job.moves))),
+    late !== 0 && (late > 0 ? plans.later : plans.earlier)(clock.length(Math.abs(late))),
+    job.locked && schedule.isLocked,
   ].filter(Boolean) as string[];
   return (
     <PopoverContent
@@ -64,12 +78,12 @@ function Details({
       side="bottom"
       align="start"
       width={moving ? "auto" : "sm"}
-      title={moving ? `Move ${title}` : title}
+      title={moving ? schedule.moveNamed(title) : title}
       finalFocus={() => anchor() ?? true}
       footer={
         onMove && !moving ? (
           <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-            Move To…
+            {schedule.moveTo}
           </Button>
         ) : undefined
       }
@@ -119,13 +133,15 @@ function MoveForm({
   onCancel: () => void;
   onSubmit: (job: CraneJob, spot: Spot) => void;
 }): ReactElement {
+  const words = useWords("cranePlan", cranePlanWords);
+  const schedule = useWords("schedule", scheduleWords);
   const [crane, setCrane] = useState(job.crane);
   const [spot, setSpot] = useState(() => spotOfJob(job, bays));
   const here = job.state === "actual";
   const wanted = { ...job, crane };
   const verdict =
     spot.to < spot.from + MINUTE
-      ? { words: ["The end is before the start"], blocked: true }
+      ? { words: [words.endBeforeStart], blocked: true }
       : judge(wanted, spot);
   return (
     <form
@@ -137,14 +153,14 @@ function MoveForm({
     >
       {!here && (
         <div className="flex gap-3">
-          <Field label="Crane" className="flex-1">
+          <Field label={words.crane} className="flex-1">
             <Select
               value={crane}
               onValueChange={(id) => setCrane(id as string)}
               items={cranes.map((each) => ({ value: each.id, label: each.name }))}
             />
           </Field>
-          <Field label="Bay" className="flex-1">
+          <Field label={words.bay} className="flex-1">
             <Select
               value={String(spot.row)}
               onValueChange={(row) => setSpot({ ...spot, row: Number(row) })}
@@ -155,13 +171,18 @@ function MoveForm({
       )}
       {!here && (
         <Moment
-          label="Starts"
+          label={schedule.starts}
           at={spot.from}
           clock={clock}
           onChange={(from) => setSpot({ ...spot, from, to: from + (spot.to - spot.from) })}
         />
       )}
-      <Moment label="Ends" at={spot.to} clock={clock} onChange={(to) => setSpot({ ...spot, to })} />
+      <Moment
+        label={schedule.ends}
+        at={spot.to}
+        clock={clock}
+        onChange={(to) => setSpot({ ...spot, to })}
+      />
       <div role="status" className="flex flex-col items-start gap-1 empty:hidden">
         {verdict.words.map((each) => (
           <PlaceProblem key={each} words={[each]} blocked={verdict.blocked} />
@@ -169,10 +190,10 @@ function MoveForm({
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {schedule.cancel}
         </Button>
         <Button type="submit" disabled={verdict.blocked}>
-          Move
+          {schedule.move}
         </Button>
       </div>
     </form>

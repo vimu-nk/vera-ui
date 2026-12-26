@@ -80,7 +80,8 @@ export const LettersOrFlags = meta.story({
     // The flag drawings sit in a span of their own; other icons are in an Icon.
     const flags = (look: string) =>
       screen.getByTestId(look).querySelectorAll("[aria-hidden=true] > span > svg");
-    await waitFor(() => expect(flags("flag")).toHaveLength(2));
+    // They are a file of their own, which can take a while the first time.
+    await waitFor(() => expect(flags("flag")).toHaveLength(2), { timeout: 10_000 });
     await expect(flags("both")).toHaveLength(2);
     await expect(flags("letters")).toHaveLength(0);
     await expect(screen.getByTestId("letters")).toHaveTextContent("JP");

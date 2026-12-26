@@ -54,7 +54,7 @@ export function FullScreenTask({
   footer,
   width = "form",
   fill = false,
-  closeLabel = "Close",
+  closeLabel,
   className,
 }: FullScreenTaskProps): ReactElement {
   const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty });

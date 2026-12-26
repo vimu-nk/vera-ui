@@ -13,11 +13,7 @@ Say three things: what you did, what you expected, and what happened. Add the br
 
 A part that somebody can't use with a keyboard or a screen reader is always a problem and never a wish.
 
-<Note title="No Public Address Yet">
-
-The code moves to a public repository with the first release. Until then there is no place to send issues or changes. This page is already true for everybody who has the code.
-
-</Note>
+The code, and the place for issues and changes, is [Vera UI on GitHub](https://github.com/vimu-nk/vera-ui).
 
 ## Set It Up
 
@@ -48,16 +44,16 @@ Ask three questions first:
 
 ## A New Part, Step by Step
 
-<Checklist items={["Create a folder in packages/react/src, with the part in one file", "Use tokens for every color, size and duration, and never a number of your own", "Write a comment above each setting. The table on this website is made from them", "Export it from one file in src/groups, so an app can take only that group", "Write a story for each state: empty, full, loading, wrong, long words, small screen", "Try it with only the keyboard, then with less motion turned on, then in dark", "Add a size budget in .size-limit.js", "Write its page in apps/docs/content/components, with one Do and one Don't", "Say in suits.yaml who it matters to", "Run pnpm check, then pnpm changeset"]} />
+<Checklist items={["Create a folder in packages/react/src, with the part in one file", "Use tokens for every color, size and duration, and never a number of your own", "Put every word it shows or reads out in a words.ts file, add that to src/words.ts, and read it with useWords", "Write a comment above each setting. The table on this website is made from them", "Export it from one file in src/groups, so an app can take only that group", "Write a story for each state: empty, full, loading, wrong, long words, small screen", "Try it with only the keyboard, then with less motion turned on, then in dark", "Add a size budget in .size-limit.js", "Write its page in apps/docs/content/components, with one Do and one Don't", "Say in suits.yaml who it matters to", "Run pnpm check, then pnpm changeset"]} />
 
-`pnpm check` looks at the style of the code, the types, the packages and their sizes, and runs every story as a test, in light and in dark, with an accessibility check on each.
+`pnpm check` looks at the style of the code, words that can't be translated, the types, the packages and their sizes, and runs every story as a test, in light and in dark, with an accessibility check on each.
 
 ## What a Good Part Has
 
 - **A name that people say.** If you have to explain it, look for another one.
 - **Few settings.** Each one is a question that somebody has to answer.
 - **A finished look in every state,** also in the one that never happens.
-- **No text that can't be changed.** Other apps speak other languages.
+- **No text that can't be changed.** Other apps [speak other languages](/foundations/regions-and-formats#translate-the-words).
 - **Vera's looks.** Read the [Design Principles](/foundations/design-principles) first. If it could come from any library, it isn't done.
 
 <Related pages={["/foundations/design-principles", "/foundations/all-tokens", "/writing/voice-and-tone", "/resources/accessibility-statement"]} />

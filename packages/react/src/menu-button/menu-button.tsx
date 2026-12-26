@@ -4,8 +4,10 @@ import { Button, type ButtonProps } from "../button/button";
 import { ButtonGroup } from "../button-group/button-group";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, type MenuContentProps, MenuTrigger } from "../menu/menu";
 import { Tooltip } from "../tooltip/tooltip";
+import { menuButtonWords } from "./words";
 
 /** The caret turns over while its menu is open. */
 const caret = (
@@ -78,7 +80,7 @@ export interface SplitButtonProps extends Omit<ButtonProps, "endIcon" | "iconOnl
 export function SplitButton({
   children,
   menu,
-  menuLabel = "More Options",
+  menuLabel: given,
   align = "end",
   side,
   variant = "primary",
@@ -88,6 +90,8 @@ export function SplitButton({
   className,
   ...rest
 }: SplitButtonProps): ReactElement {
+  const words = useWords("menuButton", menuButtonWords);
+  const menuLabel = given ?? words.moreOptions;
   return (
     <ButtonGroup attached className={className}>
       <Button {...rest} variant={variant} size={size} disabled={disabled} loading={loading}>
@@ -153,7 +157,7 @@ export interface OverflowMenuProps
  */
 export function OverflowMenu({
   children,
-  label = "More Actions",
+  label: given,
   orientation = "horizontal",
   align = "end",
   side,
@@ -161,6 +165,8 @@ export function OverflowMenu({
   size,
   ...rest
 }: OverflowMenuProps): ReactElement {
+  const words = useWords("menuButton", menuButtonWords);
+  const label = given ?? words.moreActions;
   return (
     <Menu>
       <Tooltip content={label}>

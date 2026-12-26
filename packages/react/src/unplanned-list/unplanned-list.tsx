@@ -7,6 +7,7 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { folding, useLeaving } from "../lib/leaving";
 import { toDay, useNow } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LiveValue } from "../live-value/live-value";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
@@ -19,6 +20,7 @@ import { PlaceForm } from "../schedule/place-form";
 import { addDays, atHour, MINUTE } from "../schedule/time-scale";
 import { Spinner } from "../spinner/spinner";
 import type { TagColor } from "../tag/tag";
+import { unplannedListWords } from "./words";
 
 export interface UnplannedItem {
   id: string;
@@ -63,12 +65,12 @@ export interface UnplannedListProps<Item extends UnplannedItem = UnplannedItem> 
  * of the first free places. What is due soonest comes first.
  */
 export function UnplannedList<Item extends UnplannedItem = UnplannedItem>({
-  label = "Not Planned Yet",
+  label: givenLabel,
   items,
   onPlan,
   suggest,
   resources,
-  resourceLabel = "Resource",
+  resourceLabel: givenResource,
   timeZone,
   judge,
   toolbar,
@@ -76,6 +78,9 @@ export function UnplannedList<Item extends UnplannedItem = UnplannedItem>({
   headingLevel = 3,
   className,
 }: UnplannedListProps<Item>): ReactElement {
+  const words = useWords("unplannedList", unplannedListWords);
+  const label = givenLabel ?? words.label;
+  const resourceLabel = givenResource ?? words.resource;
   const clock = useClock(timeZone);
   const Heading = `h${headingLevel}` as const;
   const today = toDay(useNow(), clock.timeZone);
@@ -85,12 +90,12 @@ export function UnplannedList<Item extends UnplannedItem = UnplannedItem>({
 
   const dueWords = (day: string) =>
     day < today
-      ? `Due ${clock.shortDay(day)}, late`
+      ? words.dueLate(clock.shortDay(day))
       : day === today
-        ? "Due today"
+        ? words.dueToday
         : day === addDays(today, 1)
-          ? "Due tomorrow"
-          : `Due ${clock.weekday(day)} ${clock.shortDay(day)}`;
+          ? words.dueTomorrow
+          : words.due(`${clock.weekday(day)} ${clock.shortDay(day)}`);
 
   return (
     <section
@@ -118,10 +123,10 @@ export function UnplannedList<Item extends UnplannedItem = UnplannedItem>({
           <EmptyState
             kind="all-done"
             size="sm"
-            title="Everything Has a Time"
+            title={words.empty}
             headingLevel={headingLevel === 2 ? 3 : 4}
           >
-            New work without a time shows up here.
+            {words.emptyText}
           </EmptyState>
         </div>
       ) : (
@@ -179,7 +184,10 @@ export function UnplannedList<Item extends UnplannedItem = UnplannedItem>({
                     onPlan={(place) => {
                       const row = resources?.find((each) => each.id === place.resource)?.name;
                       announce(
-                        `${item.title} is planned: ${[row, clock.when(place)].filter(Boolean).join(", ")}.`,
+                        words.planned(
+                          item.title,
+                          [row, clock.when(place)].filter(Boolean).join(", "),
+                        ),
                       );
                       onPlan(item, place);
                     }}
@@ -210,6 +218,7 @@ function FindTime<Item extends UnplannedItem>({
   onPlan: (place: SchedulePlace) => void;
 }): ReactElement {
   const clock = useClock(timeZone);
+  const words = useWords("unplannedList", unplannedListWords);
   const now = useNow();
   const today = toDay(now, clock.timeZone);
   const [open, setOpen] = useState(false);
@@ -225,9 +234,9 @@ function FindTime<Item extends UnplannedItem>({
   const dayWords = (at: number) => {
     const day = toDay(at, clock.timeZone);
     return day === today
-      ? "Today"
+      ? words.today
       : day === addDays(today, 1)
-        ? "Tomorrow"
+        ? words.tomorrow
         : `${clock.weekday(day)} ${clock.shortDay(day)}`;
   };
   return (
@@ -246,13 +255,13 @@ function FindTime<Item extends UnplannedItem>({
     >
       <PopoverTrigger
         render={
-          <Button variant="subtle" size="sm" aria-label={`Find a Time for ${item.title}`}>
-            Find a Time
+          <Button variant="subtle" size="sm" aria-label={words.findTimeFor(item.title)}>
+            {words.findTime}
           </Button>
         }
       />
       <PopoverContent
-        title={own ? `Plan ${item.title}` : "Free Times"}
+        title={own ? words.planNamed(item.title) : words.freeTimes}
         align="end"
         width={own ? "auto" : "sm"}
       >
@@ -264,7 +273,7 @@ function FindTime<Item extends UnplannedItem>({
             resourceLabel={resourceLabel}
             timeZone={timeZone}
             judge={judge && ((place) => judge(item, place))}
-            submitLabel="Plan"
+            submitLabel={words.plan}
             onCancel={() => (suggest ? setOwn(false) : setOpen(false))}
             onSubmit={(place) => {
               setOpen(false);
@@ -272,13 +281,11 @@ function FindTime<Item extends UnplannedItem>({
             }}
           />
         ) : places === null ? (
-          <Spinner size="sm" label="Looking for free times" />
+          <Spinner size="sm" label={words.looking} />
         ) : (
           <div className="flex flex-col gap-1">
             {places.length === 0 && (
-              <p className="m-0 mb-1 type-body-compact-01 text-popover-text">
-                There is no free time in the next days.
-              </p>
+              <p className="m-0 mb-1 type-body-compact-01 text-popover-text">{words.noFreeTime}</p>
             )}
             {places.map((place, i) => {
               const from = Number(place.start);
@@ -302,7 +309,7 @@ function FindTime<Item extends UnplannedItem>({
                   {i === 0 && (
                     <span className="flex items-center gap-1 type-label-01 text-popover-text">
                       <Icon icon={MagicWand} size="sm" />
-                      Soonest
+                      {words.soonest}
                     </span>
                   )}
                 </button>
@@ -314,7 +321,7 @@ function FindTime<Item extends UnplannedItem>({
               className="mt-1 self-start"
               onClick={() => setOwn(true)}
             >
-              Choose a Time…
+              {words.chooseTime}
             </Button>
           </div>
         )}

@@ -9,6 +9,8 @@ import { type InputSize, inputActionStyles, inputBoxStyles } from "../lib/input-
 import { hourCycleOf } from "../lib/locale";
 import { PickerMenu } from "../lib/picker-menu";
 import { mergeRefs } from "../lib/refs";
+import { useWords } from "../lib/use-words";
+import { timeInputWords } from "./words";
 
 type Period = "AM" | "PM";
 
@@ -96,14 +98,16 @@ export function TimeInput({
   name,
   id,
   "aria-label": ariaLabel,
-  invalidText = (example) => `Enter a time like ${example}.`,
+  invalidText,
   step = 30,
   listStart = "00:00",
   listEnd = "23:59",
-  listLabel = "Choose Time",
+  listLabel: ownLabel,
   className,
   ref,
 }: TimeInputProps): ReactElement {
+  const words = useWords("timeInput", timeInputWords);
+  const listLabel = ownLabel ?? words.choose;
   const field = useFieldContext();
   const { locale } = useFormat();
   const hourCycle = useMemo(() => cycle ?? hourCycleOf(locale), [cycle, locale]);
@@ -122,7 +126,7 @@ export function TimeInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const box = inputBoxStyles({ size });
   const example = hourCycle === 24 ? "14:30" : "2:30";
-  const label12 = (m: number) => `${show(m)} ${m >= 720 ? "PM" : "AM"}`;
+  const label12 = (m: number) => `${show(m)} ${m >= 720 ? words.pm : words.am}`;
   const options: { value: string; label: string }[] = [];
   if (step) {
     const last = fromTimeString(listEnd) ?? 1439;
@@ -155,7 +159,9 @@ export function TimeInput({
 
   const read = (next: string, p: Period) => {
     const parsed = parseTime(next, hourCycle, p);
-    inputRef.current?.setCustomValidity(next.trim() && parsed === null ? invalidText(example) : "");
+    inputRef.current?.setCustomValidity(
+      next.trim() && parsed === null ? (invalidText ?? words.invalid)(example) : "",
+    );
     if (parsed !== null) commit(parsed);
     else if (!next.trim()) commit(null);
     return parsed;
@@ -171,7 +177,7 @@ export function TimeInput({
         disabled={disabled}
         readOnly={readOnly}
         required={required ?? field.required}
-        placeholder={hourCycle === 24 ? "hh:mm" : "h:mm"}
+        placeholder={hourCycle === 24 ? words.placeholder24 : words.placeholder12}
         inputMode="numeric"
         autoComplete="off"
         onValueChange={(next) => {
@@ -192,7 +198,7 @@ export function TimeInput({
       />
       {hourCycle === 12 && (
         <fieldset
-          aria-label="AM or PM"
+          aria-label={words.amOrPm}
           className="m-0 flex h-6 min-w-0 shrink-0 rounded-control border-0 bg-segmented-track p-0.5"
         >
           {(["AM", "PM"] as const).map((p) => (
@@ -211,7 +217,7 @@ export function TimeInput({
                 "aria-pressed:bg-segmented-thumb aria-pressed:font-medium aria-pressed:text-segmented-text-selected aria-pressed:shadow-raised",
               )}
             >
-              {p}
+              {p === "AM" ? words.am : words.pm}
             </button>
           ))}
         </fieldset>

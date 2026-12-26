@@ -29,7 +29,9 @@ import {
 } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";
 import { readStored, writeStored } from "../lib/stored";
+import { useWords } from "../lib/use-words";
 import { UnsavedChangesDialog } from "../unsaved-changes/unsaved-changes";
+import { drawerWords } from "./words";
 
 interface RootProps {
   open?: boolean;
@@ -224,6 +226,7 @@ export function DrawerContent({
     event.preventDefault();
   };
 
+  const words = useWords("drawer", drawerWords);
   const stepping = Boolean(onPrevious || onNext);
   const heading = useRef<HTMLDivElement>(null);
   const direction = useRef<1 | -1 | null>(null);
@@ -272,7 +275,7 @@ export function DrawerContent({
               role="separator"
               tabIndex={0}
               aria-orientation="vertical"
-              aria-label="Resize Panel"
+              aria-label={words.resize}
               aria-valuenow={Math.round(width)}
               aria-valuemin={MIN_WIDTH}
               data-base-ui-swipe-ignore=""
@@ -312,7 +315,7 @@ export function DrawerContent({
                 )}
                 <IconButton
                   icon={CaretUp}
-                  label="Previous"
+                  label={words.previous}
                   shortcut={["alt", "up"]}
                   size="sm"
                   disabled={!onPrevious}
@@ -321,7 +324,7 @@ export function DrawerContent({
                 />
                 <IconButton
                   icon={CaretDown}
-                  label="Next"
+                  label={words.next}
                   shortcut={["alt", "down"]}
                   size="sm"
                   disabled={!onNext}

@@ -12,3 +12,4 @@ export { MapWithList } from "./map-with-list";
 export type { MapBase, MapSettingsProps, StreetSource } from "./settings";
 export { MapSettings, openFreeMap } from "./settings";
 export type { MapArea, MapContext, MapPlace, MapRoute, MapTone } from "./types";
+export { englishMapWords } from "./words";

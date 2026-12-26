@@ -12,8 +12,10 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords, withNode } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
-import { lasting } from "../lib/words";
+import { lasting } from "../lib/write";
+import { craneProductivityWords, shippingWords } from "../words";
 
 export interface QuayCrane {
   /** "QC 04" */
@@ -58,6 +60,8 @@ export function CraneProductivity({
   onSelect,
   className,
 }: CraneProductivityProps): ReactElement {
+  const words = useWords("craneProductivity", craneProductivityWords);
+  const common = useWords("shipping", shippingWords);
   const clock = useNow();
   const now = given === undefined ? clock : readDate(given).getTime();
   const [box, measured] = useWidth<HTMLDivElement>();
@@ -90,12 +94,12 @@ export function CraneProductivity({
     return drawnModel(
       {
         label,
-        xLabel: "Crane",
+        xLabel: words.crane,
         series: [
-          { key: "rate", name: "Moves an Hour" },
-          { key: "done", name: "Moves Done" },
-          { key: "total", name: "All Moves" },
-          { key: "finish", name: "Finishes", text: true, write: when },
+          { key: "rate", name: words.rate },
+          { key: "done", name: words.done },
+          { key: "total", name: words.total },
+          { key: "finish", name: words.finishes, text: true, write: when },
         ],
         rows: read.map((each) => ({
           id: each.id,
@@ -110,11 +114,18 @@ export function CraneProductivity({
         takeaway:
           finish === null
             ? null
-            : `The vessel is ready at ${time.format(finish)}, ${
+            : [
                 Math.abs(late) < 5 * 60_000
-                  ? "as planned"
-                  : `${lasting(late)} ${late > 0 ? "later" : "earlier"} than planned`
-              }. ${long?.crane.name} finishes last. The average is ${full(mean)} moves an hour for each crane.`,
+                  ? words.readyAsPlanned(time.format(finish))
+                  : (late > 0 ? words.readyLater : words.readyEarlier)(
+                      time.format(finish),
+                      lasting(late, common),
+                    ),
+                long && words.finishesLast(long.crane.name),
+                words.average(full(mean)),
+              ]
+                .filter(Boolean)
+                .join(" "),
       },
       s,
     );
@@ -196,8 +207,7 @@ export function CraneProductivity({
               last && "font-semibold",
             )}
           >
-            {clockOf.format(end)}
-            {last && ", last"}
+            {last ? words.last(clockOf.format(end)) : clockOf.format(end)}
           </span>
         )}
       </span>
@@ -216,7 +226,7 @@ export function CraneProductivity({
             {each.crane.stopped}
           </span>
         ) : (
-          `${full(each.crane.done)} of ${full(each.crane.total)}`
+          common.of(full(each.crane.done), full(each.crane.total))
         )}
       </span>
     </span>
@@ -264,14 +274,14 @@ export function CraneProductivity({
           x(plan) > 80 ? "-translate-x-full" : "-translate-x-1/2",
         )}
       >
-        Plan {clockOf.format(plan)}
+        {common.plan(clockOf.format(plan))}
       </span>
     </span>
   );
 
   return (
     <Drawing
-      name="Crane Productivity"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -282,24 +292,24 @@ export function CraneProductivity({
         rows: [
           {
             key: "rate",
-            name: "Moves an Hour",
-            value: `${one(each.crane.rate)}, plan ${full(target)}`,
+            name: words.rate,
+            value: words.rateAndPlan(one(each.crane.rate), full(target)),
           },
           {
             key: "done",
-            name: "Moves Done",
-            value: `${full(each.crane.done)} of ${full(each.crane.total)}`,
+            name: words.done,
+            value: common.of(full(each.crane.done), full(each.crane.total)),
           },
           {
             key: "finish",
-            name: each.left === 0 ? "Finished" : "Finishes",
+            name: each.left === 0 ? words.finished : words.finishes,
             value: each.finish === null ? null : clockOf.format(each.finish),
           },
         ],
         footer: each.crane.stopped
-          ? `Stopped: ${each.crane.stopped}`
+          ? words.stopped(each.crane.stopped)
           : each === long
-            ? "Decides when the vessel is ready"
+            ? words.decides
             : undefined,
       }))}
     >
@@ -310,7 +320,10 @@ export function CraneProductivity({
               <span className="grid grid-cols-2 gap-3 pb-1">
                 <span />
                 <span className={heading}>
-                  Moves an Hour, plan <span className="font-semibold">{full(target)}</span>
+                  {withNode(
+                    words.plannedRate,
+                    <span className="font-semibold">{full(target)}</span>,
+                  )}
                 </span>
               </span>
               {read.map((each) => (
@@ -340,7 +353,7 @@ export function CraneProductivity({
             <div className="grid grid-cols-[auto_minmax(0,2fr)_minmax(0,3fr)] gap-x-6">
               <span />
               <span className={heading}>
-                Moves an Hour, plan <span className="font-semibold">{full(target)}</span>
+                {withNode(words.plannedRate, <span className="font-semibold">{full(target)}</span>)}
               </span>
               {planName}
               {read.map((each) => (

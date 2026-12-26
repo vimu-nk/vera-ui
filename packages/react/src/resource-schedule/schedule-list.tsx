@@ -3,12 +3,15 @@ import { type ReactElement, type RefObject, useState } from "react";
 import { EmptyState } from "../empty-state/empty-state";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { barLook } from "../schedule/bar";
 import type { Clock } from "../schedule/clock";
 import { isAllDay, type ScheduleItem, type Span } from "../schedule/items";
 import type { WhenBusy } from "../schedule/judge";
+import { scheduleWords } from "../schedule/words";
 import { Select } from "../select/select";
 import type { ScheduleResource } from "./resource-schedule";
+import { resourceScheduleWords } from "./words";
 
 interface ScheduleListProps<Item extends ScheduleItem> {
   resources: readonly ScheduleResource[];
@@ -32,6 +35,8 @@ export function ScheduleList<Item extends ScheduleItem>({
   onOpen,
   body,
 }: ScheduleListProps<Item>): ReactElement {
+  const words = useWords("resourceSchedule", resourceScheduleWords);
+  const shared = useWords("schedule", scheduleWords);
   const [only, setOnly] = useState("all");
   const shown = rows
     .map((row, i) => ({ ...row, bars: bars.filter((each) => each.row === i) }))
@@ -45,14 +50,14 @@ export function ScheduleList<Item extends ScheduleItem>({
           value={only}
           onValueChange={(next) => setOnly(next as string)}
           items={[
-            { value: "all", label: `Every ${resourceLabel}` },
+            { value: "all", label: words.every(resourceLabel) },
             ...resources.map((each) => ({ value: each.id, label: each.name })),
           ]}
         />
       )}
       {shown.every((row) => row.bars.length === 0) ? (
-        <EmptyState size="sm" title="Nothing Planned" headingLevel={4}>
-          There is nothing on this day.
+        <EmptyState size="sm" title={words.nothingPlanned} headingLevel={4}>
+          {words.nothingPlannedText}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
@@ -73,7 +78,7 @@ export function ScheduleList<Item extends ScheduleItem>({
                     >
                       <span className="w-12 shrink-0 type-label-01 text-schedule-text tabular-nums">
                         {isAllDay(item) ? (
-                          "All day"
+                          words.allDay
                         ) : (
                           <>
                             <span className="block font-medium text-schedule-title">
@@ -96,7 +101,7 @@ export function ScheduleList<Item extends ScheduleItem>({
                         {whenBusy !== "allow" && clashes.length > 0 && (
                           <span className="flex items-center gap-1 type-helper-01 text-schedule-clash-text">
                             <Icon icon={Warning} size="sm" weight="fill" />
-                            Overlaps {clashes[0]?.title}
+                            {shared.overlaps(clashes[0]?.title ?? "")}
                           </span>
                         )}
                       </span>

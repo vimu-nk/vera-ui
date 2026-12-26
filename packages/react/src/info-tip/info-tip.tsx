@@ -4,8 +4,10 @@ import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { layer } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import { popoverSurface } from "../popover/popover";
 import { popupMotion } from "../tooltip/tooltip";
+import { infoTipWords } from "./words";
 
 export interface InfoTipProps {
   /** The explanation: one to three short sentences. */
@@ -35,15 +37,16 @@ export function InfoTip({
   children,
   title,
   href,
-  linkLabel = "Learn More",
-  label = "More Information",
+  linkLabel,
+  label,
   side = "top",
   className,
 }: InfoTipProps): ReactElement {
+  const words = useWords("infoTip", infoTipWords);
   return (
     <BasePopover.Root>
       <BasePopover.Trigger
-        aria-label={label}
+        aria-label={label ?? words.label}
         className={cn(
           "inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle",
           "text-popover-info-icon outline-none transition-colors hover:text-popover-info-icon-hover",
@@ -84,7 +87,7 @@ export function InfoTip({
                   "rounded-control outline-none focus-visible:outline-2 focus-visible:outline-focus",
                 )}
               >
-                {linkLabel}
+                {linkLabel ?? words.learnMore}
                 <Icon icon={ArrowRight} size="xs" weight="bold" />
               </a>
             )}

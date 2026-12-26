@@ -14,6 +14,7 @@ import { closeHint, hint } from "../lib/hint";
 import { firstWeekday } from "../lib/locale";
 import { daysBetween, toDay, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { useClock } from "../schedule/clock";
 import { ItemDetails } from "../schedule/item-details";
@@ -39,20 +40,15 @@ import {
   weekStart,
 } from "../schedule/time-scale";
 import { ScheduleToolbar } from "../schedule/toolbar";
+import { scheduleWords } from "../schedule/words";
 import type { WorkingWeek } from "../working-hours/hours";
 import { Agenda } from "./agenda";
 import { type Desk, type HeldEvent, isLong } from "./desk";
 import { MonthGrid } from "./month-grid";
 import { TimeGrid } from "./time-grid";
+import { eventCalendarWords } from "./words";
 
 export type CalendarView = "month" | "week" | "day" | "agenda";
-
-const VIEW_NAMES: Record<CalendarView, string> = {
-  month: "Month",
-  week: "Week",
-  day: "Day",
-  agenda: "Agenda",
-};
 
 export interface EventCalendarProps<Item extends ScheduleItem = ScheduleItem> {
   /** Names the calendar, in Title Case: "Exam Calendar". */
@@ -120,12 +116,14 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
   check,
   onChange,
   onCreate,
-  createLabel = "Add Event",
+  createLabel,
   renderDetails,
   toolbar,
   maxHeight = 640,
   className,
 }: EventCalendarProps<Item>): ReactElement {
+  const words = useWords("eventCalendar", eventCalendarWords);
+  const shared = useWords("schedule", scheduleWords);
   const clock = useClock(timeZone);
   const weekStartsOn = starts ?? firstWeekday(clock.locale);
   const zone = clock.timeZone;
@@ -181,6 +179,7 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
       check,
       hours: undefined,
       timeZone: zone,
+      say: shared,
     });
   const take = (next: Omit<HeldEvent<Item>, "verdict"> | null) => {
     if (!next) {
@@ -203,14 +202,14 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
       () => onChange?.([{ item, ...place, resource: item.resource }]),
       item.title,
     );
-    announce(`${item.title} is now on ${clock.when(place)}.`);
+    announce(words.isNow(item.title, clock.when(place)));
   };
   const drop = () => {
     const last = hold.current;
     take(null);
     if (!last) return;
     if (last.verdict.blocked) {
-      announce(`Not moved. ${last.verdict.words.join(". ")}.`, "assertive");
+      announce(shared.notMoved(last.verdict.words.join(". ")), "assertive");
       return;
     }
     if (!last.item) {
@@ -254,14 +253,11 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
     if (key === " " && !carrying) {
       event.preventDefault();
       if (!onChange || item.locked) {
-        announce(`${item.title} can't be moved.`);
+        announce(shared.cantMove(item.title));
         return;
       }
       take({ how: "keys", item, span: spanOf(item, zone), allDay: isLong(item, clock) });
-      announce(
-        "Picked up. Use the arrow keys to move it, Shift and the arrow keys to change its length, Space to put it down, Escape to leave it where it was.",
-        "assertive",
-      );
+      announce(shared.pickedUp, "assertive");
       return;
     }
     if (carrying && last) {
@@ -269,13 +265,13 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
         event.preventDefault();
         event.stopPropagation();
         take(null);
-        announce(`${item.title} stays where it was.`, "assertive");
+        announce(shared.stays(item.title), "assertive");
         return;
       }
       if (key === " " || key === "Enter") {
         event.preventDefault();
         if (last.verdict.blocked)
-          announce(`It can't go here. ${last.verdict.words.join(". ")}.`, "assertive");
+          announce(shared.cantGoHere(last.verdict.words.join(". ")), "assertive");
         else {
           drop();
           focusOn(item.id);
@@ -343,12 +339,12 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
   const opened = shown.find((each) => each.id === open) ?? null;
   const step =
     view === "month"
-      ? "Month"
+      ? "month"
       : view === "day"
-        ? "Day"
+        ? "day"
         : view === "week" || phone
-          ? "Week"
-          : "Two Weeks";
+          ? "week"
+          : "twoWeeks";
   const goStep = (by: number) =>
     go(
       view === "month"
@@ -376,7 +372,7 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
               ? date === today
               : today >= start && today <= end
         }
-        views={phone ? undefined : views.map((each) => ({ value: each, label: VIEW_NAMES[each] }))}
+        views={phone ? undefined : views.map((each) => ({ value: each, label: shared[each] }))}
         view={view}
         onView={(next) => see(next as CalendarView)}
         clock={clock}
@@ -401,23 +397,23 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
               onCreate({ start: new Date(at), end: new Date(at + 60 * MINUTE) });
             }}
           >
-            {createLabel}
+            {createLabel ?? words.addEvent}
           </Button>
         )}
       </ScheduleToolbar>
       {pending.failure && (
         <div className="mb-3 flex animate-enter items-center gap-2 reduced-motion:animate-none">
           <PlaceProblem
-            words={[`${pending.failure.title} is back where it was`, pending.failure.words]}
+            words={[shared.isBack(pending.failure.title), pending.failure.words]}
             blocked
           />
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={shared.dismiss}
             onClick={pending.forget}
-            {...hint("Dismiss")}
+            {...hint(shared.dismiss)}
           >
             <Icon icon={X} />
           </Button>
@@ -449,9 +445,7 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
           />
         ))}
       <p id={helpId} hidden>
-        {onChange
-          ? "Press Enter for details, or Space to pick it up and move it with the arrow keys."
-          : "Press Enter for details."}
+        {onChange ? shared.help : shared.helpReadOnly}
       </p>
       <ItemDetails<Item>
         item={opened}

@@ -26,46 +26,54 @@ import {
   MenuTrigger,
   type ToolbarAction,
 } from "@vera-ui/react";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import type { RichTool } from "../lib/extensions";
 import { intoText, useLive } from "../lib/use-live";
+import { richTextEditorWords } from "../words";
 import { run } from "./strips";
 
 type Block = "text" | "h2" | "h3" | "h4" | "quote" | "code";
 
-const BLOCKS: { id: Block; tool: RichTool; label: string; look: string; keys: string[] }[] = [
+const BLOCKS: {
+  id: Block;
+  tool: RichTool;
+  label: "heading" | "subheading" | "smallHeading" | "quote" | "codeBlock";
+  look: string;
+  keys: string[];
+}[] = [
   {
     id: "h2",
     tool: "headings",
-    label: "Heading",
+    label: "heading",
     look: "type-heading-03",
     keys: ["mod", "alt", "2"],
   },
   {
     id: "h3",
     tool: "headings",
-    label: "Subheading",
+    label: "subheading",
     look: "type-heading-02",
     keys: ["mod", "alt", "3"],
   },
   {
     id: "h4",
     tool: "headings",
-    label: "Small Heading",
+    label: "smallHeading",
     look: "type-heading-compact-01",
     keys: ["mod", "alt", "4"],
   },
   {
     id: "quote",
     tool: "quote",
-    label: "Quote",
+    label: "quote",
     look: "border-s-2 border-prose-quote-line ps-2 text-prose-muted",
     keys: ["mod", "shift", "B"],
   },
   {
     id: "code",
     tool: "code-block",
-    label: "Code",
+    label: "codeBlock",
     look: "type-code-01",
     keys: ["mod", "alt", "C"],
   },
@@ -93,6 +101,7 @@ export function BlockMenu({
   tools: readonly RichTool[];
   disabled: boolean;
 }): ReactElement | null {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const now = useLive(editor, (at): Block => {
     const level = ([2, 3, 4] as const).find((each) => at.isActive("heading", { level: each }));
     if (level) return `h${level}`;
@@ -100,7 +109,7 @@ export function BlockMenu({
   });
   const blocks = BLOCKS.filter(({ tool }) => tools.includes(tool));
   if (blocks.length === 0) return null;
-  const label = blocks.find(({ id }) => id === now)?.label ?? "Text";
+  const label = words[blocks.find(({ id }) => id === now)?.label ?? "text"];
   return (
     <Menu>
       <MenuTrigger
@@ -109,7 +118,7 @@ export function BlockMenu({
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`Text Style: ${label}`}
+            aria-label={words.textStyle(label)}
             endIcon={<Icon icon={CaretDown} weight="bold" size={12} />}
             // As wide as the longest name, so the tools beside it stay where they are.
             className="w-32 justify-between font-normal"
@@ -124,11 +133,11 @@ export function BlockMenu({
           onValueChange={(next) => run(editor, () => setBlock(editor, next as Block))}
         >
           <MenuRadioItem value="text" closeOnClick shortcut={["mod", "alt", "0"]}>
-            Text
+            {words.text}
           </MenuRadioItem>
           {blocks.map(({ id, label: name, look, keys }) => (
             <MenuRadioItem key={id} value={id} closeOnClick shortcut={keys}>
-              <span className={look}>{name}</span>
+              <span className={look}>{words[name]}</span>
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
@@ -153,6 +162,7 @@ export function useTools({
   onPicture?: () => void;
   history?: boolean;
 }): ToolbarAction[] {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const on = useLive(editor, (at) => ({
     bold: Boolean(at?.isActive("bold")),
     italic: Boolean(at?.isActive("italic")),
@@ -176,7 +186,7 @@ export function useTools({
     has("bold") && {
       id: "bold",
       group: "words",
-      label: "Bold",
+      label: words.bold,
       icon: TextB,
       shortcut: ["mod", "B"],
       pressed: on.bold,
@@ -186,7 +196,7 @@ export function useTools({
     has("italic") && {
       id: "italic",
       group: "words",
-      label: "Italic",
+      label: words.italic,
       icon: TextItalic,
       shortcut: ["mod", "I"],
       pressed: on.italic,
@@ -196,7 +206,7 @@ export function useTools({
     has("underline") && {
       id: "underline",
       group: "words",
-      label: "Underline",
+      label: words.underline,
       icon: TextUnderline,
       shortcut: ["mod", "U"],
       pressed: on.underline,
@@ -206,7 +216,7 @@ export function useTools({
     has("strike") && {
       id: "strike",
       group: "words",
-      label: "Strikethrough",
+      label: words.strikethrough,
       icon: TextStrikethrough,
       shortcut: ["mod", "shift", "S"],
       pressed: on.strike,
@@ -216,7 +226,7 @@ export function useTools({
     has("code") && {
       id: "code",
       group: "words",
-      label: "Code",
+      label: words.code,
       icon: Code,
       shortcut: ["mod", "E"],
       pressed: on.code,
@@ -226,7 +236,7 @@ export function useTools({
     has("link") && {
       id: "link",
       group: "words",
-      label: "Link",
+      label: words.link,
       icon: LinkSimple,
       shortcut: ["mod", "K"],
       pressed: on.link,
@@ -236,7 +246,7 @@ export function useTools({
     has("lists") && {
       id: "bullets",
       group: "lists",
-      label: "Bullet List",
+      label: words.bulletList,
       icon: ListBullets,
       shortcut: ["mod", "shift", "8"],
       pressed: on.bullets,
@@ -245,7 +255,7 @@ export function useTools({
     has("lists") && {
       id: "numbers",
       group: "lists",
-      label: "Numbered List",
+      label: words.numberedList,
       icon: ListNumbers,
       shortcut: ["mod", "shift", "7"],
       pressed: on.numbers,
@@ -254,7 +264,7 @@ export function useTools({
     has("checklist") && {
       id: "checks",
       group: "lists",
-      label: "Checklist",
+      label: words.checklist,
       icon: ListChecks,
       shortcut: ["mod", "shift", "9"],
       pressed: on.checks,
@@ -263,7 +273,7 @@ export function useTools({
     has("table") && {
       id: "table",
       group: "insert",
-      label: "Insert Table",
+      label: words.insertTable,
       icon: Table,
       disabled: on.table,
       onClick: act((chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true })),
@@ -272,21 +282,21 @@ export function useTools({
       onPicture !== undefined && {
         id: "picture",
         group: "insert",
-        label: "Insert Picture",
+        label: words.insertPicture,
         icon: ImageSquare,
         onClick: onPicture,
       },
     has("divider") && {
       id: "divider",
       group: "insert",
-      label: "Insert Divider",
+      label: words.insertDivider,
       icon: Minus,
       onClick: act((chain) => chain.setHorizontalRule()),
     },
     history && {
       id: "undo",
       group: "history",
-      label: "Undo",
+      label: words.undo,
       icon: ArrowUUpLeft,
       shortcut: ["mod", "Z"],
       disabled: !on.undo,
@@ -295,7 +305,7 @@ export function useTools({
     history && {
       id: "redo",
       group: "history",
-      label: "Redo",
+      label: words.redo,
       icon: ArrowUUpRight,
       shortcut: ["mod", "shift", "Z"],
       disabled: !on.redo,

@@ -6,6 +6,7 @@ import { Placeholder, Selection } from "@tiptap/extensions";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { FieldNode, MentionNode, PictureNode } from "../rich-text-editor/node-views";
+import type { richTextEditorWords } from "../words";
 import { safeLink } from "./rich-text";
 import type { MentionSource } from "./sources";
 import type { Store } from "./store";
@@ -51,6 +52,7 @@ export interface Live {
   mentions: () => readonly MentionSource[];
   uploads: Uploads;
   retry: (id: string) => void;
+  words: () => typeof richTextEditorWords;
 }
 
 const inlineAtom = (name: string, attribute: string, attrs: readonly string[]) => ({
@@ -163,7 +165,7 @@ export function richExtensions({ tools, live, list, suggests, placeholder }: Ext
           TaskList,
           TaskItem.configure({
             nested: true,
-            a11y: { checkboxLabel: (node) => node.textContent || "Empty item" },
+            a11y: { checkboxLabel: (node) => node.textContent || live.words().emptyItem },
           }),
         ]
       : []),

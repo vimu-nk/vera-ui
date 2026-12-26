@@ -4,6 +4,7 @@ import { DatePicker } from "../date-picker/date-picker";
 import { Dialog, DialogContent } from "../dialog/dialog";
 import { cn } from "../lib/cn";
 import { toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { NumberInput } from "../number-input/number-input";
 import { RadioGroup } from "../radio-group/radio-group";
 import { useClock } from "../schedule/clock";
@@ -11,7 +12,8 @@ import { weekdayOf } from "../schedule/time-scale";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { Select } from "../select/select";
 import type { Weekday } from "../working-hours/hours";
-import { describeRepeat, type RepeatRule, repeatDays } from "./repeat";
+import { describePlace, describeRepeat, type RepeatRule, repeatDays } from "./repeat";
+import { repeatPickerWords, repeatScopeWords, repeatWords } from "./words";
 
 const WEEK: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 /** Any week will do to write the names of the days. The 21st is a Monday. */
@@ -56,9 +58,12 @@ export function RepeatPicker({
   onValueChange,
   preview = 4,
   disabled,
-  "aria-label": label = "Repeats",
+  "aria-label": given,
   className,
 }: RepeatPickerProps): ReactElement {
+  const words = useWords("repeatPicker", repeatPickerWords);
+  const sentence = useWords("repeat", repeatWords);
+  const label = given ?? words.label;
   const clock = useClock();
   const [inner, setInner] = useState<RepeatRule | null>(defaultValue);
   const rule = value === undefined ? inner : value;
@@ -77,6 +82,8 @@ export function RepeatPicker({
   // One more than people see, to know whether it goes on.
   const ahead = rule ? repeatDays(rule, start, { limit: preview + 1 }) : [];
   const next = ahead.slice(0, preview);
+  const listed = next.map((day) => `${clock.weekday(day)} ${clock.shortDay(day)}`).join(", ");
+  const days = ahead.length > preview ? words.andSoOn(listed) : listed;
   const chosen = rule?.on?.length ? rule.on : [weekdayOf(start) as Weekday];
 
   return (
@@ -93,24 +100,24 @@ export function RepeatPicker({
           else commit(presets[key as string] ?? null);
         }}
         items={[
-          { value: "none", label: "Does Not Repeat" },
+          { value: "none", label: words.never },
           ...["daily", "weekdays", "weekly", "monthly", "yearly"].map((key) => ({
             value: key,
-            label: describeRepeat(presets[key] as RepeatRule, start, clock.locale),
+            label: describeRepeat(presets[key] as RepeatRule, start, clock.locale, sentence),
           })),
-          { value: "custom", label: "Custom" },
+          { value: "custom", label: words.custom },
         ]}
       />
       {rule && custom && (
         <fieldset
-          aria-label={`${label}, Custom`}
+          aria-label={words.customFor(label)}
           disabled={disabled}
           className="m-0 flex min-w-0 animate-enter flex-col gap-3 border-0 p-0 reduced-motion:animate-none"
         >
           <div className="flex flex-wrap items-center gap-2 type-body-compact-01 text-repeat-text">
-            <span>Every</span>
+            <span>{words.every}</span>
             <NumberInput
-              aria-label="How Many"
+              aria-label={words.howMany}
               value={rule.every}
               min={1}
               max={99}
@@ -118,7 +125,7 @@ export function RepeatPicker({
               onValueChange={(every) => set({ every: every ?? 1 })}
             />
             <SegmentedControl
-              aria-label="Days, Weeks, Months or Years"
+              aria-label={words.units}
               value={rule.unit}
               onValueChange={(unit) =>
                 set({
@@ -129,12 +136,12 @@ export function RepeatPicker({
               }
               options={(["day", "week", "month", "year"] as const).map((unit) => ({
                 value: unit,
-                label: `${unit[0]?.toUpperCase()}${unit.slice(1)}${rule.every === 1 ? "" : "s"}`,
+                label: words[unit](rule.every),
               }))}
             />
           </div>
           {rule.unit === "week" && (
-            <fieldset aria-label="On" className="m-0 flex flex-wrap gap-1 border-0 p-0">
+            <fieldset aria-label={words.on} className="m-0 flex flex-wrap gap-1 border-0 p-0">
               {WEEK.map((day) => {
                 const on = chosen.includes(day);
                 return (
@@ -164,20 +171,21 @@ export function RepeatPicker({
           )}
           {(rule.unit === "month" || rule.unit === "year") && (
             <Select
-              aria-label="On"
+              aria-label={words.on}
               value={rule.by ?? "date"}
               onValueChange={(by) => set({ by: by as RepeatRule["by"] })}
-              items={(["date", "weekday", "last-day"] as const).map((by) => ({
-                value: by,
-                label: describeRepeat({ every: 1, unit: rule.unit, by }, start, clock.locale)
-                  .replace(/^.*? on the /, "On the ")
-                  .replace(/^.*? on /, "On "),
-              }))}
+              items={(["date", "weekday", "last-day"] as const).map((by) => {
+                const place = describePlace({ unit: rule.unit, by }, start, clock.locale, sentence);
+                return {
+                  value: by,
+                  label: place.charAt(0).toLocaleUpperCase(clock.locale) + place.slice(1),
+                };
+              })}
             />
           )}
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
-              aria-label="Ends"
+              aria-label={words.ends}
               value={ends}
               onValueChange={(way) =>
                 set({
@@ -190,14 +198,14 @@ export function RepeatPicker({
                 })
               }
               options={[
-                { value: "never", label: "Never Ends" },
-                { value: "on", label: "Until a Day" },
-                { value: "after", label: "A Number of Times" },
+                { value: "never", label: words.neverEnds },
+                { value: "on", label: words.untilDay },
+                { value: "after", label: words.someTimes },
               ]}
             />
             {ends === "on" && rule.until && (
               <DatePicker
-                aria-label="Last Day"
+                aria-label={words.lastDay}
                 value={new Date(`${rule.until}T00:00:00`)}
                 min={new Date(`${start}T00:00:00`)}
                 onValueChange={(date) => date && set({ until: toDay(date) })}
@@ -205,12 +213,12 @@ export function RepeatPicker({
             )}
             {ends === "after" && (
               <NumberInput
-                aria-label="Number of Times"
+                aria-label={words.numberOfTimes}
                 value={rule.times ?? 10}
                 min={1}
                 max={999}
                 width={4}
-                suffix="times"
+                suffix={words.times}
                 onValueChange={(times) => set({ times: times ?? 1 })}
               />
             )}
@@ -222,11 +230,11 @@ export function RepeatPicker({
           role="status"
           className="rounded-repeat bg-repeat-sentence-background px-3 py-2 type-body-compact-01 text-repeat-sentence"
         >
-          {custom && <div className="font-medium">{describeRepeat(rule, start, clock.locale)}</div>}
+          {custom && (
+            <div className="font-medium">{describeRepeat(rule, start, clock.locale, sentence)}</div>
+          )}
           <div className="text-repeat-text">
-            {next.length === 0
-              ? "It never happens this way. Choose a later last day."
-              : `${custom ? "" : "Next: "}${next.map((day) => `${clock.weekday(day)} ${clock.shortDay(day)}`).join(", ")}${ahead.length > preview ? " and so on" : ""}`}
+            {next.length === 0 ? words.noDays : custom ? days : words.next(days)}
           </div>
         </div>
       )}
@@ -256,7 +264,8 @@ export function RepeatScopeDialog({
   onChoose,
 }: RepeatScopeDialogProps): ReactElement {
   const [scope, setScope] = useState<RepeatScope>("this");
-  const word = action === "delete" ? "Delete" : "Change";
+  const words = useWords("repeatScope", repeatScopeWords);
+  const deletes = action === "delete";
   // Each time it asks afresh, starting from the smallest change.
   useEffect(() => {
     if (open) setScope("this");
@@ -265,33 +274,33 @@ export function RepeatScopeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size="sm"
-        title={`${word} ${title}`}
-        description="This one comes back on other days too."
+        title={deletes ? words.deleteTitle(title) : words.changeTitle(title)}
+        description={words.description}
         footer={
           <>
             <Button variant="secondary" onClick={() => onOpenChange(false)}>
-              Cancel
+              {words.cancel}
             </Button>
             <Button
-              variant={action === "delete" ? "danger" : "primary"}
+              variant={deletes ? "danger" : "primary"}
               onClick={() => {
                 onChoose(scope);
                 onOpenChange(false);
               }}
             >
-              {word}
+              {deletes ? words.delete : words.change}
             </Button>
           </>
         }
       >
         <RadioGroup
-          label={`What to ${word}`}
+          label={deletes ? words.whatToDelete : words.whatToChange}
           value={scope}
           onValueChange={(next) => setScope(next as RepeatScope)}
           options={[
-            { value: "this", label: "Only This One" },
-            { value: "following", label: "This One and All That Follow" },
-            { value: "all", label: "All of Them", description: "Also the ones that have been." },
+            { value: "this", label: words.onlyThis },
+            { value: "following", label: words.following },
+            { value: "all", label: words.all, description: words.allDescription },
           ]}
         />
       </DialogContent>

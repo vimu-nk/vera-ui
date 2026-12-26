@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, DownloadSimple } from "@phosphor-icons/react";
 import {
+  Fragment,
   type ReactElement,
   type ReactNode,
   useEffect,
@@ -19,6 +20,7 @@ import { useCount } from "../lib/count";
 import { readCsv } from "../lib/csv";
 import { isTyping } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";
+import { useWords, withNode } from "../lib/use-words";
 import { ProgressBar } from "../progress-bar/progress-bar";
 import { Result } from "../result/result";
 import { RollingNumber } from "../rolling-number/rolling-number";
@@ -34,6 +36,7 @@ import {
   type ImportField,
   matchColumns,
 } from "./model";
+import { importStepsWords } from "./words";
 
 export interface ImportRow {
   /** Its line in the file, as a spreadsheet counts them. */
@@ -82,12 +85,7 @@ interface Source {
   table: string[][];
 }
 
-const STEPS = [
-  { id: "upload", label: "Upload" },
-  { id: "match", label: "Match Columns" },
-  { id: "fix", label: "Fix Problems" },
-  { id: "import", label: "Import" },
-] as const;
+const STEPS: readonly Step[] = ["upload", "match", "fix", "import"];
 
 /**
  * Brings a spreadsheet in, in four steps: upload it, match its columns, fix what is wrong, and
@@ -105,7 +103,7 @@ export function ImportSteps({
   className,
 }: ImportStepsProps): ReactElement {
   const write = useCount();
-  const count = (n: number, one: string) => `${write(n)} ${one}${n === 1 ? "" : "s"}`;
+  const words = useWords("importSteps", importStepsWords);
   const { locale } = useFormat();
   const [step, setStep] = useState<Step>("upload");
   const [source, setSource] = useState<Source | null>(null);
@@ -128,8 +126,7 @@ export function ImportSteps({
 
   useLayoutEffect(() => {
     if (last.current === step) return;
-    const order = STEPS.map((each) => each.id as string);
-    const forward = order.indexOf(step) > order.indexOf(last.current);
+    const forward = STEPS.indexOf(step) > STEPS.indexOf(last.current);
     last.current = step;
     heading.current?.focus({ preventScroll: true });
     play(forward ? 1 : -1, body.current);
@@ -140,9 +137,9 @@ export function ImportSteps({
   const names = useMemo(() => {
     const width = Math.max(0, ...(source?.table.map((row) => row.length) ?? []));
     return Array.from({ length: width }, (_, i) =>
-      named ? source?.table[0]?.[i] || `Column ${i + 1}` : `Column ${i + 1}`,
+      named ? source?.table[0]?.[i] || words.column(i + 1) : words.column(i + 1),
     );
-  }, [source, named]);
+  }, [source, named, words]);
   const samples = useMemo(
     () => names.map((_, column) => rows.slice(0, 200).map((row) => row[column] ?? "")),
     [names, rows],
@@ -160,15 +157,11 @@ export function ImportSteps({
   const begin = (next: Source, withNames = true) => {
     const cells = next.table.slice(withNames ? 1 : 0);
     if (cells.length === 0) {
-      setProblem(
-        "There is nothing in this file yet. It needs a row of names and at least one row under it.",
-      );
+      setProblem(words.nothingInFile);
       return;
     }
     if (cells.length > maxRows) {
-      setProblem(
-        `This file has ${count(cells.length, "row")}. Split it into files of ${write(maxRows)} or fewer.`,
-      );
+      setProblem(words.tooManyRows(cells.length, write(cells.length), write(maxRows)));
       return;
     }
     const width = Math.max(...next.table.map((row) => row.length));
@@ -192,6 +185,7 @@ export function ImportSteps({
   // Cells copied from a spreadsheet can be pasted straight onto the first step.
   const start = useRef(begin);
   start.current = begin;
+  const pasted = words.pasted;
   useEffect(() => {
     if (step !== "upload") return;
     const onPaste = (event: ClipboardEvent) => {
@@ -199,18 +193,18 @@ export function ImportSteps({
       const text = event.clipboardData?.getData("text/plain") ?? "";
       if (!/[\t,;\n]/.test(text)) return;
       event.preventDefault();
-      start.current({ name: "Pasted Cells", table: readCsv(text) });
+      start.current({ name: pasted, table: readCsv(text) });
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
-  }, [step]);
+  }, [step, pasted]);
 
   const checked = useMemo<CheckedRow[]>(
     () =>
       step === "upload" || step === "match"
         ? []
-        : checkRows({ rows, map, fields, fixes, orders, skipped, firstLine, locale }),
-    [step, rows, map, fields, fixes, orders, skipped, firstLine, locale],
+        : checkRows({ rows, map, fields, fixes, orders, skipped, firstLine, words, locale }),
+    [step, rows, map, fields, fixes, orders, skipped, firstLine, words, locale],
   );
   const keyOf = (row: CheckedRow) => (matchBy ? String(row.values[matchBy] ?? "") : "");
   const isKnown = (row: CheckedRow) => existing.has(keyOf(row).toLowerCase());
@@ -225,7 +219,7 @@ export function ImportSteps({
   const toFix = async () => {
     if (missing.length > 0) {
       setProblem(
-        `Choose the column for ${missing.map((field) => field.label).join(", ")}. Every row needs ${missing.length === 1 ? "it" : "them"}.`,
+        words.chooseColumn(missing.map((field) => field.label).join(", "), missing.length),
       );
       return;
     }
@@ -238,7 +232,7 @@ export function ImportSteps({
         const found = await findExisting(keys);
         setExisting(new Set(found.map((key) => key.toLowerCase())));
       } catch {
-        setProblem(`We couldn't check which ${label} you have already. Try again in a moment.`);
+        setProblem(words.checkFailed(label));
         return;
       } finally {
         setBusy(false);
@@ -250,9 +244,7 @@ export function ImportSteps({
 
   const bring = async () => {
     if (wrong.length > 0) {
-      setProblem(
-        `${count(wrong.length, "row")} still ${wrong.length === 1 ? "needs" : "need"} fixing. Fix ${wrong.length === 1 ? "it" : "them"}, or leave ${wrong.length === 1 ? "it" : "them"} out.`,
-      );
+      setProblem(words.stillWrong(wrong.length, write(wrong.length)));
       return;
     }
     setProblem(null);
@@ -269,11 +261,7 @@ export function ImportSteps({
       );
       setOutcome(result);
     } catch (error) {
-      setProblem(
-        error instanceof Error && error.message
-          ? error.message
-          : "The import stopped, and nothing was added. Try again in a moment.",
-      );
+      setProblem(error instanceof Error && error.message ? error.message : words.stopped);
       setStep("fix");
     } finally {
       setProgress(null);
@@ -291,7 +279,7 @@ export function ImportSteps({
     const line = (cells: string[]) => cells.map((cell) => quoteCell(safeCell(cell))).join(",");
     downloadText(
       `\uFEFF${line(fields.map((field) => field.label))}\r\n${line(fields.map((field) => field.example ?? ""))}\r\n`,
-      `${label} Template.csv`,
+      `${words.templateFile(label)}.csv`,
     );
   };
 
@@ -313,12 +301,12 @@ export function ImportSteps({
       ]),
     );
     downloadText(
-      `\uFEFF${[line([...names, "Reason"]), ...lines].join("\r\n")}\r\n`,
-      `${label} Left Out.csv`,
+      `\uFEFF${[line([...names, words.reason]), ...lines].join("\r\n")}\r\n`,
+      `${words.leftOutFile(label)}.csv`,
     );
   };
 
-  const title = (text: string, words: ReactNode) => (
+  const title = (text: string, more: ReactNode) => (
     <div className="flex flex-col gap-1">
       <h2
         ref={heading}
@@ -327,7 +315,7 @@ export function ImportSteps({
       >
         {text}
       </h2>
-      <div className="max-w-[44rem] type-body-01 text-import-text">{words}</div>
+      <div className="max-w-[44rem] type-body-01 text-import-text">{more}</div>
     </div>
   );
   const alert = problem && (
@@ -340,8 +328,9 @@ export function ImportSteps({
     <div className={cn("flex min-w-0 flex-1 flex-col gap-8", className)}>
       <Steps
         steps={STEPS.map((each) => ({
-          ...each,
-          description: each.id === "upload" && step !== "upload" ? source?.name : undefined,
+          id: each,
+          label: words[each],
+          description: each === "upload" && step !== "upload" ? source?.name : undefined,
         }))}
         current={step}
         complete={outcome !== null}
@@ -353,43 +342,37 @@ export function ImportSteps({
                 setStep(id as Step);
               }
         }
-        aria-label={`Import ${label}`}
+        aria-label={words.importNamed(label)}
       />
       <div ref={body} className="flex min-w-0 flex-1 flex-col gap-6">
         {step === "upload" && (
           <>
-            {title(
-              `Upload Your ${label}`,
-              "Choose a CSV file, or copy cells in Excel and paste them here. You see everything before it comes in.",
-            )}
+            {title(words.uploadTitle(label), words.uploadText)}
             {alert}
             <FileUpload
               accept=".csv,.tsv,.txt"
               multiple={false}
-              aria-label={`File with ${label}`}
-              hint={`One row for each, with the names of the columns on top. Up to ${write(maxRows)} rows. In Excel, use Save As and choose CSV UTF-8.`}
+              aria-label={words.file(label)}
+              hint={words.fileHint(write(maxRows))}
               onFilesChange={(files) => {
                 const chosen = files.find((file) => file.status !== "error");
                 if (!chosen) return;
                 chosen.file.text().then(
                   (text) => begin({ name: chosen.file.name, table: readCsv(text) }),
-                  () => setProblem("This file couldn't be read. Save it again as CSV and retry."),
+                  () => setProblem(words.notReadable),
                 );
               }}
             />
             <div>
               <Button variant="ghost" onClick={template} startIcon={<Icon icon={DownloadSimple} />}>
-                Download a Template
+                {words.template}
               </Button>
             </div>
           </>
         )}
         {step === "match" && source && (
           <>
-            {title(
-              "Match the Columns",
-              `Say what each column of the file is. We matched ${map.filter(Boolean).length} of ${names.length} for you.`,
-            )}
+            {title(words.matchTitle, words.matchText(map.filter(Boolean).length, names.length))}
             {alert}
             <MatchStep
               names={names}
@@ -414,17 +397,25 @@ export function ImportSteps({
         {step === "fix" && (
           <>
             {title(
-              wrong.length > 0 ? "Fix What Is Wrong" : "Everything Looks Right",
-              wrong.length > 0 ? (
-                <>
-                  <RollingNumber value={kept.length - wrong.length} />{" "}
-                  {kept.length - wrong.length === 1 ? "row" : "rows"} can come in, and{" "}
-                  <RollingNumber value={wrong.length} />{" "}
-                  {wrong.length === 1 ? "row needs" : "rows need"} a look.
-                </>
-              ) : (
-                `${count(ready.length, "row")} can come in.`
-              ),
+              wrong.length > 0 ? words.fixTitle : words.rightTitle,
+              wrong.length > 0
+                ? words
+                    .fixText("{1}", "{2}")
+                    .split(/(\{[12]\})/)
+                    .map((piece) => {
+                      const fine = piece === "{1}";
+                      if (!fine && piece !== "{2}") return piece;
+                      const rows = fine ? kept.length - wrong.length : wrong.length;
+                      return (
+                        <Fragment key={piece}>
+                          {withNode(
+                            (slot) => (fine ? words.rowsFine : words.rowsWrong)(rows, slot),
+                            <RollingNumber value={rows} />,
+                          )}
+                        </Fragment>
+                      );
+                    })
+                : words.canComeIn(ready.length, write(ready.length)),
             )}
             {alert}
             <FixStep
@@ -460,7 +451,7 @@ export function ImportSteps({
           (outcome ? (
             <Result
               status={refused.size > 0 ? "warning" : "success"}
-              title={`${label} Imported`}
+              title={words.imported(label)}
               headingLevel={2}
               actions={
                 <>
@@ -471,19 +462,19 @@ export function ImportSteps({
                       onClick={downloadLeft}
                       startIcon={<Icon icon={DownloadSimple} />}
                     >
-                      Download {count(left.length, "Row")} Left Out
+                      {words.downloadLeftOut(left.length, write(left.length))}
                     </Button>
                   )}
                   <Button variant="ghost" onClick={again}>
-                    Import Another File
+                    {words.importAnother}
                   </Button>
                 </>
               }
             >
               {[
-                `${count(outcome.added, "row")} added`,
-                outcome.updated ? `${count(outcome.updated, "row")} updated` : "",
-                left.length > 0 ? `${count(left.length, "row")} left out` : "",
+                words.added(outcome.added, write(outcome.added)),
+                outcome.updated ? words.updated(outcome.updated, write(outcome.updated)) : "",
+                left.length > 0 ? words.leftOut(left.length, write(left.length)) : "",
               ]
                 .filter(Boolean)
                 .join(", ")}
@@ -492,17 +483,21 @@ export function ImportSteps({
           ) : (
             <div className="mx-auto flex w-full max-w-md flex-col gap-2 py-12">
               <ProgressBar
-                label={`Importing ${label}`}
+                label={words.importing(label)}
                 value={progress}
                 max={Math.max(1, ready.length)}
-                description={`${write(progress ?? 0)} of ${count(ready.length, "row")}`}
+                description={words.progress(
+                  write(progress ?? 0),
+                  ready.length,
+                  write(ready.length),
+                )}
               />
             </div>
           ))}
       </div>
       {(step === "match" || step === "fix") && (
         <ActionBar
-          label="Import"
+          label={words.buttons}
           start={
             <Button
               variant="ghost"
@@ -512,12 +507,12 @@ export function ImportSteps({
                 setStep(step === "fix" ? "match" : "upload");
               }}
             >
-              Back
+              {words.back}
             </Button>
           }
           note={
             step === "fix" && skipped.size > 0
-              ? `${count(skipped.size, "row")} will be left out.`
+              ? words.willBeLeftOut(skipped.size, write(skipped.size))
               : undefined
           }
         >
@@ -529,7 +524,7 @@ export function ImportSteps({
                 setProblem(null);
               }}
             >
-              Leave Out {count(wrong.length, "Row")}
+              {words.leaveOutRows(wrong.length, write(wrong.length))}
             </Button>
           )}
           {step === "match" ? (
@@ -538,14 +533,14 @@ export function ImportSteps({
               onClick={() => void toFix()}
               endIcon={<Icon icon={ArrowRight} />}
             >
-              Continue
+              {words.continue}
             </Button>
           ) : (
             <Button
               onClick={() => void bring()}
               disabled={ready.length === 0 && wrong.length === 0}
             >
-              Import {count(ready.length, "Row")}
+              {words.importRows(ready.length, write(ready.length))}
             </Button>
           )}
         </ActionBar>

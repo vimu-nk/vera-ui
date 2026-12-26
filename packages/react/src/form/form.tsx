@@ -12,6 +12,8 @@ import {
 import { FormModeContext } from "../field/field";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { errorSummaryWords } from "./words";
 
 export interface ErrorSummaryItem {
   /** The id of the control to jump to. */
@@ -45,6 +47,7 @@ export function ErrorSummary({
   autoFocus = true,
   focusKey,
 }: ErrorSummaryProps): ReactElement | null {
+  const words = useWords("errorSummary", errorSummaryWords);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const count = errors.length;
@@ -76,7 +79,7 @@ export function ErrorSummary({
       />
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id={titleId} className="type-heading-compact-01 text-error-summary-title">
-          {title ?? `Fix ${count} ${count === 1 ? "Problem" : "Problems"} to Continue`}
+          {title ?? words.title(count)}
         </h2>
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
           {errors.map((error) => (

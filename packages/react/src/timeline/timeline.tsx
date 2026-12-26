@@ -5,6 +5,8 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { plainSpaces, resolveLocale } from "../lib/locale";
 import { toDay, useNow } from "../lib/time";
+import { useWords } from "../lib/use-words";
+import { timelineWords } from "./words";
 
 export type TimelineStatus = "done" | "current" | "planned" | "late" | "failed" | "skipped";
 
@@ -49,15 +51,6 @@ export interface TimelineProps {
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
-const SAID: Record<TimelineStatus, string> = {
-  done: "Done",
-  current: "Now",
-  planned: "Planned",
-  late: "Late",
-  failed: "Failed",
-  skipped: "Skipped",
-};
-
 function statusOf(item: TimelineItem, now: number): TimelineStatus {
   if (item.status) return item.status;
   if (item.date !== undefined && item.date !== null)
@@ -73,6 +66,7 @@ function gap(
   now: number,
   precision: "time" | "day",
   locale: string,
+  words: typeof timelineWords,
 ): { text: string; late: boolean } | null {
   if (item.due === undefined || item.due === null) return null;
   if (status !== "done" && status !== "late" && status !== "current") return null;
@@ -89,7 +83,7 @@ function gap(
     unitDisplay: unit === "day" ? "long" : "short",
     maximumFractionDigits: 0,
   }).format(Math.floor(size / (unit === "day" ? DAY : HOUR)));
-  return { text: `${amount} ${ms > 0 ? "late" : "early"}`, late: ms > 0 };
+  return { text: ms > 0 ? words.isLate(amount) : words.isEarly(amount), late: ms > 0 };
 }
 
 type Entry =
@@ -112,6 +106,7 @@ export function Timeline({
   now: fixedNow,
   className,
 }: TimelineProps): ReactElement {
+  const words = useWords("timeline", timelineWords);
   const ticking = useNow();
   const now = fixedNow ?? ticking;
   const settings = useFormat();
@@ -212,19 +207,18 @@ export function Timeline({
                     across ? "mt-1.5" : "pt-1 pb-5 compact:pb-3.5",
                   )}
                 >
-                  {precision === "day" ? "Today" : "Now"}
+                  {precision === "day" ? words.today : words.now}
                 </span>
               </li>
             );
           }
           const { item, status } = entry;
           const when = item.date ?? item.due;
-          const difference = gap(item, status, now, precision, language);
+          const difference = gap(item, status, now, precision, language, words);
           const planned = status === "planned" || status === "late";
           const time = when !== undefined && when !== null && (
             <time dateTime={new Date(when).toISOString()}>
-              {status === "late" && "Due "}
-              {write(when)}
+              {status === "late" ? words.due(write(when)) : write(when)}
             </time>
           );
           const late = difference && (
@@ -250,7 +244,7 @@ export function Timeline({
                 )}
               >
                 {item.title}
-                {status !== "done" && <span className="sr-only">, {SAID[status]}</span>}
+                {status !== "done" && <span className="sr-only">, {words[status]}</span>}
               </span>
               {item.description && (
                 <span className="mt-0.5 block type-body-compact-01 text-timeline-text">

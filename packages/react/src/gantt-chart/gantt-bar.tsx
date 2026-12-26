@@ -14,10 +14,12 @@ import { hint } from "../lib/hint";
 import { prefersReducedMotion } from "../lib/motion";
 import { smooth } from "../lib/overlay";
 import { daysBetween } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import type { Clock } from "../schedule/clock";
 import { eventColors } from "../schedule/event-colors";
 import { addDays, type TimeScale } from "../schedule/time-scale";
 import { addWorkdays, countWorkdays, type DaysOff, type GanttTask, type PlanRow } from "./plan";
+import { ganttChartWords } from "./words";
 
 export interface GanttBarActions<Task extends GanttTask> {
   down: (event: PointerEvent, row: PlanRow<Task>, how: "move" | "start" | "end") => void;
@@ -80,6 +82,7 @@ function Bar<Task extends GanttTask>({
   onOver,
   on,
 }: GanttBarProps<Task>): ReactElement {
+  const words = useWords("ganttChart", ganttChartWords);
   const { task, progress, spare, early } = row;
   const one = scale.days[0]?.width ?? 1;
   const at = (day: string) => scale.x(Date.parse(day));
@@ -123,19 +126,17 @@ function Bar<Task extends GanttTask>({
     chain && !isPhase && spare > 0 && progress < 100
       ? at(addDays(addWorkdays(end, spare, off), 1)) - at(addDays(end, 1))
       : 0;
-  const words = [
+  const says = [
     task.title,
     phase,
-    start === end ? clock.longDay(start) : `${clock.longDay(start)} to ${clock.longDay(end)}`,
-    point ? "milestone" : `${days} ${days === 1 ? "day" : "days"} of work, ${progress}% done`,
+    start === end ? clock.longDay(start) : clock.words.to(clock.longDay(start), clock.longDay(end)),
+    point ? words.milestone : `${words.work(days)}, ${words.isDone(progress)}`,
     task.owner?.name,
-    late > 0 ? `${late} ${late === 1 ? "day" : "days"} later than planned` : "",
-    early.length > 0
-      ? `starts before ${early.map((each) => each.title).join(" and ")} finishes`
-      : "",
-    chain && row.chain ? "on the critical path" : "",
-    task.locked ? "locked" : "",
-    isPhase ? (folded ? "folded phase" : "phase") : "",
+    late > 0 ? words.isLate(late) : "",
+    early.length > 0 ? words.isEarly(early.map((each) => each.title)) : "",
+    chain && row.chain ? words.critical : "",
+    task.locked ? clock.words.locked : "",
+    isPhase ? (folded ? words.foldedPhase : words.phase) : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -218,14 +219,14 @@ function Bar<Task extends GanttTask>({
                 task.title,
                 start === end
                   ? clock.longDay(start)
-                  : `${clock.shortDay(start)} to ${clock.shortDay(end)}`,
-                point ? "" : `${progress}% done`,
+                  : clock.words.to(clock.shortDay(start), clock.shortDay(end)),
+                point ? "" : words.isDone(progress),
               ]
                 .filter(Boolean)
                 .join("\n"),
             ))}
       >
-        <span className="sr-only">{words}</span>
+        <span className="sr-only">{says}</span>
         {point ? (
           <span
             aria-hidden
@@ -312,7 +313,7 @@ function Bar<Task extends GanttTask>({
             <span className={cn(faded && "opacity-60")}>{clock.shortDay(start)}</span>
           ) : null}
           {slack > 6 ? null : late > 0 ? (
-            <span className="bg-schedule-background px-0.5">+{late} d</span>
+            <span className="bg-schedule-background px-0.5">{words.lateShort(late)}</span>
           ) : null}
         </span>
       )}

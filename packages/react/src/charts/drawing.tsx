@@ -14,7 +14,9 @@ import { type FormatSettings, useFormat } from "../formatted-value/format-provid
 import type { FormatValueOptions } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
 import { prefersReducedMotion, springEasing } from "../lib/motion";
+import { useWords } from "../lib/use-words";
 import { RollingNumber } from "../rolling-number/rolling-number";
+import { chartWords } from "./chart.words";
 import { ModelTable, SpokenTable } from "./chart-table";
 import { ChartTooltip, type ChartTooltipRow } from "./chart-tooltip";
 import { chartColor } from "./colors";
@@ -106,11 +108,12 @@ export function Drawing({
   footer,
   children,
   className,
-  name = "Chart",
+  name,
 }: DrawingProps): ReactElement {
+  const words = useWords("chart", chartWords);
   const settings = useFormat();
   const box = useRef<HTMLDivElement>(null);
-  const words = useId();
+  const textId = useId();
   const [active, setActive] = useState<string | null>(null);
   const [byKey, setByKey] = useState(false);
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
@@ -154,7 +157,7 @@ export function Drawing({
     if (way) go(active ? next(event.currentTarget, active, way) : marks[0]?.id);
   };
   const text = describe(model, settings, scope.hidden);
-  const label = model.label || scope.title || name;
+  const label = model.label || scope.title || (name ?? words.chart);
   const shown = mark ?? marks.find((each) => each.id === rest);
 
   return (
@@ -166,7 +169,7 @@ export function Drawing({
         ref={box}
         role="group"
         aria-label={label}
-        aria-describedby={text && !scope.framed ? words : undefined}
+        aria-describedby={text && !scope.framed ? textId : undefined}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys need a place to start
         tabIndex={0}
         onPointerMove={point}
@@ -201,15 +204,16 @@ export function Drawing({
       )}
       <p aria-live="polite" className="sr-only">
         {byKey && mark
-          ? [mark.title, ...mark.rows.map((row) => `${row.name}: ${row.value ?? "No data"}`)].join(
-              ", ",
-            )
+          ? [
+              mark.title,
+              ...mark.rows.map((row) => `${row.name}: ${row.value ?? words.noData}`),
+            ].join(", ")
           : ""}
       </p>
       {!scope.framed && (
         <>
           {text && (
-            <p id={words} className="sr-only">
+            <p id={textId} className="sr-only">
               {text}
             </p>
           )}
@@ -245,6 +249,7 @@ function next(box: Element, from: string, [dx, dy]: readonly [number, number]) {
 
 /** The numbers at the pointer, over the drawing, each digit rolling to the next. */
 function Above({ mark }: { mark: DrawnMark }): ReactElement {
+  const words = useWords("chart", chartWords);
   const one = mark.rows.length === 1;
   return (
     <div aria-hidden="true" className="flex min-h-7 flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -265,7 +270,7 @@ function Above({ mark }: { mark: DrawnMark }): ReactElement {
           {!one && row.name}
           <span className="font-semibold">
             {row.amount === undefined || row.amount === null ? (
-              (row.value ?? "No data")
+              (row.value ?? words.noData)
             ) : (
               <RollingNumber {...row.format} value={row.amount} />
             )}

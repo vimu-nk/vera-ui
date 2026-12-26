@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { badgeWords } from "./words";
 
 export interface BadgeProps {
   /** The number to show. 0 hides the badge unless `showZero` is set. */
@@ -36,9 +38,10 @@ export function Badge({
   children,
   className,
 }: BadgeProps): ReactElement | null {
+  const words = useWords("badge", badgeWords);
   const hidden = !dot && count === 0 && !showZero;
   const text = count > max ? `${max}+` : String(count);
-  const spoken = dot ? (label ?? "New") : `${count}${label ? ` ${label}` : ""}`;
+  const spoken = dot ? (label ?? words.new) : `${count}${label ? ` ${label}` : ""}`;
   const pinned = children !== undefined;
   const badge = hidden ? null : (
     <span

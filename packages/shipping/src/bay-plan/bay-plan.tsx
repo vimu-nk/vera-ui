@@ -3,7 +3,6 @@ import { cn, Icon, SegmentedControl } from "@vera-ui/react";
 import {
   chartColor,
   colorAt,
-  counter,
   Drawing,
   type DrawnChartProps,
   type DrawnMark,
@@ -15,18 +14,22 @@ import {
   stepText,
   useDrawn,
   useWidth,
+  writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords, writeCount } from "@vera-ui/react/kit";
 import { type ReactElement, useState } from "react";
 import {
   CONTAINER_KINDS,
   containerKind,
   containerLength,
+  KIND_WORDS,
   type Port,
   shortPort,
 } from "../lib/cargo";
 import { SpotKey, useSpot } from "../lib/spot-key";
 import { readSlot, rowNames, type Slot, tierNumbers, writeSlot } from "../lib/stow";
-import { tonnes } from "../lib/words";
+import { tonnes } from "../lib/write";
+import { bayPlanWords, containerKindWords, shippingWords } from "../words";
 
 export type StowMove = "load" | "discharge" | "restow" | "stay";
 export type BayColor = "port" | "weight" | "type" | "move";
@@ -83,18 +86,13 @@ export interface BayPlanProps extends Omit<DrawnChartProps, "format"> {
   onSelect?: (container: StowedContainer) => void;
 }
 
-const MOVES: Record<StowMove, { name: string; short: string; color: string }> = {
-  discharge: { name: "Discharge", short: "D", color: chartColor(1) },
-  load: { name: "Load", short: "L", color: chartColor(6) },
-  restow: { name: "Restow", short: "R", color: chartColor(2) },
-  stay: { name: "Stays", short: "", color: chartColor("other") },
+const MOVES: Record<StowMove, string> = {
+  discharge: chartColor(1),
+  load: chartColor(6),
+  restow: chartColor(2),
+  stay: chartColor("other"),
 };
-const CHOICES: { value: BayColor; label: string }[] = [
-  { value: "port", label: "Port" },
-  { value: "weight", label: "Weight" },
-  { value: "type", label: "Type" },
-  { value: "move", label: "Move" },
-];
+const CHOICES: readonly BayColor[] = ["port", "weight", "type", "move"];
 
 interface Place {
   id: string;
@@ -126,6 +124,10 @@ export function BayPlan({
   onSelect,
   className,
 }: BayPlanProps): ReactElement {
+  const words = useWords("bayPlan", bayPlanWords);
+  const common = useWords("shipping", shippingWords);
+  const kinds = useWords("containerKinds", containerKindWords);
+  const kindName = (iso: string | undefined) => kinds[KIND_WORDS[containerKind(iso)]];
   const [own, setOwn] = useState(defaultColorBy);
   const colorBy = controlled ?? own;
   const lit = useSpot();
@@ -141,7 +143,7 @@ export function BayPlan({
       .map((code): Port => ({ code })),
   ];
   const portName = (code: string | undefined) =>
-    ports.find((port) => port.code === code)?.name ?? code ?? "No port";
+    ports.find((port) => port.code === code)?.name ?? code ?? words.noPort;
   const portColor = (code: string | undefined) => {
     const at = ports.findIndex((port) => port.code === code);
     return chartColor(at < 0 ? "other" : colorAt(at));
@@ -245,15 +247,22 @@ export function BayPlan({
     return drawnModel(
       {
         label,
-        xLabel: "Slot",
+        xLabel: words.slot,
         series: [
-          { key: "port", name: "Port", text: true, write: (at) => ports[at]?.name ?? "" },
-          { key: "weight", name: "Weight", write: (value) => tonnes(value, s.locale) },
+          { key: "port", name: words.port, text: true, write: (at) => ports[at]?.name ?? "" },
+          {
+            key: "weight",
+            name: words.weight,
+            write: (value) => tonnes(value, s.locale, 1, common),
+          },
           {
             key: "kind",
-            name: "Type",
+            name: words.type,
             text: true,
-            write: (at) => CONTAINER_KINDS[at] ?? "",
+            write: (at) => {
+              const kind = CONTAINER_KINDS[at];
+              return kind ? kinds[KIND_WORDS[kind]] : "";
+            },
           },
         ],
         rows: here.map(({ container, slot }) => {
@@ -268,13 +277,20 @@ export function BayPlan({
             },
           };
         }),
-        takeaway: `${Math.round((used / Math.max(1, room)) * 100)}% full, with ${counter(s.locale)(here.length, "container")}.${
-          top && top.count > 0 ? ` ${top.name} is the largest group with ${top.count}.` : ""
-        }${
-          heavy
-            ? ` ${over.length === 1 ? `Row ${heavy.row} ${heavy.deck ? "on deck" : "in the hold"} is` : `${over.length} stacks are`} over the weight limit.`
-            : ""
-        }`,
+        takeaway: [
+          words.full(
+            writers({}, s).share(used / Math.max(1, room)),
+            here.length,
+            writeCount(here.length, s.locale),
+          ),
+          top && top.count > 0 && words.largestGroup(top.name, String(top.count)),
+          heavy &&
+            (over.length > 1
+              ? words.stacksTooHeavy(over.length)
+              : (heavy.deck ? words.deckRowTooHeavy : words.holdRowTooHeavy)(heavy.row)),
+        ]
+          .filter(Boolean)
+          .join(" "),
       },
       s,
     );
@@ -307,7 +323,7 @@ export function BayPlan({
       ? portColor(container.port)
       : colorBy === "type"
         ? kindColor(container)
-        : MOVES[container.move ?? "stay"].color;
+        : MOVES[container.move ?? "stay"];
   const wordsOf = (container: StowedContainer) =>
     colorBy === "port"
       ? shortPort(container.port ?? "")
@@ -317,7 +333,9 @@ export function BayPlan({
           : String(Math.round(container.weight))
         : colorBy === "type"
           ? (container.iso ?? "")
-          : MOVES[container.move ?? "stay"].short;
+          : container.move && container.move !== "stay"
+            ? words[`${container.move}Letter`]
+            : "";
 
   const count = (test: (container: StowedContainer) => boolean) =>
     here.filter(({ container }) => test(container)).length;
@@ -331,74 +349,87 @@ export function BayPlan({
       : colorBy === "type"
         ? CONTAINER_KINDS.map((kind, i) => ({
             key: kind,
-            name: kind,
+            name: kinds[KIND_WORDS[kind]],
             color: chartColor(colorAt(i)),
           }))
         : colorBy === "move"
-          ? (Object.keys(MOVES) as StowMove[]).map((move) => ({ key: move, ...MOVES[move] }))
+          ? (Object.keys(MOVES) as StowMove[]).map((move) => ({
+              key: move,
+              name: words[move],
+              color: MOVES[move],
+            }))
           : [];
   const marks = [
     {
       key: "reefer",
-      name: "Reefer",
+      name: words.reefer,
       mark: <Icon icon={Snowflake} size={12} weight="bold" />,
       value: count(reefer),
     },
     {
       key: "dangerous",
-      name: "Dangerous Goods",
+      name: words.dangerous,
       mark: <Icon icon={Diamond} size={12} weight="fill" className="text-drawing-bad" />,
       value: count((container) => Boolean(container.dangerous)),
     },
     {
       key: "oversize",
-      name: "Oversize",
+      name: words.oversize,
       mark: <Icon icon={ArrowsOut} size={12} weight="bold" />,
       value: count((container) => Boolean(container.oversize)),
     },
   ].filter((each) => each.value > 0);
 
+  const weigh = (value: number) => tonnes(value, settings.locale, 1, common);
   const tell = (place: Place): DrawnMark => {
     const { container, slot } = place;
     const stack = stacks.get(`${place.deck}${slot.row}`);
     const limit = limitOf(place.deck);
-    const where = `Bay ${String(slot.bay).padStart(2, "0")}, Row ${slot.row}, Tier ${String(slot.tier).padStart(2, "0")}`;
+    const where = words.place(
+      String(slot.bay).padStart(2, "0"),
+      slot.row,
+      String(slot.tier).padStart(2, "0"),
+    );
     const pile =
       stack && stack.weight > 0
-        ? `Stack: ${tonnes(stack.weight, settings.locale)}${limit ? ` of ${tonnes(limit, settings.locale)}` : ""}`
+        ? limit
+          ? words.stackOf(weigh(stack.weight), weigh(limit))
+          : words.stack(weigh(stack.weight))
         : undefined;
     if (!container)
       return {
         id: place.id,
         title: where,
-        rows: [{ key: "open", name: "Slot", value: "Open" }],
+        rows: [{ key: "open", name: words.slot, value: words.open }],
         footer: pile,
       };
-    const length = containerLength(container.iso);
+    const length = containerLength(container.iso, settings);
     return {
       id: place.id,
-      title: container.number ? `${container.number} at ${writeSlot(slot)}` : where,
+      title: container.number ? words.containerAt(container.number, writeSlot(slot)) : where,
       rows: [
-        ...(container.port ? [{ key: "port", name: "Port", value: portName(container.port) }] : []),
+        ...(container.port
+          ? [{ key: "port", name: words.port, value: portName(container.port) }]
+          : []),
         ...(container.weight === undefined
           ? []
-          : [{ key: "weight", name: "Weight", value: tonnes(container.weight, settings.locale) }]),
+          : [{ key: "weight", name: words.weight, value: weigh(container.weight) }]),
         ...(container.iso
           ? [
               {
                 key: "type",
-                name: "Type",
-                value: [length, containerKind(container.iso)].filter(Boolean).join(" "),
+                name: words.type,
+                value: [length, kindName(container.iso)].filter(Boolean).join(" "),
               },
             ]
           : []),
         ...(container.move
-          ? [{ key: "move", name: "Move", value: MOVES[container.move].name }]
+          ? [{ key: "move", name: words.move, value: words[container.move] }]
           : []),
         ...(container.dangerous
-          ? [{ key: "dg", name: "Dangerous Goods", value: `Class ${container.dangerous}` }]
+          ? [{ key: "dg", name: words.dangerous, value: words.dangerousClass(container.dangerous) }]
           : []),
-        ...(container.oversize ? [{ key: "oog", name: "Size", value: "Oversize" }] : []),
+        ...(container.oversize ? [{ key: "oog", name: words.size, value: words.oversize }] : []),
       ],
       footer: pile,
     };
@@ -464,7 +495,7 @@ export function BayPlan({
 
   return (
     <Drawing
-      name={`Bay ${String(bay).padStart(2, "0")}`}
+      name={common.bay(String(bay).padStart(2, "0"))}
       model={model}
       scope={scope}
       className={className}
@@ -479,10 +510,12 @@ export function BayPlan({
       header={
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           {colorBy === "weight" ? (
-            <StepKey scale={scale} tick={tick} caption="Tonnes" />
+            <StepKey scale={scale} tick={tick} caption={words.tonnes} />
           ) : (
             <SpotKey
-              label={colorBy === "port" ? "Ports" : colorBy === "type" ? "Types" : "Moves"}
+              label={
+                colorBy === "port" ? common.ports : colorBy === "type" ? words.types : words.moves
+              }
               state={lit}
               items={groups
                 .map((group) => ({
@@ -497,8 +530,8 @@ export function BayPlan({
           {colorChoice && (
             <SegmentedControl
               size="sm"
-              aria-label="Color By"
-              options={CHOICES}
+              aria-label={words.colorBy}
+              options={CHOICES.map((choice) => ({ value: choice, label: words[choice] }))}
               value={colorBy}
               onValueChange={(next) => {
                 lit.press(null);
@@ -509,7 +542,7 @@ export function BayPlan({
           )}
         </div>
       }
-      footer={marks.length > 0 && <SpotKey label="Marks" state={lit} items={marks} />}
+      footer={marks.length > 0 && <SpotKey label={words.marks} state={lit} items={marks} />}
     >
       {(active) => (
         <div ref={box} aria-hidden="true" className="relative" style={{ height }}>

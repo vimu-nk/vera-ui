@@ -1,7 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
+import { useWords } from "../lib/use-words";
 import { LiveValue } from "../live-value/live-value";
+import { capacityRowWords } from "./words";
 
 export interface CapacitySpan {
   id: string;
@@ -17,16 +19,20 @@ export interface CapacitySpan {
   to?: number;
 }
 
-/** Says it in words: "Over by 2 h", "Full", "3 h free". */
+/**
+ * Says it in words: "Over by 2 h", "Full", "3 h free". For another language than English, give
+ * it your own words last.
+ */
 export function capacityWords(
   { used, capacity }: Pick<CapacitySpan, "used" | "capacity">,
   write: (amount: number) => string,
+  words: typeof capacityRowWords = capacityRowWords,
 ): string {
   const left = Math.round((capacity - used) * 10) / 10;
-  if (capacity === 0 && used === 0) return "Closed";
-  if (left < 0) return `Over by ${write(-left)}`;
-  if (left === 0) return "Full";
-  return `${write(left)} free`;
+  if (capacity === 0 && used === 0) return words.closed;
+  if (left < 0) return words.over(write(-left));
+  if (left === 0) return words.full;
+  return words.free(write(left));
 }
 
 export interface CapacityRowProps {
@@ -67,6 +73,7 @@ export function CapacityRow({
   note,
   className,
 }: CapacityRowProps): ReactElement {
+  const words = useWords("capacityRow", capacityRowWords);
   const write =
     format ?? ((amount: number) => `${Math.round(amount * 10) / 10}${unit ? ` ${unit}` : ""}`);
   return (
@@ -84,7 +91,8 @@ export function CapacityRow({
           const most = Math.max(span.capacity, span.used, 0.0001);
           const over = span.used > span.capacity;
           const share = span.capacity > 0 ? span.used / span.capacity : 0;
-          const words = capacityWords(span, write);
+          const says = capacityWords(span, write, words);
+          const used = words.used(write(span.used), write(span.capacity));
           const closed = span.capacity === 0 && span.used === 0;
           const tight = at ? at.width < 72 : false;
           const left = Math.round((span.capacity - span.used) * 10) / 10;
@@ -93,7 +101,7 @@ export function CapacityRow({
               key={span.id}
               className={cn("min-w-0", at ? "absolute inset-y-0 px-1.5 py-1.5" : "flex-1")}
               style={at ? { left: at.left, width: at.width } : undefined}
-              {...hint(`${span.label}: ${write(span.used)} of ${write(span.capacity)}, ${words}`)}
+              {...hint(`${span.label}: ${used}, ${says}`)}
             >
               {showColumns && (
                 <span className="mb-1 block truncate type-label-01 text-capacity-text">
@@ -102,7 +110,7 @@ export function CapacityRow({
               )}
               <span className="sr-only">
                 {showColumns ? "" : `${span.label}: `}
-                {write(span.used)} of {write(span.capacity)},{" "}
+                {used},{" "}
               </span>
               <span
                 className={cn(
@@ -122,13 +130,13 @@ export function CapacityRow({
                       {closed
                         ? ""
                         : left === 0
-                          ? "Full"
+                          ? words.full
                           : `${left < 0 ? "+" : ""}${Math.abs(left)}`}
                     </span>
-                    <span className="sr-only">{words}</span>
+                    <span className="sr-only">{says}</span>
                   </>
                 ) : (
-                  <LiveValue value={words} />
+                  <LiveValue value={says} />
                 )}
               </span>
               <span

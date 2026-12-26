@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 import { useFormat } from "../formatted-value/format-provider";
 import { type FormatValueOptions, formatValue } from "../formatted-value/formatted-value";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { sparklineWords } from "./words";
 
 export type SparklineTone = "default" | "success" | "warning" | "danger";
 
@@ -69,6 +71,7 @@ export function Sparkline({
   className,
 }: SparklineProps): ReactElement {
   const settings = useFormat();
+  const words = useWords("sparkline", sparklineWords);
   const known = values.filter((value): value is number => value !== null && !Number.isNaN(value));
   const bars = shape === "bars" || shape === "win-loss";
   const all = [...known, ...(target === undefined ? [] : [target]), ...(bars ? [0] : [])];
@@ -101,8 +104,8 @@ export function Sparkline({
   const write = (value: number) => formatValue(value, format, settings);
   const spoken =
     latest === undefined
-      ? `${label}, no values yet`
-      : `${label}: latest ${write(latest)}, lowest ${write(Math.min(...known))}, highest ${write(Math.max(...known))}`;
+      ? words.none(label)
+      : words.summary(label, write(latest), write(Math.min(...known)), write(Math.max(...known)));
 
   return (
     <span

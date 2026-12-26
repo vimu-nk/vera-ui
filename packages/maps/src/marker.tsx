@@ -1,8 +1,9 @@
 import { MapPin, Octagon, Triangle } from "@phosphor-icons/react";
 import { Icon } from "@vera-ui/react";
-import { cn, hint } from "@vera-ui/react/kit";
+import { cn, hint, useWords } from "@vera-ui/react/kit";
 import { type KeyboardEvent, memo, type ReactElement, type ReactNode } from "react";
 import type { MapPlace, MapTone } from "./types";
+import { mapWords } from "./words";
 
 const FILL: Record<MapTone, string> = {
   default: "bg-map-marker text-map-marker-text",
@@ -31,7 +32,7 @@ interface MarkerProps {
   selected: boolean;
   lit: boolean;
   tabStop: boolean;
-  words: string;
+  spoken: string;
   onOpen: (id: string) => void;
   onOver?: (id: string | null) => void;
   onFocus: (key: string) => void;
@@ -49,12 +50,13 @@ export const Marker = memo(function Marker({
   selected,
   lit,
   tabStop,
-  words,
+  spoken,
   onOpen,
   onOver,
   onFocus,
   onKeyDown,
 }: MarkerProps): ReactElement {
+  const words = useWords("map", mapWords);
   const tone = place.tone ?? "default";
   const moves = place.moving || place.heading !== undefined || place.shape === "vessel";
   const fill = old ? "bg-map-land text-map-marker-old" : FILL[tone];
@@ -104,12 +106,12 @@ export const Marker = memo(function Marker({
         {...(named || selected
           ? {}
           : hint(
-              [place.title, place.status, old && `Position is ${old} old`]
+              [place.title, place.status, old && words.positionIsOld(old)]
                 .filter(Boolean)
                 .join("\n"),
             ))}
       >
-        <span className="sr-only">{words}</span>
+        <span className="sr-only">{spoken}</span>
         {place.shape === "vessel" ? (
           <VesselShape
             heading={place.heading ?? 0}
@@ -176,7 +178,7 @@ export const Marker = memo(function Marker({
             )}
           >
             {named && <span className="font-medium">{place.title}</span>}
-            {old && <span className="text-map-tip-text">{old} old</span>}
+            {old && <span className="text-map-tip-text">{words.old(old)}</span>}
           </span>
         )}
       </button>
@@ -193,7 +195,7 @@ export const GroupMarker = memo(function GroupMarker({
   x,
   y,
   tabStop,
-  words,
+  spoken,
   onOpen,
   onFocus,
   onKeyDown,
@@ -205,11 +207,12 @@ export const GroupMarker = memo(function GroupMarker({
   x: number;
   y: number;
   tabStop: boolean;
-  words: string;
+  spoken: string;
   onOpen: (id: string) => void;
   onFocus: (key: string) => void;
   onKeyDown: (event: KeyboardEvent, key: string) => void;
 }): ReactElement {
+  const words = useWords("map", mapWords);
   const Badge = tone === "danger" ? Octagon : Triangle;
   return (
     <li className="absolute top-0 left-0 z-[7]" style={{ translate: `${x}px ${y}px` }}>
@@ -222,9 +225,9 @@ export const GroupMarker = memo(function GroupMarker({
         onFocus={() => onFocus(id)}
         onKeyDown={(event) => onKeyDown(event, id)}
         className="group/marker absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer bg-transparent p-0 outline-none"
-        {...hint(`${count} Places\nPress to Look Closer`)}
+        {...hint(words.groupHint(count))}
       >
-        <span className="sr-only">{words}</span>
+        <span className="sr-only">{spoken}</span>
         {/* A second edge behind it, like a small stack of cards. */}
         <span
           aria-hidden

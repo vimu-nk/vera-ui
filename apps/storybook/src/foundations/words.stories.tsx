@@ -1,16 +1,43 @@
 import { PhoneNumber } from "@vera-ui/phone";
 import {
+  Button,
+  ChartFrame,
   DataTable,
   type DataTableColumn,
+  DatePicker,
+  DateRangePicker,
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  defaultDatePresets,
+  EventCalendar,
+  Field,
   FilterBar,
   FormatProvider,
+  LineChart,
+  Link,
+  NumberInput,
   Pagination,
+  PasswordInput,
+  passwordRules,
+  RepeatingRows,
+  RepeatPicker,
+  Select,
+  Slider,
+  Sparkline,
+  Steps,
   TableToolbar,
+  TextArea,
+  TextInput,
   useDataTable,
 } from "@vera-ui/react";
 import type { WordSettings } from "@vera-ui/react/words";
+import { BerthPlan } from "@vera-ui/shipping";
+import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { at, TODAY, ZONE } from "../planning/data";
+import { TODAY as PORT_TODAY, ZONE as PORT_ZONE, quay, vessels } from "../shipping/data-port";
 
 const meta = preview.meta({
   title: "Foundations/Words",
@@ -143,6 +170,293 @@ export const AnotherLanguage = meta.story({
   },
 });
 
+const germanForm: WordSettings = {
+  field: { optional: "(freiwillig)", required: (label) => `${label} fehlt.` },
+  select: { placeholder: "Auswählen" },
+  datePicker: {
+    choose: "Datum wählen",
+    today: "Heute",
+    placeholder: () => "TT.MM.JJJJ",
+    invalid: (example) => `Bitte ein Datum wie ${example} eingeben.`,
+  },
+  calendar: {
+    nextMonth: "Nächster Monat",
+    chooseMonth: (month) => `Monat wählen: ${month}`,
+    day: (date, today, selected) =>
+      `${date}${today ? ", heute" : ""}${selected ? ", ausgewählt" : ""}`,
+  },
+  dateRangePicker: { placeholder: "Zeitraum wählen", last7Days: "Letzte 7 Tage" },
+  passwordInput: {
+    show: "Passwort zeigen",
+    requirements: "Regeln für das Passwort",
+    minLength: (characters) => `Mindestens ${characters} Zeichen`,
+    number: "Mindestens eine Zahl",
+  },
+  repeat: {
+    weeks: (every) => (every === 1 ? "Jede Woche" : `Alle ${every} Wochen`),
+    months: (every) => (every === 1 ? "Jeden Monat" : `Alle ${every} Monate`),
+    on: (days) => `am ${days}`,
+    onDate: (date) => `am ${date}.`,
+  },
+  repeatPicker: { label: "Wiederholung", never: "Einmalig", on: "Am" },
+  repeatingRows: {
+    item: "Zeile",
+    add: (item) => `${item} hinzufügen`,
+    removeLine: (name) => `${name} entfernen`,
+    wasAdded: (name) => `${name} hinzugefügt.`,
+  },
+  moveHandle: { move: (name) => `${name} verschieben` },
+  closeButton: { close: "Schließen" },
+  steps: { place: (step, of) => `Schritt ${step} von ${of}`, optional: "Freiwillig" },
+};
+
+function GermanForm() {
+  const [lines, setLines] = useState([{ id: "a", text: "Papier" }]);
+  return (
+    <div className="flex max-w-xl flex-col gap-6">
+      <Steps
+        aria-label="Bestellung"
+        current="order"
+        steps={[
+          { id: "order", label: "Angaben" },
+          { id: "note", label: "Notiz", optional: true },
+        ]}
+      />
+      <Field label="Kostenstelle" required>
+        <TextInput />
+      </Field>
+      <Field label="Abteilung" optional>
+        <Select items={[{ value: "sales", label: "Vertrieb" }]} />
+      </Field>
+      <Field label="Fällig am">
+        <DatePicker />
+      </Field>
+      <DateRangePicker
+        aria-label="Zeitraum"
+        presets={defaultDatePresets.filter(({ label }) => label === "Last 7 Days")}
+      />
+      <Field label="Neues Passwort">
+        <PasswordInput
+          autoComplete="new-password"
+          requirements={[
+            passwordRules.minLength(12),
+            passwordRules.number(),
+            passwordRules.symbol("Ein Sonderzeichen"),
+          ]}
+        />
+      </Field>
+      <RepeatPicker start="2026-12-23" defaultValue={{ every: 2, unit: "month", by: "date" }} />
+      <RepeatingRows
+        label="Positionen"
+        rows={lines}
+        onRowsChange={setLines}
+        rowId={(row) => row.id}
+        createRow={() => ({ id: `new-${lines.length}`, text: "" })}
+        columns={[
+          {
+            id: "text",
+            header: "Artikel",
+            control: ({ row, set }) => (
+              <TextInput value={row.text} onChange={(event) => set({ text: event.target.value })} />
+            ),
+          },
+        ]}
+      />
+      <Dialog>
+        <DialogTrigger render={<Button />}>Vorschau</DialogTrigger>
+        <DialogContent title="Bestellung">Alles bereit.</DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/** Forms and dialogs: labels, messages under a field, and the ready-made choices. */
+export const FormInAnotherLanguage = meta.story({
+  render: () => (
+    <FormatProvider locale="de-DE" words={germanForm}>
+      <GermanForm />
+    </FormatProvider>
+  ),
+  play: async ({ canvas }) => {
+    const page = within(document.body);
+    await expect(canvas.getByText("(freiwillig)")).toBeVisible();
+    await expect(canvas.getByText("Auswählen")).toBeVisible();
+
+    // What is wrong with a field.
+    const required = canvas.getByLabelText(/Kostenstelle/);
+    await userEvent.type(required, "4");
+    await userEvent.clear(required);
+    await userEvent.tab();
+    await waitFor(() => expect(canvas.getByText("Kostenstelle fehlt.")).toBeVisible());
+    const due = canvas.getByPlaceholderText("TT.MM.JJJJ");
+    await userEvent.type(due, "morgen");
+    await userEvent.tab();
+    await waitFor(() => expect(canvas.getByText(/^Bitte ein Datum wie/)).toBeVisible());
+    await userEvent.clear(due);
+
+    // The calendar.
+    await userEvent.click(canvas.getByRole("button", { name: "Datum wählen" }));
+    await waitFor(() => expect(page.getByRole("button", { name: "Heute" })).toBeVisible());
+    await expect(page.getByRole("button", { name: "Nächster Monat" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Monat wählen: / })).toBeVisible();
+    await expect(page.getByRole("button", { name: /, heute/ })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+
+    // Ready-made choices follow, also when an app picks a few of them.
+    await userEvent.click(canvas.getByRole("button", { name: /Zeitraum wählen/ }));
+    await waitFor(() => expect(page.getByRole("button", { name: "Letzte 7 Tage" })).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    const rules = within(canvas.getByRole("list", { name: "Regeln für das Passwort" }));
+    await expect(rules.getByText("Mindestens 12 Zeichen")).toBeVisible();
+    await expect(rules.getByText("Mindestens eine Zahl")).toBeVisible();
+    await expect(rules.getByText("Ein Sonderzeichen")).toBeVisible();
+
+    // The sentence of something that repeats.
+    await expect(canvas.getByText("Alle 2 Monate am 23.")).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Am" })).toHaveTextContent("Am 23.");
+
+    // Lines, and what screen readers hear.
+    await userEvent.click(canvas.getByRole("button", { name: "Zeile hinzufügen" }));
+    await announced("Zeile 2 hinzugefügt.");
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Zeile 2 verschieben" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("button", { name: "Zeile 2 entfernen" })).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Vorschau" }));
+    await waitFor(() => expect(page.getByRole("button", { name: "Schließen" })).toBeVisible());
+    await userEvent.click(page.getByRole("button", { name: "Schließen" }));
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+  },
+});
+
+const bigParts: WordSettings = {
+  chart: {
+    month: "Monat",
+    up: (size) => `${size} mehr`,
+    since: (change, start) => `${change} seit ${start}`,
+    comparedWith: (change, before) => `${change} als im ${before}`,
+    nowHighest: (start, value) => `${start}, und jetzt am höchsten: ${value}.`,
+  },
+  chartFrame: { showTable: "Als Tabelle zeigen", fullScreen: "Ganzer Bildschirm" },
+  clock: { to: (first, last) => `${first} bis ${last}` },
+  schedule: {
+    today: "Heute",
+    view: "Ansicht",
+    month: "Monat",
+    week: "Woche",
+    day: "Tag",
+    agenda: "Liste",
+    previousWeek: "Vorige Woche",
+    nextWeek: "Nächste Woche",
+    moveTo: "Verschieben…",
+    moveNamed: (title) => `${title} verschieben`,
+    starts: "Beginn",
+    ends: "Ende",
+    takes: (time) => `Dauert ${time}`,
+    move: "Verschieben",
+    cancel: "Abbrechen",
+  },
+  eventCalendar: { today: (day) => `Heute, ${day}` },
+};
+
+/** Charts and schedules: the sentence over a chart, the toolbar, and the form that moves things. */
+export const ChartsAndSchedules = meta.story({
+  render: () => (
+    <FormatProvider locale="de-DE" timeZone={ZONE} words={bigParts}>
+      <div className="flex flex-col gap-6">
+        <ChartFrame title="Umsatz">
+          <LineChart
+            data={[
+              { month: "2026-10", sales: 200 },
+              { month: "2026-11", sales: 250 },
+              { month: "2026-12", sales: 300 },
+            ]}
+            x="month"
+            series={[{ key: "sales", name: "Umsatz" }]}
+          />
+        </ChartFrame>
+        <EventCalendar
+          label="Termine"
+          view="agenda"
+          items={[{ id: "a", title: "Prüfung", start: at(TODAY, 9), end: at(TODAY, 10.5) }]}
+          onChange={() => {}}
+        />
+      </div>
+    </FormatProvider>
+  ),
+  play: async ({ canvas, viewMode }) => {
+    if (viewMode === "docs") return;
+    await expect(
+      canvas.getByText(/^50\s%\smehr seit Oktober, und jetzt am höchsten: 300\.$/),
+    ).toBeVisible();
+    const table = canvas.getByRole("button", { name: "Als Tabelle zeigen" });
+    await userEvent.click(table);
+    await expect(canvas.getByRole("columnheader", { name: "Monat" })).toBeVisible();
+    await userEvent.click(table);
+
+    await expect(canvas.getByRole("button", { name: "Heute" })).toBeInTheDocument();
+    await expect(canvas.getByText(/^Heute, /)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Prüfung/ }));
+    const move = await screen.findByRole("button", { name: "Verschieben…" });
+    await waitFor(() => expect(move).toBeVisible());
+    await userEvent.click(move);
+    await waitFor(() => expect(screen.getByText("Beginn")).toBeVisible());
+    await expect(screen.getByText(/^Dauert 1 h 30 min/)).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+});
+
+const germanSmall: WordSettings = {
+  link: { newTab: "(öffnet in einem neuen Tab)" },
+  numberInput: { kind: "Zahlenfeld" },
+  slider: { start: (value) => `ab ${value}`, end: (value) => `bis ${value}` },
+  sparkline: {
+    summary: (label, latest, lowest, highest) =>
+      `${label}: zuletzt ${latest}, zwischen ${lowest} und ${highest}`,
+  },
+  textArea: { left: (_characters, written) => `Noch ${written} Zeichen` },
+};
+
+/** Also the words that only screen readers hear, such as what kind of box a number goes in. */
+export const ReadOut = meta.story({
+  render: () => (
+    <FormatProvider locale="de-DE" words={germanSmall}>
+      <div className="flex max-w-sm flex-col gap-6">
+        <Link href="https://example.com" external>
+          Zur Anleitung
+        </Link>
+        <NumberInput aria-label="Menge" defaultValue={4} />
+        <Slider label="Gewicht" defaultValue={[20, 60]} />
+        <Sparkline label="Bestellungen" values={[3, 8, 5]} />
+        <TextArea aria-label="Notiz" defaultValue="Danke" maxCount={40} />
+      </div>
+    </FormatProvider>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Zur Anleitung (öffnet in einem neuen Tab)" }),
+    ).toBeVisible();
+    await expect(canvas.getByLabelText("Menge")).toHaveAttribute(
+      "aria-roledescription",
+      "Zahlenfeld",
+    );
+    const handles = [...canvasElement.querySelectorAll("input[type=range]")];
+    await expect(handles.map((each) => each.getAttribute("aria-valuetext"))).toEqual([
+      "ab 20",
+      "bis 60",
+    ]);
+    await expect(
+      canvas.getByRole("img", { name: "Bestellungen: zuletzt 5, zwischen 3 und 8" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Noch 35 Zeichen")).toBeVisible();
+  },
+});
+
 const company: WordSettings = {
   pagination: { label: "Company Pages", nextPage: "Go On", previousPage: "Go Back" },
 };
@@ -193,6 +507,45 @@ export const AddOns = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "(212) 555-0123 anrufen" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Nummer kopieren" })).toBeVisible();
+  },
+});
+
+const quayWords: WordSettings = {
+  schedule: { cantGoHere: (reasons) => `Hier geht es nicht. ${reasons}.` },
+  berthPlan: {
+    overlaps: (vessel) => `Überschneidet sich mit ${vessel}`,
+    freeCranes: "Freie Kräne",
+  },
+};
+
+/** A plan that refuses an overlap also refuses it in another language. */
+export const ShippingInAnotherLanguage = meta.story({
+  name: "Shipping in Another Language",
+  render: () => (
+    <FormatProvider words={quayWords}>
+      <BerthPlan
+        label="South Terminal"
+        quay={quay}
+        vessels={vessels}
+        timeZone={PORT_ZONE}
+        defaultDate={PORT_TODAY}
+        cranes={11}
+        whenBusy="block"
+        onChange={async () => {
+          throw new Error("Nothing may be saved here.");
+        }}
+      />
+    </FormatProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText("Freie Kräne")[0]).toBeVisible();
+    canvas.getByRole("button", { name: /^Vera Pearl/ }).focus();
+    // Down the quay until she lies where another vessel is.
+    await userEvent.keyboard(` ${"{ArrowDown}".repeat(20)} `);
+    await waitFor(() =>
+      expect(document.body).toHaveTextContent(/Hier geht es nicht\. Überschneidet sich mit Vera/),
+    );
+    await userEvent.keyboard("{Escape}");
   },
 });
 

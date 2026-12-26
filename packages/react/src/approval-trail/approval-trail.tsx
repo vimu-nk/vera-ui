@@ -14,7 +14,9 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import type { DateValue } from "../lib/time";
 import { useNow } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { RelativeTime } from "../relative-time/relative-time";
+import { approvalTrailWords } from "./words";
 
 export type ApprovalDecision = "waiting" | "approved" | "declined";
 
@@ -91,19 +93,19 @@ export interface ApprovalTrailProps {
 }
 
 const LOOK = {
-  approved: [CheckCircle, "text-approval-approved", "Approved"],
-  declined: [XCircle, "text-approval-declined", "Declined"],
-  waiting: [Clock, "text-approval-waiting", "Waiting"],
-  todo: [Circle, "text-approval-todo", "Not Started"],
-  stopped: [MinusCircle, "text-approval-todo", "Not Needed"],
+  approved: [CheckCircle, "text-approval-approved"],
+  declined: [XCircle, "text-approval-declined"],
+  waiting: [Clock, "text-approval-waiting"],
+  todo: [Circle, "text-approval-todo"],
+  stopped: [MinusCircle, "text-approval-todo"],
 } as const;
 
-function names(people: readonly Approver[]): string {
+function names(people: readonly Approver[], words: typeof approvalTrailWords): string {
   const [first, second] = people;
   if (!first) return "";
-  if (people.length === 1) return first.name;
-  if (people.length === 2) return `${first.name} and ${second?.name}`;
-  return `${first.name} and ${people.length - 1} others`;
+  if (!second) return first.name;
+  if (people.length === 2) return words.two(first.name, second.name);
+  return words.many(first.name, people.length - 1);
 }
 
 /**
@@ -121,6 +123,7 @@ export function ApprovalTrail({
   now: fixedNow,
   className,
 }: ApprovalTrailProps): ReactElement {
+  const words = useWords("approvalTrail", approvalTrailWords);
   const ticking = useNow();
   const now = fixedNow ?? ticking;
   const { state, current } = approvalState(stages);
@@ -132,14 +135,12 @@ export function ApprovalTrail({
 
   const summary =
     state === "approved"
-      ? "Approved"
+      ? words.approved
       : state === "declined"
-        ? `Declined by ${refused?.name}`
-        : `Waiting for ${
-            at?.needs === "any" && waitingFor.length > 1
-              ? `any one of ${waitingFor.length} people`
-              : names(waitingFor)
-          }`;
+        ? words.declinedBy(refused?.name ?? "")
+        : at?.needs === "any" && waitingFor.length > 1
+          ? words.waitingForAny(waitingFor.length)
+          : words.waitingFor(names(waitingFor, words));
   const [SummaryIcon, color] = LOOK[state];
 
   return (
@@ -165,7 +166,7 @@ export function ApprovalTrail({
                 : state === "declined"
                   ? "stopped"
                   : "todo";
-          const [StageIcon, stageColor, said] = LOOK[own];
+          const [StageIcon, stageColor] = LOOK[own];
           const last = index === stages.length - 1;
           const live = own === "waiting";
           const count = stage.people.length;
@@ -174,10 +175,10 @@ export function ApprovalTrail({
             count < 2
               ? null
               : need === count
-                ? `All ${count} must approve`
+                ? words.allMust(count)
                 : need === 1
-                  ? `Any one of ${count}`
-                  : `${need} of ${count} must approve`;
+                  ? words.anyOf(count)
+                  : words.someMust(need, count);
           return (
             <li
               key={stage.id}
@@ -225,7 +226,7 @@ export function ApprovalTrail({
                     )}
                   >
                     {stage.title}
-                    <span className="sr-only">, {said}</span>
+                    <span className="sr-only">, {words[own]}</span>
                   </Heading>
                   {rule && <span className="type-helper-01 text-approval-text">{rule}</span>}
                 </div>
@@ -269,6 +270,7 @@ function PersonRow({
   fixedNow?: number;
   onRemind?: ApprovalTrailProps["onRemind"];
 }) {
+  const words = useWords("approvalTrail", approvalTrailWords);
   const [sent, setSent] = useState<"no" | "sending" | "yes">("no");
   const decision = person.decision ?? "waiting";
   const days = stage.since ? Math.floor((now - Number(stage.since)) / 86_400_000) : 0;
@@ -282,9 +284,9 @@ function PersonRow({
     }
   };
 
-  let words: ReactNode = null;
+  let says: ReactNode = null;
   if (decision === "approved" || decision === "declined") {
-    words = (
+    says = (
       <>
         <span
           className={cn(
@@ -292,9 +294,9 @@ function PersonRow({
             decision === "declined" ? "text-text-error" : "text-approval-stage",
           )}
         >
-          {decision === "approved" ? "Approved" : "Declined"}
+          {words[decision]}
         </span>
-        {person.onBehalfOf && <> for {person.onBehalfOf}</>}
+        {person.onBehalfOf && ` ${words.onBehalfOf(person.onBehalfOf)}`}
         {person.date && (
           <>
             {" "}
@@ -304,9 +306,9 @@ function PersonRow({
       </>
     );
   } else if (state === "waiting") {
-    words = days >= 1 ? `Waiting ${days} ${days === 1 ? "day" : "days"}` : "Waiting";
+    says = days >= 1 ? words.waitingDays(days) : words.waiting;
   } else if (state === "approved" || state === "declined" || state === "stopped") {
-    words = "Not needed";
+    says = words.notNeeded;
   }
 
   return (
@@ -328,7 +330,7 @@ function PersonRow({
             )}
           </span>
           <span className="flex shrink-0 items-center gap-2 type-helper-01 text-approval-text">
-            <span>{words}</span>
+            <span>{says}</span>
             {onRemind && decision === "waiting" && (
               <Button
                 variant="ghost"
@@ -339,7 +341,7 @@ function PersonRow({
                 startIcon={<Icon icon={sent === "yes" ? Check : BellRinging} />}
                 onClick={remind}
               >
-                {sent === "yes" ? "Reminded" : "Remind"}
+                {sent === "yes" ? words.reminded : words.remind}
                 <span className="sr-only"> {person.name}</span>
               </Button>
             )}

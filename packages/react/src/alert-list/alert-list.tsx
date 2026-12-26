@@ -31,6 +31,7 @@ import { hint } from "../lib/hint";
 import { folding, useLeaving } from "../lib/leaving";
 import { type DateValue, formatAgo, formatExact, readDate, toDay, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LiveValue } from "../live-value/live-value";
 import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuTrigger } from "../menu/menu";
@@ -40,6 +41,7 @@ import { usePending } from "../schedule/pending";
 import { PlaceProblem } from "../schedule/problem";
 import { addDays, atHour, MINUTE } from "../schedule/time-scale";
 import { SegmentedControl } from "../segmented-control/segmented-control";
+import { alertListWords } from "./words";
 
 export type AlertSeverity = "critical" | "high" | "medium" | "low";
 
@@ -108,24 +110,19 @@ export interface AlertListProps<Item extends Alert = Alert> {
 
 const RANK: Record<AlertSeverity, number> = { critical: 0, high: 1, medium: 2, low: 3 };
 /** Each has a shape of its own, so it never depends on color alone. */
-const LOOK: Record<
-  AlertSeverity,
-  { word: string; icon: IconComponent; mark: string; text: string }
-> = {
+const LOOK: Record<AlertSeverity, { icon: IconComponent; mark: string; text: string }> = {
   critical: {
-    word: "Critical",
     icon: Octagon,
     mark: "text-alarm-critical",
     text: "text-alarm-critical-text",
   },
-  high: { word: "High", icon: Triangle, mark: "text-alarm-high", text: "text-alarm-high-text" },
+  high: { icon: Triangle, mark: "text-alarm-high", text: "text-alarm-high-text" },
   medium: {
-    word: "Medium",
     icon: Square,
     mark: "text-alarm-medium",
     text: "text-alarm-medium-text",
   },
-  low: { word: "Low", icon: Circle, mark: "text-alarm-low", text: "text-alarm-low-text" },
+  low: { icon: Circle, mark: "text-alarm-low", text: "text-alarm-low-text" },
 };
 const SEVERITIES = Object.keys(RANK) as AlertSeverity[];
 
@@ -186,7 +183,7 @@ export function AlertList<Item extends Alert = Alert>({
   onSnooze,
   onPassOn,
   people = [],
-  me = { name: "You" },
+  me: givenMe,
   onSelect,
   selected,
   renderDetails,
@@ -196,6 +193,8 @@ export function AlertList<Item extends Alert = Alert>({
   headingLevel = 3,
   className,
 }: AlertListProps<Item>): ReactElement {
+  const words = useWords("alertList", alertListWords);
+  const me = givenMe ?? { name: words.you };
   const now = useNow();
   const clock = useClock(timeZone);
   const [frame, width] = useWidth<HTMLElement>();
@@ -244,28 +243,27 @@ export function AlertList<Item extends Alert = Alert>({
       .sort((a, b) => RANK[a.severity] - RANK[b.severity]);
     const first = fresh[0];
     if (!first) return;
-    const more = fresh.length > 1 ? ` And ${fresh.length - 1} more.` : "";
     announce(
-      `${LOOK[first.severity].word} alert: ${first.title}${first.source ? `, ${first.source}` : ""}.${more}`,
+      words.arrived(words[first.severity], first.title, first.source, fresh.length - 1),
       first.severity === "critical" ? "assertive" : "polite",
     );
-  }, [alerts]);
+  }, [alerts, words]);
 
-  const change = (group: Group<Item>, to: Partial<Alert>, save: () => Saving, words: string) => {
+  const change = (group: Group<Item>, to: Partial<Alert>, save: () => Saving, said: string) => {
     pending.run(
       group.alerts.map((alert) => ({ id: alert.id, to: to as Partial<Item> })),
       save,
       group.lead.title,
     );
-    announce(`${group.lead.title}: ${words}`);
+    announce(said);
   };
   const snoozeFor = (severity: AlertSeverity): { label: string; until: number }[] => {
     const tomorrow = atHour(addDays(toDay(now, clock.timeZone), 1), 8, clock.timeZone);
     const all = [
-      { label: "15 Minutes", until: now + 15 * MINUTE },
-      { label: "1 Hour", until: now + 60 * MINUTE },
-      { label: "4 Hours", until: now + 240 * MINUTE },
-      { label: `Until Tomorrow, ${clock.time(tomorrow)}`, until: tomorrow },
+      { label: words.minutes(15), until: now + 15 * MINUTE },
+      { label: words.hours(1), until: now + 60 * MINUTE },
+      { label: words.hours(4), until: now + 240 * MINUTE },
+      { label: words.untilTomorrow(clock.time(tomorrow)), until: tomorrow },
     ];
     return severity === "critical" ? all.slice(0, 1) : all;
   };
@@ -311,16 +309,16 @@ export function AlertList<Item extends Alert = Alert>({
                     <span className="font-semibold">
                       <LiveValue value={count} />
                     </span>
-                    {look.word}
+                    {words[severity]}
                   </button>
                 );
               })}
           </div>
           <SegmentedControl
-            aria-label="View"
+            aria-label={words.view}
             options={(["open", "mine", "snoozed"] as const).map((each) => ({
               value: each,
-              label: `${{ open: "Open", mine: "Mine", snoozed: "Snoozed" }[each]} ${countOf(each)}`,
+              label: words[each](countOf(each)),
             }))}
             value={view}
             onValueChange={(next) => setView(next as View)}
@@ -330,16 +328,16 @@ export function AlertList<Item extends Alert = Alert>({
       {pending.failure && (
         <div className="flex animate-enter items-center gap-2 reduced-motion:animate-none">
           <PlaceProblem
-            words={[`${pending.failure.title} is as it was`, pending.failure.words]}
+            words={[words.asItWas(pending.failure.title), pending.failure.words]}
             blocked
           />
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={words.dismiss}
             onClick={pending.forget}
-            {...hint("Dismiss")}
+            {...hint(words.dismiss)}
           >
             <Icon icon={X} />
           </Button>
@@ -367,7 +365,7 @@ export function AlertList<Item extends Alert = Alert>({
               onClick={showAll}
               className="animate-enter shadow-overlay reduced-motion:animate-none"
             >
-              {waiting.length === 1 ? "1 New Alert" : `${waiting.length} New Alerts`}
+              {words.newAlerts(waiting.length)}
             </Button>
           </div>
         )}
@@ -376,18 +374,18 @@ export function AlertList<Item extends Alert = Alert>({
             size="sm"
             title={
               view === "snoozed"
-                ? "Nothing Snoozed"
+                ? words.nothingSnoozed
                 : view === "mine"
-                  ? "Nothing Taken"
-                  : "All Quiet"
+                  ? words.nothingTaken
+                  : words.allQuiet
             }
             headingLevel={4}
           >
             {view === "snoozed"
-              ? "Snoozed alerts wait here until their time."
+              ? words.nothingSnoozedText
               : view === "mine"
-                ? "Alerts you take show up here."
-                : "There are no open alerts."}
+                ? words.nothingTakenText
+                : words.allQuietText}
           </EmptyState>
         ) : (
           <div
@@ -440,7 +438,7 @@ export function AlertList<Item extends Alert = Alert>({
                             group,
                             { takenBy: { ...me, mine: true }, snoozedUntil: undefined },
                             () => onTake(group.alerts),
-                            "yours now.",
+                            words.isYours(group.lead.title),
                           ))
                       }
                       onRelease={
@@ -450,7 +448,7 @@ export function AlertList<Item extends Alert = Alert>({
                             group,
                             { takenBy: undefined },
                             () => onRelease(group.alerts),
-                            "open again.",
+                            words.isOpen(group.lead.title),
                           ))
                       }
                       onSnooze={
@@ -461,8 +459,8 @@ export function AlertList<Item extends Alert = Alert>({
                             { snoozedUntil: until ?? undefined },
                             () => onSnooze(group.alerts, until),
                             until
-                              ? `quiet until ${clock.time(until.getTime())}.`
-                              : "back in the list.",
+                              ? words.isQuiet(group.lead.title, clock.time(until.getTime()))
+                              : words.isBack(group.lead.title),
                           ))
                       }
                       onPassOn={
@@ -475,7 +473,7 @@ export function AlertList<Item extends Alert = Alert>({
                               snoozedUntil: undefined,
                             },
                             () => onPassOn(group.alerts, person),
-                            `passed on to ${person.name}.`,
+                            words.isPassedOn(group.lead.title, person.name),
                           ))
                       }
                     />
@@ -529,6 +527,7 @@ function AlertRow<Item extends Alert>({
   onSnooze?: (until: Date | null) => void;
   onPassOn?: (person: AlertPerson) => void;
 }): ReactElement {
+  const words = useWords("alertList", alertListWords);
   const Heading = `h${headingLevel}` as const;
   const { lead, alerts } = group;
   const look = LOOK[lead.severity];
@@ -547,15 +546,16 @@ function AlertRow<Item extends Alert>({
       {owner && (
         <span
           className="flex items-center gap-1.5 pe-1 type-label-01 text-alarm-owner"
-          {...hint(owner.mine ? "Yours" : `Taken by ${owner.name}`)}
+          {...hint(owner.mine ? words.yours : words.takenBy(owner.name))}
         >
           <Avatar name={owner.name} image={owner.image} size="sm" decorative />
-          <span>{owner.mine ? "You" : owner.name.split(" ")[0]}</span>
+          <span>{owner.mine ? words.you : owner.name.split(" ")[0]}</span>
         </span>
       )}
       {quiet && onSnooze ? (
         <Button size="sm" variant="secondary" onClick={() => onSnooze(null)}>
-          Wake Up{name}
+          {words.wakeUp}
+          {name}
         </Button>
       ) : (
         <>
@@ -566,7 +566,7 @@ function AlertRow<Item extends Alert>({
               startIcon={owner ? undefined : <Icon icon={HandGrabbing} />}
               onClick={onTake}
             >
-              {owner ? "Take Over" : "Take"}
+              {owner ? words.takeOver : words.take}
               {name}
             </Button>
           )}
@@ -575,9 +575,9 @@ function AlertRow<Item extends Alert>({
               size="sm"
               variant="ghost"
               iconOnly
-              aria-label={`Give Back ${lead.title}`}
+              aria-label={words.giveBackNamed(lead.title)}
               onClick={onRelease}
-              {...hint("Give Back")}
+              {...hint(words.giveBack)}
             >
               <Icon icon={ArrowUUpLeft} />
             </Button>
@@ -590,8 +590,8 @@ function AlertRow<Item extends Alert>({
                     size="sm"
                     variant="ghost"
                     iconOnly
-                    aria-label={`Snooze ${lead.title}`}
-                    {...hint("Snooze")}
+                    aria-label={words.snoozeNamed(lead.title)}
+                    {...hint(words.snooze)}
                   />
                 }
               >
@@ -599,7 +599,7 @@ function AlertRow<Item extends Alert>({
               </MenuTrigger>
               <MenuContent align="end">
                 <MenuGroup>
-                  <MenuGroupLabel>Snooze</MenuGroupLabel>
+                  <MenuGroupLabel>{words.snooze}</MenuGroupLabel>
                   {snoozes.map((each) => (
                     <MenuItem key={each.label} onClick={() => onSnooze(new Date(each.until))}>
                       {each.label}
@@ -617,8 +617,8 @@ function AlertRow<Item extends Alert>({
                     size="sm"
                     variant="ghost"
                     iconOnly
-                    aria-label={`Pass On ${lead.title}`}
-                    {...hint("Pass On")}
+                    aria-label={words.passOnNamed(lead.title)}
+                    {...hint(words.passOn)}
                   />
                 }
               >
@@ -626,7 +626,7 @@ function AlertRow<Item extends Alert>({
               </MenuTrigger>
               <MenuContent align="end">
                 <MenuGroup>
-                  <MenuGroupLabel>Pass On To</MenuGroupLabel>
+                  <MenuGroupLabel>{words.passOnTo}</MenuGroupLabel>
                   {people.map((person) => (
                     <MenuItem key={person.id} onClick={() => onPassOn(person)}>
                       <span className="flex flex-col">
@@ -689,13 +689,13 @@ function AlertRow<Item extends Alert>({
             </div>
             <div className="type-body-compact-01 text-alarm-title">{lead.reason}</div>
             <div className="flex flex-wrap items-center gap-x-1.5 type-helper-01 text-alarm-text">
-              <span className={cn("font-medium", look.text)}>{look.word}</span>
+              <span className={cn("font-medium", look.text)}>{words[lead.severity]}</span>
               {lead.source && <span>· {lead.source}</span>}
               <span {...hint(exact(lead.at))}>· {ago(new Date(group.since))}</span>
               {quiet && lead.snoozedUntil !== undefined && (
-                <span>· Quiet until {time(readDate(lead.snoozedUntil).getTime())}</span>
+                <span>· {words.quietUntil(time(readDate(lead.snoozedUntil).getTime()))}</span>
               )}
-              {back && <span>· Back from snooze</span>}
+              {back && <span>· {words.back}</span>}
               {more > 0 && (
                 <button
                   type="button"
@@ -704,7 +704,7 @@ function AlertRow<Item extends Alert>({
                   onClick={onOpen}
                   className="flex cursor-pointer items-center gap-0.5 bg-transparent p-0 font-medium text-link-primary outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
-                  {more} Related
+                  {words.related(more)}
                   <Icon
                     icon={CaretDown}
                     size="sm"
@@ -741,7 +741,7 @@ function AlertRow<Item extends Alert>({
                   className={cn("mt-0.5 shrink-0", LOOK[alert.severity].mark)}
                 />
                 <span className="min-w-0">
-                  <span className="sr-only">{LOOK[alert.severity].word}: </span>
+                  <span className="sr-only">{words[alert.severity]}: </span>
                   <span className="font-medium text-alarm-title">{alert.title}</span>
                   {alert.source && <span className="text-alarm-text">, {alert.source}</span>}
                   <span className="block type-helper-01 text-alarm-text">{alert.reason}</span>

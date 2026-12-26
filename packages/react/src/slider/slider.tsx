@@ -2,7 +2,9 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { type ReactElement, type ReactNode, useState } from "react";
 import { cn } from "../lib/cn";
 import { useInputFormat } from "../lib/input-format";
+import { useWords } from "../lib/use-words";
 import { NumberInput } from "../number-input/number-input";
+import { sliderWords } from "./words";
 
 type SliderValue = number | readonly [number, number];
 
@@ -67,11 +69,13 @@ export function Slider({
   marks,
   showValue = true,
   inputs = false,
-  thumbLabels = ["Minimum", "Maximum"],
+  thumbLabels: ownLabels,
   disabled,
   name,
   className,
 }: SliderProps): ReactElement {
+  const words = useWords("slider", sliderWords);
+  const thumbLabels = ownLabels ?? [words.minimum, words.maximum];
   const written = useInputFormat(format);
   const [inner, setInner] = useState<SliderValue>(defaultValue ?? min);
   const current = value ?? inner;
@@ -169,6 +173,11 @@ export function Slider({
                   key={index}
                   index={index}
                   aria-label={range ? thumbLabels[index] : undefined}
+                  getAriaValueText={
+                    values.length === 2
+                      ? (written) => (index === 0 ? words.start : words.end)(written)
+                      : undefined
+                  }
                   className={cn(
                     "size-4 rounded-full border-2 border-slider-thumb-border bg-slider-thumb shadow-raised",
                     "transition-[scale,box-shadow] duration-fast-02 ease-productive-standard",

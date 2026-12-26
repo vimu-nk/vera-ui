@@ -1,5 +1,6 @@
-import { type Clock, readDate, type TimeScale } from "@vera-ui/react/kit";
+import { type Clock, readDate, type TimeScale, useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { shippingWords } from "../words";
 import { type Tide, tideAt, tideWindows } from "./berths";
 
 export const TIDE = 40;
@@ -27,6 +28,7 @@ export function TideStrip({
     TIDE - FOOT - ((height - low) / Math.max(0.1, high - low)) * (TIDE - FOOT - 14);
   const points: string[] = [];
   let first: number | null = null;
+  const common = useWords("shipping", shippingWords);
   let last = 0;
   for (let x = 0; x <= scale.width; x += 6) {
     const height = tideAt(tide, scale.at(Math.min(x, scale.width - 0.01)));
@@ -80,7 +82,7 @@ export function TideStrip({
             style={{ left: x }}
           >
             {room > 130 && `${clock.time(at)}, `}
-            {each.height.toFixed(1)} m
+            {common.meters(each.height.toFixed(1))}
           </span>
         );
       })}

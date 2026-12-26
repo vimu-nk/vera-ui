@@ -22,12 +22,15 @@ import {
   toDay,
   useNow,
   useWidth,
+  useWords,
   utcOffset,
+  withNode,
 } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useMemo } from "react";
 import { type CallTime, latest, momentOf } from "../lib/calls";
 import type { Port } from "../lib/cargo";
-import { lasting } from "../lib/words";
+import { lasting } from "../lib/write";
+import { cutOffTimesWords, shippingWords } from "../words";
 
 export interface CutOffKind {
   id: string;
@@ -86,14 +89,14 @@ export interface CutOffTimesProps {
   className?: string;
 }
 
-const KINDS: readonly CutOffKind[] = [
-  { id: "documents", label: "Documents", icon: FileText, done: "Sent" },
-  { id: "customs", label: "Customs", icon: Stamp, done: "Cleared" },
-  { id: "weights", label: "Weights", icon: Scales, done: "Sent" },
-  { id: "dangerous", label: "Dangerous Goods", icon: Fire, done: "Approved" },
-  { id: "reefers", label: "Reefers", icon: Snowflake, done: "Delivered" },
-  { id: "containers", label: "Containers", icon: Package, done: "Delivered" },
-];
+const KINDS = [
+  { id: "documents", icon: FileText, done: "sent" },
+  { id: "customs", icon: Stamp, done: "cleared" },
+  { id: "weights", icon: Scales, done: "sent" },
+  { id: "dangerous", icon: Fire, done: "approved" },
+  { id: "reefers", icon: Snowflake, done: "delivered" },
+  { id: "containers", icon: Package, done: "delivered" },
+] as const;
 const HOUR = 3_600_000;
 const NAMES = 208;
 
@@ -119,7 +122,7 @@ interface Row {
 export function CutOffTimes({
   label,
   sailings,
-  kinds = KINDS,
+  kinds: givenKinds,
   warnHours = 24,
   urgentHours = 4,
   now: given,
@@ -127,6 +130,14 @@ export function CutOffTimes({
   renderEnd,
   className,
 }: CutOffTimesProps): ReactElement {
+  const words = useWords("cutOffTimes", cutOffTimesWords);
+  const common = useWords("shipping", shippingWords);
+  const kinds = useMemo<readonly CutOffKind[]>(
+    () =>
+      givenKinds ??
+      KINDS.map(({ id, icon, done }) => ({ id, icon, label: words[id], done: words[done] })),
+    [givenKinds, words],
+  );
   const settings = useFormat();
   const locale = resolveLocale(settings.locale);
   const ticking = useNow();
@@ -190,20 +201,26 @@ export function CutOffTimes({
     const zone = sailing.port.timeZone ?? settings.timeZone;
     const clock = makeClock(locale, zone);
     const today = toDay(now, clock.timeZone);
-    const day = (at: number) => {
+    const day = (at: number, inside = false) => {
       const on = toDay(at, clock.timeZone);
       return on === today
-        ? "Today"
+        ? inside
+          ? words.onToday
+          : words.today
         : on === addDays(today, 1)
-          ? "Tomorrow"
+          ? inside
+            ? words.onTomorrow
+            : words.tomorrow
           : on === addDays(today, -1)
-            ? "Yesterday"
+            ? inside
+              ? words.onYesterday
+              : words.yesterday
             : `${clock.weekday(on)} ${clock.shortDay(on)}`;
     };
     return {
       clock,
       day,
-      full: (at: number) => `${day(at)}, ${clock.time(at)}`,
+      full: (at: number, inside = false) => `${day(at, inside)}, ${clock.time(at)}`,
       zone: utcOffset(now, clock.timeZone),
     };
   };
@@ -233,11 +250,12 @@ export function CutOffTimes({
         </span>
         {leaves !== undefined && (
           <span className="type-label-01 text-schedule-text">
-            {departs?.actual === undefined ? "Leaves" : "Left"}{" "}
-            {write.full(leaves).replace(/^(Today|Tomorrow|Yesterday)/, (day) => day.toLowerCase())}{" "}
+            {(departs?.actual === undefined ? words.leaves : words.left)(write.full(leaves, true))}{" "}
             <span className="whitespace-nowrap">({write.zone})</span>
             {late && departs && (
-              <span className="block">Planned {write.full(momentOf(departs.planned))}</span>
+              <span className="block">
+                {words.planned(write.full(momentOf(departs.planned), true))}
+              </span>
             )}
           </span>
         )}
@@ -251,13 +269,13 @@ export function CutOffTimes({
         <h3 className="m-0 type-heading-compact-02 text-schedule-title">{label}</h3>
         {first && rows[0] && (
           <span className="type-helper-01 text-schedule-text tabular-nums">
-            Next is {first.kind.label} for {rows[0].sailing.vessel}, in {lasting(first.at - now)}
+            {words.next(first.kind.label, rows[0].sailing.vessel, lasting(first.at - now, common))}
           </span>
         )}
       </div>
       {rows.length === 0 ? (
-        <EmptyState size="sm" title="No Cut-Offs" headingLevel={4}>
-          No sailings are waiting for documents or containers.
+        <EmptyState size="sm" title={words.noCutOffs} headingLevel={4}>
+          {words.noCutOffsText}
         </EmptyState>
       ) : phone ? (
         <ul className="m-0 flex list-none flex-col divide-y divide-schedule-line-strong rounded-schedule border border-schedule-border bg-schedule-background p-0 tabular-nums">
@@ -299,7 +317,7 @@ export function CutOffTimes({
                     className="sticky left-0 z-[2] border-schedule-line-strong border-e border-b bg-schedule-background px-3 py-2 text-start align-bottom type-label-01 font-medium text-schedule-text"
                     style={{ width: NAMES }}
                   >
-                    Sailing
+                    {words.sailing}
                   </th>
                   {shownKinds.map((kind) => (
                     <th
@@ -339,7 +357,7 @@ export function CutOffTimes({
                             ) : (
                               <span className="type-label-01 text-schedule-text">
                                 <span aria-hidden>–</span>
-                                <span className="sr-only">None</span>
+                                <span className="sr-only">{words.none}</span>
                               </span>
                             )}
                           </td>
@@ -398,23 +416,25 @@ function Cell({
   read: ReadCutOff;
   now: number;
   write: {
-    full: (at: number) => string;
+    full: (at: number, inside?: boolean) => string;
     day: (at: number) => string;
     clock: { time: (at: number) => string };
   };
   warn: number;
 }): ReactElement {
+  const words = useWords("cutOffTimes", cutOffTimesWords);
+  const common = useWords("shipping", shippingWords);
   const { cutOff, kind, at, state } = read;
   const look = LOOKS[state];
   const left = at - now;
-  const words =
+  const text =
     state === "done"
-      ? (kind.done ?? "Done")
+      ? (kind.done ?? words.done)
       : state === "missed"
-        ? "Missed"
+        ? words.missed
         : state === "closed"
-          ? "Closed"
-          : lasting(left);
+          ? words.closed
+          : lasting(left, common);
   const was = cutOff.was === undefined ? null : momentOf(cutOff.was);
   const past = state === "done" || state === "closed" || state === "missed";
   const own = new Intl.DateTimeFormat(resolveLocale(useFormat().locale), {
@@ -423,13 +443,19 @@ function Cell({
     minute: "2-digit",
   }).format(at);
   return (
-    <span className="flex flex-col items-start gap-0.5" {...hint(`${own} on Your Clock`)}>
+    <span className="flex flex-col items-start gap-0.5" {...hint(words.onYourClock(own))}>
       <span
         className={cn("flex items-center gap-1 type-body-compact-01 font-semibold", look.words)}
       >
         {look.icon && <Icon icon={look.icon} size={14} weight="fill" className="shrink-0" />}
-        {words}
-        {!past && <span className="sr-only"> left</span>}
+        {past ? (
+          text
+        ) : (
+          <>
+            <span aria-hidden>{text}</span>
+            <span className="sr-only">{words.timeLeft(text)}</span>
+          </>
+        )}
       </span>
       {look.bar && (
         <span aria-hidden className="my-0.5 h-1 w-full max-w-28 rounded-full bg-meter-track">
@@ -447,10 +473,12 @@ function Cell({
       </span>
       {was !== null && was !== at && (
         <span className="type-label-01 text-schedule-text">
-          Moved, was{" "}
-          <span className="line-through">
-            {write.day(was) === write.day(at) ? write.clock.time(was) : write.full(was)}
-          </span>
+          {withNode(
+            words.movedFrom,
+            <span className="line-through">
+              {write.day(was) === write.day(at) ? write.clock.time(was) : write.full(was, true)}
+            </span>,
+          )}
         </span>
       )}
     </span>

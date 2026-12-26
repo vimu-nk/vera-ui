@@ -23,6 +23,8 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { inputActionStyles } from "../lib/input-styles";
 import { firstWeekday, resolveLocale } from "../lib/locale";
+import { useWords } from "../lib/use-words";
+import { calendarWords } from "./words";
 
 /** Vera's look for every part of the calendar grid. Exported so apps can extend it. */
 export const calendarClassNames: Partial<ClassNames> = {
@@ -131,17 +133,13 @@ function CaptionButton({
   onClick,
   children,
 }: {
+  /** Contains the visible text. */
   label: string;
   onClick: () => void;
   children: string;
 }): ReactElement {
   return (
-    <button
-      type="button"
-      aria-label={`${label}: ${children}`}
-      onClick={onClick}
-      className={captionButtonClass}
-    >
+    <button type="button" aria-label={label} onClick={onClick} className={captionButtonClass}>
       {children}
       <Icon icon={CaretDown} size={12} weight="bold" className="text-input-icon" />
     </button>
@@ -150,17 +148,20 @@ function CaptionButton({
 
 /** The caption in day view: the month and the year each open their own view in the card. */
 function PickerCaption({ calendarMonth, displayIndex, children, ...rest }: MonthCaptionProps) {
+  const words = useWords("calendar", calendarWords);
   const setView = useContext(ViewContext);
   const { locale } = useFormat();
   const write = useMemo(() => dateWriter(resolveLocale(locale)), [locale]);
+  const month = write.month(calendarMonth.date);
+  const year = String(calendarMonth.date.getFullYear());
   return (
     <div {...rest}>
       <div className="flex items-center gap-1">
-        <CaptionButton label="Choose Month" onClick={() => setView?.("months")}>
-          {write.month(calendarMonth.date)}
+        <CaptionButton label={words.chooseMonth(month)} onClick={() => setView?.("months")}>
+          {month}
         </CaptionButton>
-        <CaptionButton label="Choose Year" onClick={() => setView?.("years")}>
-          {String(calendarMonth.date.getFullYear())}
+        <CaptionButton label={words.chooseYear(year)} onClick={() => setView?.("years")}>
+          {year}
         </CaptionButton>
       </div>
     </div>
@@ -251,7 +252,7 @@ function ViewPanel({
         {titleAction ? (
           <button
             type="button"
-            aria-label={`${titleAction.label}: ${title}`}
+            aria-label={titleAction.label}
             onClick={titleAction.onClick}
             className={captionButtonClass}
           >
@@ -341,6 +342,7 @@ export function Calendar({
   endMonth,
   ...rest
 }: CalendarProps): ReactElement {
+  const words = useWords("calendar", calendarWords);
   const settings = useFormat();
   const locale = resolveLocale(settings.locale);
   const write = useMemo(() => dateWriter(locale), [locale]);
@@ -399,12 +401,12 @@ export function Calendar({
       <ViewPanel
         motion={motion}
         title={String(viewYear)}
-        titleAction={{ label: "Choose Year", onClick: () => setView("years") }}
+        titleAction={{ label: words.chooseYear(String(viewYear)), onClick: () => setView("years") }}
         previous={viewYear > minYear ? () => setViewYear(viewYear - 1) : undefined}
         next={viewYear < maxYear ? () => setViewYear(viewYear + 1) : undefined}
-        previousLabel="Previous Year"
-        nextLabel="Next Year"
-        groupLabel={`Months in ${viewYear}`}
+        previousLabel={words.previousYear}
+        nextLabel={words.nextYear}
+        groupLabel={words.monthsIn(String(viewYear))}
         columns={3}
         items={Array.from({ length: 12 }, (_, index) => {
           const date = new Date(viewYear, index, 1);
@@ -432,9 +434,9 @@ export function Calendar({
         title={`${page}–${last}`}
         previous={page > minYear ? () => setPage(page - YEARS_PER_PAGE) : undefined}
         next={last < maxYear ? () => setPage(page + YEARS_PER_PAGE) : undefined}
-        previousLabel={`Previous ${YEARS_PER_PAGE} Years`}
-        nextLabel={`Next ${YEARS_PER_PAGE} Years`}
-        groupLabel={`Years ${page} to ${last}`}
+        previousLabel={words.previousYears(YEARS_PER_PAGE)}
+        nextLabel={words.nextYears(YEARS_PER_PAGE)}
+        groupLabel={words.yearsFromTo(String(page), String(last))}
         columns={4}
         items={Array.from({ length: YEARS_PER_PAGE }, (_, index) => {
           const year = page + index;
@@ -489,7 +491,9 @@ export function Calendar({
               // The whole date, so the visible number is a word in the name (WCAG 2.5.3, label
               // in name) and voice control users can say "click 21".
               labelDayButton: (date, modifiers) =>
-                `${modifiers.today ? "Today, " : ""}${write.day(date)}${modifiers.selected ? ", selected" : ""}`,
+                words.day(write.day(date), Boolean(modifiers.today), Boolean(modifiers.selected)),
+              labelPrevious: () => words.previousMonth,
+              labelNext: () => words.nextMonth,
               labelWeekday: write.longWeekday,
               labelGrid: write.monthYear,
               ...labels,

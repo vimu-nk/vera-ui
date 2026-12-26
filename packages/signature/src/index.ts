@@ -11,3 +11,4 @@ export type { SignaturePadProps, SignatureWay } from "./signature-pad/signature-
 export { SignaturePad } from "./signature-pad/signature-pad";
 export type { SignedRecordProps, SignRecord } from "./signed-record/signed-record";
 export { SignedRecord } from "./signed-record/signed-record";
+export { signatureWords } from "./words";

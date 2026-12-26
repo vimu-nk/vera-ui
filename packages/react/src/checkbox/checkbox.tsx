@@ -4,6 +4,8 @@ import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { type ReactElement, type ReactNode, useId } from "react";
 import { ErrorText, useFieldContext } from "../field/field";
 import { cn, tv } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { checkboxGroupWords } from "./words";
 
 /** The 16px box shared by Checkbox and the multiple-choice Choice Tiles. */
 export const checkboxBoxStyles = tv({
@@ -143,6 +145,7 @@ export function CheckboxGroup({
 }: CheckboxGroupProps): ReactElement {
   const descriptionId = useId();
   const errorId = useId();
+  const words = useWords("checkboxGroup", checkboxGroupWords);
   const describedBy = [description ? descriptionId : null, error ? errorId : null]
     .filter(Boolean)
     .join(" ");
@@ -174,7 +177,7 @@ export function CheckboxGroup({
         )}
       </div>
       {selectAll && (
-        <Checkbox parent label={typeof selectAll === "string" ? selectAll : "Select All"} />
+        <Checkbox parent label={typeof selectAll === "string" ? selectAll : words.selectAll} />
       )}
       <div
         className={cn(

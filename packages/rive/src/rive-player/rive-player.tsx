@@ -1,7 +1,7 @@
 import { FilmSlate, Pause, Play } from "@phosphor-icons/react";
 import type { EventType, Rive } from "@rive-app/canvas-lite";
 import { Icon, IconButton, Skeleton } from "@vera-ui/react";
-import { cn, prefersReducedMotion } from "@vera-ui/react/kit";
+import { cn, prefersReducedMotion, useWords } from "@vera-ui/react/kit";
 import {
   type ReactElement,
   type ReactNode,
@@ -13,6 +13,7 @@ import {
 } from "react";
 import { readColor, watchTheme } from "../lib/color";
 import { loadEngine } from "../lib/engine";
+import { riveWords } from "../words";
 
 export interface RiveHandle {
   /** Starts it, or goes on. */
@@ -89,6 +90,7 @@ export function RivePlayer({
   ref,
   className,
 }: RivePlayerProps): ReactElement {
+  const words = useWords("rive", riveWords);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<Rive | null>(null);
@@ -296,7 +298,7 @@ export function RivePlayer({
       {state === "failed" && !poster && (
         <p className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-container bg-layer-sunken p-4 text-center type-body-compact-01 text-text-secondary">
           <Icon icon={FilmSlate} size={24} />
-          This animation didn't load.
+          {words.failed}
         </p>
       )}
       {button && (
@@ -304,7 +306,7 @@ export function RivePlayer({
           <IconButton
             size="sm"
             icon={playing ? Pause : Play}
-            label={`${playing ? "Pause" : "Play"}${label ? `: ${label}` : " Animation"}`}
+            label={playing ? words.pause(label) : words.play(label)}
             onClick={() => setChosen(!playing)}
           />
         </span>

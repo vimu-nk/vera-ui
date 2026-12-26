@@ -25,7 +25,9 @@ import { cn } from "../lib/cn";
 import { type InputSize, inputBoxStyles } from "../lib/input-styles";
 import { plainSpaces, resolveLocale } from "../lib/locale";
 import { useMediaQuery } from "../lib/media";
+import { useWords } from "../lib/use-words";
 import { pickerTriggerClass } from "../select/select";
+import { dateRangePickerWords } from "./words";
 
 export type { DateRange };
 
@@ -38,37 +40,46 @@ export interface DateRangePreset {
 
 const today = () => startOfDay(new Date());
 
-/** Presets for reports and dashboards. Pass your own `presets` to change or extend them. */
-export const defaultDatePresets: DateRangePreset[] = [
-  { label: "Today", range: () => ({ from: today(), to: today() }) },
-  { label: "Yesterday", range: () => ({ from: subDays(today(), 1), to: subDays(today(), 1) }) },
-  { label: "Last 7 Days", range: () => ({ from: subDays(today(), 6), to: today() }) },
-  { label: "Last 30 Days", range: () => ({ from: subDays(today(), 29), to: today() }) },
-  { label: "This Month", range: () => ({ from: startOfMonth(today()), to: today() }) },
-  {
-    label: "Last Month",
-    range: () => ({
+/** The ready-made presets: the word for each one, and its range. */
+const PRESETS = [
+  ["today", () => ({ from: today(), to: today() })],
+  ["yesterday", () => ({ from: subDays(today(), 1), to: subDays(today(), 1) })],
+  ["last7Days", () => ({ from: subDays(today(), 6), to: today() })],
+  ["last30Days", () => ({ from: subDays(today(), 29), to: today() })],
+  ["thisMonth", () => ({ from: startOfMonth(today()), to: today() })],
+  [
+    "lastMonth",
+    () => ({
       from: startOfMonth(subMonths(today(), 1)),
       to: endOfMonth(subMonths(today(), 1)),
     }),
-  },
-  { label: "This Quarter", range: () => ({ from: startOfQuarter(today()), to: today() }) },
-  {
-    label: "Last Quarter",
-    range: () => ({
+  ],
+  ["thisQuarter", () => ({ from: startOfQuarter(today()), to: today() })],
+  [
+    "lastQuarter",
+    () => ({
       from: startOfQuarter(subQuarters(today(), 1)),
       to: endOfQuarter(subQuarters(today(), 1)),
     }),
-  },
-  { label: "This Year", range: () => ({ from: startOfYear(today()), to: today() }) },
-  {
-    label: "Last Year",
-    range: () => ({
+  ],
+  ["thisYear", () => ({ from: startOfYear(today()), to: today() })],
+  [
+    "lastYear",
+    () => ({
       from: startOfYear(subDays(startOfYear(today()), 1)),
       to: endOfYear(subDays(startOfYear(today()), 1)),
     }),
-  },
-];
+  ],
+] as const satisfies readonly (readonly [keyof typeof dateRangePickerWords, () => DateRange])[];
+
+/**
+ * Presets for reports and dashboards. Pass your own `presets` to change or extend them. In the
+ * picker, these follow the language of the app.
+ */
+export const defaultDatePresets: DateRangePreset[] = PRESETS.map(([word, range]) => ({
+  label: dateRangePickerWords[word],
+  range,
+}));
 
 const sameRange = (a?: DateRange | null, b?: DateRange | null) =>
   Boolean(a?.from && b?.from && a.to && b.to && isSameDay(a.from, b.from) && isSameDay(a.to, b.to));
@@ -119,7 +130,7 @@ export function DateRangePicker({
   presets = defaultDatePresets,
   locale: localeProp,
   format,
-  placeholder = "Choose Dates",
+  placeholder: ownPlaceholder,
   min,
   max,
   disabledDays,
@@ -128,10 +139,12 @@ export function DateRangePicker({
   name,
   id,
   "aria-label": ariaLabel,
-  applyLabel = "Apply",
-  cancelLabel = "Cancel",
+  applyLabel,
+  cancelLabel,
   className,
 }: DateRangePickerProps): ReactElement {
+  const words = useWords("dateRangePicker", dateRangePickerWords);
+  const placeholder = ownPlaceholder ?? words.placeholder;
   const [inner, setInner] = useState<DateRange | null>(defaultValue);
   const range = value !== undefined ? value : inner;
   const [draft, setDraft] = useState<DateRange | undefined>(range ?? undefined);
@@ -148,6 +161,10 @@ export function DateRangePicker({
       return format ? formatDate(r.from, format) : long.format(r.from);
     if (format) return `${formatDate(r.from, format)} – ${formatDate(r.to, format)}`;
     return plainSpaces(long.formatRange(r.from, r.to));
+  };
+  const nameOf = (preset: DateRangePreset) => {
+    const word = PRESETS[defaultDatePresets.indexOf(preset)]?.[0];
+    return word ? words[word] : preset.label;
   };
   const activePreset = presets.find((preset) => sameRange(preset.range(), range));
   const draftPreset = presets.find((preset) => sameRange(preset.range(), draft));
@@ -182,7 +199,7 @@ export function DateRangePicker({
         >
           {activePreset ? (
             <>
-              <span className="font-medium">{activePreset.label}</span>
+              <span className="font-medium">{nameOf(activePreset)}</span>
               <span className="text-input-affix-text"> · {label(range)}</span>
             </>
           ) : (
@@ -227,7 +244,7 @@ export function DateRangePicker({
             <div className="flex flex-col md:flex-row">
               {presets.length > 0 && (
                 <ul
-                  aria-label="Presets"
+                  aria-label={words.presets}
                   className="m-0 flex list-none gap-1 overflow-x-auto border-calendar-divider p-2 max-md:border-b md:w-40 md:flex-col md:border-e"
                 >
                   {presets.map((preset) => {
@@ -245,7 +262,7 @@ export function DateRangePicker({
                               "bg-calendar-preset-selected font-medium text-calendar-preset-selected-text hover:bg-calendar-preset-selected",
                           )}
                         >
-                          {preset.label}
+                          {nameOf(preset)}
                         </button>
                       </li>
                     );
@@ -281,10 +298,10 @@ export function DateRangePicker({
                     {label(draft)}
                   </span>
                   <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-                    {cancelLabel}
+                    {cancelLabel ?? words.cancel}
                   </Button>
                   <Button size="sm" disabled={!draft?.from} onClick={apply}>
-                    {applyLabel}
+                    {applyLabel ?? words.apply}
                   </Button>
                 </div>
               </div>

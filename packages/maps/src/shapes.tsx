@@ -1,4 +1,4 @@
-import { cn, useCount } from "@vera-ui/react/kit";
+import { cn, useCount, useWords } from "@vera-ui/react/kit";
 import { memo, type ReactElement, useMemo } from "react";
 import {
   type Camera,
@@ -11,6 +11,7 @@ import {
   worldSize,
 } from "./camera";
 import type { MapArea, MapRoute } from "./types";
+import { mapWords } from "./words";
 
 /** A path in pixels at a whole step of zoom, measured from its own first spot, so it stays exact. */
 function pathOf(
@@ -160,6 +161,7 @@ export const ScaleBar = memo(function ScaleBar({
   lat: number;
   miles: boolean;
 }): ReactElement {
+  const words = useWords("map", mapWords);
   const write = useCount();
   const per = kmPerPixel(zoom, lat) / (miles ? 1.609344 : 1);
   const small = miles ? 5280 : 1000;
@@ -167,12 +169,16 @@ export const ScaleBar = memo(function ScaleBar({
   const amount =
     [...ROUND].reverse().find((each) => (inSmall ? each / small : each) / per <= 110) ?? 1;
   const width = Math.round((inSmall ? amount / small : amount) / per);
-  const unit = miles ? (inSmall ? "ft" : "mi") : inSmall ? "m" : "km";
+  const measure = miles
+    ? inSmall
+      ? words.feet
+      : words.miles
+    : inSmall
+      ? words.meters
+      : words.kilometers;
   return (
     <span className="flex flex-col gap-0.5 type-label-01 text-map-control-text tabular-nums">
-      <span>
-        {write(amount)} {unit}
-      </span>
+      <span>{measure(write(amount))}</span>
       <span
         aria-hidden
         className="relative block h-1.5 border-map-scale border-x border-b"

@@ -20,6 +20,8 @@ export const cellWords = {
   notSet: "Not Set",
   /** Names the button behind tags that don't fit. */
   moreIn: (count: number, column: string) => `+${count} more in ${column}`,
+  /** Names the small line of earlier values beside a number. */
+  recentValues: (column: string) => `${column}, Recent Values`,
 
   // Sorting: from first to last, and the other way.
   sortText: ["A to Z", "Z to A"] as Pair,
@@ -192,6 +194,8 @@ export const cellEditingWords = {
 /** Rules that color the table, and the key that says what the colors mean. */
 export const colorRuleWords = {
   label: "Color Rules",
+  /** The button when it shows only an icon. */
+  active: (label: string, rules: number) => `${label}, ${rules} On`,
   key: "What the Colors Mean",
   empty: "Color rows or cells when something is true, such as amounts over a limit.",
   yourRules: "Your Rules",
@@ -365,6 +369,9 @@ export const filterWords = {
   cleared: "Filters cleared.",
   nowAll: "Rows must match every filter in the group.",
   nowAny: "Rows can match any filter in the group.",
+
+  /** Names the word between two filters, which changes to the other one: "or. Change to and". */
+  changeJoin: (now: string, other: string) => `${now}. Change to ${other}`,
 
   // Between two filters or two values.
   or: "or",

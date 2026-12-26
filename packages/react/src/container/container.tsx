@@ -14,7 +14,9 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { caretMotion, panelMotion } from "../lib/panel";
+import { useWords } from "../lib/use-words";
 import { SkeletonGroup, SkeletonText } from "../skeleton/skeleton";
+import { containerWords } from "./words";
 
 /** True inside a Container, so one placed in another drops its box. */
 const Inside = createContext(false);
@@ -80,12 +82,13 @@ export function Container({
   state = "ready",
   skeleton,
   empty,
-  errorText = "This part couldn't load.",
+  errorText,
   onRetry,
   headingLevel = 2,
   id,
   className,
 }: ContainerProps): ReactElement {
+  const words = useWords("container", containerWords);
   const write = useCount();
   const nested = useContext(Inside);
   const [own, setOwn] = useState(defaultOpen);
@@ -101,7 +104,7 @@ export function Container({
       {count !== undefined && (
         <span className="type-body-compact-01 font-normal text-box-description tabular-nums">
           <span aria-hidden="true">({write(count)})</span>
-          <span className="sr-only">, {write(count)} items</span>
+          <span className="sr-only">{words.items(write(count))}</span>
         </span>
       )}
       {/* A closed section never hides that something in it is wrong. */}
@@ -110,7 +113,7 @@ export function Container({
           icon={WarningCircle}
           size="sm"
           weight="fill"
-          label="Has an error"
+          label={words.hasError}
           className="shrink-0 text-support-danger-icon"
         />
       )}
@@ -119,7 +122,7 @@ export function Container({
 
   const body =
     state === "loading" ? (
-      <SkeletonGroup label={typeof title === "string" ? `Loading ${title}` : "Loading"}>
+      <SkeletonGroup label={typeof title === "string" ? words.loadingNamed(title) : words.loading}>
         {skeleton ?? <SkeletonText lines={3} />}
       </SkeletonGroup>
     ) : state === "error" ? (
@@ -130,7 +133,9 @@ export function Container({
           weight="fill"
           className="shrink-0 text-support-danger-icon"
         />
-        <span className="min-w-0 flex-1 basis-40 type-body-compact-01">{errorText}</span>
+        <span className="min-w-0 flex-1 basis-40 type-body-compact-01">
+          {errorText ?? words.failed}
+        </span>
         {onRetry && (
           <Button
             variant="secondary"
@@ -138,7 +143,7 @@ export function Container({
             startIcon={<Icon icon={ArrowClockwise} />}
             onClick={onRetry}
           >
-            Try Again
+            {words.tryAgain}
           </Button>
         )}
       </div>

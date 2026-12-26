@@ -1,6 +1,7 @@
 import { type PointerEvent, type ReactElement, useRef } from "react";
 import { cn } from "../lib/cn";
 import { daysBetween, toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { BarWords, barLook } from "../schedule/bar";
 import { type Point, trackDrag } from "../schedule/drag";
@@ -11,6 +12,7 @@ import { openOn } from "../working-hours/hours";
 import { AgendaRows } from "./agenda";
 import { type Desk, isLong } from "./desk";
 import { EventButton } from "./event-button";
+import { eventCalendarWords } from "./words";
 
 const HEAD = 28;
 const LINE = 22;
@@ -34,6 +36,7 @@ export function MonthGrid<Item extends ScheduleItem>({
   onDay: (day: string) => void;
 }): ReactElement {
   const { clock, held, today } = desk;
+  const words = useWords("eventCalendar", eventCalendarWords);
   const zone = clock.timeZone;
   const box = useRef<HTMLDivElement>(null);
   const days = eachDay(first, last);
@@ -179,7 +182,7 @@ export function MonthGrid<Item extends ScheduleItem>({
                             : "text-schedule-text",
                       )}
                     >
-                      <span className="sr-only">Open {clock.longDay(day)}</span>
+                      <span className="sr-only">{words.openDay(clock.longDay(day))}</span>
                       <span aria-hidden>
                         {Number(day.slice(8))}
                         {day.endsWith("-01") && ` ${clock.shortDay(day).replace(/[\d\s]+/g, "")}`}
@@ -191,11 +194,11 @@ export function MonthGrid<Item extends ScheduleItem>({
                           render={
                             <button
                               type="button"
-                              aria-label={`${hidden.length} more on ${clock.longDay(day)}`}
+                              aria-label={words.moreOn(hidden.length, clock.longDay(day))}
                               className="absolute inset-x-1 z-[2] cursor-pointer truncate rounded-event bg-transparent px-1.5 text-start type-label-01 font-medium text-schedule-text outline-none hover:bg-schedule-background-hover focus-visible:outline-2 focus-visible:outline-focus"
                               style={{ top: HEAD + (lines - 1) * LINE, height: LINE - 2 }}
                             >
-                              {hidden.length} more
+                              {words.more(hidden.length)}
                             </button>
                           }
                         />
@@ -285,7 +288,7 @@ export function MonthGrid<Item extends ScheduleItem>({
         })}
       </div>
       <span className="sr-only">
-        {clock.month(addDays(first, 10))}, {desk.items.length} events
+        {words.events(clock.month(addDays(first, 10)), desk.items.length)}
       </span>
     </div>
   );

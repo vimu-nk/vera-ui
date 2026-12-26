@@ -14,8 +14,10 @@ import { CopyButton } from "../copy-button/copy-button";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { prefersReducedMotion } from "../lib/motion";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Tooltip } from "../tooltip/tooltip";
+import { sensitiveValueWords } from "./words";
 
 export interface SensitiveValueProps {
   /** What it is, in Title Case: "Salary", "Bank Account". Names the button. */
@@ -65,6 +67,7 @@ export function SensitiveValue({
   canReveal = true,
   className,
 }: SensitiveValueProps): ReactElement {
+  const words = useWords("sensitiveValue", sensitiveValueWords);
   const [state, setState] = useState<State>("hidden");
   const [loaded, setLoaded] = useState<ReactNode>(null);
   // A slow answer that arrives after the part has gone, or was asked again, is dropped.
@@ -162,22 +165,22 @@ export function SensitiveValue({
       } catch {
         if (mine !== request.current) return;
         setState("failed");
-        announce(`${label} couldn't be shown.`);
+        announce(words.notShown(label));
         return;
       }
     }
     swap("dots");
     setState("shown");
-    announce(
-      hideAfter > 0
-        ? `${label} shown. It hides again in ${Math.round(hideAfter / 1000)} seconds.`
-        : `${label} shown.`,
-    );
+    announce(words.shown(label, hideAfter > 0 ? Math.round(hideAfter / 1000) : undefined));
     onReveal?.();
   };
 
   const shown = state === "shown";
-  const action = shown ? "Hide" : state === "failed" ? "Try Again to Show" : "Show";
+  const [tip, action] = shown
+    ? [words.hide, words.hideNamed]
+    : state === "failed"
+      ? [words.tryAgain, words.tryAgainNamed]
+      : [words.show, words.showNamed];
   const content = load ? loaded : value;
   const dots = (
     <span className="inline-flex items-center gap-1">
@@ -216,20 +219,18 @@ export function SensitiveValue({
         ) : (
           <span data-sensitive="hidden" className="inline-flex items-center whitespace-nowrap">
             {dots}
-            <span className="sr-only">
-              {label} hidden{ending ? `, ends in ${ending}` : ""}
-            </span>
+            <span className="sr-only">{words.hidden(label, ending)}</span>
           </span>
         )}
       </span>
       {canReveal && (
-        <Tooltip content={state === "failed" ? "Couldn't Show It. Try Again" : action}>
+        <Tooltip content={tip}>
           <Button
             variant="ghost"
             size="sm"
             iconOnly
             loading={state === "loading"}
-            aria-label={`${action} ${label}`}
+            aria-label={action(label)}
             onClick={shown ? hide : reveal}
             className="-my-1 size-6 rounded-full"
           >
@@ -262,14 +263,12 @@ export function SensitiveValue({
         <CopyButton
           iconOnly
           size="sm"
-          label={`Copy ${label}`}
+          label={words.copy(label)}
           value={copyText}
           className="-my-1 size-6"
         />
       )}
-      {state === "failed" && (
-        <span className="type-helper-01 text-text-error">Couldn't show it</span>
-      )}
+      {state === "failed" && <span className="type-helper-01 text-text-error">{words.failed}</span>}
     </span>
   );
 }

@@ -29,6 +29,7 @@ import { prefersReducedMotion } from "../lib/motion";
 import { smooth } from "../lib/overlay";
 import { useStored } from "../lib/stored";
 import { type DateValue, daysBetween, readDate, toDay, useNow } from "../lib/time";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LiveValue } from "../live-value/live-value";
 import {
@@ -44,7 +45,9 @@ import { justDragged, type Point, trackDrag } from "../schedule/drag";
 import type { Saving } from "../schedule/items";
 import type { MoveFailure } from "../schedule/pending";
 import { PlaceProblem } from "../schedule/problem";
+import { scheduleWords } from "../schedule/words";
 import { TextInput } from "../text-input/text-input";
+import { kanbanBoardWords } from "./words";
 
 export interface KanbanColumn {
   id: string;
@@ -159,13 +162,16 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
   onOpen,
   openId,
   onAdd,
-  addLabel = "Add Card",
+  addLabel: givenAdd,
   stillAfter = 5,
   renderCard,
   renderMenu,
   storageKey,
   className,
 }: KanbanBoardProps<Card>): ReactElement {
+  const words = useWords("kanbanBoard", kanbanBoardWords);
+  const shared = useWords("schedule", scheduleWords);
+  const addLabel = givenAdd ?? words.addCard;
   const { timeZone } = useFormat();
   const today = toDay(useNow(), timeZone);
   const [folded, setFolded] = useStored<string[]>(storageKey, []);
@@ -197,9 +203,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
     if (!column?.limit || card.column === id) return null;
     const next = countIn(id) + 1;
     if (next <= column.limit) return null;
-    return whenFull === "block"
-      ? `${column.title} is full`
-      : `${next} cards, the limit is ${column.limit}`;
+    return whenFull === "block" ? words.isFull(column.title) : words.tooMany(next, column.limit);
   };
 
   // A card that was let go flies from the hand to its place.
@@ -227,7 +231,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
   const move = (card: Card, spot: Spot) => {
     const full = fullFor(card, spot.column);
     if (full && whenFull === "block") {
-      announce(`Not moved. ${full}.`, "assertive");
+      announce(shared.notMoved(full), "assertive");
       return;
     }
     const others = cards.filter((each) => each.id !== card.id);
@@ -249,17 +253,14 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
     )
       return;
     setFailure(null);
-    const place = spot.column === card.column ? "" : ` to ${titleOf(spot.column)}`;
+    const to = spot.column === card.column ? undefined : titleOf(spot.column);
     announce(
-      `${card.title} moved${place}, ${spot.index + 1} of ${cell.length + 1}.${full ? ` ${full}.` : ""}`,
+      `${words.moved(card.title, spot.index + 1, cell.length + 1, to)}${full ? ` ${full}.` : ""}`,
     );
     const fail = (error: unknown) => {
-      const words =
-        error instanceof Error && error.message
-          ? error.message
-          : "This couldn't be saved. Try again in a moment.";
-      setFailure({ title: card.title, words });
-      announce(`${card.title} is back where it was. ${words}`, "assertive");
+      const reason = error instanceof Error && error.message ? error.message : shared.notSaved;
+      setFailure({ title: card.title, words: reason });
+      announce(`${shared.isBack(card.title)}. ${reason}`, "assertive");
     };
     const saving = onMove?.({ card, column: spot.column, lane: spot.lane, before, cards: next });
     if (!saving) return;
@@ -380,10 +381,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
         height: el?.offsetHeight ?? 64,
         keys: true,
       });
-      announce(
-        "Picked up. Use the arrow keys to move it, Space to put it down, Escape to leave it where it was.",
-        "assertive",
-      );
+      announce(shared.pickedUpToMove, "assertive");
       return;
     }
     if (now?.keys) {
@@ -391,7 +389,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
         event.preventDefault();
         event.stopPropagation();
         take(null);
-        announce(`${card.title} stays where it was.`, "assertive");
+        announce(shared.stays(card.title), "assertive");
         focusOn(card.id);
         return;
       }
@@ -399,7 +397,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
         event.preventDefault();
         const full = fullFor(card, now.column);
         if (full && whenFull === "block") {
-          announce(`It can't go here. ${full}.`, "assertive");
+          announce(shared.cantGoHere(full), "assertive");
           return;
         }
         take(null);
@@ -426,7 +424,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
       announce(
         [
           `${titleOf(column)}${lanes ? `, ${lanes.find((each) => each.id === lane)?.title}` : ""}`,
-          `${index + 1} of ${others(column, lane).length + 1}`,
+          words.position(index + 1, others(column, lane).length + 1),
           full,
         ]
           .filter(Boolean)
@@ -470,14 +468,14 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
     <section aria-label={label} className={cn("min-w-0", className)}>
       {failure && (
         <div className="mb-3 flex animate-enter items-center gap-2 reduced-motion:animate-none">
-          <PlaceProblem words={[`${failure.title} is back where it was`, failure.words]} blocked />
+          <PlaceProblem words={[shared.isBack(failure.title), failure.words]} blocked />
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={shared.dismiss}
             onClick={() => setFailure(null)}
-            {...hint("Dismiss")}
+            {...hint(shared.dismiss)}
           >
             <Icon icon={X} />
           </Button>
@@ -528,7 +526,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
                       : "border-transparent bg-kanban-column",
                   )}
                 >
-                  <span className="sr-only">{`Unfold ${column.title}, ${count} ${count === 1 ? "card" : "cards"}`}</span>
+                  <span className="sr-only">{words.unfold(column.title, count)}</span>
                   <Icon icon={CaretLineRight} size="sm" className="text-kanban-text" />
                   <span
                     aria-hidden
@@ -567,18 +565,21 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
                       over ? "font-semibold text-kanban-over" : "text-kanban-count",
                     )}
                   >
-                    <LiveValue value={shown} />
-                    {column.limit !== undefined && ` of ${column.limit}`}
-                    {over && <span className="sr-only">, over the limit</span>}
+                    {withNode(
+                      (slot) =>
+                        column.limit === undefined ? slot : words.ofLimit(slot, column.limit),
+                      <LiveValue value={shown} />,
+                    )}
+                    {over && <span className="sr-only">, {words.overLimit}</span>}
                   </span>
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label={`Fold ${column.title}`}
+                    aria-label={words.foldNamed(column.title)}
                     onClick={() => fold(column.id)}
                     className="ms-auto -me-1.5 opacity-0 focus-visible:opacity-100 group-hover/head:opacity-100 pointer-coarse:opacity-100"
-                    {...hint("Fold")}
+                    {...hint(words.fold)}
                   >
                     <Icon icon={CaretLineLeft} />
                   </Button>
@@ -651,7 +652,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
                                 {renderMenu && onMove && <MenuSeparator />}
                                 {onMove && (
                                   <MenuGroup>
-                                    <MenuGroupLabel>Move To</MenuGroupLabel>
+                                    <MenuGroupLabel>{words.moveTo}</MenuGroupLabel>
                                     {columns
                                       .filter((each) => each.id !== card.column)
                                       .map((each) => {
@@ -670,7 +671,9 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
                                           >
                                             {each.title}
                                             {full && (
-                                              <span className="text-kanban-over">, full</span>
+                                              <span className="text-kanban-over">
+                                                , {words.full}
+                                              </span>
                                             )}
                                           </MenuItem>
                                         );
@@ -701,7 +704,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
                                           })
                                         }
                                       >
-                                        Top of the Column
+                                        {words.top}
                                       </MenuItem>
                                     )}
                                     {list[list.length - 1]?.id !== card.id && (
@@ -714,7 +717,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
                                           })
                                         }
                                       >
-                                        Bottom of the Column
+                                        {words.bottom}
                                       </MenuItem>
                                     )}
                                   </MenuGroup>
@@ -778,9 +781,7 @@ export function KanbanBoard<Card extends KanbanCard = KanbanCard>({
         </div>
       </div>
       <p id={helpId} hidden>
-        {onMove
-          ? "Press Space to pick it up and move it with the arrow keys, or use its menu."
-          : ""}
+        {onMove ? words.help : ""}
       </p>
     </section>
   );
@@ -808,6 +809,7 @@ function Cell({
   addLabel: string;
   children: ReactNode;
 }): ReactElement {
+  const words = useWords("kanbanBoard", kanbanBoardWords);
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
   const opener = useRef<HTMLButtonElement>(null);
@@ -815,7 +817,7 @@ function Cell({
     const title = text.trim();
     if (!title) return;
     onAdd?.(title);
-    announce(`${title} added to ${column.title}.`);
+    announce(words.added(title, column.title));
     setText("");
   };
   const close = () => {
@@ -855,17 +857,17 @@ function Cell({
           >
             <TextInput
               autoFocus
-              aria-label={`Title, ${label}`}
-              placeholder="Title"
+              aria-label={words.titleFor(label)}
+              placeholder={words.title}
               value={text}
               onValueChange={setText}
             />
             <div className="flex gap-2">
               <Button type="submit" size="sm" disabled={!text.trim()}>
-                Add
+                {words.add}
               </Button>
               <Button type="button" size="sm" variant="ghost" onClick={close}>
-                Done
+                {words.done}
               </Button>
             </div>
           </form>
@@ -964,6 +966,7 @@ function CardView({
   menu: ReactNode;
   children: ReactNode;
 }): ReactElement {
+  const words = useWords("kanbanBoard", kanbanBoardWords);
   const late = stillAfter > 0 && still >= stillAfter;
   return (
     <li
@@ -1009,7 +1012,7 @@ function CardView({
                   size="sm"
                   iconOnly
                   tabIndex={tabStop ? 0 : -1}
-                  aria-label={`Actions for ${card.title}`}
+                  aria-label={words.actionsFor(card.title)}
                   className="relative z-[1] -me-1.5 -mt-1 opacity-0 focus-visible:opacity-100 group-hover/card:opacity-100 data-[popup-open]:opacity-100 pointer-coarse:opacity-100"
                 >
                   <Icon icon={DotsThree} weight="bold" />
@@ -1033,14 +1036,14 @@ function CardView({
                   weight="bold"
                   className="shrink-0 text-kanban-blocked-icon"
                 />
-                <span className="sr-only">Blocked:</span>
+                <span className="sr-only">{words.blocked}</span>
                 {card.blocked}
               </span>
             )}
             {late && (
               <span className="flex items-center gap-1 text-kanban-still">
                 <Icon icon={ClockCountdown} size="sm" className="shrink-0 text-kanban-still-icon" />
-                Not moved for {still} days
+                {words.notMoved(still)}
               </span>
             )}
           </div>
@@ -1048,7 +1051,7 @@ function CardView({
             <div data-still className="relative z-[1]">
               <AvatarGroup
                 people={card.people}
-                label={`People on ${card.title}`}
+                label={words.peopleOn(card.title)}
                 size="sm"
                 max={3}
               />

@@ -2,13 +2,17 @@ import { useMemo } from "react";
 import { useFormat } from "../formatted-value/format-provider";
 import { plainSpaces, resolveLocale } from "../lib/locale";
 import { isDayOnly, toDay, utcOffset } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { isAllDay, type ScheduleItem, spanOf } from "./items";
 import { MINUTE } from "./time-scale";
+import { clockWords } from "./words";
 
 /** AM or PM at the end of a time, with the space before it. */
 const HALF = /\s?[ap]\.?m\.?$/i;
 
 export interface Clock {
+  /** The words around the times, in the language of the app. */
+  words: typeof clockWords;
   locale: string;
   timeZone: string | undefined;
   /** How it writes hours, so fields beside it can do the same. */
@@ -42,27 +46,34 @@ export interface Clock {
   when: (item: Pick<ScheduleItem, "start" | "end">) => string;
 }
 
-/** "1 h 30 min", "45 min", "2 days". */
-export function writeLength(minutes: number): string {
+/**
+ * "1 h 30 min", "45 min", "2 days". For another language than English, give it your own words
+ * last. A `Clock` does so by itself.
+ */
+export function writeLength(minutes: number, words: typeof clockWords = clockWords): string {
   const all = Math.round(minutes);
-  if (all >= 2880 && all % 1440 === 0) return `${all / 1440} days`;
+  if (all >= 2880 && all % 1440 === 0) return words.days(all / 1440);
   const hours = Math.floor(all / 60);
   const rest = all % 60;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  if (hours === 0) return words.minutes(rest);
+  return rest === 0 ? words.hours(hours) : words.hoursAndMinutes(hours, rest);
 }
 
 /** "9 AM" for "9:00 AM". A 24-hour clock keeps its zeros. */
 const whole = (time: string): string => time.replace(/:00(?=\s[ap]\.?m)/i, "");
 
 /** "9:30 to 11:00 AM": the half of the day is said once. */
-function span(first: string, last: string): string {
+function span(first: string, last: string, words: typeof clockWords): string {
   const half = HALF.exec(last)?.[0];
-  return `${half && first.endsWith(half) ? first.slice(0, -half.length) : first} to ${last}`;
+  return words.to(half && first.endsWith(half) ? first.slice(0, -half.length) : first, last);
 }
 
 /** Everything a schedule writes about time, in one language and one time zone. */
-export function makeClock(locale: string, timeZone?: string): Clock {
+export function makeClock(
+  locale: string,
+  timeZone?: string,
+  words: typeof clockWords = clockWords,
+): Clock {
   const write = (options: Intl.DateTimeFormatOptions, zone = "UTC") =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: zone });
   const local = timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -81,17 +92,18 @@ export function makeClock(locale: string, timeZone?: string): Clock {
   // English says the weekday first, also where `Intl` writes "23 Wed".
   const weekdayFirst = /^en\b/.test(locale);
   const clock: Clock = {
+    words,
     locale,
     timeZone,
     hourCycle: time.resolvedOptions().hour12 ? 12 : 24,
     time: clockAt,
     mark: (at) => whole(clockAt(at)),
-    times: (from, to) => span(clockAt(from), clockAt(to)),
+    times: (from, to) => span(clockAt(from), clockAt(to), words),
     // Hours that reach the next day say both halves: "10 PM to 6 AM".
     hours: (from, to) =>
       to <= from || to === "24:00"
-        ? `${hourAt(from)} to ${hourAt(to)}`
-        : span(hourAt(from), hourAt(to)),
+        ? words.to(hourAt(from), hourAt(to))
+        : span(hourAt(from), hourAt(to), words),
     day: (at) =>
       weekdayFirst
         ? `${names.short.format(Date.parse(at))} ${Number(at.slice(8, 10))}`
@@ -101,23 +113,27 @@ export function makeClock(locale: string, timeZone?: string): Clock {
     weekday: (at, width = "short") => names[width].format(Date.parse(at)),
     month: (at) => month.format(Date.parse(at)),
     shortMonth: (at) => brief.format(Date.parse(at)),
-    range: (first, last) =>
-      first === last
-        ? full.format(Date.parse(first))
-        : full.formatRange(Date.parse(first), Date.parse(last)).replace(/\s*–\s*/, " to "),
+    range: (first, last) => {
+      if (first === last) return full.format(Date.parse(first));
+      const [from, to] = full.formatRange(Date.parse(first), Date.parse(last)).split(/\s*–\s*/);
+      return to === undefined ? (from as string) : words.to(from as string, to);
+    },
     zone: (at) => `${local.replaceAll("_", " ")}, ${utcOffset(at, local)}`,
-    length: writeLength,
+    length: (minutes) => writeLength(minutes, words),
     when: (item) => {
       const { from, to } = spanOf(item, timeZone);
       const first = toDay(from, timeZone);
       const last = toDay(to - 1, timeZone);
       if (isDayOnly(item.start))
         return first === last
-          ? `${clock.longDay(first)}, all day`
-          : `${clock.longDay(first)} to ${clock.longDay(last)}`;
+          ? words.allDay(clock.longDay(first))
+          : words.to(clock.longDay(first), clock.longDay(last));
       return first === last || to - from <= 720 * MINUTE
         ? `${clock.longDay(first)}, ${clock.times(from, to)}`
-        : `${clock.longDay(first)}, ${clock.time(from)} to ${clock.longDay(last)}, ${clock.time(to)}`;
+        : words.to(
+            `${clock.longDay(first)}, ${clock.time(from)}`,
+            `${clock.longDay(last)}, ${clock.time(to)}`,
+          );
     },
   };
   return clock;
@@ -127,7 +143,8 @@ export function useClock(timeZone?: string): Clock {
   const settings = useFormat();
   const zone = timeZone ?? settings.timeZone;
   const locale = resolveLocale(settings.locale);
-  return useMemo(() => makeClock(locale, zone), [locale, zone]);
+  const words = useWords("clock", clockWords);
+  return useMemo(() => makeClock(locale, zone, words), [locale, zone, words]);
 }
 
 /** Says where something is: "Brake Check, Wednesday, December 23, 9:30 to 11:00 AM". */
@@ -136,8 +153,8 @@ export const describeItem = (item: ScheduleItem, clock: Clock): string =>
     item.title,
     item.note,
     clock.when(item),
-    item.state === "actual" ? "started" : undefined,
-    isAllDay(item) || !item.locked ? undefined : "locked",
+    item.state === "actual" ? clock.words.started : undefined,
+    isAllDay(item) || !item.locked ? undefined : clock.words.locked,
   ]
     .filter(Boolean)
     .join(", ");

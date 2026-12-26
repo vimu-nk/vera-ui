@@ -3,7 +3,9 @@ import { type ReactElement, useEffect, useRef, useState } from "react";
 import { Icon } from "../icon/icon";
 import { Kbd } from "../kbd/kbd";
 import { mergeRefs, setNativeValue } from "../lib/refs";
+import { useWords } from "../lib/use-words";
 import { TextInput, type TextInputProps } from "../text-input/text-input";
+import { searchInputWords } from "./words";
 
 export interface SearchInputProps extends Omit<TextInputProps, "type" | "startIcon"> {
   /** Called with the text when Enter is pressed. */
@@ -25,14 +27,15 @@ export function SearchInput({
   onSearch,
   shortcut,
   clearable = true,
-  placeholder = "Search",
+  placeholder,
   onKeyDown,
   onFocus,
   onBlur,
   ref,
-  "aria-label": ariaLabel = "Search",
+  "aria-label": ariaLabel,
   ...rest
 }: SearchInputProps): ReactElement {
+  const words = useWords("searchInput", searchInputWords);
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [empty, setEmpty] = useState(
@@ -65,11 +68,11 @@ export function SearchInput({
       ref={mergeRefs(inputRef, ref)}
       type="search"
       role="searchbox"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? words.label}
       aria-keyshortcuts={
         shortcut?.length ? shortcut.join("+").replace("mod", "Control") : undefined
       }
-      placeholder={placeholder}
+      placeholder={placeholder ?? words.placeholder}
       clearable={clearable}
       startIcon={<Icon icon={MagnifyingGlass} />}
       onChange={(event) => {

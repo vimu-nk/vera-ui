@@ -1,9 +1,11 @@
 import { dot, lineY, whenFocused } from "@tanstack/charts";
 import type { ReactElement } from "react";
 import { useFormat } from "../formatted-value/format-provider";
+import { useWords } from "../lib/use-words";
 import { type ChartX, readAxis } from "./axis";
 import { type BarChartProps, BarPlot } from "./bar-chart";
 import { curveFor } from "./cartesian";
+import { combinedChartWords } from "./chart.words";
 import { colorAt } from "./colors";
 import { dotStyle } from "./line-chart";
 import type { ChartSeries } from "./model";
@@ -97,6 +99,7 @@ function useAgainst<Row>(
   lines: readonly ChartSeries<Row>[],
 ): string | undefined {
   const settings = useFormat();
+  const words = useWords("combinedChart", combinedChartWords);
   const [bar] = series;
   const [line] = lines;
   if (series.length !== 1 || !bar || !line) return undefined;
@@ -118,8 +121,8 @@ function useAgainst<Row>(
   const { short } = writers(format, settings);
   const above = last.gap >= 0;
   const same = pairs.filter((pair) => pair.gap >= 0 === above).length;
-  return `${name} ${last.gap === 0 ? "matches" : `is ${short(Math.abs(last.gap))} ${above ? "above" : "below"}`} ${than} in ${axis.spoken(last.place)}, and ${above ? "at or above" : "below"} it ${same} of ${pairs.length} times.`.replace(
-    / in (?=\d)/,
-    " on ",
-  );
+  const place = axis.spoken(last.place);
+  if (last.gap === 0) return words.matches(name, than, place, same, pairs.length);
+  const gap = short(Math.abs(last.gap));
+  return (above ? words.above : words.below)(name, gap, than, place, same, pairs.length);
 }

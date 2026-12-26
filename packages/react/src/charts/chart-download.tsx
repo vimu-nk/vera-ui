@@ -5,19 +5,24 @@ import { type FormatSettings, useFormat } from "../formatted-value/format-provid
 import { Icon } from "../icon/icon";
 import { IconButton } from "../icon-button/icon-button";
 import { formatExact, toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../menu/menu";
 import { Tooltip } from "../tooltip/tooltip";
-import { STATE_NAMES } from "./chart-table";
+import { chartFrameWords, chartWords } from "./chart.words";
 import type { ChartModel } from "./model";
 
 /** The numbers of a chart as a CSV file: plain numbers, so a spreadsheet can add them up. */
-export function chartToCsv(model: ChartModel): string {
+export function chartToCsv(
+  model: ChartModel,
+  shared: typeof chartWords,
+  words: typeof chartFrameWords,
+): string {
   const states = model.rows.some((row) => row.state);
   const head = [
     model.xLabel,
     ...model.series.map((each) => each.name),
-    ...(states ? ["Note"] : []),
+    ...(states ? [words.note] : []),
   ];
   const rows = model.rows.map((row) => [
     row.label,
@@ -26,7 +31,7 @@ export function chartToCsv(model: ChartModel): string {
       if (value === null || value === undefined) return "";
       return each.text && each.write ? each.write(value) : String(value);
     }),
-    ...(states ? [row.state ? STATE_NAMES[row.state] : ""] : []),
+    ...(states ? [row.state ? shared[row.state] : ""] : []),
   ]);
   // The first character tells Excel that the file is UTF-8.
   return `\uFEFF${[head, ...rows]
@@ -35,8 +40,8 @@ export function chartToCsv(model: ChartModel): string {
 }
 
 /** "Net Pay by Month 2026-12-22", without the characters that file systems refuse. */
-export const fileNameOf = (title: string, settings: FormatSettings) =>
-  `${title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Chart"} ${toDay(Date.now(), settings.timeZone)}`;
+export const fileNameOf = (title: string, untitled: string, settings: FormatSettings) =>
+  `${title.replace(/[\\/:*?"<>|]+/g, " ").trim() || untitled} ${toDay(Date.now(), settings.timeZone)}`;
 
 /** The Download button of a Chart Frame. */
 export function ChartDownload({
@@ -49,8 +54,12 @@ export function ChartDownload({
   body: RefObject<HTMLElement | null>;
 }): ReactElement {
   const settings = useFormat();
+  const words = useWords("chartFrame", chartFrameWords);
+  const shared = useWords("chart", chartWords);
   const [busy, setBusy] = useState(false);
-  const name = fileNameOf(title, settings);
+  const name = fileNameOf(title, shared.chart, settings);
+  const csvFile = () =>
+    new Blob([chartToCsv(model, shared, words)], { type: "text/csv;charset=utf-8" });
   const savePicture = async () => {
     if (!body.current) return;
     setBusy(true);
@@ -59,23 +68,23 @@ export function ChartDownload({
       const { pictureOf } = await import("./picture");
       const when = formatExact(Date.now(), settings.locale, settings.timeZone);
       downloadFile(await pictureOf(body.current, { title, footer: when }), `${name}.png`);
-      announce("Picture downloaded.");
+      announce(words.pictureSaved);
     } catch {
       // Never leave people with nothing: the numbers always work.
-      downloadFile(csvFile(model), `${name}.csv`);
-      announce("This browser couldn't make a picture, so the numbers were downloaded instead.");
+      downloadFile(csvFile(), `${name}.csv`);
+      announce(words.noPicture);
     } finally {
       setBusy(false);
     }
   };
   return (
     <Menu>
-      <Tooltip content="Download">
+      <Tooltip content={words.download}>
         <MenuTrigger
           render={
             <IconButton
               icon={DownloadSimple}
-              label="Download"
+              label={words.download}
               tooltip={false}
               variant="ghost"
               size="sm"
@@ -86,18 +95,15 @@ export function ChartDownload({
       </Tooltip>
       <MenuContent align="end">
         <MenuItem icon={<Icon icon={ImageIcon} />} onClick={savePicture}>
-          Picture (PNG)
+          {words.picture}
         </MenuItem>
         <MenuItem
           icon={<Icon icon={FileCsv} />}
-          onClick={() => downloadFile(csvFile(model), `${name}.csv`)}
+          onClick={() => downloadFile(csvFile(), `${name}.csv`)}
         >
-          Numbers (CSV)
+          {words.numbers}
         </MenuItem>
       </MenuContent>
     </Menu>
   );
 }
-
-const csvFile = (model: ChartModel) =>
-  new Blob([chartToCsv(model)], { type: "text/csv;charset=utf-8" });

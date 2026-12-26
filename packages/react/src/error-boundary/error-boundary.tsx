@@ -5,6 +5,8 @@ import { CopyButton } from "../copy-button/copy-button";
 import { Plate } from "../empty-state/empty-state";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { errorBoundaryWords } from "./words";
 
 export interface ErrorBoundaryFallbackProps {
   error: Error;
@@ -74,8 +76,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
     const details = `${error.name}: ${error.message}\n${error.stack ?? ""}`.trim();
     return (
       <ErrorFallback
-        title={this.props.title ?? "This Part Couldn't Load"}
-        description={this.props.description ?? "Try again, or copy the details for support."}
+        title={this.props.title}
+        description={this.props.description}
         details={details}
         reset={this.reset}
         layout={this.props.layout ?? "auto"}
@@ -146,13 +148,14 @@ function ErrorFallback({
   layout,
   size,
 }: {
-  title: string;
+  title: string | undefined;
   description: ReactNode;
   details: string;
   reset: () => void;
   layout: "auto" | "compact" | "full";
   size: "sm" | "md" | "lg";
 }): ReactNode {
+  const words = useWords("errorBoundary", errorBoundaryWords);
   const look = LOOK[layout];
   return (
     <div role="alert" className="@container">
@@ -164,8 +167,12 @@ function ErrorFallback({
           <Plate icon={WarningCircle} color="text-empty-state-danger" size={size} />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className={cn("text-empty-state-title", TITLE[layout][size])}>{title}</p>
-          <div className={cn("text-empty-state-text", TEXT[layout][size])}>{description}</div>
+          <p className={cn("text-empty-state-title", TITLE[layout][size])}>
+            {title ?? words.title}
+          </p>
+          <div className={cn("text-empty-state-text", TEXT[layout][size])}>
+            {description ?? words.description}
+          </div>
           <div className={cn("mt-2 flex flex-wrap items-center gap-2", look.actions)}>
             <Button
               variant="secondary"
@@ -173,19 +180,19 @@ function ErrorFallback({
               onClick={reset}
               startIcon={<Icon icon={ArrowClockwise} />}
             >
-              Try Again
+              {words.tryAgain}
             </Button>
             <span className={look.copyIcon}>
               <CopyButton
                 value={details}
-                label="Copy Error Details"
+                label={words.copyDetails}
                 iconOnly
                 variant="secondary"
                 size="sm"
               />
             </span>
             <span className={look.copyLabel}>
-              <CopyButton value={details} label="Copy Error Details" variant="ghost" size="sm" />
+              <CopyButton value={details} label={words.copyDetails} variant="ghost" size="sm" />
             </span>
           </div>
         </div>

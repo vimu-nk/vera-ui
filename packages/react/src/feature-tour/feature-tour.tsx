@@ -12,8 +12,10 @@ import {
 import { Button } from "../button/button";
 import { cn } from "../lib/cn";
 import { layer, smooth, springStyle } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import { popoverSurface } from "../popover/popover";
 import { popupMotion } from "../tooltip/tooltip";
+import { featureTourWords } from "./words";
 
 export interface TourStep {
   /** The element to point at: a CSS selector such as `[data-tour="filters"]`, or a function. */
@@ -88,6 +90,7 @@ export function FeatureTour({
   onSkip,
   store = localSeen,
 }: FeatureTourProps): ReactElement | null {
+  const words = useWords("featureTour", featureTourWords);
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
   const [index, setIndex] = useState(0);
@@ -199,7 +202,7 @@ export function FeatureTour({
             className={cn(popoverSurface, "w-80 max-w-[calc(100vw-1.5rem)] p-4", popupMotion)}
           >
             <p className="mb-1 type-label-01 text-tour-step" aria-live="polite">
-              {index + 1} of {steps.length}
+              {words.place(index + 1, steps.length)}
             </p>
             <BasePopover.Title className="type-heading-compact-02 text-popover-title">
               {step.title}
@@ -213,17 +216,17 @@ export function FeatureTour({
             <div className="mt-4 flex items-center gap-2">
               {!last && (
                 <Button variant="ghost" size="sm" className="-ms-2" onClick={() => end(false)}>
-                  Skip Tour
+                  {words.skip}
                 </Button>
               )}
               <span className="flex-1" />
               {index > 0 && (
                 <Button variant="secondary" size="sm" onClick={() => setIndex(index - 1)}>
-                  Back
+                  {words.back}
                 </Button>
               )}
               <Button size="sm" onClick={() => (last ? end(true) : setIndex(index + 1))}>
-                {last ? "Done" : "Next"}
+                {last ? words.done : words.next}
               </Button>
             </div>
           </BasePopover.Popup>

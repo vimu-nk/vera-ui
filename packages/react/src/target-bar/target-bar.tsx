@@ -5,6 +5,8 @@ import { type FormatValueOptions, formatValue } from "../formatted-value/formatt
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
+import { useWords, withNode } from "../lib/use-words";
+import { targetBarWords } from "./words";
 
 export interface TargetBarProps {
   /** What it measures, in Title Case: "Sales This Quarter". */
@@ -46,12 +48,15 @@ export function TargetBar({
   expected,
   max,
   format,
-  targetLabel = goal === "reach" ? "Target" : "Limit",
-  expectedLabel = "Expected by Today",
+  targetLabel: givenTarget,
+  expectedLabel: givenExpected,
   description,
   hideLabel = false,
   className,
 }: TargetBarProps): ReactElement {
+  const words = useWords("targetBar", targetBarWords);
+  const targetLabel = givenTarget ?? (goal === "reach" ? words.target : words.limit);
+  const expectedLabel = givenExpected ?? words.expected;
   const settings = useFormat();
   const write = (amount: number) => formatValue(amount, format, settings);
   const end = max ?? (Math.max(value, target, expected ?? 0) * 1.08 || 1);
@@ -73,23 +78,23 @@ export function TargetBar({
           ? "warning"
           : "neutral";
   const gap = Math.abs(target - value);
-  const words =
+  const says =
     goal === "reach"
       ? met
         ? gap === 0
-          ? "Target reached"
-          : `${write(gap)} past target`
-        : `${write(gap)} to go`
+          ? words.reached
+          : words.past(write(gap))
+        : words.toGo(write(gap))
       : over
-        ? `${write(gap)} over`
-        : `${write(gap)} left`;
-  const pace = behind ? (goal === "reach" ? "Behind Pace" : "Ahead of Pace") : null;
+        ? words.over(write(gap))
+        : words.left(write(gap));
+  const pace = behind ? (goal === "reach" ? words.behind : words.ahead) : null;
   const share = target
     ? formatValue(value / target, { type: "percent", decimals: 0 }, settings)
     : null;
   const spoken = [
-    `${write(value)} of ${write(target)}`,
-    words,
+    words.of(write(value), write(target)),
+    says,
     expected !== undefined && `${expectedLabel} ${write(expected)}`,
     pace,
   ]
@@ -104,8 +109,10 @@ export function TargetBar({
         >
           <span className="min-w-0 text-meter-label">{label}</span>
           <span className="whitespace-nowrap tabular-nums text-meter-value">
-            <span className="font-semibold text-meter-label">{write(value)}</span> of{" "}
-            {write(target)}
+            {withNode(
+              (slot) => words.of(slot, write(target)),
+              <span className="font-semibold text-meter-label">{write(value)}</span>,
+            )}
           </span>
         </div>
       )}
@@ -163,7 +170,7 @@ export function TargetBar({
                 className="text-meter-fill-danger"
               />
             )}
-            {words}
+            {says}
             {pace && <span className="font-medium text-meter-text-warning"> · {pace}</span>}
           </span>
         )}

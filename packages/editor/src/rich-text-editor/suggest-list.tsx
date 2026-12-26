@@ -1,8 +1,9 @@
 import { Avatar, announce, Icon, popupMotion, Spinner } from "@vera-ui/react";
-import { cn, listboxStyles } from "@vera-ui/react/kit";
+import { cn, listboxStyles, useWords } from "@vera-ui/react/kit";
 import { Fragment, type ReactElement, useEffect, useLayoutEffect, useRef } from "react";
 import { type Store, useStore } from "../lib/store";
 import type { OpenList } from "../lib/suggest";
+import { richTextEditorWords } from "../words";
 
 const EDGE = 8;
 
@@ -19,6 +20,7 @@ export function SuggestList({
   id: string;
   textbox: () => HTMLElement | null;
 }): ReactElement | null {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const open = useStore(list);
   const box = useRef<HTMLDivElement>(null);
   const styles = listboxStyles();
@@ -72,8 +74,8 @@ export function SuggestList({
   const loading = open?.loading ?? false;
   useEffect(() => {
     if (!label || loading) return;
-    announce(count === 0 ? "Nothing found." : `${label}, ${count} found.`);
-  }, [label, count, loading]);
+    announce(count === 0 ? words.nothingFound : words.found(label, count));
+  }, [label, count, loading, words]);
 
   if (!open) return null;
   return (
@@ -141,12 +143,12 @@ export function SuggestList({
         <p className={cn(styles.empty(), "flex items-center gap-2")}>
           {open.loading ? (
             <>
-              <Spinner size="sm" /> Searching…
+              <Spinner size="sm" /> {words.searching}
             </>
           ) : open.query ? (
-            `Nothing matches “${open.query}”.`
+            words.noMatch(open.query)
           ) : (
-            "There is nothing to choose from."
+            words.nothingToChoose
           )}
         </p>
       )}

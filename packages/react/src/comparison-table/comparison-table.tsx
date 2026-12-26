@@ -16,8 +16,10 @@ import { Icon } from "../icon/icon";
 import { IconButton } from "../icon-button/icon-button";
 import { InfoTip } from "../info-tip/info-tip";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Switch } from "../switch/switch";
+import { comparisonTableWords } from "./words";
 
 /** One thing to compare: a Data Table column, so one definition serves both. */
 export type ComparisonFact<Item> = DataTableColumn<Item> & {
@@ -92,11 +94,12 @@ export function ComparisonTable<Item>({
   onOnlyDifferencesChange,
   onRemove,
   onAdd,
-  addLabel = "Add Another",
+  addLabel,
   max = 5,
   maxHeight,
   className,
 }: ComparisonTableProps<Item>): ReactElement {
+  const words = useWords("comparisonTable", comparisonTableWords);
   const settings = useFormat();
   const [own, setOwn] = useState(defaultOnlyDifferences);
   const only = onlyDifferences ?? own;
@@ -124,7 +127,7 @@ export function ComparisonTable<Item>({
   const columns = items.length + (adds ? 1 : 0);
   const remove = (item: Item, at: number) => {
     onRemove?.(item);
-    announce(`${itemName(item)} removed. Comparing ${items.length - 1}.`);
+    announce(words.wasRemoved(itemName(item), items.length - 1));
     // The button people pressed goes with its column, so focus moves to the next one.
     requestAnimationFrame(() => {
       const names = head.current?.querySelectorAll<HTMLElement>("th[data-item]") ?? [];
@@ -148,7 +151,7 @@ export function ComparisonTable<Item>({
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-table-border px-4 py-2">
         <Switch
           size="sm"
-          label="Show Only Differences"
+          label={words.onlyDifferences}
           checked={only}
           disabled={different === rows.length && !only}
           onCheckedChange={(next) => {
@@ -158,14 +161,12 @@ export function ComparisonTable<Item>({
           aria-describedby={countId}
         />
         <span id={countId} className="type-label-01 text-table-text-muted tabular-nums">
-          {different === 0
-            ? "Everything is the same"
-            : `${different} of ${rows.length} ${rows.length === 1 ? "fact differs" : "facts differ"}`}
+          {different === 0 ? words.allSame : words.different(different, rows.length)}
         </span>
       </div>
       <section
         // Something that scrolls must be reachable by keyboard.
-        aria-label={`${label}, Scrollable`}
+        aria-label={words.scrollable(label)}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: see above
         tabIndex={0}
         style={{ maxHeight }}
@@ -199,7 +200,7 @@ export function ComparisonTable<Item>({
                     {onRemove && (
                       <IconButton
                         icon={X}
-                        label={`Remove ${itemName(item)}`}
+                        label={words.remove(itemName(item))}
                         size="sm"
                         variant="ghost"
                         disabled={items.length <= 2}
@@ -219,7 +220,7 @@ export function ComparisonTable<Item>({
                     className="flex min-h-14 w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-dashed border-filter-border px-2 type-body-compact-01 text-table-link outline-none hover:bg-table-row-background-hover focus-visible:outline-2 focus-visible:outline-focus"
                   >
                     <Icon icon={Plus} size="sm" />
-                    {addLabel}
+                    {addLabel ?? words.add}
                   </button>
                 </td>
               )}
@@ -244,9 +245,9 @@ export function ComparisonTable<Item>({
                 const name = (
                   <>
                     {fact.header}
-                    {differs && !only && <span className="sr-only"> (differs)</span>}
+                    {differs && !only && <span className="sr-only"> {words.differs}</span>}
                     {fact.help && (
-                      <InfoTip label={`About ${fact.header}`} className="ms-1 align-middle">
+                      <InfoTip label={words.about(fact.header)} className="ms-1 align-middle">
                         {fact.help}
                       </InfoTip>
                     )}
@@ -306,7 +307,7 @@ export function ComparisonTable<Item>({
                                   weight="fill"
                                   className="mt-0.5 shrink-0 text-compare-best-icon"
                                 />
-                                <span className="sr-only">(best)</span>
+                                <span className="sr-only">{words.best}</span>
                               </>
                             )}
                           </span>
@@ -323,7 +324,7 @@ export function ComparisonTable<Item>({
             <tbody>
               <tr>
                 <td colSpan={columns + 1} className="px-4 py-8 text-table-text-muted">
-                  These are the same in every fact. Turn off Show Only Differences to see them all.
+                  {words.nothingDiffers}
                 </td>
               </tr>
             </tbody>

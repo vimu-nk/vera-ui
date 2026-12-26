@@ -13,6 +13,7 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { Marker } from "../lib/marker";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   ContextMenu,
@@ -26,6 +27,7 @@ import {
 } from "../menu/menu";
 import { Tooltip } from "../tooltip/tooltip";
 import { UnsavedChangesDialog } from "../unsaved-changes/unsaved-changes";
+import { workspaceTabsWords } from "./words";
 
 export interface WorkspaceTab {
   id: string;
@@ -72,10 +74,11 @@ export function WorkspaceTabs({
   onSelect,
   onClose,
   onNew,
-  newLabel = "New Tab",
-  label = "Open Records",
+  newLabel,
+  label,
   className,
 }: WorkspaceTabsProps): ReactElement {
+  const words = useWords("workspaceTabs", workspaceTabsWords);
   const strip = useRef<HTMLDivElement>(null);
   const [asking, setAsking] = useState<string[] | null>(null);
   const refocus = useRef<string | null>(null);
@@ -113,8 +116,8 @@ export function WorkspaceTabs({
       : null;
     announce(
       ids.length === 1
-        ? `${tabs.find((tab) => tab.id === ids[0])?.label} closed.`
-        : `${ids.length} tabs closed, ${left.length} open.`,
+        ? words.closed(tabs.find((tab) => tab.id === ids[0])?.label ?? "")
+        : words.closedMany(ids.length, left.length),
     );
     onClose(ids, next?.id ?? null);
   };
@@ -150,7 +153,7 @@ export function WorkspaceTabs({
         className,
       )}
     >
-      <nav aria-label={label} className="flex min-w-0">
+      <nav aria-label={label ?? words.label} className="flex min-w-0">
         <div
           ref={strip}
           className="relative flex min-w-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
@@ -177,7 +180,7 @@ export function WorkspaceTabs({
                     />
                   )}
                   <span className="min-w-0 flex-1 truncate text-start">{tab.label}</span>
-                  {tab.dirty && <span className="sr-only">, not saved</span>}
+                  {tab.dirty && <span className="sr-only">{words.notSaved}</span>}
                 </>
               );
               const shared = {
@@ -240,7 +243,7 @@ export function WorkspaceTabs({
                         )}
                         <button
                           type="button"
-                          aria-label={`Close ${tab.label}`}
+                          aria-label={words.closeTab(tab.label)}
                           onClick={() => request([tab.id])}
                           className={cn(
                             "flex size-6 cursor-pointer items-center justify-center rounded-control text-workspace-tab-icon outline-none transition-[background-color,opacity] duration-fast-02",
@@ -258,12 +261,12 @@ export function WorkspaceTabs({
                   </ContextMenuTrigger>
                   <ContextMenuContent>
                     <MenuItem disabled={tab.fixed} onClick={() => request([tab.id])}>
-                      Close
+                      {words.close}
                     </MenuItem>
                     <MenuItem disabled={!others.length} onClick={() => request(others)}>
-                      Close Others
+                      {words.closeOthers}
                     </MenuItem>
-                    <MenuItem onClick={() => request(closable(tabs))}>Close All</MenuItem>
+                    <MenuItem onClick={() => request(closable(tabs))}>{words.closeAll}</MenuItem>
                   </ContextMenuContent>
                 </ContextMenu>
               );
@@ -273,13 +276,15 @@ export function WorkspaceTabs({
         </div>
       </nav>
       <div className="flex shrink-0 items-center gap-0.5 px-1">
-        {onNew && <IconButton icon={Plus} label={newLabel} size="sm" onClick={onNew} />}
+        {onNew && (
+          <IconButton icon={Plus} label={newLabel ?? words.new} size="sm" onClick={onNew} />
+        )}
         {tabs.length > 1 && (
           <Menu>
-            <Tooltip content="All Open Tabs">
+            <Tooltip content={words.allOpen}>
               <MenuTrigger
                 render={<button type="button" />}
-                aria-label={`All Open Tabs, ${tabs.length}`}
+                aria-label={words.allOpenCount(tabs.length)}
                 className={cn(
                   "flex h-6 cursor-pointer items-center gap-1 rounded-control px-1.5 type-label-01 text-workspace-tab-text tabular-nums outline-none",
                   "hover:bg-workspace-tab-background-hover data-[popup-open]:bg-workspace-tab-background-hover",
@@ -314,14 +319,14 @@ export function WorkspaceTabs({
                           aria-hidden="true"
                           className="size-2 shrink-0 rounded-full bg-workspace-tab-unsaved"
                         />
-                        <span className="sr-only">, not saved</span>
+                        <span className="sr-only">{words.notSaved}</span>
                       </>
                     )}
                   </span>
                 </MenuItem>
               ))}
               <MenuSeparator />
-              <MenuItem onClick={() => request(closable(tabs))}>Close All</MenuItem>
+              <MenuItem onClick={() => request(closable(tabs))}>{words.closeAll}</MenuItem>
             </MenuContent>
           </Menu>
         )}

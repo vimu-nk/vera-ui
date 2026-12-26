@@ -3,6 +3,8 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { CloseButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { type Tone, toneIcons, toneNames } from "../lib/tones";
+import { useWords } from "../lib/use-words";
+import { sectionMessageWords } from "./words";
 
 const TONES: Record<Tone, [string, string]> = {
   neutral: [
@@ -57,6 +59,8 @@ export function SectionMessage({
   live = false,
   className,
 }: SectionMessageProps): ReactElement {
+  const words = useWords("sectionMessage", sectionMessageWords);
+  const tones = useWords("tones", toneNames);
   const id = useId();
   const [box, iconColor] = TONES[tone];
   const Heading = `h${headingLevel}` as const;
@@ -65,7 +69,7 @@ export function SectionMessage({
     <section
       role={role === "region" ? undefined : role}
       aria-labelledby={title ? id : undefined}
-      aria-label={title ? undefined : toneNames[tone]}
+      aria-label={title ? undefined : tones[tone]}
       data-tone={tone}
       className={cn(
         "flex gap-3 rounded-message border p-inset-lg text-message-body",
@@ -83,19 +87,21 @@ export function SectionMessage({
       <div className="min-w-0 flex-1">
         {title && (
           <Heading id={id} className="type-heading-compact-01 text-message-title">
-            <span className="sr-only">{toneNames[tone]}: </span>
+            <span className="sr-only">{tones[tone]}: </span>
             {title}
           </Heading>
         )}
         {children && (
           <div className={cn("type-body-compact-01", title && "mt-1")}>
-            {!title && <span className="sr-only">{toneNames[tone]}: </span>}
+            {!title && <span className="sr-only">{tones[tone]}: </span>}
             {children}
           </div>
         )}
         {actions && <div className="mt-3 flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {onDismiss && <CloseButton label="Dismiss" onClick={onDismiss} className="-mt-1 -mr-1" />}
+      {onDismiss && (
+        <CloseButton label={words.dismiss} onClick={onDismiss} className="-mt-1 -mr-1" />
+      )}
     </section>
   );
 }

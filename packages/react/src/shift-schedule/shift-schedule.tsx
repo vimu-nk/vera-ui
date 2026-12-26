@@ -22,6 +22,7 @@ import {
 import { Avatar } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { capacityWords } from "../capacity-row/capacity-row";
+import { capacityRowWords } from "../capacity-row/words";
 import { DatePicker } from "../date-picker/date-picker";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
@@ -30,6 +31,7 @@ import { firstWeekday } from "../lib/locale";
 import { isTyping } from "../lib/overlay";
 import { fromLocal, toDay, toLocal, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { LiveValue } from "../live-value/live-value";
 import { Popover, PopoverContent } from "../popover/popover";
@@ -42,6 +44,7 @@ import type { MoveFailure } from "../schedule/pending";
 import { PlaceProblem } from "../schedule/problem";
 import { addDays, weekStart } from "../schedule/time-scale";
 import { ScheduleToolbar } from "../schedule/toolbar";
+import { scheduleWords } from "../schedule/words";
 import { Select } from "../select/select";
 import { TimeInput } from "../time-input/time-input";
 import {
@@ -52,6 +55,7 @@ import {
   shiftHours,
   shiftProblems,
 } from "./shifts";
+import { shiftScheduleWords } from "./words";
 
 const OPEN = "";
 
@@ -121,10 +125,14 @@ export function ShiftSchedule({
   needs,
   minRest = 11,
   timeZone,
-  personLabel = "Employee",
+  personLabel: givenPerson,
   toolbar,
   className,
 }: ShiftScheduleProps): ReactElement {
+  const words = useWords("shiftSchedule", shiftScheduleWords);
+  const shared = useWords("schedule", scheduleWords);
+  const room = useWords("capacityRow", capacityRowWords);
+  const personLabel = givenPerson ?? words.person;
   const clock = useClock(timeZone);
   const weekStartsOn = starts ?? firstWeekday(clock.locale);
   const zone = clock.timeZone;
@@ -152,9 +160,9 @@ export function ShiftSchedule({
   const helpId = useId();
   const can = Boolean(onChange);
   const rows = [...people.map((each) => each.id), OPEN];
-  const nameOf = (id: string) => people.find((each) => each.id === id)?.name ?? "Open Shifts";
+  const nameOf = (id: string) => people.find((each) => each.id === id)?.name ?? words.openShifts;
   const patternOf = (id?: string) => patterns.find((each) => each.id === id);
-  const titleOf = (shift: PlannedShift) => patternOf(shift.pattern)?.name ?? "Shift";
+  const titleOf = (shift: PlannedShift) => patternOf(shift.pattern)?.name ?? words.shift;
   const inCell = (person: string, day: string) =>
     shifts
       .filter((shift) => (shift.person ?? OPEN) === person && shift.day === day)
@@ -162,7 +170,7 @@ export function ShiftSchedule({
   const awayOn = (person: string, day: string) =>
     leave.find((each) => each.person === person && each.from <= day && each.to >= day);
   const problemsOf = (shift: PlannedShift) =>
-    shiftProblems(shift, shifts, leave, { minRest, timeZone: zone });
+    shiftProblems(shift, shifts, leave, { minRest, timeZone: zone }, words);
 
   useEffect(() => {
     if (!brush) return;
@@ -185,12 +193,9 @@ export function ShiftSchedule({
     };
     saving.then(done, (error) => {
       done();
-      const words =
-        error instanceof Error && error.message
-          ? error.message
-          : "This couldn't be saved. Try again in a moment.";
-      setFailure({ title, words });
-      announce(`${title} is back where it was. ${words}`, "assertive");
+      const reason = error instanceof Error && error.message ? error.message : shared.notSaved;
+      setFailure({ title, words: reason });
+      announce(`${shared.isBack(title)}. ${reason}`, "assertive");
     });
   };
   const add = (person: string, day: string, pattern: ShiftPattern) => {
@@ -203,9 +208,11 @@ export function ShiftSchedule({
       pattern: pattern.id,
     };
     save([...shifts, shift], pattern.name);
-    const words = problemsOf(shift);
     announce(
-      `${pattern.name} for ${nameOf(person)} on ${clock.longDay(day)}.${words.length > 0 ? ` ${words.join(". ")}.` : ""}`,
+      [
+        words.added(pattern.name, nameOf(person), clock.longDay(day)),
+        ...problemsOf(shift).map((each) => `${each}.`),
+      ].join(" "),
     );
   };
   const change = (shift: PlannedShift, to: Partial<PlannedShift>) =>
@@ -218,7 +225,7 @@ export function ShiftSchedule({
       shifts.filter((each) => each.id !== shift.id),
       titleOf(shift),
     );
-    announce(`${titleOf(shift)} removed.`);
+    announce(words.removed(titleOf(shift)));
   };
   /** One press with the brush: puts the shift there, or takes the same one away. */
   const paint = (person: string, day: string) => {
@@ -227,7 +234,7 @@ export function ShiftSchedule({
       if (here.length > 0)
         save(
           shifts.filter((each) => !here.includes(each)),
-          "The day",
+          words.theDay,
         );
       return;
     }
@@ -248,10 +255,8 @@ export function ShiftSchedule({
       }
       return [{ ...shift, id: newId(), day }];
     });
-    save([...shifts, ...copies], "Last week");
-    announce(
-      `${copies.length} shifts copied.${left > 0 ? ` ${left} left out, because of leave or another shift.` : ""}`,
-    );
+    save([...shifts, ...copies], words.lastWeek);
+    announce(words.copied(copies.length, left));
   };
   const before = shifts.some((shift) => shift.person && days.includes(addDays(shift.day, 7)));
 
@@ -262,9 +267,7 @@ export function ShiftSchedule({
   const place = (spot: Held) => {
     if (spot.person === (spot.shift.person ?? OPEN) && spot.day === spot.shift.day) return;
     change(spot.shift, { person: spot.person || null, day: spot.day });
-    announce(
-      `${titleOf(spot.shift)} is now with ${nameOf(spot.person)} on ${clock.longDay(spot.day)}.`,
-    );
+    announce(words.moved(titleOf(spot.shift), nameOf(spot.person), clock.longDay(spot.day)));
   };
   const drag = (event: PointerEvent<HTMLElement>, shift: PlannedShift) => {
     if (!can || brush) return;
@@ -336,7 +339,7 @@ export function ShiftSchedule({
         event.preventDefault();
         event.stopPropagation();
         take(null);
-        announce(`${titleOf(now.shift)} stays where it was.`, "assertive");
+        announce(shared.stays(titleOf(now.shift)), "assertive");
       } else if (key === " " || key === "Enter") {
         event.preventDefault();
         take(null);
@@ -361,10 +364,7 @@ export function ShiftSchedule({
       event.preventDefault();
       closeHint();
       take({ shift, person, day, keys: true });
-      announce(
-        "Picked up. Use the arrow keys to move it, Space to put it down, Escape to leave it where it was.",
-        "assertive",
-      );
+      announce(shared.pickedUpToMove, "assertive");
       return;
     }
     if ((key === "Delete" || key === "Backspace") && shift && can) {
@@ -389,7 +389,7 @@ export function ShiftSchedule({
     const list = inCell(person, day);
     const id = cellId(person, day);
     const over = held?.person === person && held.day === day;
-    const words = `${nameOf(person)}, ${clock.longDay(day)}`;
+    const where = `${nameOf(person)}, ${clock.longDay(day)}`;
     const press1 = () => {
       if (justDragged()) return;
       if (brush) paint(person, day);
@@ -423,7 +423,9 @@ export function ShiftSchedule({
           const gone = held?.shift.id === shift.id;
           const said = [
             titleOf(shift),
-            `${clock.hours(shift.from, shift.to)}${night ? " the next day" : ""}`,
+            night
+              ? words.nextDay(clock.hours(shift.from, shift.to))
+              : clock.hours(shift.from, shift.to),
             shift.note,
           ].filter(Boolean);
           return (
@@ -457,7 +459,7 @@ export function ShiftSchedule({
               )}
               {...(gone ? {} : hint([...said, ...problems].join("\n")))}
             >
-              <span className="sr-only">{[...said, words, ...problems].join(", ")}</span>
+              <span className="sr-only">{[...said, where, ...problems].join(", ")}</span>
               {problems.length > 0 && !gone && (
                 <Icon icon={Warning} size="sm" weight="fill" className="shrink-0" />
               )}
@@ -483,7 +485,7 @@ export function ShiftSchedule({
           <button
             type="button"
             tabIndex={stop === id && list.length === 0 ? 0 : -1}
-            aria-label={`Add Shift, ${words}${away ? `, on ${away.name.toLowerCase()}` : ""}`}
+            aria-label={words.addShiftTo(where, away?.name)}
             aria-haspopup={brush ? undefined : "dialog"}
             onClick={press1}
             onKeyDown={(event) => press(event, person, day)}
@@ -502,7 +504,7 @@ export function ShiftSchedule({
           </button>
         ) : (
           list.length === 0 &&
-          !away && <span className="sr-only">{person ? "Off" : "No open shifts"}</span>
+          !away && <span className="sr-only">{person ? words.off : words.noOpenShifts}</span>
         )}
       </div>
     );
@@ -516,27 +518,31 @@ export function ShiftSchedule({
           .reduce((sum, shift) => sum + shiftHours(shift, patterns, zone), 0) * 10,
       ) / 10;
     const contract = person.contract;
-    const words =
+    const says =
       contract === undefined
         ? null
         : used === contract
-          ? "Full"
+          ? room.full
           : used > contract
-            ? capacityWords({ used, capacity: contract }, (n) => `${n} h`)
-            : `${Math.round((contract - used) * 10) / 10} h left`;
+            ? capacityWords({ used, capacity: contract }, words.hours, room)
+            : words.hoursLeft(Math.round((contract - used) * 10) / 10);
     const most = Math.max(contract ?? 0, used, 1);
     return (
       <div className="min-w-0">
         <div className="truncate type-label-01 text-schedule-text tabular-nums">
-          <LiveValue value={used} />
-          {contract !== undefined ? ` of ${contract} h, ` : " h"}
-          {words && (
+          {withNode(
+            (slot) =>
+              contract === undefined ? words.hours(slot) : words.ofContract(slot, contract),
+            <LiveValue value={used} />,
+          )}
+          {says && ", "}
+          {says && (
             <span
               className={cn(
                 contract !== undefined && used > contract && "font-medium text-capacity-over-text",
               )}
             >
-              {words}
+              {says}
             </span>
           )}
         </div>
@@ -568,17 +574,15 @@ export function ShiftSchedule({
     const has = new Set(
       shifts.filter((shift) => shift.day === day && shift.person).map((shift) => shift.person),
     ).size;
-    const words =
-      has < need ? `${need - has} short` : has > need ? `${has - need} extra` : "Covered";
+    const says =
+      has < need ? words.short(need - has) : has > need ? words.extra(has - need) : words.covered;
     return (
       <span className="type-label-01 tabular-nums">
-        <span className="text-schedule-text">
-          {has} of {need},{" "}
-        </span>
+        <span className="text-schedule-text">{words.cover(has, need)}, </span>
         <span
           className={has < need ? "font-medium text-capacity-over-text" : "text-schedule-title"}
         >
-          <LiveValue value={words} />
+          <LiveValue value={says} />
         </span>
       </span>
     );
@@ -589,7 +593,7 @@ export function ShiftSchedule({
     <section aria-label={label} ref={frame} className={cn("min-w-0", className)}>
       <ScheduleToolbar
         title={clock.range(first, addDays(first, 6))}
-        step="Week"
+        step="week"
         onStep={(by) => {
           const to = addDays(date, by * 7);
           if (givenDate === undefined) setInnerDate(to);
@@ -607,17 +611,17 @@ export function ShiftSchedule({
         {toolbar}
         {can && before && (
           <Button variant="secondary" startIcon={<Icon icon={Copy} />} onClick={copyLastWeek}>
-            Copy Last Week
+            {words.copyLastWeek}
           </Button>
         )}
       </ScheduleToolbar>
       {can && (
         <div
           role="toolbar"
-          aria-label="Paint Shifts"
+          aria-label={words.paintLabel}
           className="mb-3 flex flex-wrap items-center gap-1.5"
         >
-          <span className="me-1 type-label-01 text-schedule-text">Paint</span>
+          <span className="me-1 type-label-01 text-schedule-text">{words.paint}</span>
           {patterns.map((pattern) => (
             <button
               key={pattern.id}
@@ -642,13 +646,13 @@ export function ShiftSchedule({
             startIcon={<Icon icon={Eraser} />}
             onClick={() => setBrush(brush === "clear" ? null : "clear")}
           >
-            Clear
+            {words.clear}
           </Button>
           {brush && (
             <span className="flex animate-enter items-center gap-2 type-helper-01 text-schedule-text reduced-motion:animate-none">
-              Press the days to {brush === "clear" ? "clear" : "fill"} them.
+              {brush === "clear" ? words.pressToClear : words.pressToFill}
               <Button size="sm" variant="secondary" onClick={() => setBrush(null)}>
-                Done
+                {words.done}
               </Button>
             </span>
           )}
@@ -656,14 +660,14 @@ export function ShiftSchedule({
       )}
       {failure && (
         <div className="mb-3 flex animate-enter items-center gap-2 reduced-motion:animate-none">
-          <PlaceProblem words={[`${failure.title} is back where it was`, failure.words]} blocked />
+          <PlaceProblem words={[shared.isBack(failure.title), failure.words]} blocked />
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={shared.dismiss}
             onClick={() => setFailure(null)}
-            {...hint("Dismiss")}
+            {...hint(shared.dismiss)}
           >
             <Icon icon={X} />
           </Button>
@@ -672,7 +676,7 @@ export function ShiftSchedule({
       {width > 0 && phone ? (
         <div ref={body}>
           <fieldset
-            aria-label="Day"
+            aria-label={words.day}
             className="m-0 mb-3 grid min-w-0 grid-cols-7 gap-1 border-0 p-0"
           >
             {days.map((day) => (
@@ -784,9 +788,10 @@ export function ShiftSchedule({
                               meter(person)
                             ) : (
                               <div className="type-label-01 text-schedule-text">
-                                {shifts.filter((each) => !each.person && days.includes(each.day))
-                                  .length || "None"}{" "}
-                                to fill
+                                {words.toFill(
+                                  shifts.filter((each) => !each.person && days.includes(each.day))
+                                    .length,
+                                )}
                               </div>
                             )}
                           </div>
@@ -812,14 +817,12 @@ export function ShiftSchedule({
         )
       )}
       <p id={helpId} hidden>
-        {can
-          ? "Press Enter for details, Space to pick it up and move it with the arrow keys, or Delete to remove it."
-          : ""}
+        {can ? words.help : ""}
       </p>
       <Popover open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
         {open && (
           <PopoverContent
-            title={openShift ? titleOf(openShift) : "Add Shift"}
+            title={openShift ? titleOf(openShift) : words.addShift}
             description={`${nameOf(open.person)}, ${clock.longDay(open.day)}`}
             align="start"
             width="sm"
@@ -901,6 +904,7 @@ function ShiftDetails({
   onSave: (to: Partial<PlannedShift>) => void;
   onRemove: () => void;
 }): ReactElement {
+  const words = useWords("shiftSchedule", shiftScheduleWords);
   const [draft, setDraft] = useState({
     day: shift.day,
     from: shift.from,
@@ -928,25 +932,25 @@ function ShiftDetails({
           setDraft({ ...draft, person: id === "open" ? null : (id as string) })
         }
         items={[
-          { value: "open", label: "Nobody Yet" },
+          { value: "open", label: words.nobody },
           ...people.map((each) => ({ value: each.id, label: each.name })),
         ]}
       />
       <DatePicker
-        aria-label="Day"
+        aria-label={words.day}
         value={toLocal(draft.day)}
         onValueChange={(day) => day && setDraft({ ...draft, day: fromLocal(day) })}
       />
       <div className="flex items-center gap-1.5">
         <TimeInput
-          aria-label="Starts"
+          aria-label={words.starts}
           value={draft.from}
           hourCycle={clock.hourCycle}
           onValueChange={(from) => from && setDraft({ ...draft, from })}
         />
-        to
+        {words.to}
         <TimeInput
-          aria-label="Ends"
+          aria-label={words.ends}
           value={draft.to}
           hourCycle={clock.hourCycle}
           onValueChange={(to) => to && setDraft({ ...draft, to })}
@@ -959,7 +963,7 @@ function ShiftDetails({
           startIcon={<Icon icon={Trash} />}
           onClick={onRemove}
         >
-          Remove
+          {words.remove}
         </Button>
         <Button
           size="sm"
@@ -971,7 +975,7 @@ function ShiftDetails({
           }
           onClick={() => onSave(draft)}
         >
-          Save
+          {words.save}
         </Button>
       </div>
     </div>

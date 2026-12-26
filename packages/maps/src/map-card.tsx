@@ -1,9 +1,10 @@
 import { CaretRight, X } from "@phosphor-icons/react";
 import { Button, Icon } from "@vera-ui/react";
-import { cn, hint } from "@vera-ui/react/kit";
+import { cn, hint, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useId, useRef } from "react";
 import type { Size } from "./camera";
 import type { MapPlace } from "./types";
+import { mapWords } from "./words";
 
 const WIDE = 272;
 
@@ -32,6 +33,7 @@ export function MapCard({
   onClose: () => void;
   focus: boolean;
 }): ReactElement {
+  const words = useWords("map", mapWords);
   const id = useId();
   const box = useRef<HTMLElement>(null);
   // Only the first time: a card that is already open keeps the focus where people put it.
@@ -80,11 +82,11 @@ export function MapCard({
           variant="ghost"
           size="sm"
           iconOnly
-          aria-label="Close"
+          aria-label={words.close}
           onClick={onClose}
           className="-me-1 -mt-1 shrink-0"
           startIcon={<Icon icon={X} />}
-          {...hint("Close")}
+          {...hint(words.close)}
         />
       </div>
       {children && <div className="border-map-control-border border-t p-3">{children}</div>}
@@ -95,11 +97,11 @@ export function MapCard({
 /** The places in a group that no zoom can pull apart, such as trucks in the same yard. */
 export function GroupList({
   places,
-  words,
+  note,
   onPick,
 }: {
   places: readonly MapPlace[];
-  words: (place: MapPlace) => string;
+  note: (place: MapPlace) => string;
   onPick: (id: string) => void;
 }): ReactElement {
   return (
@@ -113,8 +115,8 @@ export function GroupList({
           >
             <span className="flex min-w-0 grow flex-col">
               <span className="type-body-01 font-medium text-map-tip-title">{place.title}</span>
-              {words(place) && (
-                <span className="type-label-01 text-map-tip-text">{words(place)}</span>
+              {note(place) && (
+                <span className="type-label-01 text-map-tip-text">{note(place)}</span>
               )}
             </span>
             <Icon icon={CaretRight} size="sm" className="shrink-0 text-map-tip-text" />

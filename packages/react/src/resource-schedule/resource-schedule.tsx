@@ -22,6 +22,7 @@ import { closeHint, hint } from "../lib/hint";
 import { firstWeekday } from "../lib/locale";
 import { toDay, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { barLook } from "../schedule/bar";
 import { type Carried, takeIn } from "../schedule/carry";
@@ -55,9 +56,11 @@ import {
   weekStart,
 } from "../schedule/time-scale";
 import { ScheduleToolbar } from "../schedule/toolbar";
+import { scheduleWords } from "../schedule/words";
 import { closedSpans, type WorkingWeek } from "../working-hours/hours";
 import { ScheduleBar } from "./schedule-bar";
 import { ScheduleList } from "./schedule-list";
+import { resourceScheduleWords } from "./words";
 
 export interface ScheduleResource {
   id: string;
@@ -75,7 +78,6 @@ export interface ScheduleResource {
 
 export type ScheduleView = "day" | "week" | "month";
 
-const VIEW_NAMES: Record<ScheduleView, string> = { day: "Day", week: "Week", month: "Month" };
 const GROUP = 28;
 const PAD = 6;
 const GAP = 4;
@@ -165,7 +167,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
   label,
   resources,
   items,
-  resourceLabel = "Resource",
+  resourceLabel: givenResource,
   view: givenView,
   defaultView = "day",
   onViewChange,
@@ -182,7 +184,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
   check,
   onChange,
   onCreate,
-  createLabel = "Add",
+  createLabel,
   onPlan,
   capacity,
   renderDetails,
@@ -191,6 +193,9 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
   maxHeight = 640,
   className,
 }: ResourceScheduleProps<Item>): ReactElement {
+  const words = useWords("resourceSchedule", resourceScheduleWords);
+  const shared = useWords("schedule", scheduleWords);
+  const resourceLabel = givenResource ?? words.resource;
   const clock = useClock(timeZone);
   const weekStartsOn = starts ?? firstWeekday(clock.locale);
   const zone = clock.timeZone;
@@ -322,6 +327,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
       check,
       hours: hoursOf(resource),
       timeZone: zone,
+      say: shared,
     });
 
   const go = (to: string) => {
@@ -353,7 +359,12 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
     );
     const row = rowOf.get(resource ?? "")?.resource.name;
     announce(
-      `${item.title} is now on ${row}, ${clock.when({ start: new Date(span.from), end: new Date(span.to) })}.${pushed.length > 0 ? ` ${pushed.length} moved along.` : ""}`,
+      words.isNow(
+        item.title,
+        row ?? "",
+        clock.when({ start: new Date(span.from), end: new Date(span.to) }),
+        pushed.length,
+      ),
     );
   };
 
@@ -428,7 +439,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
         take(null);
         if (!dropped || !end) return;
         if (end.verdict.blocked) {
-          announce(`Not moved. ${end.verdict.words.join(", ")}.`, "assertive");
+          announce(shared.notMoved(end.verdict.words.join(", ")), "assertive");
           return;
         }
         still.current = item.id;
@@ -541,15 +552,12 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
     if (key === " " && !carrying) {
       event.preventDefault();
       if (!onChange || item.locked) {
-        announce(`${item.title} can't be moved.`);
+        announce(shared.cantMove(item.title));
         return;
       }
       setOpen(null);
       take({ how: "keys", item, span: spanOf(item, zone), resource: item.resource ?? "" });
-      announce(
-        "Picked up. Use the arrow keys to move it, Shift and the arrow keys to change its length, Space to put it down, Escape to leave it where it was.",
-        "assertive",
-      );
+      announce(shared.pickedUp, "assertive");
       return;
     }
     if (carrying && now) {
@@ -557,13 +565,13 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
         event.preventDefault();
         event.stopPropagation();
         take(null);
-        announce(`${item.title} stays where it was.`, "assertive");
+        announce(shared.stays(item.title), "assertive");
         return;
       }
       if (key === " " || key === "Enter") {
         event.preventDefault();
         if (now.verdict.blocked) {
-          announce(`It can't go here. ${now.verdict.words.join(", ")}.`, "assertive");
+          announce(shared.cantGoHere(now.verdict.words.join(", ")), "assertive");
           return;
         }
         take(null);
@@ -586,13 +594,12 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
       take({ how: "keys", item, span, resource });
       const row = rowOf.get(resource);
       if (row) reveal(scale.x(span.from), row.top);
-      const words = hold.current?.verdict.words ?? [];
       announce(
         [
           upright
             ? row?.resource.name
             : clock.when({ start: new Date(span.from), end: new Date(span.to) }),
-          ...words,
+          ...(hold.current?.verdict.words ?? []),
         ].join(". "),
         "assertive",
       );
@@ -699,13 +706,11 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
                 ? clock.month(first)
                 : clock.range(first, last)
           }
-          step={VIEW_NAMES[view]}
+          step={view}
           onStep={goStep}
           onToday={() => go(today)}
           atToday={today >= first && today <= last}
-          views={
-            phone ? undefined : views.map((each) => ({ value: each, label: VIEW_NAMES[each] }))
-          }
+          views={phone ? undefined : views.map((each) => ({ value: each, label: shared[each] }))}
           view={view}
           onView={(next) => {
             if (givenView === undefined) setInnerView(next as ScheduleView);
@@ -729,7 +734,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
                 });
               }}
             >
-              {createLabel}
+              {createLabel ?? words.add}
             </Button>
           )}
         </ScheduleToolbar>
@@ -737,24 +742,24 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
       {pending.failure && (
         <div className="mb-3 flex animate-enter items-center gap-2 reduced-motion:animate-none">
           <PlaceProblem
-            words={[`${pending.failure.title} is back where it was`, pending.failure.words]}
+            words={[shared.isBack(pending.failure.title), pending.failure.words]}
             blocked
           />
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss"
+            aria-label={shared.dismiss}
             onClick={pending.forget}
-            {...hint("Dismiss")}
+            {...hint(shared.dismiss)}
           >
             <Icon icon={X} />
           </Button>
         </div>
       )}
       {resources.length === 0 ? (
-        <EmptyState size="sm" title={`No ${resourceLabel}s to Show`} headingLevel={4}>
-          Add one, or change the filters.
+        <EmptyState size="sm" title={words.empty(resourceLabel)} headingLevel={4}>
+          {words.emptyText}
         </EmptyState>
       ) : phone ? (
         <ScheduleList
@@ -972,9 +977,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
         )
       )}
       <p id={helpId} hidden>
-        {onChange
-          ? "Press Enter for details, or Space to pick it up and move it with the arrow keys."
-          : "Press Enter for details."}
+        {onChange ? shared.help : shared.helpReadOnly}
       </p>
       <ItemDetails<Item>
         item={opened}
@@ -988,7 +991,7 @@ export function ResourceSchedule<Item extends ScheduleItem = ScheduleItem>({
         resourceLabel={resourceLabel}
         problems={
           whenBusy !== "allow" && openBar?.clashes.length
-            ? [`Overlaps ${openBar.clashes.map((each) => each.title).join(", ")}`]
+            ? [shared.overlaps(openBar.clashes.map((each) => each.title).join(", "))]
             : []
         }
         judge={(item, place) => rule(item, spanOf(place, zone), place.resource)}
@@ -1024,6 +1027,7 @@ function Ghost<Item extends ScheduleItem>({
   edge: number;
   below: boolean;
 }): ReactElement {
+  const shared = useWords("schedule", scheduleWords);
   const { words, blocked, pushed } = held.verdict;
   const look = held.item ?? { color: held.carried?.color, state: undefined };
   const title = held.item?.title ?? held.carried?.title;
@@ -1059,8 +1063,8 @@ function Ghost<Item extends ScheduleItem>({
               alongside
                 ? [
                     pushed.length === 1
-                      ? `${pushed[0]?.item.title} moves along`
-                      : `${pushed.length} move along`,
+                      ? shared.movesAlong(pushed[0]?.item.title ?? "")
+                      : shared.moveAlong(pushed.length),
                   ]
                 : words
             }

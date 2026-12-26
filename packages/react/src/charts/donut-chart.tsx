@@ -3,6 +3,8 @@ import { useFormat } from "../formatted-value/format-provider";
 import { type FormatValueOptions, formatValue } from "../formatted-value/formatted-value";
 import { arcPath } from "../lib/arc";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { chartWords, donutChartWords } from "./chart.words";
 import { ModelTable } from "./chart-table";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { buildModel, describe } from "./model";
@@ -45,13 +47,15 @@ export function DonutChart({
   label = "",
   slices,
   format,
-  totalLabel = "Total",
+  totalLabel,
   center,
   limit = 5,
   size = 200,
   onSelect,
   className,
 }: DonutChartProps): ReactElement {
+  const words = useWords("donutChart", donutChartWords);
+  const shared = useWords("chart", chartWords);
   const settings = useFormat();
   const [pointed, setPointed] = useState<string | null>(null);
 
@@ -65,13 +69,13 @@ export function DonutChart({
     return [
       ...known.slice(0, limit - 1),
       {
-        label: "Other",
+        label: words.other,
         value: rest.reduce((sum, slice) => sum + slice.value, 0),
         color: "other" as const,
         other: true,
       },
     ];
-  }, [slices, limit]);
+  }, [slices, limit, words]);
   const formatKey = JSON.stringify(format);
   const model = useMemo(
     () =>
@@ -80,13 +84,13 @@ export function DonutChart({
           label,
           data: rows.map((row) => ({ name: row.label, value: row.value })),
           x: "name",
-          series: [{ key: "value", name: totalLabel === "Total" ? "Value" : totalLabel }],
+          series: [{ key: "value", name: totalLabel ?? shared.value }],
           format: formatKey ? JSON.parse(formatKey) : undefined,
         },
         "share",
         settings,
       ),
-    [label, rows, totalLabel, formatKey, settings],
+    [label, rows, totalLabel, formatKey, settings, shared],
   );
   const scope = useChartScope(model);
   const total = rows.reduce((sum, row) => sum + row.value, 0);
@@ -110,7 +114,7 @@ export function DonutChart({
 
   return (
     <figure
-      aria-label={label || scope.title || "Donut Chart"}
+      aria-label={label || scope.title || words.label}
       className={cn("@container min-w-0", className)}
     >
       <div className="flex flex-col items-center gap-x-8 gap-y-4 @sm:flex-row">
@@ -168,7 +172,9 @@ export function DonutChart({
                   <span className="type-metric-01 text-plot-series-text tabular-nums">
                     {short(total)}
                   </span>
-                  <span className="line-clamp-2 type-helper-01 text-plot-note">{totalLabel}</span>
+                  <span className="line-clamp-2 type-helper-01 text-plot-note">
+                    {totalLabel ?? shared.total}
+                  </span>
                 </>
               ))
             )}

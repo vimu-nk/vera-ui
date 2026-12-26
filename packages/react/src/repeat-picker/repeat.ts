@@ -1,5 +1,6 @@
 import { addDays, addMonths, weekdayOf, weekStart } from "../schedule/time-scale";
 import type { Weekday } from "../working-hours/hours";
+import { repeatWords } from "./words";
 
 export interface RepeatRule {
   /** Every one, two, three of the unit. */
@@ -89,58 +90,63 @@ const validMonth = (day: string) => {
   return new Date(Date.UTC(year, month - 1, date)).toISOString().slice(0, 7);
 };
 
-const ORDINALS: Record<string, string> = { one: "st", two: "nd", few: "rd", other: "th" };
-const ordinal = (n: number) =>
-  `${n}${ORDINALS[new Intl.PluralRules("en", { type: "ordinal" }).select(n)]}`;
-const NTH: Record<number, string> = {
-  1: "first",
-  2: "second",
-  3: "third",
-  4: "fourth",
-  [-1]: "last",
-};
-
-const list = (words: readonly string[], locale: string) =>
-  new Intl.ListFormat(locale, { type: "conjunction" }).format(words);
+const list = (names: readonly string[], locale: string) =>
+  new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 
 const MONDAY = "2026-12-21";
 
-/** Reads a rule back as a sentence: "Every 2 weeks on Monday and Thursday, until June 30, 2027". */
-export function describeRepeat(rule: RepeatRule, start: string, locale = "en-US"): string {
-  const write = (day: string, options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(Date.parse(day));
-  const dayName = (day: number) => write(addDays(MONDAY, (day + 6) % 7), { weekday: "long" });
+type RepeatWords = typeof repeatWords;
+const EVERY = { day: "days", week: "weeks", month: "months", year: "years" } as const;
+
+const writer = (locale: string) => (day: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(Date.parse(day));
+
+/** On which day of the month or the year a rule falls: "on the fourth Wednesday". */
+export function describePlace(
+  rule: Pick<RepeatRule, "unit" | "by">,
+  start: string,
+  locale: string,
+  words: RepeatWords,
+): string {
+  const write = writer(locale);
+  const yearly = rule.unit === "year";
+  const month = yearly ? write(start, { month: "long" }) : undefined;
+  if (rule.by === "weekday")
+    return words.onWeekday(placeInMonth(start), write(start, { weekday: "long" }), month);
+  if (rule.by === "last-day") return words.onLastDay(month);
+  return yearly
+    ? words.on(write(start, { day: "numeric", month: "long" }))
+    : words.onDate(Number(start.slice(8)));
+}
+
+/**
+ * Reads a rule back as a sentence: "Every 2 weeks on Monday and Thursday, until June 30, 2027".
+ * Outside of the parts, give it your own words for another language than English.
+ */
+export function describeRepeat(
+  rule: RepeatRule,
+  start: string,
+  locale = "en-US",
+  words: RepeatWords = repeatWords,
+): string {
+  const write = writer(locale);
   const every = Math.max(1, Math.round(rule.every));
-  const each = every === 1 ? `Every ${rule.unit}` : `Every ${every} ${rule.unit}s`;
-  let where = "";
+  const each = words[EVERY[rule.unit]](every);
+  let text = each;
   if (rule.unit === "week") {
     const days = [...(rule.on?.length ? rule.on : [weekdayOf(start)])].sort(
       (a, b) => ((a + 6) % 7) - ((b + 6) % 7),
     );
-    const key = days.join("");
-    if (every === 1 && key === "12345") return finish("Every weekday");
-    if (every === 1 && days.length === 7) return finish("Every day");
-    where = ` on ${list(days.map(dayName), locale)}`;
-  } else if (rule.unit === "month" || rule.unit === "year") {
-    const inMonth = rule.unit === "year" ? ` of ${write(start, { month: "long" })}` : "";
-    const by = rule.by ?? "date";
-    where =
-      by === "weekday"
-        ? ` on the ${NTH[placeInMonth(start)]} ${dayName(weekdayOf(start))}${inMonth}`
-        : by === "last-day"
-          ? ` on the last day${inMonth}`
-          : rule.unit === "year"
-            ? ` on ${write(start, { day: "numeric", month: "long" })}`
-            : ` on the ${ordinal(Number(start.slice(8)))}`;
+    const names = days.map((day) => write(addDays(MONDAY, (day + 6) % 7), { weekday: "long" }));
+    if (every === 1 && days.join("") === "12345") text = words.everyWeekday;
+    else if (every === 1 && days.length === 7) text = words.everyDay;
+    else text = words.together(each, words.on(list(names, locale)));
+  } else if (rule.unit !== "day") {
+    text = words.together(each, describePlace(rule, start, locale, words));
   }
-  return finish(each + where);
-
-  function finish(text: string) {
-    if (rule.until)
-      return `${text}, until ${write(rule.until, { day: "numeric", month: "long", year: "numeric" })}`;
-    if (rule.times) return `${text}, ${rule.times === 1 ? "once" : `${rule.times} times`}`;
-    return text;
-  }
+  if (rule.until)
+    return words.until(text, write(rule.until, { day: "numeric", month: "long", year: "numeric" }));
+  return rule.times ? words.times(text, rule.times) : text;
 }
 
 const CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];

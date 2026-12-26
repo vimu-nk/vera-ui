@@ -1,3 +1,4 @@
+import type { FormatSettings } from "@vera-ui/react";
 import { cn } from "@vera-ui/react/kit";
 import { type CSSProperties, Fragment, type ReactElement, type Ref } from "react";
 import { type Drawn, drawBars } from "./bars";
@@ -6,10 +7,15 @@ import { INK, PAPER } from "./picture";
 import { drawQr } from "./qr";
 
 /** A code of any kind as a drawing, or the words that say why there is none. */
-export function drawCode(kind: CodeKind, value: string, height = 40): Drawn | string {
-  const problem = checkCode(kind, value);
+export function drawCode(
+  kind: CodeKind,
+  value: string,
+  height = 40,
+  settings?: FormatSettings,
+): Drawn | string {
+  const problem = checkCode(kind, value, settings);
   if (problem) return problem;
-  return kind === "qr" ? drawQr(value) : drawBars(kind, value, height);
+  return kind === "qr" ? drawQr(value, {}, settings) : drawBars(kind, value, height, settings);
 }
 
 /** The bare drawing with its white edge. Everything that shows a code uses this one. */

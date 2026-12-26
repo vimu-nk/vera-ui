@@ -11,6 +11,7 @@ import {
   spanOf,
 } from "./items";
 import { atHour, MINUTE } from "./time-scale";
+import { scheduleWords } from "./words";
 
 /** What to do when something lands on something else. */
 export type WhenBusy = "warn" | "push" | "block" | "allow";
@@ -46,6 +47,7 @@ export function judge<Item extends ScheduleItem>({
   check,
   hours,
   timeZone,
+  say = scheduleWords,
 }: {
   item: Item | null;
   span: Span;
@@ -56,6 +58,8 @@ export function judge<Item extends ScheduleItem>({
   check?: PlaceCheck<Item>;
   hours?: WorkingWeek;
   timeZone?: string;
+  /** The sentences, for another language than English. @default English */
+  say?: typeof scheduleWords;
 }): Verdict<Item> {
   const words: string[] = [];
   let blocked = false;
@@ -78,12 +82,12 @@ export function judge<Item extends ScheduleItem>({
       return around.from < wide.to && around.to > wide.from;
     });
     if (hit.length > 0) {
-      const first = hit[0]?.title;
-      const more = hit.length > 1 ? ` and ${hit.length - 1} more` : "";
-      if (whenBusy === "warn") words.push(`Overlaps ${first}${more}`);
+      const first = hit[0]?.title ?? "";
+      const more = hit.length - 1;
+      if (whenBusy === "warn") words.push(say.overlaps(first, more));
       else {
         blocked = true;
-        words.push(`${first}${more} can't make room`);
+        words.push(say.noRoom(first, more));
       }
     }
   }
@@ -97,7 +101,7 @@ export function judge<Item extends ScheduleItem>({
         timeZone,
       ).some((closed) => closed.to - closed.from >= MINUTE),
     );
-    if (outside) words.push("Outside working hours");
+    if (outside) words.push(say.outsideHours);
   }
   return { words, blocked, pushed: blocked ? [] : pushed };
 }

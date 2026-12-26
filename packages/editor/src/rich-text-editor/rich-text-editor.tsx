@@ -1,6 +1,6 @@
 import { EditorContent } from "@tiptap/react";
 import { Toolbar } from "@vera-ui/react";
-import { cn, useCount, useFieldContext } from "@vera-ui/react/kit";
+import { cn, useCount, useFieldContext, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { ALL_TOOLS, type RichTool } from "../lib/extensions";
 import type { RichText } from "../lib/rich-text";
@@ -10,6 +10,7 @@ import type { PictureUpload } from "../lib/uploads";
 import { intoText, useLive } from "../lib/use-live";
 import { savedText, useRichEditor } from "../lib/use-rich-editor";
 import { RichTextView } from "../rich-text-view/rich-text-view";
+import { richTextEditorWords } from "../words";
 import { Strip } from "./strips";
 import { SuggestList } from "./suggest-list";
 import { BLOCK_TOOLS, BlockMenu, useTools } from "./tools";
@@ -68,7 +69,7 @@ export function InnerEditor({
   defaultValue,
   onValueChange,
   label,
-  placeholder = "Write something",
+  placeholder,
   tools: allowed = ALL_TOOLS,
   mentions,
   onUpload,
@@ -85,6 +86,7 @@ export function InnerEditor({
   start,
   className,
 }: InnerEditorProps): ReactElement {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const field = useFieldContext();
   const [linking, setLinking] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -96,7 +98,7 @@ export function InnerEditor({
     defaultValue,
     onValueChange,
     label,
-    placeholder,
+    placeholder: placeholder ?? words.placeholder,
     tools,
     mentions,
     fields,
@@ -155,7 +157,7 @@ export function InnerEditor({
           >
             {editor && (
               <Toolbar
-                aria-label="Text Tools"
+                aria-label={words.tools}
                 size="sm"
                 start={
                   start || tools.some((tool) => BLOCK_TOOLS.includes(tool)) ? (
@@ -200,7 +202,7 @@ export function InnerEditor({
         )}
         <SuggestList list={list} id={listId} textbox={textbox} />
         <span id={`${listId}-help`} className="sr-only">
-          Press Alt and F10 for the tools. Press Escape and then Tab to leave the text.
+          {words.help}
         </span>
         {onUpload && (
           <input
@@ -209,7 +211,7 @@ export function InnerEditor({
             accept="image/*"
             multiple
             hidden
-            aria-label="Choose Pictures"
+            aria-label={words.choosePictures}
             onChange={(event) => {
               addPictures([...(event.currentTarget.files ?? [])]);
               event.currentTarget.value = "";
@@ -232,15 +234,16 @@ export function useOver(editor: ReturnType<typeof useRichEditor>["editor"], most
 }
 
 export function CharactersLeft({ left }: { left: number }): ReactElement {
+  const words = useWords("richTextEditor", richTextEditorWords);
   const write = useCount();
   const many = Math.abs(left);
-  const words = `${write(many)} ${many === 1 ? "character" : "characters"} ${left < 0 ? "too many" : "left"}`;
+  const text = (left < 0 ? words.charactersTooMany : words.charactersLeft)(many, write(many));
   const [spoken, setSpoken] = useState("");
   // Screen readers hear it once typing pauses, not on every key.
   useEffect(() => {
-    const timer = setTimeout(() => setSpoken(words), 900);
+    const timer = setTimeout(() => setSpoken(text), 900);
     return () => clearTimeout(timer);
-  }, [words]);
+  }, [text]);
   return (
     <>
       <p
@@ -249,7 +252,7 @@ export function CharactersLeft({ left }: { left: number }): ReactElement {
           left < 0 ? "font-medium text-text-error" : "text-text-secondary",
         )}
       >
-        {words}
+        {text}
       </p>
       <span className="sr-only" aria-live="polite">
         {spoken}

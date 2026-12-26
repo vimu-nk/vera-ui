@@ -2,7 +2,9 @@ import { X } from "@phosphor-icons/react";
 import type { ReactElement } from "react";
 import { Button, type ButtonProps } from "../button/button";
 import { Icon, type IconComponent, type IconWeight } from "../icon/icon";
+import { useWords } from "../lib/use-words";
 import { Tooltip } from "../tooltip/tooltip";
+import { closeButtonWords } from "./words";
 
 export interface IconButtonProps
   extends Omit<
@@ -65,10 +67,13 @@ export interface CloseButtonProps extends Omit<IconButtonProps, "icon" | "label"
 
 /** The ✕ that closes a panel, dialog, banner or message. */
 export function CloseButton({
-  label = "Close",
+  label,
   size = "sm",
   tooltip = false,
   ...rest
 }: CloseButtonProps): ReactElement {
-  return <IconButton {...rest} icon={X} label={label} size={size} tooltip={tooltip} />;
+  const words = useWords("closeButton", closeButtonWords);
+  return (
+    <IconButton {...rest} icon={X} label={label ?? words.close} size={size} tooltip={tooltip} />
+  );
 }

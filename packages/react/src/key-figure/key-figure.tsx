@@ -19,9 +19,11 @@ import { InfoTip } from "../info-tip/info-tip";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { Skeleton, SkeletonGroup } from "../skeleton/skeleton";
 import { Trend, type TrendProps } from "../trend/trend";
+import { keyFigureWords } from "./words";
 
 /** True inside a Key Figure Row, which draws the box for all of them. */
 const InRow = createContext(false);
@@ -77,11 +79,12 @@ export function KeyFigure({
   live = false,
   state = "ready",
   onRetry,
-  emptyText = "No data yet",
+  emptyText,
   size = "md",
   className,
   ...format
 }: KeyFigureProps): ReactElement {
+  const words = useWords("keyFigure", keyFigureWords);
   const inRow = useContext(InRow);
   const labelId = useId();
   const settings = useFormat();
@@ -124,12 +127,12 @@ export function KeyFigure({
         </span>
         {help && (
           <span data-key-figure-more="" className="relative z-1 -my-1 flex">
-            <InfoTip label={`About ${label}`}>{help}</InfoTip>
+            <InfoTip label={words.about(label)}>{help}</InfoTip>
           </span>
         )}
       </div>
       {state === "loading" ? (
-        <SkeletonGroup label={`Loading ${label}`} className="flex flex-col gap-2">
+        <SkeletonGroup label={words.loading(label)} className="flex flex-col gap-2">
           <Skeleton width="55%" height={VALUE_HEIGHT[size] - 4} />
           <Skeleton width="80%" height={14} index={1} />
         </SkeletonGroup>
@@ -140,17 +143,17 @@ export function KeyFigure({
             className="flex items-center gap-1.5 type-body-compact-01"
           >
             <Icon icon={WarningCircle} size="sm" weight="fill" className="text-figure-error" />
-            Couldn't load
+            {words.failed}
           </span>
           {onRetry && (
             <Button
               variant="secondary"
               size="sm"
               startIcon={<Icon icon={ArrowClockwise} />}
-              aria-label={`Try Again: ${label}`}
+              aria-label={words.tryAgainFor(label)}
               onClick={onRetry}
             >
-              Try Again
+              {words.tryAgain}
             </Button>
           )}
         </div>
@@ -161,7 +164,7 @@ export function KeyFigure({
               style={{ minHeight: VALUE_HEIGHT[size] }}
               className="flex items-center type-body-compact-01 text-figure-empty"
             >
-              {emptyText}
+              {emptyText ?? words.noData}
             </span>
           ) : live ? (
             <RollingNumber

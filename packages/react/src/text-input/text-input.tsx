@@ -7,7 +7,9 @@ import { cn } from "../lib/cn";
 import { type InputSize, inputActionStyles, inputBoxStyles, inputWidth } from "../lib/input-styles";
 import { mergeRefs, setNativeValue } from "../lib/refs";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
 import { Tooltip } from "../tooltip/tooltip";
+import { textInputWords } from "./words";
 
 export interface TextInputProps extends Omit<BaseInput.Props, "className" | "size" | "prefix"> {
   /** 24, 32 or 40px tall. @default "md" */
@@ -53,7 +55,7 @@ export function TextInput({
   startIcon,
   endIcon,
   clearable = false,
-  clearLabel = "Clear",
+  clearLabel,
   onClear,
   loading = false,
   endSlot,
@@ -120,7 +122,7 @@ export function TextInput({
 /** The clear button used by Text Input, Search Input, Combobox and Tag Input. */
 export function ClearButton({
   size = "md",
-  label = "Clear",
+  label: given,
   onClear,
   className,
 }: {
@@ -129,6 +131,8 @@ export function ClearButton({
   onClear: () => void;
   className?: string;
 }): ReactElement {
+  const words = useWords("textInput", textInputWords);
+  const label = given ?? words.clear;
   return (
     <Tooltip content={label}>
       <button

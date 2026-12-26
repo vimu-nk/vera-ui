@@ -1,43 +1,49 @@
+import type { FormatSettings } from "@vera-ui/react";
+import { wordsFor } from "@vera-ui/react/kit";
+import { gs1Words } from "../words";
+
 /** What a GS1 number in brackets means, from the GS1 General Specifications. */
+type Gs1Label = Exclude<keyof typeof gs1Words, "other">;
+
 interface Meaning {
-  label: string;
+  label: Gs1Label;
   /** Exactly this many characters. Without it, the value ends at a separator. */
   length?: number;
   kind?: "date" | "weight-kg" | "weight-lb" | "count";
 }
 
 const MEANINGS: Record<string, Meaning> = {
-  "00": { label: "Shipping Unit", length: 18 },
-  "01": { label: "Product Number", length: 14 },
-  "02": { label: "Product Inside", length: 14 },
-  "10": { label: "Batch" },
-  "11": { label: "Made On", length: 6, kind: "date" },
-  "12": { label: "Payment Due", length: 6, kind: "date" },
-  "13": { label: "Packed On", length: 6, kind: "date" },
-  "15": { label: "Best Before", length: 6, kind: "date" },
-  "16": { label: "Sell By", length: 6, kind: "date" },
-  "17": { label: "Expires", length: 6, kind: "date" },
-  "20": { label: "Variant", length: 2 },
-  "21": { label: "Serial Number" },
-  "30": { label: "Count", kind: "count" },
-  "37": { label: "Pieces Inside", kind: "count" },
-  "240": { label: "Extra Product Number" },
-  "241": { label: "Customer Part Number" },
-  "250": { label: "Second Serial Number" },
-  "400": { label: "Purchase Order" },
-  "401": { label: "Consignment" },
-  "402": { label: "Shipment", length: 17 },
-  "410": { label: "Ship To", length: 13 },
-  "411": { label: "Bill To", length: 13 },
-  "412": { label: "Bought From", length: 13 },
-  "413": { label: "Ship For", length: 13 },
-  "414": { label: "Location", length: 13 },
-  "420": { label: "ZIP Code" },
-  "422": { label: "Country of Origin", length: 3 },
-  "8004": { label: "Asset Number" },
-  "8008": { label: "Made At" },
+  "00": { label: "shippingUnit", length: 18 },
+  "01": { label: "product", length: 14 },
+  "02": { label: "productInside", length: 14 },
+  "10": { label: "batch" },
+  "11": { label: "madeOn", length: 6, kind: "date" },
+  "12": { label: "paymentDue", length: 6, kind: "date" },
+  "13": { label: "packedOn", length: 6, kind: "date" },
+  "15": { label: "bestBefore", length: 6, kind: "date" },
+  "16": { label: "sellBy", length: 6, kind: "date" },
+  "17": { label: "expires", length: 6, kind: "date" },
+  "20": { label: "variant", length: 2 },
+  "21": { label: "serialNumber" },
+  "30": { label: "count", kind: "count" },
+  "37": { label: "piecesInside", kind: "count" },
+  "240": { label: "extraProduct" },
+  "241": { label: "customerPart" },
+  "250": { label: "secondSerialNumber" },
+  "400": { label: "purchaseOrder" },
+  "401": { label: "consignment" },
+  "402": { label: "shipment", length: 17 },
+  "410": { label: "shipTo", length: 13 },
+  "411": { label: "billTo", length: 13 },
+  "412": { label: "boughtFrom", length: 13 },
+  "413": { label: "shipFor", length: 13 },
+  "414": { label: "location", length: 13 },
+  "420": { label: "zipCode" },
+  "422": { label: "country", length: 3 },
+  "8004": { label: "asset" },
+  "8008": { label: "madeAt" },
 };
-for (let n = 90; n < 100; n += 1) MEANINGS[String(n)] = { label: "Company Information" };
+for (let n = 90; n < 100; n += 1) MEANINGS[String(n)] = { label: "company" };
 
 /** Weights carry the place of the decimal point in their last digit: 3103 is grams. */
 function meaningOf(ai: string): (Meaning & { decimals?: number }) | undefined {
@@ -46,7 +52,7 @@ function meaningOf(ai: string): (Meaning & { decimals?: number }) | undefined {
   if (!weight) return undefined;
   const [, base = "", decimals = "0"] = weight;
   return {
-    label: base === "310" || base === "320" ? "Net Weight" : "Gross Weight",
+    label: base === "310" || base === "320" ? "netWeight" : "grossWeight",
     length: 6,
     kind: base === "310" || base === "330" ? "weight-kg" : "weight-lb",
     decimals: Number(decimals),
@@ -85,32 +91,33 @@ function readDay(value: string, now = new Date()): string | undefined {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function toFact(ai: string, value: string): Gs1Fact | null {
+function toFact(ai: string, value: string, words: typeof gs1Words): Gs1Fact | null {
   const meaning = meaningOf(ai);
   if (!value) return null;
-  if (!meaning) return { ai, label: `GS1 ${ai}`, value };
+  if (!meaning) return { ai, label: words.other(ai), value };
+  const label = words[meaning.label];
   if (meaning.length && value.length !== meaning.length) return null;
   if (meaning.kind === "date") {
     const date = readDay(value);
-    return date ? { ai, label: meaning.label, value, date } : null;
+    return date ? { ai, label, value, date } : null;
   }
   if (meaning.kind && !/^\d+$/.test(value)) return null;
-  if (meaning.kind === "count") return { ai, label: meaning.label, value, amount: Number(value) };
+  if (meaning.kind === "count") return { ai, label, value, amount: Number(value) };
   if (meaning.kind)
     return {
       ai,
-      label: meaning.label,
+      label,
       value,
       amount: Number(value) / 10 ** (meaning.decimals ?? 0),
       unit: meaning.kind === "weight-kg" ? "kg" : "lb",
     };
-  return { ai, label: meaning.label, value };
+  return { ai, label, value };
 }
 
-function all(pairs: Iterable<readonly [string, string]>): Gs1Fact[] | null {
+function all(pairs: Iterable<readonly [string, string]>, words: typeof gs1Words): Gs1Fact[] | null {
   const facts: Gs1Fact[] = [];
   for (const [ai, value] of pairs) {
-    const fact = toFact(ai, value);
+    const fact = toFact(ai, value, words);
     if (!fact) return null;
     facts.push(fact);
   }
@@ -118,7 +125,7 @@ function all(pairs: Iterable<readonly [string, string]>): Gs1Fact[] | null {
 }
 
 /** The way scanners send it: no brackets, and a separator after values without a fixed length. */
-function readElements(text: string): Gs1Fact[] | null {
+function readElements(text: string, words: typeof gs1Words): Gs1Fact[] | null {
   const pairs: [string, string][] = [];
   let rest = text;
   while (rest) {
@@ -131,18 +138,22 @@ function readElements(text: string): Gs1Fact[] | null {
     rest = rest.slice(end);
     while (rest.startsWith(SEPARATOR)) rest = rest.slice(1);
   }
-  return all(pairs);
+  return all(pairs, words);
 }
 
 /**
  * Reads what a GS1 code says: the product, its batch, when it expires. Takes the text with
  * brackets, the plain text a scanner sends, and a GS1 web address from a QR code. Gives `null` for
- * anything else.
+ * anything else. The names are English, unless you give the settings from `useFormat`.
  */
-export function readGs1(text: string): Gs1Fact[] | null {
+export function readGs1(text: string, settings?: FormatSettings): Gs1Fact[] | null {
+  const words = wordsFor("gs1", gs1Words, settings);
   const value = text.trim();
   if (/^\(\d{2,4}\)/.test(value))
-    return all([...value.matchAll(/\((\d{2,4})\)([^(]*)/g)].map((m) => [m[1] ?? "", m[2] ?? ""]));
+    return all(
+      [...value.matchAll(/\((\d{2,4})\)([^(]*)/g)].map((m) => [m[1] ?? "", m[2] ?? ""]),
+      words,
+    );
   if (/^https?:\/\//i.test(value)) {
     let url: URL;
     try {
@@ -162,14 +173,14 @@ export function readGs1(text: string): Gs1Fact[] | null {
       pairs.push([ai, ai === "01" ? held.padStart(14, "0") : held]);
     }
     for (const [ai, held] of url.searchParams) if (meaningOf(ai)) pairs.push([ai, held]);
-    return all(pairs);
+    return all(pairs, words);
   }
   // Some scanners put the kind of code in front: "]C1" for GS1-128, "]d2" for Data Matrix.
   const marked = /^\](C1|d2|Q3|e0)/.test(value);
   const sent = value.replace(/^\](C1|d2|Q3|e0)/, "");
   const bare = sent.startsWith(SEPARATOR) ? sent.slice(1) : sent;
   if (marked || value.includes(SEPARATOR) || /^(00\d{18}|0[12]\d{14})(?=\d{2}|$)/.test(bare))
-    return readElements(bare);
+    return readElements(bare, words);
   return null;
 }
 

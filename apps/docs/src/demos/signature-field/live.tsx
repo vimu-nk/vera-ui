@@ -4,7 +4,7 @@ import { inkOf } from "../ink";
 
 export default function Example() {
   return (
-    <div className="grid w-[36rem] max-w-full items-start gap-5 sm:grid-cols-2">
+    <div className="grid w-[36rem] max-w-full items-start gap-5 md:grid-cols-2">
       <Field label="Vehicle">
         <TextInput defaultValue="Van 07" />
       </Field>

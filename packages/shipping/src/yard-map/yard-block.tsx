@@ -1,6 +1,5 @@
 import { cn } from "@vera-ui/react";
 import {
-  counter,
   Drawing,
   type DrawnChartProps,
   drawnModel,
@@ -12,7 +11,9 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { shippingWords, yardBlockWords } from "../words";
 
 export interface YardBlockProps extends Omit<DrawnChartProps, "format"> {
   /** How many containers stand on each spot: a list for every bay, with a number for every row. */
@@ -33,6 +34,8 @@ export function YardBlock({
   onSelect,
   className,
 }: YardBlockProps): ReactElement {
+  const words = useWords("yardBlock", yardBlockWords);
+  const common = useWords("shipping", shippingWords);
   const [box, measured] = useWidth<HTMLDivElement>();
   const nameOf = (b: number) => bays?.[b] ?? String(b * 2 + 1).padStart(2, "0");
   const rows = Math.max(1, ...stacks.map((bay) => bay.length));
@@ -45,14 +48,17 @@ export function YardBlock({
     return drawnModel(
       {
         label,
-        xLabel: "Bay",
-        series: Array.from({ length: rows }, (_, r) => ({ key: String(r), name: `Row ${r + 1}` })),
+        xLabel: words.bay,
+        series: Array.from({ length: rows }, (_, r) => ({
+          key: String(r),
+          name: words.row(r + 1),
+        })),
         rows: stacks.map((bay, b) => ({
           id: nameOf(b),
-          label: `Bay ${nameOf(b)}`,
+          label: common.bay(nameOf(b)),
           values: Object.fromEntries(bay.map((high, r) => [String(r), high])),
         })),
-        takeaway: `${share(room ? total / room : 0)} full, with ${counter(s.locale)(total, "container")}. ${counter(s.locale)(full, "stack")} ${full === 1 ? "is" : "are"} at the full height of ${tiers}.`,
+        takeaway: `${words.full(share(room ? total / room : 0), total, writeCount(total, s.locale))} ${words.fullStacks(full, writeCount(full, s.locale), tiers)}`,
       },
       s,
     );
@@ -67,7 +73,7 @@ export function YardBlock({
 
   return (
     <Drawing
-      name="Yard Block"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -81,13 +87,17 @@ export function YardBlock({
       marks={stacks.flatMap((bay, b) =>
         bay.map((high, r) => ({
           id: `${b}-${r}`,
-          title: `Bay ${nameOf(b)}, Row ${r + 1}`,
+          title: words.place(nameOf(b), r + 1),
           rows: [
-            { key: "high", name: "Stacked", value: high === 0 ? "Empty" : `${high} of ${tiers}` },
+            {
+              key: "high",
+              name: words.stacked,
+              value: high === 0 ? words.empty : common.of(String(high), String(tiers)),
+            },
           ],
         })),
       )}
-      footer={<StepKey scale={scale} tick={String} caption="Containers high" />}
+      footer={<StepKey scale={scale} tick={String} caption={words.containersHigh} />}
     >
       {(active) => {
         const [b, r] = (active?.split("-").map(Number) ?? [fullest(stacks), -1]) as [
@@ -155,7 +165,7 @@ export function YardBlock({
             </div>
             <div className="flex shrink-0 flex-col gap-1">
               <span className="type-label-01 text-plot-series-text">
-                Bay {nameOf(b)}, from the Side
+                {words.fromTheSide(nameOf(b))}
               </span>
               <div className="flex items-end border-b-2 border-shipping-hatch">
                 {Array.from({ length: rows }, (_, row) => (

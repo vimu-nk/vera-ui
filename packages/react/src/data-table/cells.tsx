@@ -104,6 +104,7 @@ export function DataCell<Row>({
   wrap = false,
 }: DataCellProps<Row>): ReactElement {
   const settings = useFormat();
+  const words = useWords("cells", cellWords);
   if (column.cell) return <>{column.cell(row)}</>;
   const value = cellValue(column, row);
   const type = typeOf(column);
@@ -161,7 +162,7 @@ export function DataCell<Row>({
           <span className="flex w-full items-center justify-between gap-2.5">
             <Sparkline
               values={column.history(row)}
-              label={`${column.header}, Recent Values`}
+              label={words.recentValues(column.header)}
               format={numberFormat(column, row)}
               width={64}
               height={20}

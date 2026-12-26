@@ -10,6 +10,8 @@ import { cn } from "../lib/cn";
 import { scrollFocus } from "../lib/scroll-focus";
 import { Splitter } from "../lib/splitter";
 import { useStored } from "../lib/stored";
+import { useWords } from "../lib/use-words";
+import { resizablePanelsWords } from "./words";
 
 export interface ResizablePanelsProps {
   /** The first area: on the left, or on top. */
@@ -55,6 +57,7 @@ export function ResizablePanels({
   storageKey,
   className,
 }: ResizablePanelsProps): ReactElement {
+  const words = useWords("resizablePanels", resizablePanelsWords);
   const id = useId();
   const across = direction === "horizontal";
   const [room, setRoom] = useState(0);
@@ -136,7 +139,7 @@ export function ResizablePanels({
       {sized === "start" ? own(start) : other(start)}
       {!stacked && (
         <Splitter
-          label={`Resize ${label}`}
+          label={words.resize(label)}
           controls={id}
           axis={across ? "x" : "y"}
           after={sized === "end"}

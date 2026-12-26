@@ -3,6 +3,8 @@ import { CopyButton } from "../copy-button/copy-button";
 import { EmptyValue } from "../formatted-value/formatted-value";
 import { InfoTip } from "../info-tip/info-tip";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { keyValueListWords } from "./words";
 
 export interface KeyValueItem {
   /** What the value is, in Title Case: "Start Date". */
@@ -53,6 +55,7 @@ export function KeyValueList({
   layout = "stacked",
   className,
 }: KeyValueListProps): ReactElement {
+  const words = useWords("keyValueList", keyValueListWords);
   const beside = layout === "beside";
   return (
     <div className={cn("@container w-full min-w-0", className)}>
@@ -82,7 +85,7 @@ export function KeyValueList({
             >
               {item.label}
               {item.info && (
-                <InfoTip label={`About ${item.label}`} className="-my-1">
+                <InfoTip label={words.about(item.label)} className="-my-1">
                   {item.info}
                 </InfoTip>
               )}
@@ -103,7 +106,7 @@ export function KeyValueList({
                       iconOnly
                       size="sm"
                       value={item.copy}
-                      label={`Copy ${item.label}`}
+                      label={words.copy(item.label)}
                       className="-my-1 size-6"
                     />
                   )}

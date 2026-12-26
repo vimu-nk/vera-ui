@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
+import { useWords } from "../lib/use-words";
 import type { Saving } from "../schedule/items";
+import { draftPlanWords } from "./words";
 
 export interface DraftStep<Item extends { id: string }> {
   id: string;
@@ -65,6 +67,7 @@ export function useDraftPlan<Item extends { id: string }>({
   items: readonly Item[];
   onPublish: (changes: readonly DraftDifference<Item>[]) => Saving;
 }): DraftPlanState<Item> {
+  const words = useWords("draftPlan", draftPlanWords);
   const [history, setHistory] = useState<readonly Layer<Item>[]>([new Map()]);
   const [at, setAt] = useState(0);
   const [publishing, setPublishing] = useState(false);
@@ -142,9 +145,7 @@ export function useDraftPlan<Item extends { id: string }>({
         (reason) => {
           setPublishing(false);
           setError(
-            reason instanceof Error && reason.message
-              ? reason.message
-              : "The plan couldn't be published. Your draft is still here.",
+            reason instanceof Error && reason.message ? reason.message : words.publishFailed,
           );
         },
       );

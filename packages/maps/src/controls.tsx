@@ -9,8 +9,9 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { Icon, type IconComponent } from "@vera-ui/react";
-import { cn, hint } from "@vera-ui/react/kit";
+import { cn, hint, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useState } from "react";
+import { mapWords } from "./words";
 
 const KEY =
   "flex size-8 cursor-pointer items-center justify-center bg-transparent text-map-control-text outline-none transition-colors duration-fast-01 hover:bg-layer-01-hover active:bg-layer-01-active focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-map-ring disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent pointer-coarse:size-10";
@@ -61,15 +62,16 @@ export function MapControls({
   closest: boolean;
   furthest: boolean;
 }): ReactElement {
+  const words = useWords("map", mapWords);
   const [arrows, setArrows] = useState(false);
   return (
     <div data-map-still="" className="absolute end-3 top-3 z-40 flex flex-col items-end gap-2">
       <div className={cn(PANEL, "flex flex-col divide-y divide-map-control-border")}>
-        <Key label="Zoom In" icon={Plus} onPress={() => onZoom(1)} disabled={closest} />
-        <Key label="Zoom Out" icon={Minus} onPress={() => onZoom(-1)} disabled={furthest} />
-        {onFit && <Key label="Show Everything" icon={CornersOut} onPress={onFit} />}
+        <Key label={words.zoomIn} icon={Plus} onPress={() => onZoom(1)} disabled={closest} />
+        <Key label={words.zoomOut} icon={Minus} onPress={() => onZoom(-1)} disabled={furthest} />
+        {onFit && <Key label={words.showEverything} icon={CornersOut} onPress={onFit} />}
         <Key
-          label="Move With Arrows"
+          label={words.moveWithArrows}
           icon={ArrowsOutCardinal}
           onPress={() => setArrows(!arrows)}
           pressed={arrows}
@@ -79,25 +81,25 @@ export function MapControls({
       {arrows && (
         <div className={cn(PANEL, "grid animate-enter grid-cols-3")}>
           <Key
-            label="Move Up"
+            label={words.moveUp}
             icon={ArrowUp}
             onPress={() => onNudge(0, 120)}
             className="col-start-2"
           />
           <Key
-            label="Move Left"
+            label={words.moveLeft}
             icon={ArrowLeft}
             onPress={() => onNudge(120, 0)}
             className="col-start-1 row-start-2"
           />
           <Key
-            label="Move Right"
+            label={words.moveRight}
             icon={ArrowRight}
             onPress={() => onNudge(-120, 0)}
             className="col-start-3 row-start-2"
           />
           <Key
-            label="Move Down"
+            label={words.moveDown}
             icon={ArrowDown}
             onPress={() => onNudge(0, -120)}
             className="col-start-2 row-start-3"

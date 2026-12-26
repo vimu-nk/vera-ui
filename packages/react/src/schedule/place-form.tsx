@@ -4,12 +4,14 @@ import { DatePicker } from "../date-picker/date-picker";
 import { DateTimePicker } from "../date-time-picker/date-time-picker";
 import { Field } from "../field/field";
 import { daysBetween, isDayOnly, readDate, toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { Select } from "../select/select";
 import { useClock } from "./clock";
 import { isAllDay, type ScheduleItem, type SchedulePlace, spanOf } from "./items";
 import type { Verdict } from "./judge";
 import { PlaceProblem } from "./problem";
 import { addDays, MINUTE } from "./time-scale";
+import { scheduleWords } from "./words";
 
 export interface PlaceFormProps {
   /** What is moved or added, to name it in the form. */
@@ -36,14 +38,15 @@ export function PlaceForm({
   item,
   place,
   resources,
-  resourceLabel = "Row",
+  resourceLabel,
   timeZone,
   judge,
-  submitLabel = "Move",
+  submitLabel,
   onSubmit,
   onCancel,
 }: PlaceFormProps): ReactElement {
   const clock = useClock(timeZone);
+  const words = useWords("schedule", scheduleWords);
   const [draft, setDraft] = useState(place);
   const [ends, setEnds] = useState(true);
   const allDay = isAllDay(draft);
@@ -71,7 +74,7 @@ export function PlaceForm({
       }}
     >
       {resources && (
-        <Field label={resourceLabel}>
+        <Field label={resourceLabel ?? words.row}>
           <Select
             value={draft.resource ?? null}
             onValueChange={(id) => setDraft({ ...draft, resource: id as string })}
@@ -80,16 +83,16 @@ export function PlaceForm({
         </Field>
       )}
       <div className="flex flex-col gap-1.5">
-        <span className="type-label-01 text-field-label">Starts</span>
+        <span className="type-label-01 text-field-label">{words.starts}</span>
         {allDay ? (
           <DatePicker
-            aria-label="Starts"
+            aria-label={words.starts}
             value={isDayOnly(draft.start) ? local(draft.start) : null}
             onValueChange={start}
           />
         ) : (
           <DateTimePicker
-            aria-label="Starts"
+            aria-label={words.starts}
             value={ends ? new Date(from) : undefined}
             defaultValue={new Date(from)}
             onValueChange={start}
@@ -100,17 +103,17 @@ export function PlaceForm({
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="type-label-01 text-field-label">Ends</span>
+        <span className="type-label-01 text-field-label">{words.ends}</span>
         {allDay ? (
           <DatePicker
-            aria-label="Ends"
+            aria-label={words.ends}
             value={isDayOnly(draft.end) ? local(draft.end) : null}
             min={isDayOnly(draft.start) ? local(draft.start) : undefined}
             onValueChange={(day) => day && setDraft({ ...draft, end: toDay(day) })}
           />
         ) : (
           <DateTimePicker
-            aria-label="Ends"
+            aria-label={words.ends}
             value={readDate(draft.end)}
             onValueChange={(end) => end && setDraft({ ...draft, end })}
             timeZone={clock.timeZone}
@@ -120,10 +123,10 @@ export function PlaceForm({
         )}
         <span className="type-helper-01 text-field-description">
           {right
-            ? "The end is before the start."
+            ? words.endBeforeStart
             : allDay
-              ? `${Math.round((to - from) / (1440 * MINUTE))} ${to - from > 1500 * MINUTE ? "days" : "day"}`
-              : `Takes ${clock.length((to - from) / MINUTE)}`}
+              ? clock.words.days(Math.round((to - from) / (1440 * MINUTE)))
+              : words.takes(clock.length((to - from) / MINUTE))}
         </span>
       </div>
       <div role="status" className="empty:hidden">
@@ -134,8 +137,8 @@ export function PlaceForm({
           <PlaceProblem
             words={[
               verdict.pushed.length === 1
-                ? `${verdict.pushed[0]?.item.title} moves along`
-                : `${verdict.pushed.length} others move along`,
+                ? words.movesAlong(verdict.pushed[0]?.item.title ?? "")
+                : words.othersMoveAlong(verdict.pushed.length),
             ]}
             quiet
           />
@@ -143,10 +146,10 @@ export function PlaceForm({
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {words.cancel}
         </Button>
         <Button type="submit" disabled={right || !ends || verdict?.blocked}>
-          {submitLabel}
+          {submitLabel ?? words.move}
           <span className="sr-only"> {item.title}</span>
         </Button>
       </div>

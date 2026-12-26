@@ -3,6 +3,8 @@ import { type ReactElement, useState } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
+import { chartWords, treemapWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { drawnModel } from "./model";
@@ -95,12 +97,14 @@ export function squarify(values: readonly number[], box: Box): Box[] {
 export function Treemap({
   label,
   items,
-  allLabel = "All",
+  allLabel,
   height = 320,
   format = {},
   onSelect,
   className,
 }: TreemapProps): ReactElement {
+  const words = useWords("treemap", treemapWords);
+  const shared = useWords("chart", chartWords);
   const [path, setPath] = useState<readonly string[]>([]);
   const [box, measured] = useWidth<HTMLDivElement>();
   const width = measured || 640;
@@ -117,8 +121,8 @@ export function Treemap({
       {
         label,
         series: [
-          { key: "value", name: "Amount" },
-          { key: "share", name: "Share", write: (v) => share(v, 1) },
+          { key: "value", name: shared.amount },
+          { key: "share", name: shared.share, write: (v) => share(v, 1) },
         ],
         rows: order
           .flatMap((item) => leaves(item, [item.label]))
@@ -129,7 +133,7 @@ export function Treemap({
           })),
         format,
         takeaway: top
-          ? `${top.label} is the largest at ${short(amountOf(top))}, ${share(amountOf(top) / total)} of the total.`
+          ? words.largest(top.label, short(amountOf(top)), share(amountOf(top) / total))
           : null,
       },
       s,
@@ -229,10 +233,10 @@ export function Treemap({
       header={
         nested && (
           <nav
-            aria-label={`${label ?? "Treemap"}, Where You Are`}
+            aria-label={words.path(label ?? words.label)}
             className="flex min-h-6 flex-wrap items-center gap-1 type-label-01"
           >
-            {[allLabel, ...open].map((name, i) => (
+            {[allLabel ?? words.all, ...open].map((name, i) => (
               <span key={name} className="flex items-center gap-1">
                 {i > 0 && <Icon icon={CaretRight} size={12} className="text-plot-note" />}
                 {i < open.length ? (
@@ -251,8 +255,8 @@ export function Treemap({
       marks={tiles.map((tile) => ({
         id: tile.id,
         title: tile.names.join(", "),
-        rows: [{ key: "value", name: "Amount", value: full(tile.value), color: tile.color }],
-        footer: `${share(tile.value / total)} of the total${tile.group ? ". Press to open" : ""}`,
+        rows: [{ key: "value", name: shared.amount, value: full(tile.value), color: tile.color }],
+        footer: `${words.ofTotal(share(tile.value / total))}${tile.group ? `. ${words.pressToOpen}` : ""}`,
       }))}
     >
       {(active) => (
@@ -279,7 +283,7 @@ export function Treemap({
                   style={{ backgroundColor: chartColor(head.color) }}
                   className="size-2 shrink-0 rounded-[2px]"
                 />
-                <span className="sr-only">Open</span>
+                <span className="sr-only">{words.open}</span>
                 <span className="min-w-0 truncate font-semibold text-plot-series-text">
                   {head.names.at(-1)}
                 </span>

@@ -23,7 +23,9 @@ import {
   useScrollEdges,
 } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";
+import { useWords } from "../lib/use-words";
 import { UnsavedChangesDialog } from "../unsaved-changes/unsaved-changes";
+import { dialogWords } from "./words";
 
 interface DialogContextValue {
   close: () => void;
@@ -226,11 +228,10 @@ export function DialogContent({
 
 /** "Step 2 of 4" with a segmented bar: Vera's meter style, used for progress through a short flow. */
 function DialogSteps({ step, stepCount }: { step: number; stepCount: number }): ReactElement {
+  const words = useWords("dialog", dialogWords);
   return (
     <div className="mb-1 flex flex-col gap-1.5">
-      <span className="type-label-01 text-modal-step">
-        Step {step} of {stepCount}
-      </span>
+      <span className="type-label-01 text-modal-step">{words.step(step, stepCount)}</span>
       <div className="flex gap-1" aria-hidden>
         {Array.from({ length: stepCount }, (_, index) => (
           <span

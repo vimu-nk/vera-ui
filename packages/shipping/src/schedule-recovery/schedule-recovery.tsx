@@ -9,14 +9,17 @@ import {
   PlaceProblem,
   resolveLocale,
   type Saving,
+  scheduleWords,
   toDay,
   useWidth,
+  useWords,
 } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useId, useMemo, useState } from "react";
 import { lateness, momentOf } from "../lib/calls";
 import type { Port } from "../lib/cargo";
 import { CallChip } from "../lib/track";
-import { tonnes } from "../lib/words";
+import { listed, tonnes } from "../lib/write";
+import { scheduleRecoveryWords, shippingWords } from "../words";
 import { RecoveryChart } from "./recovery-chart";
 
 /** A port ahead, as one option would serve it. */
@@ -107,12 +110,15 @@ export function ScheduleRecovery({
   defaultValue,
   onValueChange,
   onChoose,
-  chooseLabel = "Use This Option",
+  chooseLabel,
   currency,
   onTimeWithin = 2,
   lateFrom = 24,
   className,
 }: ScheduleRecoveryProps): ReactElement {
+  const words = useWords("scheduleRecovery", scheduleRecoveryWords);
+  const common = useWords("shipping", shippingWords);
+  const schedule = useWords("schedule", scheduleWords);
   const settings = useFormat();
   const locale = resolveLocale(settings.locale);
   const money = currency ?? settings.currency;
@@ -140,7 +146,7 @@ export function ScheduleRecovery({
           if (arrive === undefined) return null;
           const at = momentOf(arrive);
           const late = at - momentOf(port.planned);
-          return { at, late, ...lateness(late, { onTimeWithin, lateFrom }) };
+          return { at, late, ...lateness(late, { onTimeWithin, lateFrom }, common) };
         });
         // From this port on, she keeps to the plan again.
         let back: number | null = null;
@@ -151,13 +157,13 @@ export function ScheduleRecovery({
         }
         return { option, calls, back, color: chartColor(colorAt(i)) };
       }),
-    [options, ports, onTimeWithin, lateFrom],
+    [options, ports, onTimeWithin, lateFrom, common],
   );
   type Row = (typeof read)[number];
 
   const facts = useMemo((): RecoveryFact[] => {
     const signed = (write: (size: number) => string) => (amount: number) =>
-      amount === 0 ? "No change" : `${amount > 0 ? "+" : "−"}${write(Math.abs(amount))}`;
+      amount === 0 ? words.noChange : `${amount > 0 ? "+" : "−"}${write(Math.abs(amount))}`;
     const cash = new Intl.NumberFormat(locale, {
       ...(money && { style: "currency" as const, currency: money }),
       maximumFractionDigits: 0,
@@ -165,23 +171,23 @@ export function ScheduleRecovery({
     const all: RecoveryFact[] = [
       {
         id: "fuel",
-        name: "Fuel",
+        name: words.fuel,
         value: (option) => option.fuel,
-        write: signed((n) => tonnes(n, locale, 0)),
+        write: signed((n) => tonnes(n, locale, 0, common)),
         better: "lower",
       },
       {
         id: "cost",
-        name: "Cost",
+        name: words.cost,
         value: (option) => option.cost,
         write: signed((n) => cash.format(n)),
         better: "lower",
       },
       {
         id: "bookings",
-        name: "Bookings Affected",
+        name: words.bookings,
         value: (option) => option.bookings,
-        write: (n) => (n === 0 ? "None" : n.toLocaleString(locale)),
+        write: (n) => (n === 0 ? words.none : n.toLocaleString(locale)),
         better: "lower",
       },
     ];
@@ -189,7 +195,7 @@ export function ScheduleRecovery({
       ...all.filter((fact) => options.some((each) => fact.value(each) !== undefined)),
       ...more,
     ];
-  }, [options, more, locale, money]);
+  }, [options, more, locale, money, words, common]);
   const best = (fact: RecoveryFact): number | null => {
     const values = options.flatMap((each) => {
       const found = fact.value(each);
@@ -209,14 +215,14 @@ export function ScheduleRecovery({
 
   const factCell = (fact: RecoveryFact, option: RecoveryOption) => {
     const found = fact.value(option);
-    const words =
+    const text =
       found === undefined
-        ? "Not known"
+        ? words.notKnown
         : typeof found === "number"
           ? (fact.write?.(found) ?? found.toLocaleString(locale))
           : found;
     return (
-      <Best is={found !== undefined && found === best(fact) && !option.unavailable}>{words}</Best>
+      <Best is={found !== undefined && found === best(fact) && !option.unavailable}>{text}</Best>
     );
   };
   const backCell = (row: Row) => (
@@ -228,13 +234,13 @@ export function ScheduleRecovery({
         read.some((each) => each.back !== soonest)
       }
     >
-      {row.back === null ? "Not on this voyage" : `From ${nameOf(ports[row.back])}`}
+      {row.back === null ? words.notOnThisVoyage : words.from(nameOf(ports[row.back]))}
     </Best>
   );
   const callCell = (row: Row, i: number) => {
     const call = row.calls[i];
     const port = ports[i] as RecoveryPort;
-    if (!call) return <CallChip tone="skipped">Skipped</CallChip>;
+    if (!call) return <CallChip tone="skipped">{common.skipped}</CallChip>;
     return (
       <span className="flex flex-col items-start">
         <span>{written(port, call.at)}</span>
@@ -290,7 +296,7 @@ export function ScheduleRecovery({
       {option.recommended && !option.unavailable && (
         <>
           <Lozenge tone="info" icon={SealCheck}>
-            Recommended
+            {words.recommended}
           </Lozenge>
           {typeof option.recommended === "string" && <span>{option.recommended}</span>}
         </>
@@ -310,33 +316,20 @@ export function ScheduleRecovery({
     setSaving(true);
     try {
       await onChoose(chosen);
-      announce(`${chosen.title} is used for ${label}.`);
+      announce(words.isUsed(chosen.title, label));
     } catch (error) {
-      const words =
-        error instanceof Error && error.message
-          ? error.message
-          : "This couldn't be saved. Try again in a moment.";
-      setFailure(words);
-      announce(`Nothing was changed. ${words}`, "assertive");
+      const reason = error instanceof Error && error.message ? error.message : schedule.notSaved;
+      setFailure(reason);
+      announce(words.notChangedBecause(reason), "assertive");
     } finally {
       setSaving(false);
     }
   };
   const now = read.find((each) => each.option.id === picked);
+  const leftOut = listed(ports.filter((_, i) => now && !now.calls[i]).map(nameOf), common);
   const outcome =
     now &&
-    [
-      now.back === null
-        ? "She stays late on this voyage"
-        : `She is back on time from ${nameOf(ports[now.back])}`,
-      now.calls.some((each) => !each) &&
-        `${ports
-          .filter((_, i) => !now.calls[i])
-          .map(nameOf)
-          .join(" and ")} left out`,
-    ]
-      .filter(Boolean)
-      .join(", with ");
+    (now.back === null ? words.staysLate(leftOut) : words.isBack(nameOf(ports[now.back]), leftOut));
   const cell = "border-schedule-line border-t px-3 py-2.5 align-top";
   const tint = (row: Row) => row.option.id === picked && "bg-schedule-background-hover";
 
@@ -360,7 +353,7 @@ export function ScheduleRecovery({
           />
         </div>
         {narrow ? (
-          <div role="radiogroup" aria-label="Options">
+          <div role="radiogroup" aria-label={words.options}>
             {read.map((row) => {
               const open = row.option.id === picked;
               return (
@@ -376,7 +369,7 @@ export function ScheduleRecovery({
                       !open && "gap-y-1",
                     )}
                   >
-                    <dt className="text-schedule-text">Back on Time</dt>
+                    <dt className="text-schedule-text">{words.backOnTime}</dt>
                     <dd className="m-0">{backCell(row)}</dd>
                     {open &&
                       ports.map((port, i) => (
@@ -396,7 +389,7 @@ export function ScheduleRecovery({
           </div>
         ) : (
           <table className="mt-1 w-full table-fixed border-separate border-spacing-0 type-body-compact-01">
-            <caption className="sr-only">{label}, Options</caption>
+            <caption className="sr-only">{words.optionsFor(label)}</caption>
             <thead>
               <tr>
                 <td className={cn(cell, "w-44 type-label-01 text-schedule-text")} />
@@ -415,7 +408,7 @@ export function ScheduleRecovery({
             <tbody>
               <tr>
                 <th scope="row" className={cn(cell, "text-start font-normal text-schedule-text")}>
-                  Back on Time
+                  {words.backOnTime}
                 </th>
                 {read.map((row) => (
                   <td key={row.option.id} className={cn(cell, tint(row))}>
@@ -428,7 +421,7 @@ export function ScheduleRecovery({
                   <th scope="row" className={cn(cell, "text-start font-normal text-schedule-text")}>
                     <span className="block text-schedule-title">{nameOf(port)}</span>
                     <span className="block type-label-01">
-                      Plan {written(port, momentOf(port.planned))}
+                      {common.plan(written(port, momentOf(port.planned)))}
                     </span>
                   </th>
                   {read.map((row) => (
@@ -466,21 +459,21 @@ export function ScheduleRecovery({
             <span className="flex flex-wrap items-center gap-3">
               {failure && (
                 <span className="flex animate-enter items-center gap-1 reduced-motion:animate-none">
-                  <PlaceProblem words={["Nothing was changed", failure]} blocked />
+                  <PlaceProblem words={[words.notChanged, failure]} blocked />
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label="Dismiss"
+                    aria-label={schedule.dismiss}
                     onClick={() => setFailure(null)}
-                    {...hint("Dismiss")}
+                    {...hint(schedule.dismiss)}
                   >
                     <Icon icon={X} />
                   </Button>
                 </span>
               )}
               <Button loading={saving} disabled={Boolean(chosen.unavailable)} onClick={use}>
-                {chooseLabel}
+                {chooseLabel ?? words.choose}
               </Button>
             </span>
           </div>
@@ -500,6 +493,7 @@ function Fact({ name, children }: { name: string; children: ReactNode }): ReactE
 }
 
 function Best({ is, children }: { is: boolean; children: string }): ReactElement {
+  const words = useWords("scheduleRecovery", scheduleRecoveryWords);
   if (!is) return <span>{children}</span>;
   return (
     <span className="inline-flex items-start gap-1.5 font-semibold text-compare-best-text">
@@ -510,7 +504,7 @@ function Best({ is, children }: { is: boolean; children: string }): ReactElement
         weight="fill"
         className="mt-0.5 shrink-0 text-compare-best-icon"
       />
-      <span className="sr-only">(best)</span>
+      <span className="sr-only">{words.best}</span>
     </span>
   );
 }

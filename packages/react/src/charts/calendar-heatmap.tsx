@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { firstWeekday, resolveLocale } from "../lib/locale";
 import { formatExact } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
+import { calendarHeatmapWords, chartWords } from "./chart.words";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
 import { drawnModel } from "./model";
 import type { Readout } from "./plot";
@@ -62,7 +64,7 @@ export function CalendarHeatmap({
   days,
   from,
   to,
-  valueLabel = "Amount",
+  valueLabel: givenValue,
   marked,
   scale: kind = "sequential",
   middle = 0,
@@ -71,6 +73,9 @@ export function CalendarHeatmap({
   onSelect,
   className,
 }: CalendarHeatmapProps): ReactElement {
+  const words = useWords("calendarHeatmap", calendarHeatmapWords);
+  const shared = useWords("chart", chartWords);
+  const valueLabel = givenValue ?? shared.amount;
   const sorted = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
   const known = new Map(sorted.map((day) => [day.date, day.value]));
   const start = from ?? sorted[0]?.date.slice(0, 7) ?? "2026-01";
@@ -97,7 +102,7 @@ export function CalendarHeatmap({
     return drawnModel(
       {
         label,
-        xLabel: "Day",
+        xLabel: shared.day,
         series: [{ key: "value", name: valueLabel }],
         rows: sorted.map((day) => ({
           id: day.date,
@@ -106,7 +111,7 @@ export function CalendarHeatmap({
         })),
         format,
         takeaway: top
-          ? `The highest is ${short(top.value)}, on ${formatExact(top.date, s.locale)}. ${busy}s are highest on average.`
+          ? `${words.highest(short(top.value), formatExact(top.date, s.locale))} ${words.busiest(busy ?? "")}`
           : null,
       },
       s,
@@ -222,7 +227,7 @@ export function CalendarHeatmap({
               tick={tick}
               caption={caption ? `${valueLabel}, ${caption}` : valueLabel}
               active={active ? known.get(active) : null}
-              empty={open ? "No data" : undefined}
+              empty={open ? shared.noData : undefined}
             />
             {marked && (
               <span
@@ -230,7 +235,7 @@ export function CalendarHeatmap({
                 className="flex h-3 items-center gap-1.5 type-helper-01 text-plot-tick"
               >
                 <span className="size-1.5 rounded-full bg-(--vera-plot-surface) outline-1 outline-drawing-active" />
-                Marked day
+                {words.markedDay}
               </span>
             )}
           </div>

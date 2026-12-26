@@ -2,6 +2,8 @@ import { type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useS
 import { Button } from "../button/button";
 import { CopyButton } from "../copy-button/copy-button";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { codeSnippetWords } from "./words";
 
 export interface CodeSnippetProps {
   /** The text, exactly as it should be copied. */
@@ -41,6 +43,7 @@ export function CodeSnippet({
   highlight,
   className,
 }: CodeSnippetProps): ReactElement {
+  const words = useWords("codeSnippet", codeSnippetWords);
   const id = useId();
   const scroller = useRef<HTMLPreElement>(null);
   const [open, setOpen] = useState(false);
@@ -63,7 +66,7 @@ export function CodeSnippet({
   }, []);
 
   const copy = copyable && (
-    <CopyButton value={code} iconOnly size="sm" label="Copy Code" className="shrink-0" />
+    <CopyButton value={code} iconOnly size="sm" label={words.copy} className="shrink-0" />
   );
   return (
     <figure
@@ -85,7 +88,7 @@ export function CodeSnippet({
         <pre
           ref={scroller}
           id={id}
-          {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": title ?? "Code" } : {})}
+          {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": title ?? words.code } : {})}
           className={cn(
             "min-w-0 flex-1 overflow-x-auto py-3 type-code-01 text-snippet-text compact:py-2",
             "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
@@ -128,7 +131,7 @@ export function CodeSnippet({
                         : "whitespace-pre",
                     )}
                   >
-                    {marked && <span className="sr-only">Marked line: </span>}
+                    {marked && <span className="sr-only">{words.markedLine} </span>}
                     {highlight ? highlight(line, at) : line}
                     {"\n"}
                   </span>
@@ -149,7 +152,7 @@ export function CodeSnippet({
             aria-controls={id}
             onClick={() => setOpen(!open)}
           >
-            {open ? "Show Less" : `Show All ${lines.length} Lines`}
+            {open ? words.showLess : words.showAll(lines.length)}
           </Button>
         </div>
       )}
@@ -166,6 +169,7 @@ export interface CodeProps {
 
 /** A piece of code, an ID or a key inside a sentence. */
 export function Code({ children, copyable = false, className }: CodeProps): ReactElement {
+  const words = useWords("codeSnippet", codeSnippetWords);
   const code = (
     <code
       className={cn(
@@ -180,7 +184,7 @@ export function Code({ children, copyable = false, className }: CodeProps): Reac
   return (
     <span className="inline-flex items-center gap-0.5 align-middle">
       {code}
-      <CopyButton value={children} iconOnly size="sm" label={`Copy ${children}`} />
+      <CopyButton value={children} iconOnly size="sm" label={words.copyThis(children)} />
     </span>
   );
 }

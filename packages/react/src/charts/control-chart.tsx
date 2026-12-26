@@ -4,10 +4,13 @@ import type { ReactElement } from "react";
 import { useFormat } from "../formatted-value/format-provider";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { writeCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { type ChartX, readAxis } from "./axis";
 import type { CartesianProps } from "./cartesian";
+import { controlChartWords } from "./chart.words";
 import { dotStyle, LinePlot } from "./line-chart";
-import { counter, writers } from "./words";
+import { writers } from "./words";
 
 export interface ControlLimits {
   /** The lowest that still counts as normal. */
@@ -95,6 +98,7 @@ export function ControlChart<Row>({
   className,
   ...props
 }: ControlChartProps<Row>): ReactElement {
+  const words = useWords("controlChart", controlChartWords);
   const settings = useFormat();
   const { data, x, format = {} } = props;
   const values = data.map((row) => {
@@ -117,7 +121,6 @@ export function ControlChart<Row>({
   };
   const ids = new Map(signals.map((signal) => [idOf(signal.index), signal.kind]));
   const latest = runs.at(-1);
-  const side = latest && latest.value > limits.middle ? "above" : "below";
   const place = (index: number) => data[index]?.[x] as ChartX;
   // Counts back from the end of the last run, also over values that are outside the limits.
   let first = latest?.index ?? 0;
@@ -131,12 +134,15 @@ export function ControlChart<Row>({
   }
   const sentence =
     signals.length === 0
-      ? `All ${known.length} values are within the normal limits.`
+      ? words.allWithin(known.length)
       : [
           outside.length > 0 &&
-            `${counter(settings.locale)(outside.length, "value")} outside the normal limits.`,
+            words.outside(outside.length, writeCount(outside.length, settings.locale)),
           latest &&
-            `${long} in a row ${side} the average, starting ${axis.spoken(place(first))}, which points to a real change.`,
+            (latest.value > limits.middle ? words.runAbove : words.runBelow)(
+              long,
+              axis.spoken(place(first)),
+            ),
         ]
           .filter(Boolean)
           .join(" ");
@@ -150,11 +156,11 @@ export function ControlChart<Row>({
         references={[
           ...(limits.high === undefined
             ? []
-            : [{ label: "Upper Limit", at: limits.high, tone: "danger" as const }]),
-          { label: "Average", at: limits.middle },
+            : [{ label: words.upperLimit, at: limits.high, tone: "danger" as const }]),
+          { label: words.average, at: limits.middle },
           ...(limits.low === undefined
             ? []
-            : [{ label: "Lower Limit", at: limits.low, tone: "danger" as const }]),
+            : [{ label: words.lowerLimit, at: limits.low, tone: "danger" as const }]),
         ]}
         over={(points) => {
           const of = (kind: ControlSignal["kind"]) =>
@@ -188,7 +194,7 @@ export function ControlChart<Row>({
       />
       {outside.length > 0 && (
         <ul
-          aria-label="Outside the Limits"
+          aria-label={words.outsideLimits}
           className="flex flex-wrap gap-x-4 gap-y-1 type-label-01"
         >
           {outside.slice(-listed).map((signal) => {
@@ -201,14 +207,16 @@ export function ControlChart<Row>({
                   {axis.short(data[signal.index]?.[x] as ChartX, true)}
                 </span>
                 <span className="text-plot-note tabular-nums">
-                  {full(signal.value)}, {full(Math.abs(signal.value - edge))}{" "}
-                  {high ? "above" : "below"}
+                  {(high ? words.above : words.below)(
+                    full(signal.value),
+                    full(Math.abs(signal.value - edge)),
+                  )}
                 </span>
               </li>
             );
           })}
           {outside.length > listed && (
-            <li className="text-plot-note">and {outside.length - listed} earlier</li>
+            <li className="text-plot-note">{words.earlier(outside.length - listed)}</li>
           )}
         </ul>
       )}

@@ -1,5 +1,7 @@
 import { type ReactElement, useEffect, useState } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { loadingBarWords } from "./words";
 
 export interface LoadingBarProps {
   /** True while the page or panel refreshes. */
@@ -17,10 +19,11 @@ export interface LoadingBarProps {
  */
 export function LoadingBar({
   loading,
-  label = "Loading",
+  label,
   delay = 150,
   className,
 }: LoadingBarProps): ReactElement | null {
+  const words = useWords("loadingBar", loadingBarWords);
   const [shown, setShown] = useState(false);
   const [finishing, setFinishing] = useState(false);
   useEffect(() => {
@@ -43,7 +46,7 @@ export function LoadingBar({
   return (
     <div
       role="progressbar"
-      aria-label={label}
+      aria-label={label ?? words.loading}
       aria-busy={!finishing}
       className={cn(
         "pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden",

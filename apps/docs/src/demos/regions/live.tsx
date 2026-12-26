@@ -38,7 +38,7 @@ export default function Example() {
       hourCycle={clock === "12" ? 12 : 24}
       timeZone={TIME_ZONE}
     >
-      <div className="grid w-full max-w-2xl items-start gap-x-10 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid w-full max-w-2xl items-start gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex flex-col gap-3">
           <Select
             aria-label="Language"

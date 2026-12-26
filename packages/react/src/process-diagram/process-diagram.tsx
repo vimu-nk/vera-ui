@@ -15,6 +15,7 @@ import { hint } from "../lib/hint";
 import { resolveLocale } from "../lib/locale";
 import { formatAgo, formatExact, isDayOnly, readDate, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent } from "../popover/popover";
 import {
   layOutProcess,
@@ -26,6 +27,7 @@ import {
   type StepState,
   statesOf,
 } from "./layout";
+import { processDiagramWords } from "./words";
 
 export interface ProcessDiagramProps<Step extends ProcessStep = ProcessStep> {
   /** Names the diagram, in Title Case: "Purchase Approval". */
@@ -47,14 +49,6 @@ export interface ProcessDiagramProps<Step extends ProcessStep = ProcessStep> {
   className?: string;
 }
 
-const STATE_WORDS: Record<StepState, string> = {
-  done: "done",
-  current: "now",
-  ahead: "still to come",
-  skipped: "not needed",
-  stopped: "stopped",
-};
-
 /**
  * The steps and branches of a process, and where this case is now. The way it took is a dark
  * line, the step it waits for is solid, and branches that can no longer happen are dashed. Give
@@ -72,6 +66,7 @@ export function ProcessDiagram<Step extends ProcessStep = ProcessStep>({
   renderDetails,
   className,
 }: ProcessDiagramProps<Step>): ReactElement {
+  const words = useWords("processDiagram", processDiagramWords);
   const [frame, width] = useWidth<HTMLDivElement>();
   const phone = width > 0 && width < 560;
   const settings = useFormat();
@@ -133,10 +128,9 @@ export function ProcessDiagram<Step extends ProcessStep = ProcessStep>({
   /** The small line under the title. */
   const metaOf = (id: string): string => {
     const state = states.get(id);
-    if (state === "current")
-      return since ? `Since ${when(since)}`.replace("Since in", "In") : "Now";
-    if (state === "stopped") return "Stopped here";
-    if (state === "skipped") return "Not needed";
+    if (state === "current") return since ? words.since(when(since)) : words.now;
+    if (state === "stopped") return words.stoppedHere;
+    if (state === "skipped") return words.notNeeded;
     const last = visitsOf(id).at(-1);
     return last ? [last.by, when(last.at)].filter(Boolean).join(", ") : "";
   };
@@ -146,10 +140,14 @@ export function ProcessDiagram<Step extends ProcessStep = ProcessStep>({
     return [
       step.title,
       step.lane,
-      trail.length > 0 || here.length > 0 ? STATE_WORDS[state] : "",
+      trail.length > 0 || here.length > 0 ? words[state] : "",
       state === "done" ? metaOf(step.id) : "",
       next.length > 0
-        ? `then ${next.map((link) => (link.label ? `${link.label}: ${titleOf(link.to)}` : titleOf(link.to))).join(", or ")}`
+        ? words.next(
+            next.map((link) =>
+              link.label ? `${link.label}: ${titleOf(link.to)}` : titleOf(link.to),
+            ),
+          )
         : "",
     ]
       .filter(Boolean)
@@ -386,20 +384,18 @@ export function ProcessDiagram<Step extends ProcessStep = ProcessStep>({
           >
             <div className="flex flex-col gap-2 type-body-compact-01 text-popover-text">
               {here.includes(chosen.id) && (
-                <span>The case is here now{since ? `, since ${when(since)}` : ""}.</span>
+                <span>{words.isHere(since === undefined ? undefined : when(since))}</span>
               )}
-              {states.get(chosen.id) === "skipped" && (
-                <span>This case doesn't need this step.</span>
-              )}
+              {states.get(chosen.id) === "skipped" && <span>{words.stepNotNeeded}</span>}
               {stopped?.step === chosen.id && (
                 <span className="text-process-stopped-text">
-                  Stopped here{stopped.reason ? `: ${stopped.reason}` : "."}
+                  {words.stoppedBecause(stopped.reason)}
                 </span>
               )}
               {visitsOf(chosen.id).map((visit, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: a history only grows at its end
                 <span key={i}>
-                  <span className="font-medium">{visit.by ?? "Done"}</span>
+                  <span className="font-medium">{visit.by ?? words.wasDone}</span>
                   {visit.at !== undefined && (
                     <span className="tabular-nums">
                       ,{" "}

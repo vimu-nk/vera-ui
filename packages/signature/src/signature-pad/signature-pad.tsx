@@ -1,6 +1,6 @@
 import { ArrowUUpLeft, Eraser, PencilLine, TextT } from "@phosphor-icons/react";
 import { announce, IconButton, SegmentedControl, TextInput } from "@vera-ui/react";
-import { cn } from "@vera-ui/react/kit";
+import { cn, useWords } from "@vera-ui/react/kit";
 import {
   type PointerEvent,
   type ReactElement,
@@ -13,6 +13,7 @@ import {
 import { type InkPoint, inkPath, type Stroke, strokePath } from "../lib/ink";
 import type { DrawnSignature, SignatureValue } from "../lib/signature";
 import { SignatureImage } from "../lib/signature-image";
+import { signatureWords } from "../words";
 
 export type SignatureWay = "draw" | "type";
 
@@ -47,12 +48,14 @@ export function SignaturePad({
   onValueChange,
   ways = ["draw", "type"],
   signer,
-  label = "Signature",
+  label: givenLabel,
   invalid = false,
   disabled = false,
   padClassName = "h-44",
   className,
 }: SignaturePadProps): ReactElement {
+  const words = useWords("signature", signatureWords);
+  const label = givenLabel ?? words.signature;
   const [own, setOwn] = useState(defaultValue);
   const shown = value === undefined ? own : value;
   const [way, setWay] = useState<SignatureWay>(
@@ -111,14 +114,14 @@ export function SignaturePad({
         <div className="flex min-h-8 items-center justify-between gap-2">
           {ways.length > 1 ? (
             <SegmentedControl
-              aria-label="How to Sign"
+              aria-label={words.howToSign}
               size="sm"
               value={way}
               onValueChange={(next) => choose(next as SignatureWay)}
               disabled={disabled}
               options={[
-                { value: "draw", label: "Draw", icon: PencilLine },
-                { value: "type", label: "Type", icon: TextT },
+                { value: "draw", label: words.draw, icon: PencilLine },
+                { value: "type", label: words.type, icon: TextT },
               ]}
             />
           ) : (
@@ -129,21 +132,21 @@ export function SignaturePad({
               <IconButton
                 size="sm"
                 icon={ArrowUUpLeft}
-                label="Undo Last Stroke"
+                label={words.undoStroke}
                 disabled={!has || disabled}
                 onClick={() => {
                   draw({ ...drawn, strokes: drawn.strokes.slice(0, -1) });
-                  announce("Last stroke taken back");
+                  announce(words.strokeUndone);
                 }}
               />
               <IconButton
                 size="sm"
                 icon={Eraser}
-                label="Clear"
+                label={words.clear}
                 disabled={!has || disabled}
                 onClick={() => {
                   draw(NOTHING);
-                  announce("Signature cleared");
+                  announce(words.cleared);
                 }}
               />
             </span>
@@ -152,8 +155,8 @@ export function SignaturePad({
       )}
       {way === "type" && signer === undefined && (
         <TextInput
-          aria-label="Full Name"
-          placeholder="Your full name"
+          aria-label={words.fullName}
+          placeholder={words.nameHint}
           autoComplete="name"
           value={name}
           disabled={disabled}
@@ -177,7 +180,7 @@ export function SignaturePad({
               className="absolute inset-x-6 bottom-[calc(27%_-_1.05rem)] h-[4.5rem] w-[calc(100%-3rem)] text-text-primary"
             />
           ) : (
-            <Hint>{signer === undefined ? "Your name appears here" : "Type your name above"}</Hint>
+            <Hint>{signer === undefined ? words.nameAppears : words.typeAbove}</Hint>
           )}
         </Paper>
       )}
@@ -233,6 +236,7 @@ function Ink({
   disabled: boolean;
   onChange: (value: DrawnSignature) => void;
 }): ReactElement {
+  const words = useWords("signature", signatureWords);
   const box = useRef<SVGSVGElement>(null);
   const live = useRef<SVGPathElement>(null);
   const hand = useRef<{ id: number; points: InkPoint[]; start: number } | null>(null);
@@ -300,11 +304,11 @@ function Ink({
   };
   return (
     <>
-      {!has && !writing && <Hint>Sign on the line</Hint>}
+      {!has && !writing && <Hint>{words.signOnLine}</Hint>}
       <svg
         ref={box}
         role="img"
-        aria-label={has ? `${label}, signed` : `${label}, empty. To use the keyboard, choose Type.`}
+        aria-label={has ? words.signedPad(label) : words.emptyPad(label)}
         viewBox={value.width ? `0 0 ${value.width} ${value.height}` : undefined}
         preserveAspectRatio="xMidYMid meet"
         onPointerDown={begin}

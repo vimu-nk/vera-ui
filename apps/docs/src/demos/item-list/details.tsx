@@ -26,7 +26,7 @@ export default function Example() {
   const [chosen, setChosen] = useState(["4471"]);
   const order = orders.find(({ id }) => id === chosen[0]);
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       <ItemList
         label="Orders"
         selection="single"

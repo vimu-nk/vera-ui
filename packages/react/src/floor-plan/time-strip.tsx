@@ -1,10 +1,12 @@
 import { type ReactElement, useMemo } from "react";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
 import type { Clock } from "../schedule/clock";
 import type { Span } from "../schedule/items";
 import { RULER, TimeRuler } from "../schedule/ruler";
 import { MINUTE, makeScale } from "../schedule/time-scale";
+import { floorPlanWords } from "./words";
 
 const STRIP = 28;
 
@@ -22,7 +24,7 @@ export function TimeStrip({
   clock,
   today,
   now,
-  words,
+  says,
 }: {
   day: string;
   hours: readonly [number, number];
@@ -36,8 +38,9 @@ export function TimeStrip({
   today: string;
   now: number;
   /** For screen readers: "9 of 14 free". */
-  words: string;
+  says: string;
 }): ReactElement {
+  const words = useWords("floorPlan", floorPlanWords);
   const [frame, width] = useWidth<HTMLDivElement>();
   const [from, to] = hours;
   const scale = useMemo(
@@ -121,8 +124,8 @@ export function TimeStrip({
       )}
       <input
         type="range"
-        aria-label="Time"
-        aria-valuetext={`${clock.times(time.from, time.to)}, ${words}`}
+        aria-label={words.time}
+        aria-valuetext={`${clock.times(time.from, time.to)}, ${says}`}
         min={0}
         max={Math.max(0, Math.round((last - scale.from) / MINUTE))}
         step={step}

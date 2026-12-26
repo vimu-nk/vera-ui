@@ -10,8 +10,10 @@ import {
   useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
+import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement, ReactNode } from "react";
-import { lasting } from "../lib/words";
+import { lasting } from "../lib/write";
+import { shippingWords, speedFuelCurveWords } from "../words";
 
 export interface FuelPoint {
   /** In knots. */
@@ -80,6 +82,8 @@ export function SpeedFuelCurve({
   onSelect,
   className,
 }: SpeedFuelCurveProps): ReactElement {
+  const words = useWords("speedFuelCurve", speedFuelCurveWords);
+  const common = useWords("shipping", shippingWords);
   const [box, measured] = useWidth<HTMLDivElement>();
   const known = [...curve].sort((a, b) => a.speed - b.speed);
   const first = known[0]?.speed ?? 0;
@@ -105,15 +109,15 @@ export function SpeedFuelCurve({
     return drawnModel(
       {
         label,
-        xLabel: "Speed",
-        series: [{ key: "fuel", name: "Fuel, Tonnes a Day" }],
+        xLabel: words.speed,
+        series: [{ key: "fuel", name: words.fuel }],
         rows: known.map((point) => ({
           id: String(point.speed),
-          label: `${point.speed} knots`,
+          label: words.knots(point.speed),
           values: { fuel: Math.round(point.fuel * 10) / 10 },
         })),
-        takeaway: `${speed} knots burns ${full(now)} tonnes a day.${
-          slower < speed ? ` At ${slower} knots it would be ${full(less * 100)}% less.` : ""
+        takeaway: `${words.burns(speed, full(now))}${
+          slower < speed ? ` ${words.less(slower, writers({}, s).share(less))}` : ""
         }`,
       },
       s,
@@ -149,11 +153,11 @@ export function SpeedFuelCurve({
     const wait = there && base ? (there.hours - base.hours) * HOUR : 0;
     return {
       id: String(at),
-      title: `${same ? "This voyage, " : ""}${at} knots`,
+      title: (same ? words.thisVoyage : words.knots)(at),
       rows: [
         {
           key: "fuel",
-          name: "Tonnes a Day",
+          name: words.tonnesADay,
           value: full(fuel),
           amount: fuel,
           format: { decimals: 0 },
@@ -162,7 +166,7 @@ export function SpeedFuelCurve({
           ? [
               {
                 key: "trip",
-                name: "Tonnes to Go",
+                name: words.tonnesToGo,
                 value: full(there.fuel),
                 amount: there.fuel,
                 format: { decimals: 0 },
@@ -173,7 +177,7 @@ export function SpeedFuelCurve({
           ? [
               {
                 key: "money",
-                name: saved >= 0 ? "Saves" : "Costs More",
+                name: saved >= 0 ? words.saves : words.costsMore,
                 value: formatValue(
                   Math.abs(saved * (price as number)),
                   { type: "currency", currency, decimals: 0 },
@@ -187,16 +191,16 @@ export function SpeedFuelCurve({
       ],
       footer:
         !same && there
-          ? `${lasting(wait)} ${wait > 0 ? "later" : "earlier"}`
+          ? (wait > 0 ? words.later : words.earlier)(lasting(wait, common))
           : there
-            ? `${lasting(there.hours * HOUR)} to sail`
+            ? words.toSail(lasting(there.hours * HOUR, common))
             : undefined,
     };
   };
 
   return (
     <Drawing
-      name="Fuel by Speed"
+      name={words.name}
       model={model}
       scope={scope}
       className={className}
@@ -222,7 +226,7 @@ export function SpeedFuelCurve({
             aria-hidden="true"
             className="font-condensed type-label-condensed-01 text-plot-tick"
           >
-            <div className="h-6 font-sans type-helper-01">Tonnes a Day</div>
+            <div className="h-6 font-sans type-helper-01">{words.tonnesADay}</div>
             <div className="relative ms-11" style={{ height: tall }}>
               {sy.ticks.map((value) => (
                 <span
@@ -266,11 +270,11 @@ export function SpeedFuelCurve({
                 />
               </svg>
               <Mark x={px(speed)} y={py(now)} tall={tall} strong={!other}>
-                {speed} kn
+                {words.knotsShort(speed)}
               </Mark>
               {other && (
                 <Mark x={px(at)} y={py(there)} tall={tall} strong>
-                  {at} kn
+                  {words.knotsShort(at)}
                 </Mark>
               )}
               {speeds.map((each) => (
@@ -301,7 +305,7 @@ export function SpeedFuelCurve({
                 ))}
             </div>
             <div className="flex h-12 items-end justify-end font-sans type-helper-01">
-              <span>Speed, knots</span>
+              <span>{words.speedAxis}</span>
             </div>
           </div>
         );

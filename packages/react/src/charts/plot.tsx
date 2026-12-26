@@ -28,10 +28,13 @@ import { type FormatValueOptions, formatValue } from "../formatted-value/formatt
 import { cn } from "../lib/cn";
 import { prefersReducedMotion, springEasing } from "../lib/motion";
 import { useWidth } from "../lib/use-width";
+import { useWords } from "../lib/use-words";
+import { wordsFor } from "../lib/words";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { readValues } from "./axis";
+import { chartWords } from "./chart.words";
 import { ChartKey } from "./chart-key";
-import { ModelTable, SpokenTable, STATE_NAMES } from "./chart-table";
+import { ModelTable, SpokenTable } from "./chart-table";
 import { ChartTooltip } from "./chart-tooltip";
 import { chartColor } from "./colors";
 import { useChartLinks } from "./links";
@@ -301,11 +304,12 @@ export function Plot({
   zoom,
   className,
 }: PlotProps): ReactElement {
+  const words = useWords("chart", chartWords);
   const settings = useFormat();
   const [box, width, node] = useWidth<HTMLDivElement>();
   const [placed, setPlaced] = useState<Placed | null>(null);
   const height = scope.height ?? given;
-  const label = model.label || scope.title || "Chart";
+  const label = model.label || scope.title || words.chart;
   const { hidden, measuring, pick } = scope;
   const [own, setOwn] = useState<ModelRow | null>(null);
   const home = useId();
@@ -393,7 +397,7 @@ export function Plot({
           at={at}
           mark={mark}
           total={total && !percent}
-          label={`${label}, Series`}
+          label={words.seriesOf(label)}
         />
       ) : (
         many && (
@@ -403,7 +407,7 @@ export function Plot({
             onToggle={scope.toggle}
             onActiveChange={scope.setActive}
             mark={mark}
-            label={`${label}, Series`}
+            label={words.seriesOf(label)}
           />
         )
       )}
@@ -490,7 +494,7 @@ export function Plot({
             caption={
               chip === undefined
                 ? caption
-                : `${caption ? `${caption}, one` : "One"} chip is ${shortFormat(model, settings)(chip)}`
+                : words.oneChip(shortFormat(model, settings)(chip), caption)
             }
             at={at}
           >
@@ -701,6 +705,7 @@ function Labels({
           placed.top + placed.height,
         )
       : [];
+  const words = useWords("chart", chartWords);
   const slide =
     "transition-[left,top,opacity] duration-(--words-ms) ease-(--words-ease) reduced-motion:transition-none";
   return (
@@ -722,7 +727,7 @@ function Labels({
           ? ""
           : reference?.at !== undefined
             ? ` ${short(reference.at)}`
-            : ` ${short(reference?.from as number)} to ${short(reference?.to as number)}`;
+            : ` ${words.range(short(reference?.from as number), short(reference?.to as number))}`;
         const at = spot.at ?? Math.min(spot.from as number, spot.to as number);
         return (
           <span
@@ -769,7 +774,7 @@ function Labels({
             >
               {short(spot.value)}
               {spot.state === "so-far" && (
-                <span className="font-normal text-plot-note">so far</span>
+                <span className="font-normal text-plot-note">{words.notOver}</span>
               )}
             </span>
           );
@@ -874,6 +879,7 @@ function ReadoutRow({
   label: string;
 }): ReactElement {
   const settings = useFormat();
+  const words = useWords("chart", chartWords);
   const known = model.rows.filter((each) => !each.state);
   const row = at ?? known.at(-1) ?? model.rows.at(-1);
   const format = exactFormat(model);
@@ -885,7 +891,7 @@ function ReadoutRow({
     <div className="flex min-h-7 flex-wrap items-baseline gap-x-3 gap-y-0.5">
       {only ? (
         <span className="type-heading-03 text-plot-series-text">
-          <RollingNumber {...format} value={value} emptyLabel="No data" />
+          <RollingNumber {...format} value={value} emptyLabel={words.noData} />
         </span>
       ) : (
         <ChartKey
@@ -902,7 +908,7 @@ function ReadoutRow({
                 key={each.key}
                 {...format}
                 value={row?.values[each.key]}
-                emptyLabel="No data"
+                emptyLabel={words.noData}
                 className="font-semibold"
               />,
             ]),
@@ -911,19 +917,21 @@ function ReadoutRow({
       )}
       <span className="type-label-01 text-plot-note">
         {row?.label}
-        {row?.state && `, ${STATE_NAMES[row.state]}`}
+        {row?.state && `, ${words[row.state]}`}
         {total &&
           row &&
-          ` · Total ${formatValue(
-            shown.reduce((sum, each) => sum + (row.values[each.key] ?? 0), 0),
-            format,
-            settings,
+          ` · ${words.totalIs(
+            formatValue(
+              shown.reduce((sum, each) => sum + (row.values[each.key] ?? 0), 0),
+              format,
+              settings,
+            ),
           )}`}
         {before &&
           value !== null &&
           value !== undefined &&
           !row?.state &&
-          ` · ${sentence(describeChange(before.value, value, model.format, settings).text, before.row.spoken)}`}
+          ` · ${compare(before, value, model, settings)}`}
       </span>
     </div>
   );
@@ -960,6 +968,7 @@ function PlotTooltip({
   reverse: boolean;
 }): ReactElement {
   const settings = useFormat();
+  const words = useWords("chart", chartWords);
   const shown = model.series.filter((each) => !hidden.has(each.key));
   const sum = shown.reduce((all, each) => all + (row.values[each.key] ?? 0), 0);
   const write = (value: number, options: FormatValueOptions = exactFormat(model)) =>
@@ -987,31 +996,37 @@ function PlotTooltip({
   return (
     <ChartTooltip
       title={row.label}
-      state={row.state && STATE_NAMES[row.state]}
+      state={row.state && words[row.state]}
       rows={rows}
       active={series}
       mark={mark}
       footer={
         total && shown.length > 1 ? (
           <span className="flex justify-between gap-4">
-            <span>Total</span>
+            <span>{words.total}</span>
             <span className="font-semibold text-plot-tip-text tabular-nums">{write(sum)}</span>
           </span>
         ) : before && value !== null && value !== undefined && !row.state ? (
-          sentence(
-            describeChange(before.value, value, model.format, settings).text,
-            before.row.spoken,
-          )
+          compare(before, value, model, settings)
         ) : undefined
       }
     />
   );
 }
 
-const sentence = (change: string, since: string) =>
-  change === "level"
-    ? `Level with ${since}`
-    : `${change.charAt(0).toUpperCase()}${change.slice(1)} on ${since}`;
+/** "Up 3% on November". */
+function compare(
+  before: { row: ModelRow; value: number },
+  value: number,
+  model: ChartModel,
+  settings: FormatSettings,
+): string {
+  const words = wordsFor("chart", chartWords, settings);
+  const change = describeChange(before.value, value, model.format, settings);
+  return change.direction === "level"
+    ? words.levelWith(before.row.spoken)
+    : words.comparedWith(change.text, before.row.spoken);
+}
 
 function previous(model: ChartModel, row: ModelRow, key: string) {
   if (model.axis.kind !== "time") return undefined;
@@ -1031,5 +1046,8 @@ function speak(points: readonly PlotFocus[], model: ChartModel, settings: Format
     const name = model.series.find((each) => each.key === datum.series)?.name;
     return [`${name}: ${formatValue(datum.value, model.format, settings)}`];
   });
-  return [`${row.label}${row.state ? `, ${STATE_NAMES[row.state]}` : ""}`, ...parts].join("\n");
+  return [
+    `${row.label}${row.state ? `, ${wordsFor("chart", chartWords, settings)[row.state]}` : ""}`,
+    ...parts,
+  ].join("\n");
 }

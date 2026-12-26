@@ -1,5 +1,7 @@
 import { createContext, type ReactElement, type ReactNode, useContext } from "react";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { printSheetWords } from "./words";
 
 /** Which rows of the table are on this page. */
 export const RowsContext = createContext<{ from: number; to: number; last: boolean } | null>(null);
@@ -40,6 +42,7 @@ export function PrintTable<Row>({
   rowId,
   totals,
 }: PrintTableProps<Row>): ReactElement {
+  const words = useWords("printSheet", printSheetWords);
   const part = useContext(RowsContext);
   const from = part?.from ?? 0;
   const shown = part ? rows.slice(from, part.to) : rows;
@@ -47,7 +50,7 @@ export function PrintTable<Row>({
   return (
     <table
       data-print-table=""
-      aria-label={from > 0 ? `${label}, Continued` : label}
+      aria-label={from > 0 ? words.continued(label) : label}
       className="w-full table-fixed border-separate border-spacing-0 text-start"
     >
       <colgroup>

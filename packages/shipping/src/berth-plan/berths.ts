@@ -1,6 +1,7 @@
-import type { SchedulePlace } from "@vera-ui/react";
-import { type DateValue, MINUTE, readDate } from "@vera-ui/react/kit";
+import type { FormatSettings, SchedulePlace } from "@vera-ui/react";
+import { type DateValue, MINUTE, readDate, wordsFor } from "@vera-ui/react/kit";
 import type { Spot } from "../lib/hand";
+import { berthPlanWords } from "../words";
 
 /** A part of the quay with a name. */
 export interface Berth {
@@ -161,24 +162,39 @@ export const spotOf = (vessel: BerthVessel): Spot => ({
   row: vessel.position ?? 0,
 });
 
-/** What is wrong with a place at the quay, in short sentences, the worst first. */
+/** The meters between two vessels, or null when they are never there at the same time. */
+function gapBetween(vessel: BerthVessel, spot: Spot, other: BerthVessel): number | null {
+  if (other.id === vessel.id || other.position === undefined) return null;
+  const there = spotOf(other);
+  if (there.from >= spot.to || there.to <= spot.from) return null;
+  return Math.max(there.row - (spot.row + vessel.length), spot.row - (there.row + other.length));
+}
+
+/** Whether another vessel lies in the same meters at the same time. */
+export const overlapsAny = (vessel: BerthVessel, spot: Spot, others: readonly BerthVessel[]) =>
+  others.some((other) => (gapBetween(vessel, spot, other) ?? 0) < 0);
+
+/**
+ * What is wrong with a place at the quay, in short sentences, the worst first. The words are
+ * English, unless you give the settings from `useFormat`.
+ */
 export function berthProblems(
   vessel: BerthVessel,
   spot: Spot,
   others: readonly BerthVessel[],
   { quay, closures = [], tide, clearance = 15, underKeel = 1 }: BerthRules,
   time: (at: number) => string,
+  settings?: FormatSettings,
 ): string[] {
-  const words: string[] = [];
+  const words = wordsFor("berthPlan", berthPlanWords, settings);
+  const found: string[] = [];
   const end = spot.row + vessel.length;
   const close: string[] = [];
   for (const other of others) {
-    if (other.id === vessel.id || other.position === undefined) continue;
-    const there = spotOf(other);
-    if (there.from >= spot.to || there.to <= spot.from) continue;
-    const gap = Math.max(there.row - end, spot.row - (there.row + other.length));
-    if (gap < 0) words.push(`Overlaps ${other.name}`);
-    else if (gap < clearance) close.push(`Only ${short(gap)} m from ${other.name}`);
+    const gap = gapBetween(vessel, spot, other);
+    if (gap === null) continue;
+    if (gap < 0) found.push(words.overlaps(other.name));
+    else if (gap < clearance) close.push(words.tooClose(String(short(gap)), other.name));
   }
   for (const closure of closures)
     if (
@@ -187,32 +203,28 @@ export function berthProblems(
       at(closure.start) < spot.to &&
       at(closure.end) > spot.from
     )
-      words.push(`Closed for ${closure.label}`);
+      found.push(words.closedFor(closure.label));
   const deepest = Math.max(vessel.draft ?? 0, vessel.draftOut ?? 0);
   if (deepest > 0) {
     const shallow = berthsAt(quay, spot.row, vessel.length)
       .filter((each) => each.depth !== undefined && each.depth < deepest + underKeel)
       .sort((a, b) => (a.depth ?? 0) - (b.depth ?? 0))[0];
     if (shallow)
-      words.push(
-        `${shallow.name} is ${short(deepest + underKeel - (shallow.depth ?? 0))} m too shallow`,
+      found.push(
+        words.tooShallow(shallow.name, String(short(deepest + underKeel - (shallow.depth ?? 0)))),
       );
   }
   if (tide && vessel.draft !== undefined) {
-    const pass = (moment: number, draft: number, verb: string) => {
+    const pass = (moment: number, draft: number, say: typeof words.tooLowToArrive) => {
       const height = tideAt(tide, moment);
       if (height === null || tide.channel + height >= draft + underKeel) return;
       const next = tideWindows(tide, draft, underKeel).find((each) => each.to > moment);
-      words.push(
-        next
-          ? `Too little water to ${verb} at ${time(moment)}, enough from ${time(next.from)}`
-          : `Too little water to ${verb} at ${time(moment)}`,
-      );
+      found.push(say(time(moment), next && time(next.from)));
     };
-    if (vessel.state !== "actual") pass(spot.from, vessel.draft, "arrive");
-    pass(spot.to, vessel.draftOut ?? vessel.draft, "leave");
+    if (vessel.state !== "actual") pass(spot.from, vessel.draft, words.tooLowToArrive);
+    pass(spot.to, vessel.draftOut ?? vessel.draft, words.tooLowToLeave);
   }
-  return [...words, ...close];
+  return [...found, ...close];
 }
 
 /**

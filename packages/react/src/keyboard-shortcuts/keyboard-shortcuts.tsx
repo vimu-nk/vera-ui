@@ -2,7 +2,9 @@ import { type ReactElement, useState } from "react";
 import { Dialog, DialogContent } from "../dialog/dialog";
 import { Kbd } from "../kbd/kbd";
 import { useShortcut } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import { SearchInput } from "../search-input/search-input";
+import { keyboardShortcutsWords } from "./words";
 
 export interface ShortcutGroup {
   /** In Title Case: General, Navigation, Tables. */
@@ -30,6 +32,7 @@ export function KeyboardShortcuts({
   onOpenChange,
   shortcut = ["?"],
 }: KeyboardShortcutsProps): ReactElement {
+  const words = useWords("keyboardShortcuts", keyboardShortcutsWords);
   const [innerOpen, setInnerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const open = openProp ?? innerOpen;
@@ -40,30 +43,28 @@ export function KeyboardShortcuts({
   };
   useShortcut(shortcut ?? undefined, () => setOpen(true), !open);
 
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const typed = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = groups
     .map((group) => ({
       ...group,
       shortcuts: group.shortcuts.filter((item) =>
-        words.every((word) => `${group.title} ${item.label}`.toLowerCase().includes(word)),
+        typed.every((word) => `${group.title} ${item.label}`.toLowerCase().includes(word)),
       ),
     }))
     .filter((group) => group.shortcuts.length > 0);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent title="Keyboard Shortcuts" size="lg">
+      <DialogContent title={words.title} size="lg">
         <SearchInput
-          aria-label="Filter Shortcuts"
-          placeholder="Filter shortcuts"
+          aria-label={words.filter}
+          placeholder={words.filterPlaceholder}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className="mb-5"
         />
         {shown.length === 0 ? (
-          <p className="py-6 text-center type-body-01 text-modal-text">
-            No shortcuts match “{query}”.
-          </p>
+          <p className="py-6 text-center type-body-01 text-modal-text">{words.noMatch(query)}</p>
         ) : (
           <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
             {shown.map((group) => (
