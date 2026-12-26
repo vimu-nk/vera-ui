@@ -2,6 +2,7 @@ import type { FormatSettings } from "../formatted-value/format-provider";
 import { formatValue } from "../formatted-value/formatted-value";
 import { writeCount } from "../lib/count";
 import { formatExact, toDay } from "../lib/time";
+import { wordsFor } from "../lib/words";
 import { PERIOD_WORDS, periodDays } from "./periods";
 import type {
   DataTableColumn,
@@ -23,6 +24,7 @@ import {
   textOf,
   typeOf,
 } from "./values";
+import { cellWords, filterWords } from "./words";
 
 export type FilterKind = "choice" | "text" | "number" | "date" | "custom";
 
@@ -113,34 +115,37 @@ export function blankFilter<Row>(column: DataTableColumn<Row>): TableFilter {
   return { column: column.id, operator, value };
 }
 
-export const OPERATOR_WORDS: Record<FilterOperator, string> = {
+/** The question each filter asks, as one of the words in `filterWords`. */
+const QUESTIONS = {
   "any-of": "is",
-  "all-of": "has all of",
-  "none-of": "is not",
+  "all-of": "hasAllOf",
+  "none-of": "isNot",
   contains: "contains",
-  "not-contains": "does not contain",
+  "not-contains": "notContains",
   is: "is",
-  "is-not": "is not",
-  "starts-with": "starts with",
-  "ends-with": "ends with",
+  "is-not": "isNot",
+  "starts-with": "startsWith",
+  "ends-with": "endsWith",
   equals: "is",
-  "not-equals": "is not",
-  "more-than": "is more than",
-  "less-than": "is less than",
-  "at-least": "is at least",
-  "at-most": "is at most",
-  between: "is between",
-  on: "is on",
-  before: "is before",
-  after: "is after",
-  "last-days": "is in the last",
-  "next-days": "is in the next",
-  "older-than": "is older than",
-  during: "is during",
-  empty: "is empty",
-  "not-empty": "is not empty",
-  custom: "",
-};
+  "not-equals": "isNot",
+  "more-than": "moreThan",
+  "less-than": "lessThan",
+  "at-least": "atLeast",
+  "at-most": "atMost",
+  between: "between",
+  on: "on",
+  before: "before",
+  after: "after",
+  "last-days": "lastDays",
+  "next-days": "nextDays",
+  "older-than": "olderThan",
+  during: "during",
+  empty: "isEmpty",
+  "not-empty": "isNotEmpty",
+} as const satisfies Record<Exclude<FilterOperator, "custom">, keyof typeof filterWords>;
+
+export const questionOf = (operator: FilterOperator, words: typeof filterWords): string =>
+  operator === "custom" ? "" : words[QUESTIONS[operator]];
 
 export const needsNoValue = (operator: FilterOperator): boolean =>
   operator === "empty" || operator === "not-empty";
@@ -272,7 +277,9 @@ export function matcher<Row extends object>(
 ): (row: Row) => boolean {
   const words = fold(view.search).split(/\s+/).filter(Boolean);
   const searched = columns.filter((column) => isSearchable(column));
-  const key = `${settings.locale}|${settings.timeZone}|${settings.currency}|${settings.units}|${searched.map((c) => c.id)}`;
+  // A yes or a no is searched in the words that people see.
+  const { yes, no } = wordsFor("cells", cellWords, settings);
+  const key = `${yes}|${no}|${settings.locale}|${settings.timeZone}|${settings.currency}|${settings.units}|${searched.map((c) => c.id)}`;
   const read = (row: Row): string => {
     let texts = TEXT.get(row);
     if (!texts) {
@@ -328,13 +335,14 @@ export function describeFilter<Row>(
   { operator, value }: TableFilter,
   settings: FormatSettings = {},
 ): [column: string, operator: string, value: string] {
+  const words = wordsFor("filters", filterWords, settings);
   if (operator === "custom") {
     if (isEmpty(value)) return [column.header, "", ""];
-    const [question, answer] = column.filter?.describe?.(value) ?? ["is", "set"];
+    const [question, answer] = column.filter?.describe?.(value) ?? [words.is, words.isSet];
     return [column.header, question, answer];
   }
-  const words = OPERATOR_WORDS[operator];
-  if (needsNoValue(operator) || isEmpty(value)) return [column.header, words, ""];
+  const asked = questionOf(operator, words);
+  if (needsNoValue(operator) || isEmpty(value)) return [column.header, asked, ""];
   const kind = filterKind(column);
   const show = (each: string | number): string => {
     if (kind === "number")
@@ -346,7 +354,7 @@ export function describeFilter<Row>(
             currency: settings.currency,
           });
     if (kind === "date") return formatExact(String(each), settings.locale);
-    return labelFor(column, String(each));
+    return labelFor(column, String(each), settings);
   };
   const safe = (each: string | number): string => {
     try {
@@ -355,28 +363,31 @@ export function describeFilter<Row>(
       return writeCount(Number(each), settings.locale);
     }
   };
-  if (operator === "during") return [column.header, words, PERIOD_WORDS[value as DatePeriod] ?? ""];
+  if (operator === "during") {
+    const period = PERIOD_WORDS[value as DatePeriod];
+    return [column.header, asked, period ? words[period] : ""];
+  }
   if (operator === "last-days" || operator === "next-days" || operator === "older-than")
-    return [column.header, words, `${value} ${Number(value) === 1 ? "day" : "days"}`];
+    return [column.header, asked, words.dayCount(Number(value))];
   if (operator === "between" && isRange(value)) {
     const [low, high] = value;
     if (low === null)
-      return [column.header, kind === "date" ? "is up to" : "is at most", safe(high as string)];
+      return [column.header, kind === "date" ? words.upTo : words.atMost, safe(high as string)];
     if (high === null)
-      return [column.header, kind === "date" ? "is from" : "is at least", safe(low)];
-    return [column.header, words, `${safe(low)} and ${safe(high)}`];
+      return [column.header, kind === "date" ? words.since : words.atLeast, safe(low)];
+    return [column.header, asked, words.range(safe(low), safe(high))];
   }
   if (Array.isArray(value)) {
     const names = value.map((each) => safe(each as string));
     return [
       column.header,
-      words,
+      asked,
       names.length > 2
         ? `${names[0]} +${names.length - 1}`
-        : names.join(operator === "all-of" ? " and " : " or "),
+        : names.join(` ${operator === "all-of" ? words.and : words.or} `),
     ];
   }
-  return [column.header, words, kind === "text" ? `“${value}”` : safe(value as string | number)];
+  return [column.header, asked, kind === "text" ? `“${value}”` : safe(value as string | number)];
 }
 
 /** A group in words: "Status is Overdue or Amount is more than 250,000". */
@@ -385,6 +396,7 @@ export function describeGroup<Row>(
   columnOf: (id: string) => DataTableColumn<Row> | undefined,
   settings: FormatSettings = {},
 ): string {
+  const words = wordsFor("filters", filterWords, settings);
   return group.filters
     .flatMap((filter) => {
       const column = columnOf(filter.column);
@@ -392,5 +404,5 @@ export function describeGroup<Row>(
         ? [describeFilter(column, filter, settings).filter(Boolean).join(" ")]
         : [];
     })
-    .join(group.match === "any" ? " or " : " and ");
+    .join(` ${group.match === "any" ? words.or : words.and} `);
 }

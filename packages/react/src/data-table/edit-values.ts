@@ -2,8 +2,10 @@ import { dateFormatFor, parseDate } from "../date-picker/date-picker";
 import type { FormatSettings } from "../formatted-value/format-provider";
 import { resolveLocale } from "../lib/locale";
 import { isDayOnly } from "../lib/time";
+import { wordsFor } from "../lib/words";
 import type { ColumnEdit, DataTableColumn } from "./types";
 import { cellValue, isEmpty, isNumeric, labelFor, textOf, typeOf } from "./values";
+import { cellEditingWords, cellWords } from "./words";
 
 /** Which editor a column gets. Null when it cannot be edited here. */
 export type EditorKind = "text" | "number" | "date" | "choice" | "tags" | "switch" | "custom";
@@ -38,13 +40,18 @@ const isPercent = <Row>(column: DataTableColumn<Row>) => typeOf(column) === "per
 const tidy = (value: number) => Math.round(value * 1e10) / 1e10;
 
 /** A value the way people type it: "45000.5", "12%", "2026-12-27", "Overdue". */
-export function editText<Row>(column: DataTableColumn<Row>, value: unknown): string {
+export function editText<Row>(
+  column: DataTableColumn<Row>,
+  value: unknown,
+  settings: FormatSettings,
+): string {
   if (isEmpty(value)) return "";
   if (isNumeric(column))
     return isPercent(column) ? `${tidy(Number(value) * 100)}%` : String(Number(value));
-  if (typeOf(column) === "boolean") return value ? "Yes" : "No";
-  if (Array.isArray(value)) return value.map((each) => labelFor(column, String(each))).join("; ");
-  return column.options ? labelFor(column, String(value)) : String(value);
+  if (Array.isArray(value))
+    return value.map((each) => labelFor(column, String(each), settings)).join("; ");
+  if (typeOf(column) === "boolean") return labelFor(column, String(Boolean(value)), settings);
+  return column.options ? labelFor(column, String(value), settings) : String(value);
 }
 
 function separators(locale: string | undefined): { group: string; decimal: string } {
@@ -93,22 +100,25 @@ export function readText<Row>(
   text: string,
   settings: FormatSettings,
 ): Read {
+  const words = wordsFor("cellEditing", cellEditingWords, settings);
   const typed = text.trim();
   if (typed === "") return { value: typeOf(column) === "tags" ? [] : null };
   switch (editorOf(column)) {
     case "number": {
       const number = readNumber(typed, settings.locale);
-      if (number === null) return { problem: "Enter a number, such as 1,250." };
+      if (number === null) return { problem: words.enterNumber };
       return { value: isPercent(column) ? tidy(number / 100) : number };
     }
     case "date": {
       const day = readDay(typed, dateFormatFor(resolveLocale(settings.locale)));
-      return day ? { value: day } : { problem: "Enter a date, such as Dec 27, 2026." };
+      return day ? { value: day } : { problem: words.enterDate };
     }
     case "switch": {
-      if (/^(yes|y|true|1)$/i.test(typed)) return { value: true };
-      if (/^(no|n|false|0)$/i.test(typed)) return { value: false };
-      return { problem: "Enter Yes or No." };
+      const { yes, no } = wordsFor("cells", cellWords, settings);
+      const said = typed.toLowerCase();
+      if ([yes.toLowerCase(), "yes", "y", "true", "1"].includes(said)) return { value: true };
+      if ([no.toLowerCase(), "no", "n", "false", "0"].includes(said)) return { value: false };
+      return { problem: words.enterYesOrNo };
     }
     case "choice":
     case "tags": {
@@ -116,16 +126,20 @@ export function readText<Row>(
         column.options?.find((option) =>
           [option.value, option.label].some((each) => each?.toLowerCase() === word.toLowerCase()),
         )?.value;
-      const words = editorOf(column) === "tags" ? typed.split(/\s*[;,]\s*/) : [typed];
-      const unknown = words.find((word) => word && find(word) === undefined);
+      const parts = editorOf(column) === "tags" ? typed.split(/\s*[;,]\s*/) : [typed];
+      const unknown = parts.find((word) => word && find(word) === undefined);
       if (unknown !== undefined)
         return {
-          problem: `“${unknown}” is not one of the choices: ${(column.options ?? [])
-            .slice(0, 5)
-            .map((option) => option.label ?? option.value)
-            .join(", ")}${(column.options?.length ?? 0) > 5 ? " and more" : ""}.`,
+          problem: words.notAChoice(
+            unknown,
+            (column.options ?? [])
+              .slice(0, 5)
+              .map((option) => option.label ?? option.value)
+              .join(", "),
+            (column.options?.length ?? 0) > 5,
+          ),
         };
-      const values = words.filter(Boolean).map(find);
+      const values = parts.filter(Boolean).map(find);
       return { value: editorOf(column) === "tags" ? values : values[0] };
     }
     default:
@@ -141,8 +155,9 @@ export function problemWith<Row>(
   settings: FormatSettings,
 ): string | undefined {
   const { required, min, max, validate } = editOf(column);
+  const words = wordsFor("cellEditing", cellEditingWords, settings);
   if (isEmpty(value)) {
-    if (required) return `${column.header} can't be empty.`;
+    if (required) return words.empty(column.header);
   } else if (min !== undefined || max !== undefined) {
     const at = isNumeric(column) ? Number(value) : String(value);
     const low = min !== undefined && at < min;
@@ -152,10 +167,9 @@ export function problemWith<Row>(
         textOf({ ...column, value: () => limit }, row, settings);
       const day = isDayOnly(min ?? max);
       if (min !== undefined && max !== undefined)
-        return `${column.header} must be between ${say(min)} and ${say(max)}.`;
-      return low
-        ? `${column.header} must be ${day ? "on or after" : "at least"} ${say(min as number)}.`
-        : `${column.header} must be ${day ? "on or before" : "at most"} ${say(max as number)}.`;
+        return words.between(column.header, say(min), say(max));
+      if (low) return (day ? words.onOrAfter : words.atLeast)(column.header, say(min as number));
+      return (day ? words.onOrBefore : words.atMost)(column.header, say(max as number));
     }
   }
   return validate?.(value, row) || undefined;

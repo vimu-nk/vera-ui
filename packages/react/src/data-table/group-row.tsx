@@ -5,6 +5,7 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { caretMotion } from "../lib/panel";
+import { useWords } from "../lib/use-words";
 import { DataCell } from "./cells";
 import { type AnyTable, countOf } from "./context";
 import { pinClass } from "./header-cell";
@@ -13,6 +14,7 @@ import type { GroupLine, TableLine } from "./lines";
 import { summariesOf } from "./summary";
 import { SummaryValue } from "./summary-row";
 import { typeOf } from "./values";
+import { dataTableWords } from "./words";
 
 /** How many levels of headings stay in view. More would leave little room for the rows. */
 export const STACK = 3;
@@ -36,6 +38,7 @@ export function GroupName({
   table: AnyTable;
 }): ReactElement {
   const write = useCount();
+  const words = useWords("dataTable", dataTableWords);
   const { column, filled, label, sample, path, rows, continued } = line;
   const drawn =
     filled &&
@@ -67,7 +70,9 @@ export function GroupName({
         </span>
       )}
       {continued && (
-        <span className="shrink-0 type-label-01 font-normal text-table-text-muted">Continued</span>
+        <span className="shrink-0 type-label-01 font-normal text-table-text-muted">
+          {words.continued}
+        </span>
       )}
     </>
   );
@@ -104,6 +109,7 @@ export function GroupRow({
   onToggle: (key: string) => void;
   ref?: Ref<HTMLTableRowElement>;
 }): ReactElement {
+  const words = useWords("dataTable", dataTableWords);
   const { visibleColumns, selection, options, current } = table;
   const { key, rows, depth, open, path, label } = line;
   const { server } = options;
@@ -148,7 +154,7 @@ export function GroupRow({
         >
           {selection.mode === "many" && (
             <Checkbox
-              aria-label={`Select All in ${label}`}
+              aria-label={words.selectGroup(label)}
               checked={able.length > 0 && picked === able.length}
               indeterminate={picked > 0 && picked < able.length}
               disabled={able.length === 0}

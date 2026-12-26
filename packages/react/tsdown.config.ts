@@ -2,7 +2,7 @@ import { defineConfig } from "tsdown";
 import { clientBanner } from "../../scripts/client-code.ts";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/groups/*.ts", "src/chart-kit.ts", "src/kit.ts"],
+  entry: ["src/index.ts", "src/groups/*.ts", "src/chart-kit.ts", "src/kit.ts", "src/words.ts"],
   format: "esm",
   platform: "browser",
   // TypeScript 7 has no JS compiler API, so declarations come from the native tsgo compiler.

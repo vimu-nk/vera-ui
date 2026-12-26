@@ -4,6 +4,7 @@ import { Checkbox } from "../checkbox/checkbox";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { caretMotion } from "../lib/panel";
+import { useWords } from "../lib/use-words";
 import { Skeleton } from "../skeleton/skeleton";
 import { DataCell } from "./cells";
 import type { AnyTable } from "./context";
@@ -18,6 +19,7 @@ import { TitleCell } from "./title";
 import { MarkedValue, paintOf, ToneMark } from "./tone-mark";
 import type { DataTableColumn, RowAction } from "./types";
 import { typeOf } from "./values";
+import { dataTableWords } from "./words";
 
 interface Places<Row> {
   title?: DataTableColumn<Row>;
@@ -81,6 +83,7 @@ export function CardList<Row>({
   movable,
   onToggleGroup,
 }: CardListProps<Row>): ReactElement {
+  const words = useWords("dataTable", dataTableWords);
   const { selection, noun, lines, current: currentOf } = table;
   const places = placesFor(table.visibleColumns as DataTableColumn<Row>[]);
   return (
@@ -88,7 +91,9 @@ export function CardList<Row>({
       {table.options.selectable && selection.mode === "many" && (
         <div className="flex h-12 items-center border-b border-table-divider px-4">
           <Checkbox
-            label={`Select All on This ${table.options.paging === "pages" || !table.options.paging ? "Page" : "List"}`}
+            label={
+              (table.options.paging ?? "pages") === "pages" ? words.selectPage : words.selectList
+            }
             checked={selection.page === "all"}
             indeterminate={selection.page === "some"}
             onCheckedChange={(on) => selection.togglePage(on)}
@@ -135,7 +140,7 @@ export function CardList<Row>({
                 style={{ paddingInlineStart: 16 + line.depth * 16 }}
               >
                 <Skeleton width={160} height={12} />
-                <span className="sr-only">Loading the rows inside</span>
+                <span className="sr-only">{words.loadingInside}</span>
               </li>
             );
           const { id } = line;
@@ -249,6 +254,7 @@ function Card<Row>({
   one: string | undefined;
   movable: boolean;
 }): ReactElement {
+  const words = useWords("dataTable", dataTableWords);
   const [open, setOpen] = useState(false);
   const { selection } = table;
   const selected = selection.has(id);
@@ -328,7 +334,7 @@ function Card<Row>({
         <SelectMark
           one={one !== undefined}
           group={one ?? ""}
-          label={`Select ${name}`}
+          label={words.selectRow(name)}
           checked={selected}
           some={selection.some(id)}
           disabled={!selection.can(base)}
@@ -340,7 +346,7 @@ function Card<Row>({
         <button
           type="button"
           aria-expanded={unfolded}
-          aria-label={`Rows inside ${name}`}
+          aria-label={words.rowsInside(name)}
           onClick={() => api.unfold(id)}
           className="-mx-1.5 -my-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-table-icon outline-none focus-visible:outline-2 focus-visible:outline-focus"
         >
@@ -386,7 +392,7 @@ function Card<Row>({
               <button
                 type="button"
                 data-move=""
-                aria-label={`Move ${name}`}
+                aria-label={words.moveRow(name)}
                 aria-haspopup="menu"
                 onClick={(event) => api.moveMenu?.(event.currentTarget, id)}
                 className="-my-1 flex size-8 cursor-pointer items-center justify-center rounded-control text-table-icon outline-none focus-visible:outline-2 focus-visible:outline-focus"
@@ -416,11 +422,11 @@ function Card<Row>({
           <button
             type="button"
             aria-expanded={open}
-            aria-label={`${open ? "Show Less" : "Show More"} of ${name}`}
+            aria-label={(open ? words.showLessOf : words.showMoreOf)(name)}
             onClick={() => setOpen(!open)}
             className="-mx-1 flex h-7 cursor-pointer items-center gap-1 self-start rounded-control px-1 type-label-01 font-medium text-table-text-muted outline-none focus-visible:outline-2 focus-visible:outline-focus"
           >
-            {open ? "Show Less" : "Show More"}
+            {open ? words.showLess : words.showMore}
             <span
               className={cn(
                 "flex transition-[rotate] duration-moderate-01 reduced-motion:transition-none",

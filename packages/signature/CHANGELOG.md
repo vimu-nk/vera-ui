@@ -1,5 +1,12 @@
 # @vera-ui/signature
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [1547df7]
+  - @vera-ui/react@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

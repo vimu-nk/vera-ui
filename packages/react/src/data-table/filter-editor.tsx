@@ -2,14 +2,15 @@ import { type ReactElement, useMemo } from "react";
 import { DatePicker } from "../date-picker/date-picker";
 import { Field } from "../field/field";
 import { resolveLocale } from "../lib/locale";
+import { useWords } from "../lib/use-words";
 import { NumberInput } from "../number-input/number-input";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { Select } from "../select/select";
 import { SelectList } from "../select-panel/select-list";
 import { Tag } from "../tag/tag";
 import { TextInput } from "../text-input/text-input";
-import { type AnyTable, titleCase } from "./context";
-import { filterKind, needsNoValue, OPERATOR_WORDS, operatorsOf, startValue } from "./filters";
+import type { AnyTable } from "./context";
+import { filterKind, needsNoValue, operatorsOf, questionOf, startValue } from "./filters";
 import { listOption } from "./options";
 import { PERIOD_WORDS, PERIODS } from "./periods";
 import type {
@@ -20,10 +21,9 @@ import type {
   TableFilter,
 } from "./types";
 import { labelFor, typeOf } from "./values";
+import { filterWords } from "./words";
 
 type Ends = [string | number | null, string | number | null];
-
-const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "2026-12-27" as a date the calendar can show, and back. Days have no time zone. */
 const toDate = (day: unknown): Date | null => {
@@ -37,30 +37,31 @@ const fromDate = (date: Date | null): string | null =>
     ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
     : null;
 
-const DATE_PRESETS: readonly FilterPreset[] = [
-  { label: "Today", operator: "during", value: "today" },
-  { label: "This Week", operator: "during", value: "this-week" },
-  { label: "This Month", operator: "during", value: "this-month" },
-  { label: "Last Month", operator: "during", value: "last-month" },
-  { label: "Last 7 Days", operator: "last-days", value: 7 },
-  { label: "Last 30 Days", operator: "last-days", value: 30 },
-  { label: "Next 7 Days", operator: "next-days", value: 7 },
-  { label: "Next 30 Days", operator: "next-days", value: 30 },
+const datePresets = (words: typeof filterWords): readonly FilterPreset[] => [
+  { label: words.asTitle(words.today), operator: "during", value: "today" },
+  { label: words.asTitle(words.thisWeek), operator: "during", value: "this-week" },
+  { label: words.asTitle(words.thisMonth), operator: "during", value: "this-month" },
+  { label: words.asTitle(words.lastMonth), operator: "during", value: "last-month" },
+  { label: words.lastDaysTitle(7), operator: "last-days", value: 7 },
+  { label: words.lastDaysTitle(30), operator: "last-days", value: 30 },
+  { label: words.nextDaysTitle(7), operator: "next-days", value: 7 },
+  { label: words.nextDaysTitle(30), operator: "next-days", value: 30 },
 ];
 
-const CHOICE_LABELS: Partial<Record<FilterOperator, string>> = {
-  "any-of": "Is",
-  "none-of": "Is Not",
-  empty: "Empty",
-  "not-empty": "Filled In",
-};
-const TAG_LABELS: Partial<Record<FilterOperator, string>> = {
-  "any-of": "Any",
-  "all-of": "All",
-  "none-of": "None",
-  empty: "Empty",
-  "not-empty": "Filled",
-};
+type Buttons = Partial<Record<FilterOperator, string>>;
+const choiceButtons = (words: typeof filterWords): Buttons => ({
+  "any-of": words.choiceIs,
+  "none-of": words.choiceIsNot,
+  empty: words.choiceEmpty,
+  "not-empty": words.choiceFilled,
+});
+const tagButtons = (words: typeof filterWords): Buttons => ({
+  "any-of": words.tagsAny,
+  "all-of": words.tagsAll,
+  "none-of": words.tagsNone,
+  empty: words.tagsEmpty,
+  "not-empty": words.tagsFilled,
+});
 
 /** Questions of the same shape can share an answer. */
 const shapeOf = (operator: FilterOperator): string =>
@@ -105,6 +106,7 @@ export function FilterEditor({
   /** Where the answer goes, for a filter inside a group. @default the table's own filters */
   onChange?: (filter: TableFilter) => void;
 }): ReactElement | null {
+  const words = useWords("filters", filterWords);
   // biome-ignore lint/suspicious/noExplicitAny: see AnyTable
   const column = table.column(filter.column) as DataTableColumn<any> | undefined;
   const kind = column ? filterKind(column) : "text";
@@ -134,7 +136,9 @@ export function FilterEditor({
   const given = column.filter?.presets?.filter((preset) => offered.includes(preset.operator));
   const presets =
     given ??
-    (kind === "date" ? DATE_PRESETS.filter((preset) => offered.includes(preset.operator)) : []);
+    (kind === "date"
+      ? datePresets(words).filter((preset) => offered.includes(preset.operator))
+      : []);
   const ready = presets.length > 0 && (
     <div className="flex flex-wrap gap-1.5 pb-1">
       {presets.map((preset) => (
@@ -153,8 +157,11 @@ export function FilterEditor({
 
   const operators = offered.length > 1 && (
     <Select
-      aria-label={`How to Filter ${column.header}`}
-      items={offered.map((each) => ({ value: each, label: upper(OPERATOR_WORDS[each]) }))}
+      aria-label={words.howTo(column.header)}
+      items={offered.map((each) => ({
+        value: each,
+        label: words.asQuestion(questionOf(each, words)),
+      }))}
       value={operator}
       onValueChange={(next) => {
         const to = next as FilterOperator;
@@ -165,11 +172,14 @@ export function FilterEditor({
 
   if (kind === "choice") {
     const options = column.options
-      ? column.options.map((option) => listOption(column, option.value))
+      ? column.options.map((option) => listOption(column, option.value, table.settings))
       : type === "boolean"
-        ? ["true", "false"].map((each) => ({ value: each, label: labelFor(column, each) }))
+        ? ["true", "false"].map((each) => ({
+            value: each,
+            label: labelFor(column, each, table.settings),
+          }))
         : [...new Set([...counts.keys(), ...((value as readonly string[] | null) ?? [])])]
-            .map((each) => listOption(column, each))
+            .map((each) => listOption(column, each, table.settings))
             .sort((a, b) =>
               a.label.localeCompare(b.label, resolveLocale(table.settings.locale), {
                 numeric: true,
@@ -183,10 +193,10 @@ export function FilterEditor({
           <SegmentedControl
             size="sm"
             fullWidth
-            aria-label={`How to Filter ${column.header}`}
+            aria-label={words.howTo(column.header)}
             options={offered.map((each) => ({
               value: each,
-              label: (type === "tags" ? TAG_LABELS : CHOICE_LABELS)[each] ?? each,
+              label: (type === "tags" ? tagButtons : choiceButtons)(words)[each] ?? each,
             }))}
             value={operator}
             onValueChange={(next) =>
@@ -265,8 +275,10 @@ export function FilterEditor({
         {operators}
         {operator === "between" ? (
           <div className="grid grid-cols-2 gap-2">
-            <Field label="From">{input(ends[0], (next) => setEnd(0, next), "From")}</Field>
-            <Field label="To">{input(ends[1], (next) => setEnd(1, next), "To")}</Field>
+            <Field label={words.from}>
+              {input(ends[0], (next) => setEnd(0, next), words.from)}
+            </Field>
+            <Field label={words.to}>{input(ends[1], (next) => setEnd(1, next), words.to)}</Field>
           </div>
         ) : (
           input(value as string | number | null, (next) => set({ value: next }), column.header)
@@ -282,14 +294,14 @@ export function FilterEditor({
       {operators}
       {operator === "between" ? (
         <div className="flex flex-col gap-2">
-          <Field label="From">
+          <Field label={words.from}>
             <DatePicker
               locale={locale}
               value={toDate(ends[0])}
               onValueChange={(date) => setEnd(0, fromDate(date))}
             />
           </Field>
-          <Field label="To">
+          <Field label={words.to}>
             <DatePicker
               locale={locale}
               value={toDate(ends[1])}
@@ -299,22 +311,22 @@ export function FilterEditor({
         </div>
       ) : operator === "during" ? (
         <Select
-          aria-label="Period"
+          aria-label={words.period}
           items={PERIODS.map((period) => ({
             value: period,
-            label: titleCase(PERIOD_WORDS[period]),
+            label: words.asTitle(words[PERIOD_WORDS[period]]),
           }))}
           value={String(value ?? "")}
           onValueChange={(next) => set({ value: next as string })}
         />
       ) : shapeOf(operator) === "days" ? (
         <NumberInput
-          aria-label="Days"
+          aria-label={words.days}
           value={value === null ? null : Number(value)}
           onValueChange={(next) => set({ value: next })}
           min={1}
           max={3650}
-          suffix="days"
+          suffix={words.daysUnit}
         />
       ) : (
         <DatePicker

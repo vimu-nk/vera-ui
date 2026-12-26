@@ -3,11 +3,13 @@ import { type ReactElement, type ReactNode, useState } from "react";
 import { Icon } from "../icon/icon";
 import { useCount } from "../lib/count";
 import { toDay } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator } from "../menu/menu";
 import { MenuButton, type MenuButtonProps } from "../menu-button/menu-button";
 import { type AnyTable, useTableContext } from "./context";
 import { copyCells, downloadText, isExportable, toCells, toCsv } from "./export";
+import { dataTableWords, exportWords } from "./words";
 
 export interface ExportRequest {
   /** `selected` rows, the `view` as filtered and sorted, or `all` rows and columns. */
@@ -44,6 +46,8 @@ export function ExportMenu({
 }: ExportMenuProps): ReactElement {
   const write = useCount();
   const table = useTableContext(given, "ExportMenu");
+  const words = useWords("export", exportWords);
+  const { cannotCopy } = useWords("dataTable", dataTableWords);
   const [busy, setBusy] = useState(false);
   const { selection, matchedCount, matchedRows, noun, settings, filtered } = table;
   const { server, rows } = table.options;
@@ -72,14 +76,14 @@ export function ExportMenu({
     const day = toDay(Date.now(), settings.timeZone);
     const name = `${fileName ?? noun[1].replaceAll(" ", "-")}-${day}.csv`;
     downloadText(toCsv(columns, chosen, settings), name);
-    announce(`${name} downloaded.`);
+    announce(words.downloaded(name));
   };
   const copy = async () => {
     const { columns, rows: chosen } = pick(selection.count > 0 ? "selected" : "view");
     announce(
       (await copyCells(toCells(columns, chosen, settings)))
-        ? `${write(chosen.length)} rows copied.`
-        : "Couldn't copy. Your browser blocked it.",
+        ? words.copied(write(chosen.length))
+        : cannotCopy,
     );
   };
   const file = <Icon icon={DownloadSimple} />;
@@ -87,7 +91,7 @@ export function ExportMenu({
 
   return (
     <MenuButton
-      label="Export"
+      label={words.label}
       variant={variant}
       size={size}
       align={align}
@@ -95,17 +99,21 @@ export function ExportMenu({
       startIcon={file}
     >
       <MenuGroup>
-        <MenuGroupLabel>CSV File</MenuGroupLabel>
+        <MenuGroupLabel>{words.file}</MenuGroupLabel>
         {selection.count > 0 && (
-          <MenuItem onClick={() => save("selected")}>Selected Rows{n(selection.count)}</MenuItem>
+          <MenuItem onClick={() => save("selected")}>
+            {words.selected}
+            {n(selection.count)}
+          </MenuItem>
         )}
         <MenuItem onClick={() => save("view")}>
-          {local ? "This View" : "This Page"}
+          {local ? words.thisView : words.thisPage}
           {n(local ? matchedCount : matchedRows.length)}
         </MenuItem>
         {local && (filtered || table.view.hidden.length > 0) && (
           <MenuItem onClick={() => save("all")}>
-            All Rows and Columns{n(remote ? undefined : rows.length)}
+            {words.everything}
+            {n(remote ? undefined : rows.length)}
           </MenuItem>
         )}
       </MenuGroup>
@@ -113,7 +121,7 @@ export function ExportMenu({
         <>
           <MenuSeparator />
           <MenuItem icon={<Icon icon={ClipboardText} />} onClick={copy}>
-            {selection.count > 0 ? "Copy Selected Rows" : "Copy This View"}
+            {selection.count > 0 ? words.copySelected : words.copyView}
           </MenuItem>
         </>
       )}
@@ -125,8 +133,7 @@ export function ExportMenu({
       )}
       {left.length > 0 && (
         <p className="max-w-64 px-2 pt-2 pb-1 type-helper-01 text-menu-group-label">
-          {left.map((column) => column.header).join(", ")} {left.length === 1 ? "is" : "are"} left
-          out, because {left.length === 1 ? "it is" : "they are"} sensitive.
+          {words.leftOut(left.length, left.map((column) => column.header).join(", "))}
         </p>
       )}
     </MenuButton>

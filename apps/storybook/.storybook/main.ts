@@ -14,13 +14,15 @@ export default defineMain({
   core: { disableTelemetry: true },
   async viteFinal(config) {
     config.plugins = [...(config.plugins ?? []), tailwindcss()];
-    // Stories use the library's source, so edits show up instantly without a rebuild.
+    // Stories use the source of the library, so edits show up instantly without a rebuild.
+    // Keep apostrophes out of comments here: one makes Storybook 11 hang before it starts.
     config.resolve = {
       ...config.resolve,
       alias: [
         { find: /^@vera-ui\/react$/, replacement: source("react/src/index.ts") },
         { find: /^@vera-ui\/react\/chart-kit$/, replacement: source("react/src/chart-kit.ts") },
         { find: /^@vera-ui\/react\/kit$/, replacement: source("react/src/kit.ts") },
+        { find: /^@vera-ui\/react\/words$/, replacement: source("react/src/words.ts") },
         { find: /^@vera-ui\/barcodes$/, replacement: source("barcodes/src/index.ts") },
         { find: /^@vera-ui\/signature$/, replacement: source("signature/src/index.ts") },
         { find: /^@vera-ui\/phone$/, replacement: source("phone/src/index.ts") },

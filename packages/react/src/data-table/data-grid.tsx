@@ -2,9 +2,11 @@ import { Copy, Eraser, RowsPlusBottom } from "@phosphor-icons/react";
 import type { ReactElement } from "react";
 import { Icon } from "../icon/icon";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { MenuItem, MenuSeparator } from "../menu/menu";
 import { type DataTableProps, TableFrame } from "./data-table";
 import { useGrid } from "./use-grid";
+import { dataGridWords } from "./words";
 
 export interface DataGridProps<Row extends object>
   extends Omit<DataTableProps<Row>, "onOpenRow" | "renderDetail"> {}
@@ -19,16 +21,16 @@ export function DataGrid<Row extends object>({
   ...props
 }: DataGridProps<Row>): ReactElement {
   const write = useCount();
+  const words = useWords("dataGrid", dataGridWords);
   const grid = useGrid(props.table);
   const cellItems = () => {
     const { cells, rows, editable } = grid.chosen();
     if (cells === 0) return null;
-    const what = cells === 1 ? "Cell" : `${write(cells)} Cells`;
     return (
       <>
         {cells > 1 && (
           <MenuItem icon={<Icon icon={Copy} />} shortcut={["Ctrl", "C"]} onClick={grid.copy}>
-            Copy {what}
+            {words.copy(cells, write(cells))}
           </MenuItem>
         )}
         {editable && (
@@ -38,10 +40,10 @@ export function DataGrid<Row extends object>({
               shortcut={["Ctrl", "D"]}
               onClick={grid.fillDown}
             >
-              {rows === 1 ? "Fill From Above" : "Fill Down"}
+              {rows === 1 ? words.fillFromAbove : words.fillDown}
             </MenuItem>
             <MenuItem icon={<Icon icon={Eraser} />} shortcut={["Delete"]} onClick={grid.clear}>
-              Clear {what}
+              {words.clear(cells, write(cells))}
             </MenuItem>
           </>
         )}

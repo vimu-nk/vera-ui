@@ -2,9 +2,11 @@ import type { ReactElement } from "react";
 import { Icon } from "../icon/icon";
 import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { MenuItem, MenuLinkItem, MenuSeparator } from "../menu/menu";
 import { OverflowMenu } from "../menu-button/menu-button";
 import type { RowAction } from "./types";
+import { dataTableWords } from "./words";
 
 export type ActionsShown = "always" | "hover";
 
@@ -66,6 +68,7 @@ export function RowActions<Row>({
   show = "hover",
   className,
 }: RowActionsProps<Row>): ReactElement | null {
+  const words = useWords("dataTable", dataTableWords);
   const main = menuOnly ? [] : mainOf(actions);
   const hides = show === "hover" && !menuOnly;
   const rest = actions.filter((action) => !main.includes(action));
@@ -93,7 +96,7 @@ export function RowActions<Row>({
       )}
       {rest.length > 0 && (
         <OverflowMenu
-          label={`Actions for ${name}`}
+          label={words.actionsFor(name)}
           orientation="vertical"
           size="sm"
           variant="ghost"

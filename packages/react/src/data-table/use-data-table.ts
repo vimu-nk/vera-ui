@@ -12,6 +12,7 @@ import {
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { FormatSettings } from "../formatted-value/format-provider";
 import { useFormat } from "../formatted-value/format-provider";
+import { useWords } from "../lib/use-words";
 import type { CellEditing } from "./cell-editing";
 import { applyEdit } from "./edit-values";
 import { asksSomething, completeGroups, isComplete, matcher, type RowQuestion } from "./filters";
@@ -29,6 +30,7 @@ import type {
 } from "./types";
 import { choicesOf, compareValues, sortValueOf } from "./values";
 import { cleanView, defaultView, viewChanges, viewFromText, viewToText } from "./view";
+import { cellWords, dataTableWords } from "./words";
 
 /** Only what the table uses is registered, so the engine stays small. */
 const features = tableFeatures({
@@ -286,9 +288,12 @@ export function useDataTable<Row extends object>(
     selectable = false,
     holdNewRows = false,
     urlParam,
-    noun = ["row", "rows"],
+    noun: givenNoun,
   } = options;
   const settings = useFormat();
+  const { noun: usualNoun } = useWords("dataTable", dataTableWords);
+  const { notSet } = useWords("cells", cellWords);
+  const noun = givenNoun ?? usualNoun;
   const latest = useRef(options);
   latest.current = options;
 
@@ -517,13 +522,13 @@ export function useDataTable<Row extends object>(
   const grouped = useMemo(() => {
     if (!groups) return null;
     const isOpen = (key: string) => shut.other.has(key) === shut.all;
-    const all = pageOfGroups(groups, isOpen, 0, EVERYTHING);
+    const all = pageOfGroups(groups, isOpen, 0, EVERYTHING, notSet);
     if (whole || server) return { ...all, page: 1 };
     const pages = Math.max(1, Math.ceil(all.count / view.pageSize));
     const at = paging === "more" ? current : Math.min(current, pages);
     const from = paging === "more" ? 0 : (at - 1) * view.pageSize;
-    return { ...pageOfGroups(groups, isOpen, from, at * view.pageSize), page: at };
-  }, [groups, shut, whole, server, view.pageSize, paging, current]);
+    return { ...pageOfGroups(groups, isOpen, from, at * view.pageSize, notSet), page: at };
+  }, [groups, shut, whole, server, view.pageSize, paging, current, notSet]);
 
   const { hasChildren } = options;
   const lines = useMemo(() => {

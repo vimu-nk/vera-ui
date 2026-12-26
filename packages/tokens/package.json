@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/tokens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Design tokens for Vera UI in the W3C DTCG format: more than 2,000 CSS variables with light, dark and compact modes, and a Tailwind CSS v4 theme.",
   "license": "MIT",
   "homepage": "https://github.com/vimu-nk/vera-ui#readme",

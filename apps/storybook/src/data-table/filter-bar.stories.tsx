@@ -224,6 +224,8 @@ export const FiltersOfYourOwn = meta.story({
       );
       expect(Math.min(...amounts)).toBeGreaterThan(2_500);
     });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
   },
 });
 

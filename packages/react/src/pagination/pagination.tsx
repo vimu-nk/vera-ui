@@ -2,17 +2,22 @@ import {
   CaretDoubleLeft,
   CaretDoubleRight,
   CaretLeft,
+  CaretLineLeft,
+  CaretLineRight,
   CaretRight,
   DotsThree,
 } from "@phosphor-icons/react";
-import { type ComponentProps, type ReactElement, useId } from "react";
+import { type ComponentProps, type ReactElement, useId, useRef, useState } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
+import { inputBoxStyles, inputWidth } from "../lib/input-styles";
 import { Marker } from "../lib/marker";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Select } from "../select/select";
+import { paginationWords } from "./words";
 
 export interface PaginationProps {
   /** The page on screen, from 1. */
@@ -33,6 +38,10 @@ export interface PaginationProps {
   noun?: string;
   /** Gives every page its own address, so pages can be shared and opened in a new tab. */
   hrefFor?: (page: number) => string;
+  /** Buttons to the first and the last page, once there are more than seven. @default true */
+  firstLast?: boolean;
+  /** A box to type a page number in, once there are more than seven. @default true */
+  pageBox?: boolean;
   /** Names it for screen readers, when a page has several. @default "Pages" */
   "aria-label"?: string;
   className?: string;
@@ -57,8 +66,9 @@ const cell = [
 ].join(" ");
 
 /**
- * Moves through a long list page by page, and says which rows are on screen. Jumping over many
- * pages, the dots skip five at a time. Phones show Previous and Next with "Page 2 of 40".
+ * Moves through a long list page by page, and says which rows are on screen. In a long list people
+ * can also type a page, jump to either end, or skip five pages with the dots. Phones show "Page 2
+ * of 40" between the arrows.
  */
 export function Pagination({
   page,
@@ -68,26 +78,40 @@ export function Pagination({
   hasNext,
   pageSizes,
   onPageSizeChange,
-  noun = "rows",
+  noun: givenNoun,
   hrefFor,
+  firstLast = true,
+  pageBox = true,
   className,
-  "aria-label": label = "Pages",
+  "aria-label": label,
 }: PaginationProps): ReactElement {
   const n = useCount();
+  const words = useWords("pagination", paginationWords);
+  const noun = givenNoun ?? words.noun;
   const sizeId = useId();
   const count = total === undefined ? undefined : Math.max(1, Math.ceil(total / pageSize));
   const first = (page - 1) * pageSize + 1;
   const last = total === undefined ? page * pageSize : Math.min(page * pageSize, total);
   const more = count === undefined ? Boolean(hasNext) : page < count;
+  // With seven pages or fewer, every page is already one press away.
+  const long = count !== undefined && count > 7;
+  const jumps = long && firstLast;
 
   const go = (next: number) => {
     onPageChange?.(next);
-    announce(count === undefined ? `Page ${n(next)}.` : `Page ${n(next)} of ${n(count)}.`);
+    announce(`${words.page(n(next), count === undefined ? undefined : n(count))}.`);
   };
   const link = (to: number, enabled = true): ComponentProps<"a"> => ({
     href: enabled ? hrefFor?.(to) : undefined,
     onClick: enabled ? () => go(to) : undefined,
   });
+
+  const where =
+    long && pageBox ? (
+      <PageBox page={page} count={count} onGo={go} hrefFor={hrefFor} />
+    ) : (
+      words.page(n(page), count === undefined ? undefined : n(count))
+    );
 
   return (
     <div
@@ -98,23 +122,21 @@ export function Pagination({
     >
       <div className="flex items-center gap-4 max-md:w-full max-md:justify-between">
         <span className="tabular-nums">
-          {total === 0 ? (
-            `No ${noun}`
-          ) : (
-            <>
-              <span className="font-medium text-pager-page-text">
-                {first === last ? n(first) : `${n(first)}–${n(last)}`}
-              </span>
-              {total !== undefined && ` of ${n(total)}`} {noun}
-            </>
-          )}
+          {total === 0
+            ? words.none(noun)
+            : withNode(
+                (rows) => words.range(rows, noun, total === undefined ? undefined : n(total)),
+                <span className="font-medium text-pager-page-text">
+                  {first === last ? n(first) : `${n(first)}–${n(last)}`}
+                </span>,
+              )}
         </span>
         {pageSizes && onPageSizeChange && (
           <span className="flex items-center gap-2">
-            <span id={sizeId}>Per Page</span>
+            <span id={sizeId}>{words.perPage}</span>
             <Select
               size="sm"
-              aria-label={`${noun[0]?.toUpperCase()}${noun.slice(1)} Per Page`}
+              aria-label={words.nounPerPage(noun)}
               items={pageSizes.map((size) => ({ value: String(size), label: String(size) }))}
               value={String(pageSize)}
               onValueChange={(next) => onPageSizeChange(Number(next))}
@@ -123,17 +145,27 @@ export function Pagination({
           </span>
         )}
       </div>
-      <nav aria-label={label} className="max-md:w-full">
+      <nav aria-label={label ?? words.label} className="max-md:w-full">
         <ul className="relative flex items-center gap-0.5 max-md:justify-between">
+          {jumps && (
+            <li>
+              <Cell {...link(1, page > 1)} disabled={page <= 1} aria-label={words.firstPage}>
+                <Icon icon={CaretLineLeft} size="sm" />
+              </Cell>
+            </li>
+          )}
           <li>
-            <Cell {...link(page - 1, page > 1)} disabled={page <= 1} aria-label="Previous Page">
+            <Cell
+              {...link(page - 1, page > 1)}
+              disabled={page <= 1}
+              aria-label={words.previousPage}
+            >
               <Icon icon={CaretLeft} size="sm" />
-              <span className="pe-1 md:hidden">Previous</span>
+              {!jumps && <span className="pe-1 md:hidden">{words.previous}</span>}
             </Cell>
           </li>
           <li className={cn("tabular-nums", count !== undefined && "md:hidden", "px-2")}>
-            Page {n(page)}
-            {count !== undefined && ` of ${n(count)}`}
+            {where}
           </li>
           {count !== undefined &&
             pageSlots(page, count).map((slot) => {
@@ -143,7 +175,7 @@ export function Pagination({
                   <li key={slot} data-nav-current={on || undefined} className="max-md:hidden">
                     <Cell
                       {...link(slot)}
-                      aria-label={`Page ${slot}`}
+                      aria-label={words.page(String(slot))}
                       aria-current={on ? "page" : undefined}
                       className={cn(
                         on &&
@@ -161,7 +193,7 @@ export function Pagination({
                 <li key={slot} className="max-md:hidden">
                   <Cell
                     {...link(to)}
-                    aria-label={back ? "Back Five Pages" : "Forward Five Pages"}
+                    aria-label={back ? words.backFive : words.forwardFive}
                     className="group/skip text-pager-text"
                   >
                     <Icon
@@ -180,11 +212,19 @@ export function Pagination({
               );
             })}
           <li>
-            <Cell {...link(page + 1, more)} disabled={!more} aria-label="Next Page">
-              <span className="ps-1 md:hidden">Next</span>
+            <Cell {...link(page + 1, more)} disabled={!more} aria-label={words.nextPage}>
+              {!jumps && <span className="ps-1 md:hidden">{words.next}</span>}
               <Icon icon={CaretRight} size="sm" />
             </Cell>
           </li>
+          {jumps && (
+            <li>
+              <Cell {...link(count, more)} disabled={!more} aria-label={words.lastPage}>
+                <Icon icon={CaretLineRight} size="sm" />
+              </Cell>
+            </li>
+          )}
+          {long && pageBox && <li className="ps-3 tabular-nums max-md:hidden">{where}</li>}
           <Marker
             as="li"
             axis="x"
@@ -195,6 +235,75 @@ export function Pagination({
         </ul>
       </nav>
     </div>
+  );
+}
+
+/** "Page 2 of 40", where people can type over the 2. */
+function PageBox({
+  page,
+  count,
+  onGo,
+  hrefFor,
+}: {
+  page: number;
+  count: number;
+  onGo: (page: number) => void;
+  hrefFor?: (page: number) => string;
+}): ReactElement {
+  const n = useCount();
+  const words = useWords("pagination", paginationWords);
+  const [typed, setTyped] = useState<string | null>(null);
+  const link = useRef<HTMLSpanElement>(null);
+  const wanted = Number((typed ?? "").replace(/\D/g, ""));
+  // A number past the end means the last page.
+  const to = wanted ? Math.min(wanted, count) : page;
+  const go = () => {
+    setTyped(null);
+    if (to === page) return;
+    const anchor = link.current?.querySelector("a");
+    if (anchor) anchor.click();
+    else onGo(to);
+  };
+  const { input, style } = inputWidth(Math.max(2, String(count).length));
+  const styles = inputBoxStyles({ size: "sm" });
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      {withNode(
+        (box) => words.page(box, n(count)),
+        <span className={cn(styles.box(), "w-fit px-2 max-md:h-control-lg")}>
+          <input
+            aria-label={words.goToPage}
+            inputMode="numeric"
+            autoComplete="off"
+            value={typed ?? String(page)}
+            onChange={(event) => setTyped(event.currentTarget.value)}
+            onFocus={(event) => event.currentTarget.select()}
+            // Number keyboards on phones have no Enter key, so leaving the box also goes there.
+            onBlur={go}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                // Never sends a form around the list.
+                event.preventDefault();
+                go();
+              } else if (event.key === "Escape" && typed !== null) {
+                event.stopPropagation();
+                setTyped(null);
+              }
+            }}
+            style={style}
+            className={cn(styles.input(), input, "text-center")}
+          />
+        </span>,
+      )}
+      {/* The app's own link opens the page, so its router and the address follow. */}
+      {hrefFor && (
+        <span ref={link} hidden>
+          <NavAnchor href={hrefFor(to)} onClick={() => onGo(to)}>
+            {words.page(String(to))}
+          </NavAnchor>
+        </span>
+      )}
+    </span>
   );
 }
 

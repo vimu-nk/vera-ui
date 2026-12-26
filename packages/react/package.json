@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vera UI: an enterprise React design system built on Base UI and Tailwind CSS v4.",
   "license": "MIT",
   "homepage": "https://github.com/vimu-nk/vera-ui#readme",
@@ -78,6 +78,10 @@
     "./kit": {
       "types": "./dist/kit.d.ts",
       "default": "./dist/kit.js"
+    },
+    "./words": {
+      "types": "./dist/words.d.ts",
+      "default": "./dist/words.js"
     },
     "./theme.css": "./theme.css",
     "./theme/base.css": "./theme/base.css",

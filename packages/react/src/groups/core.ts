@@ -24,6 +24,7 @@ export type { DateValue } from "../lib/time";
 export { formatAgo, formatExact, toDay, toInstant } from "../lib/time";
 export type { Tone } from "../lib/tones";
 export { toneIcons, toneNames } from "../lib/tones";
+export type { VeraWords, WordSettings } from "../lib/words";
 export type { Politeness } from "../live-announcer/live-announcer";
 export { announce, clearAnnouncements } from "../live-announcer/live-announcer";
 export type { ScrollAreaProps } from "../scroll-area/scroll-area";

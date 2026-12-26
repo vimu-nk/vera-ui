@@ -5,6 +5,7 @@ import {
   parsePhoneNumberFromString,
   validatePhoneNumberLength,
 } from "libphonenumber-js/min";
+import { phoneWords } from "../words";
 
 /** What Vera made of a number that somebody typed. */
 export interface PhoneReading {
@@ -95,34 +96,40 @@ export function readStored(value: string | null | undefined): PhoneReading | nul
 
 /**
  * Writes a stored number for people. At home it is written the local way, and everywhere else
- * with its country code.
+ * with its country code. The words are English unless you give your own.
  */
 export function formatPhone(
   value: string,
-  { home, extension = true }: { home?: string; extension?: boolean } = {},
+  {
+    home,
+    extension = true,
+    words = phoneWords,
+  }: { home?: string; extension?: boolean; words?: Pick<typeof phoneWords, "withExtension"> } = {},
 ): string {
   const read = readStored(value);
   if (!read?.value) return value;
-  const words = home && isSupportedCountry(home) && read.country === home;
-  return `${words ? read.local : read.international}${extension && read.extension ? ` ext. ${read.extension}` : ""}`;
+  const local = home && isSupportedCountry(home) && read.country === home;
+  return `${local ? read.local : read.international}${extension && read.extension ? ` ${words.withExtension(read.extension)}` : ""}`;
 }
 
-/** Country names that need "the" in a sentence, such as the United States. */
-const WITH_THE =
-  /^(?:United |Isle )|(?:Islands|Republic|Territories|Emirates)$|^(?:Bahamas|Comoros|Gambia|Maldives|Netherlands|Philippines|Seychelles|Vatican)/;
-
-/** Says what is wrong in one sentence, or null when the number can be called. */
-export function phoneProblem(read: PhoneReading | null, countryName?: string): string | null {
-  const where = countryName ? ` for ${WITH_THE.test(countryName) ? "the " : ""}${countryName}` : "";
+/**
+ * Says what is wrong in one sentence, or null when the number can be called. It is in English
+ * unless you give your own words.
+ */
+export function phoneProblem(
+  read: PhoneReading | null,
+  countryName?: string,
+  words: Pick<typeof phoneWords, "tooShort" | "tooLong" | "noSuchCode" | "unreadable"> = phoneWords,
+): string | null {
   switch (read?.problem) {
     case "short":
-      return `This number is too short${where}.`;
+      return words.tooShort(countryName);
     case "long":
-      return `This number is too long${where}.`;
+      return words.tooLong(countryName);
     case "country":
-      return "No country uses this code. Check the digits after the +.";
+      return words.noSuchCode;
     case "unreadable":
-      return "This isn't a phone number we can read. Use digits, and spaces if you like.";
+      return words.unreadable;
     default:
       return null;
   }

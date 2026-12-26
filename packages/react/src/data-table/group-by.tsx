@@ -1,6 +1,7 @@
 import { ArrowsInLineVertical, ArrowsOutLineVertical, Stack, X } from "@phosphor-icons/react";
 import { type ReactElement, useEffect } from "react";
 import { Icon } from "../icon/icon";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   MenuGroup,
@@ -16,6 +17,7 @@ import {
 import { MenuButton, type MenuButtonProps } from "../menu-button/menu-button";
 import { type AnyTable, useTableContext } from "./context";
 import { isGroupable } from "./lines";
+import { groupByWords } from "./words";
 
 export interface GroupByProps extends Pick<MenuButtonProps, "variant" | "size" | "align"> {
   /** Which columns to offer, by id. @default every column that can group */
@@ -35,6 +37,7 @@ export function GroupBy({
   align = "end",
 }: GroupByProps): ReactElement {
   const table = useTableContext(given, "GroupBy");
+  const words = useWords("groupBy", groupByWords);
   const { setCanGroup, setGroupBy, column: find } = table;
   const { groupBy } = table.view;
   const [first, second] = groupBy;
@@ -48,22 +51,22 @@ export function GroupBy({
       : isGroupable(column) && (column !== table.titleColumn || column.groupable !== undefined),
   );
   const nameOf = (id: string | undefined) => (id ? (find(id)?.header ?? "") : "");
-  const names = groupBy.map(nameOf).filter(Boolean).join(", then ");
+  const names = groupBy.map(nameOf).filter(Boolean);
   const choose = (ids: (string | undefined)[]) => {
     const next = ids.filter((id): id is string => Boolean(id));
     setGroupBy(next);
-    announce(next.length > 0 ? `Grouped by ${next.map(nameOf).join(", then ")}.` : "Not grouped.");
+    announce(next.length > 0 ? words.grouped(next.map(nameOf)) : words.notGrouped);
   };
   return (
     <MenuButton
-      label={names ? `By ${names}` : "Group"}
+      label={names.length > 0 ? words.by(names) : words.label}
       variant={variant}
       size={size}
       align={align}
       startIcon={<Icon icon={Stack} />}
     >
       <MenuGroup>
-        <MenuGroupLabel>Group By</MenuGroupLabel>
+        <MenuGroupLabel>{words.title}</MenuGroupLabel>
         <MenuRadioGroup
           value={first ?? ""}
           onValueChange={(id: string) => choose([id, second === id ? undefined : second])}
@@ -81,14 +84,14 @@ export function GroupBy({
           {offered.length > 1 && (
             <MenuSubmenu>
               <MenuSubmenuTrigger icon={<Icon icon={Stack} />}>
-                {second ? `Then by ${nameOf(second)}` : "Then by"}
+                {second ? words.thenBy(nameOf(second)) : words.second}
               </MenuSubmenuTrigger>
               <MenuSubmenuContent>
                 <MenuRadioGroup
                   value={second ?? ""}
                   onValueChange={(id: string) => choose([first, id])}
                 >
-                  <MenuRadioItem value="">Nothing Else</MenuRadioItem>
+                  <MenuRadioItem value="">{words.nothingElse}</MenuRadioItem>
                   {offered
                     .filter((column) => column.id !== first)
                     .map((column) => (
@@ -104,16 +107,16 @@ export function GroupBy({
             icon={<Icon icon={ArrowsOutLineVertical} />}
             onClick={() => table.openAllGroups(true)}
           >
-            Open All Groups
+            {words.openAll}
           </MenuItem>
           <MenuItem
             icon={<Icon icon={ArrowsInLineVertical} />}
             onClick={() => table.openAllGroups(false)}
           >
-            Close All Groups
+            {words.closeAll}
           </MenuItem>
           <MenuItem icon={<Icon icon={X} />} onClick={() => choose([])}>
-            Stop Grouping
+            {words.stop}
           </MenuItem>
         </>
       )}

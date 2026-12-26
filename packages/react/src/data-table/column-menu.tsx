@@ -16,6 +16,7 @@ import {
 import type { ReactElement } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   Menu,
@@ -32,6 +33,7 @@ import { isFilterable, isSortable } from "./filters";
 import { clampWidth } from "./layout";
 import { isGroupable } from "./lines";
 import { sortWords, typeOf } from "./values";
+import { columnMenuWords } from "./words";
 
 export interface ColumnMenuProps {
   /** The column's id. */
@@ -57,12 +59,13 @@ export function ColumnMenu({
   className,
 }: ColumnMenuProps): ReactElement | null {
   const table = useTableContext(given, "ColumnMenu");
+  const words = useWords("columnMenu", columnMenuWords);
   const column = table.column(id);
   if (!column) return null;
   const { sort, pinned, widths } = table.view;
   const mine = sort.find((each) => each.id === id);
   const others = sort.some((each) => each.id !== id);
-  const [up, down] = sortWords(typeOf(column), Boolean(column.options));
+  const [up, down] = sortWords(typeOf(column), Boolean(column.options), table.settings);
   const zone = table.zoneOf(id);
   const at = zone.indexOf(id);
   const pinnedTo = pinned.start.includes(id) ? "start" : pinned.end.includes(id) ? "end" : null;
@@ -74,13 +77,13 @@ export function ColumnMenu({
     table.setView({ widths: { ...widths, [id]: clampWidth(column, width + by) } });
   const move = (by: -1 | 1) => {
     table.moveColumn(id, by);
-    announce(`${column.header} is column ${at + by + 1} of ${zone.length}.`);
+    announce(words.moved(column.header, at + by + 1, zone.length));
   };
 
   return (
     <Menu>
       <MenuTrigger
-        aria-label={`${column.header} Column Options`}
+        aria-label={words.label(column.header)}
         className={cn(
           "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-table-icon",
           "opacity-0 transition-[opacity,background-color] duration-fast-02 group-hover/th:opacity-100 pointer-coarse:opacity-100",
@@ -105,12 +108,12 @@ export function ColumnMenu({
                 icon={<Icon icon={ArrowUp} />}
                 onClick={() => table.sortBy(id, "asc", true)}
               >
-                Then by {column.header}
+                {words.thenBy(column.header)}
               </MenuItem>
             )}
             {mine && (
               <MenuItem icon={<Icon icon={X} />} onClick={() => table.sortBy(id, null, true)}>
-                Stop Sorting
+                {words.stopSorting}
               </MenuItem>
             )}
             <MenuSeparator />
@@ -118,7 +121,7 @@ export function ColumnMenu({
         )}
         {table.canFilter && isFilterable(column) && (
           <MenuItem icon={<Icon icon={Funnel} />} onClick={() => table.setEditing(id)}>
-            Filter by {column.header}
+            {words.filterBy(column.header)}
           </MenuItem>
         )}
         {canGroup && (
@@ -126,24 +129,24 @@ export function ColumnMenu({
             icon={<Icon icon={Stack} />}
             onClick={() => {
               table.setGroupBy([id]);
-              announce(`Grouped by ${column.header}.`);
+              announce(words.grouped(column.header));
             }}
           >
-            Group by {column.header}
+            {words.groupBy(column.header)}
           </MenuItem>
         )}
         {((table.canFilter && isFilterable(column)) || canGroup) && <MenuSeparator />}
         {pinnedTo ? (
           <MenuItem icon={<Icon icon={PushPinSlash} />} onClick={() => table.pinColumn(id, null)}>
-            Unpin
+            {words.unpin}
           </MenuItem>
         ) : (
           <>
             <MenuItem icon={<Icon icon={PushPin} />} onClick={() => table.pinColumn(id, "start")}>
-              Pin to Start
+              {words.pinToStart}
             </MenuItem>
             <MenuItem icon={<Icon icon={PushPin} />} onClick={() => table.pinColumn(id, "end")}>
-              Pin to End
+              {words.pinToEnd}
             </MenuItem>
           </>
         )}
@@ -153,7 +156,7 @@ export function ColumnMenu({
           closeOnClick={false}
           onClick={() => move(-1)}
         >
-          Move Left
+          {words.moveLeft}
         </MenuItem>
         <MenuItem
           icon={<Icon icon={ArrowRight} />}
@@ -161,18 +164,20 @@ export function ColumnMenu({
           closeOnClick={false}
           onClick={() => move(1)}
         >
-          Move Right
+          {words.moveRight}
         </MenuItem>
         <MenuSubmenu>
-          <MenuSubmenuTrigger icon={<Icon icon={ArrowsHorizontal} />}>Width</MenuSubmenuTrigger>
+          <MenuSubmenuTrigger icon={<Icon icon={ArrowsHorizontal} />}>
+            {words.width}
+          </MenuSubmenuTrigger>
           <MenuSubmenuContent>
             <MenuItem closeOnClick={false} onClick={() => resize(24)}>
-              Wider
+              {words.wider}
             </MenuItem>
             <MenuItem closeOnClick={false} onClick={() => resize(-24)}>
-              Narrower
+              {words.narrower}
             </MenuItem>
-            <MenuItem onClick={onFit}>Fit to Content</MenuItem>
+            <MenuItem onClick={onFit}>{words.fit}</MenuItem>
             <MenuItem
               disabled={widths[id] === undefined}
               onClick={() => {
@@ -180,7 +185,7 @@ export function ColumnMenu({
                 table.setView({ widths: rest });
               }}
             >
-              Reset Width
+              {words.resetWidth}
             </MenuItem>
           </MenuSubmenuContent>
         </MenuSubmenu>
@@ -191,16 +196,16 @@ export function ColumnMenu({
               icon={<Icon icon={EyeSlash} />}
               onClick={() => {
                 table.hideColumn(id, true);
-                announce(`${column.header} is hidden. Show it again in Table Settings.`);
+                announce(words.hidden(column.header));
               }}
             >
-              Hide Column
+              {words.hide}
             </MenuItem>
           </>
         )}
         {table.view.hidden.length > 0 && (
           <MenuItem icon={<Icon icon={Eye} />} onClick={() => table.setView({ hidden: [] })}>
-            Show All Columns
+            {words.showAll}
           </MenuItem>
         )}
       </MenuContent>

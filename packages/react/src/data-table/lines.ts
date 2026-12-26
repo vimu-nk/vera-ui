@@ -93,7 +93,10 @@ export function groupOf<Row>(
     return { key, label };
   }
   const labels = choicesOf(column, row);
-  return { key: labels.join("|"), label: labels.map((each) => labelFor(column, each)).join(", ") };
+  return {
+    key: labels.join("|"),
+    label: labels.map((each) => labelFor(column, each, settings)).join(", "),
+  };
 }
 
 interface Group<Row> {
@@ -164,6 +167,8 @@ export function pageOfGroups<Row>(
   isOpen: (key: string) => boolean,
   from: number,
   to: number,
+  /** The heading over rows that have no value. */
+  notSet: string,
 ): { lines: ({ heading: GroupLine<Row> } | { row: Row })[]; count: number; headings: number } {
   const entries: Entry<Row>[] = [];
   const walk = (list: readonly Group<Row>[], under: readonly GroupLine<Row>[]) => {
@@ -175,7 +180,7 @@ export function pageOfGroups<Row>(
         path,
         column,
         depth,
-        label: name.label || "Not Set",
+        label: name.label || notSet,
         filled: name.label !== "",
         sample: rows[0] as Row,
         rows,

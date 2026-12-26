@@ -40,6 +40,8 @@ import { readPhone } from "@vera-ui/phone";
 readPhone("(212) 555-0123", "US")?.value; // "+12125550123"
 ```
 
-## No Flags
+## Letters or Flags
 
-Countries have two letters here, GB or US, and no flags. A flag stands for a state, not for a language or a person, and for some places people disagree about which one is right.
+Countries have two letters, GB or US, unless you ask for flags. Set `mark` to "flag" or "both" on a Phone Input, a Country Picker or a Phone Verification. People find a flag they know faster in a long list. For some places people disagree about which flag is right, so think of your readers first.
+
+The flags come from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons). They are downloaded only when a part shows them.

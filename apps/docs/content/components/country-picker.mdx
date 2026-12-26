@@ -5,7 +5,7 @@ group: Phone Numbers
 order: 4
 package: "@vera-ui/phone"
 parts: [CountryPicker, CountryMark, allCountries]
-keywords: [country, address, nationality, iso, select]
+keywords: [country, flag, address, nationality, iso, select]
 ---
 
 <LiveDemo of="country-picker/live" />
@@ -27,6 +27,12 @@ Put the countries you work with most first, with `suggested`. If you only serve 
 With `dial`, people can also search for 44 or 1.
 
 <Demo of="country-picker/dial" />
+
+### With Flags
+
+`mark` shows the "letters", a "flag", or "both". Letters are the start. The flags are downloaded only when a part shows them, about 43 kB for all of them.
+
+<Demo of="country-picker/flags" />
 
 ## Do and Don't
 

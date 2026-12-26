@@ -65,7 +65,8 @@ export const Default = meta.story({
     await user.click(boxes[3]);
     await user.keyboard("{/Shift}");
     const bar = within(await canvas.findByRole("region", { name: "Selected Rows" }));
-    await expect(bar.getByText("4")).toBeVisible();
+    // The bar fades in.
+    await waitFor(() => expect(bar.getByText("4")).toBeVisible());
     await expect(bar.getByRole("button", { name: /Total Amount/ })).toBeVisible();
     await user.click(bar.getByRole("button", { name: "Send Reminder" }));
     await expect(send.mock.lastCall?.[0]).toHaveLength(4);

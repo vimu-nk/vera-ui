@@ -8,6 +8,7 @@ import { hint } from "../lib/hint";
 import { resolveLocale } from "../lib/locale";
 import { NavAnchor } from "../lib/nav-link";
 import { type DateValue, formatExact, isDayOnly, readDate } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { Lozenge } from "../lozenge/lozenge";
 import { limitFor, METER_ICONS, METER_TEXT, Meter } from "../meter/meter";
 import { Person } from "../person/person";
@@ -21,6 +22,7 @@ import { Tag, tagColorFor } from "../tag/tag";
 import { Trend } from "../trend/trend";
 import type { DataTableColumn } from "./types";
 import { cellValue, choicesOf, isEmpty, labelFor, numberFormat, typeOf } from "./values";
+import { cellWords } from "./words";
 
 export interface DataCellProps<Row> {
   column: DataTableColumn<Row>;
@@ -63,6 +65,7 @@ function ShortDate({ date }: { date: DateValue }): ReactElement {
 const SHOWN_TAGS = 2;
 
 function Tags({ labels, wrap, header }: { labels: string[]; wrap: boolean; header: string }) {
+  const words = useWords("cells", cellWords);
   const shown = wrap ? labels : labels.slice(0, labels.length > SHOWN_TAGS + 1 ? 1 : SHOWN_TAGS);
   const rest = labels.slice(shown.length);
   const draw = (label: string) => (
@@ -76,7 +79,7 @@ function Tags({ labels, wrap, header }: { labels: string[]; wrap: boolean; heade
       {rest.length > 0 && (
         <Popover>
           <PopoverTrigger
-            aria-label={`+${rest.length} more in ${header}`}
+            aria-label={words.moreIn(rest.length, header)}
             className="h-5 shrink-0 cursor-pointer rounded-chip px-1.5 type-label-01 text-table-text-muted tabular-nums outline-none hover:bg-chip-background focus-visible:outline-2 focus-visible:outline-focus"
           >
             +{rest.length}
@@ -100,6 +103,7 @@ export function DataCell<Row>({
   query,
   wrap = false,
 }: DataCellProps<Row>): ReactElement {
+  const settings = useFormat();
   if (column.cell) return <>{column.cell(row)}</>;
   const value = cellValue(column, row);
   const type = typeOf(column);
@@ -223,7 +227,7 @@ export function DataCell<Row>({
     case "tags":
       return (
         <Tags
-          labels={choicesOf(column, row).map((each) => labelFor(column, each))}
+          labels={choicesOf(column, row).map((each) => labelFor(column, each, settings))}
           wrap={wrap}
           header={column.header}
         />
@@ -246,17 +250,17 @@ export function DataCell<Row>({
       return value ? (
         <span className="flex items-center gap-1.5">
           <Icon icon={Check} size="sm" weight="bold" className="text-support-success-icon" />
-          Yes
+          {labelFor(column, "true", settings)}
         </span>
       ) : (
-        <span className="text-table-text-muted">No</span>
+        <span className="text-table-text-muted">{labelFor(column, "false", settings)}</span>
       );
     default: {
       const description = column.description?.(row);
       const text = (
         <SearchHighlight
           text={choicesOf(column, row)
-            .map((each) => labelFor(column, each))
+            .map((each) => labelFor(column, each, settings))
             .join(", ")}
           query={query}
         />

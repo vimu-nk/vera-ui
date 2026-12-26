@@ -1,4 +1,4 @@
-import { CountryPicker } from "@vera-ui/phone";
+import { CountryPicker, PhoneInput } from "@vera-ui/phone";
 import { Field, TextInput } from "@vera-ui/react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
@@ -53,6 +53,41 @@ export const TheList = meta.story({
   play: async () => {
     await userEvent.click(screen.getByRole("combobox", { name: "Country" }));
     await waitFor(() => expect(screen.getByRole("group", { name: "Suggested" })).toBeVisible());
+    await settled();
+  },
+});
+
+/**
+ * Three looks: letters, flags, or both. Flags are downloaded only when a part shows them, so apps
+ * with letters stay as light as they were.
+ */
+export const LettersOrFlags = meta.story({
+  render: () => (
+    <div className="grid h-[28rem] max-w-3xl content-start gap-4 md:grid-cols-3">
+      {(["letters", "flag", "both"] as const).map((mark) => (
+        <div key={mark} data-testid={mark} className="flex flex-col gap-4">
+          <Field label={{ letters: "With Letters", flag: "With Flags", both: "With Both" }[mark]}>
+            <CountryPicker defaultValue="JP" suggested={["US", "CA", "GB"]} mark={mark} />
+          </Field>
+          <Field label="Mobile Number">
+            <PhoneInput defaultCountry="US" mark={mark} />
+          </Field>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async () => {
+    // The flag drawings sit in a span of their own; other icons are in an Icon.
+    const flags = (look: string) =>
+      screen.getByTestId(look).querySelectorAll("[aria-hidden=true] > span > svg");
+    await waitFor(() => expect(flags("flag")).toHaveLength(2));
+    await expect(flags("both")).toHaveLength(2);
+    await expect(flags("letters")).toHaveLength(0);
+    await expect(screen.getByTestId("letters")).toHaveTextContent("JP");
+    await expect(screen.getByTestId("flag")).not.toHaveTextContent("JP");
+    await expect(screen.getByTestId("both")).toHaveTextContent("JP");
+    await userEvent.click(screen.getByRole("combobox", { name: "With Both" }));
+    await waitFor(() => expect(screen.getByRole("option", { name: /Canada/ })).toBeVisible());
     await settled();
   },
 });

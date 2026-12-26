@@ -122,7 +122,13 @@ export const OneMonth = meta.story({
 /** A job that lands on others moves them along. Locked ones stay, and nothing can go over them. */
 export const PushAlong = meta.story({
   name: "Others Move Along",
-  render: () => <Workshop whenBusy="push" />,
+  // The job lands after 1 PM, when the shop is closed on Saturdays, so this day is like the others.
+  render: () => (
+    <Workshop
+      whenBusy="push"
+      workingHours={{ days: { ...shopHours.days, 6: shopHours.days[1] ?? [] } }}
+    />
+  ),
   play: async ({ canvas }) => {
     const brake = await canvas.findByRole("button", { name: /^Brake Check, TAH-4573/ });
     brake.focus();

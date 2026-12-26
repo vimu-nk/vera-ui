@@ -15,6 +15,7 @@ import { Dialog, DialogClose, DialogContent } from "../dialog/dialog";
 import { Field } from "../field/field";
 import { Icon } from "../icon/icon";
 import { readStored, writeStored } from "../lib/stored";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   Menu,
@@ -30,6 +31,7 @@ import { type AnyTable, useTableContext } from "./context";
 import type { TableView } from "./types";
 import { applyView } from "./use-data-table";
 import { cleanView, viewChanges } from "./view";
+import { savedViewWords } from "./words";
 
 export interface SavedView {
   id: string;
@@ -142,13 +144,13 @@ export function SavedViews({
   table: given,
 }: SavedViewsProps): ReactElement {
   const table = useTableContext(given, "SavedViews");
+  const words = useWords("savedViews", savedViewWords);
   const { views, defaultId } = saved;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [naming, setNaming] = useState<"new" | "rename" | null>(null);
   const [deleting, setDeleting] = useState(false);
   const active = views.find((view) => view.id === activeId) ?? null;
-  const all =
-    allLabel ?? `All ${table.noun[1].replace(/(^|\s)\p{L}/gu, (letter) => letter.toUpperCase())}`;
+  const all = allLabel ?? words.all(table.noun[1]);
 
   // The words people are searching for right now are not part of a view.
   const now = useMemo(() => {
@@ -168,7 +170,7 @@ export function SavedViews({
   const use = (view: SavedView | null) => {
     setActiveId(view?.id ?? null);
     applyView(table, view?.view ?? {});
-    announce(`Showing ${view?.name ?? all}.`);
+    announce(words.showing(view?.name ?? all));
   };
   // Opens with the default view, unless a link already asked for something else.
   const opened = useRef(false);
@@ -202,7 +204,13 @@ export function SavedViews({
         <span className="flex items-center gap-2">
           <span className="truncate">{view?.name ?? all}</span>
           {(view?.id ?? null) === defaultId && (
-            <Icon icon={Star} size={12} weight="fill" label="Opens First" className="ms-auto" />
+            <Icon
+              icon={Star}
+              size={12}
+              weight="fill"
+              label={words.opensFirst}
+              className="ms-auto"
+            />
           )}
         </span>
       </MenuItem>
@@ -224,7 +232,7 @@ export function SavedViews({
           <span className="max-w-48 truncate">{active?.name ?? all}</span>
           {changed && (
             <span className="size-1.5 shrink-0 rounded-full bg-table-marker">
-              <span className="sr-only">, Changed</span>
+              <span className="sr-only">{words.changed}</span>
             </span>
           )}
         </MenuTrigger>
@@ -232,13 +240,13 @@ export function SavedViews({
           {item(null)}
           {mine.length > 0 && (
             <MenuGroup>
-              <MenuGroupLabel>My Views</MenuGroupLabel>
+              <MenuGroupLabel>{words.mine}</MenuGroupLabel>
               {mine.map(item)}
             </MenuGroup>
           )}
           {shared.length > 0 && (
             <MenuGroup>
-              <MenuGroupLabel>Shared Views</MenuGroupLabel>
+              <MenuGroupLabel>{words.shared}</MenuGroupLabel>
               {shared.map(item)}
             </MenuGroup>
           )}
@@ -247,32 +255,32 @@ export function SavedViews({
             <MenuItem
               onClick={() => {
                 update(active.id, { view: now });
-                announce(`${active.name} saved.`);
+                announce(words.saved(active.name));
               }}
             >
-              Save Changes to {active.name}
+              {words.saveChanges(active.name)}
             </MenuItem>
           )}
-          {changed && <MenuItem onClick={() => use(active)}>Undo Changes</MenuItem>}
+          {changed && <MenuItem onClick={() => use(active)}>{words.undoChanges}</MenuItem>}
           <MenuItem icon={<Icon icon={Plus} />} onClick={() => setNaming("new")}>
-            Save as New View…
+            {words.saveAsMore}
           </MenuItem>
           {(active?.id ?? null) !== defaultId && (
             <MenuItem
               icon={<Icon icon={Star} />}
               onClick={() => {
                 saved.setDefaultId(active?.id ?? null);
-                announce(`${active?.name ?? all} now opens first.`);
+                announce(words.nowFirst(active?.name ?? all));
               }}
             >
-              Open This View First
+              {words.openFirst}
             </MenuItem>
           )}
           {active && !active.locked && (
             <>
-              <MenuItem onClick={() => setNaming("rename")}>Rename…</MenuItem>
+              <MenuItem onClick={() => setNaming("rename")}>{words.renameMore}</MenuItem>
               <MenuItem tone="danger" onClick={() => setDeleting(true)}>
-                Delete View…
+                {words.deleteMore}
               </MenuItem>
             </>
           )}
@@ -297,18 +305,14 @@ export function SavedViews({
             setActiveId(view.id);
           }
           setNaming(null);
-          announce(`${name} saved.`);
+          announce(words.saved(name));
         }}
       />
       <AlertDialog open={deleting} onOpenChange={setDeleting}>
         <AlertDialogContent
-          title={`Delete “${active?.name ?? ""}”?`}
-          description={
-            active?.shared
-              ? "Everyone who uses this view will lose it. The rows themselves are not touched."
-              : "Only the view goes. The rows themselves are not touched."
-          }
-          actionLabel="Delete View"
+          title={words.deleteTitle(active?.name ?? "")}
+          description={active?.shared ? words.deleteShared : words.deleteOwn}
+          actionLabel={words.delete}
           onAction={() => {
             if (!active) return;
             saved.setViews(views.filter((view) => view.id !== active.id));
@@ -340,35 +344,31 @@ function NameDialog({
   onClose: () => void;
   onSave: (name: string, shared: boolean) => void;
 }): ReactElement {
+  const words = useWords("savedViews", savedViewWords);
   const [name, setName] = useState(startName);
   const [shared, setShared] = useState(startShared);
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
     const clean = name.trim();
-    if (!clean) setError("Give the view a name.");
-    else if (taken.includes(clean.toLowerCase()))
-      setError("You already have a view with this name.");
+    if (!clean) setError(words.needsName);
+    else if (taken.includes(clean.toLowerCase())) setError(words.nameTaken);
     else onSave(clean, shared);
   };
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent
         size="sm"
-        title={rename ? "Rename View" : "Save as New View"}
-        description={
-          rename
-            ? undefined
-            : "Keeps these filters, sorting and columns, so you can come back to them."
-        }
+        title={rename ? words.renameTitle : words.saveAs}
+        description={rename ? undefined : words.saveAsHelp}
         footer={
           <>
-            <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
-            <Button onClick={submit}>{rename ? "Rename" : "Save View"}</Button>
+            <DialogClose render={<Button variant="secondary" />}>{words.cancel}</DialogClose>
+            <Button onClick={submit}>{rename ? words.rename : words.save}</Button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
-          <Field label="Name" error={error ?? undefined}>
+          <Field label={words.name} error={error ?? undefined}>
             <TextInput
               value={name}
               maxLength={60}
@@ -385,8 +385,8 @@ function NameDialog({
           </Field>
           {canShare && (
             <Checkbox
-              label="Share with Everyone"
-              description="People who can see this table can use the view."
+              label={words.share}
+              description={words.shareHelp}
               checked={shared}
               onCheckedChange={setShared}
             />

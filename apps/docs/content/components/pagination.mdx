@@ -4,7 +4,7 @@ description: "Goes through a long list page by page."
 group: Navigation
 order: 11
 package: "@vera-ui/react"
-keywords: [pages, next, previous, rows per page]
+keywords: [pages, next, previous, first, last, go to page, rows per page]
 ---
 
 <LiveDemo of="pagination/live" />
@@ -20,6 +20,10 @@ The Data Table brings its own, so you need this for lists of your own.
 ### Rows on a Page
 
 <Demo of="pagination/sizes" />
+
+### Jump to a Page
+
+With more than seven pages there are buttons to the first and the last page, and a box to type a page number in. Type it and press Enter, or leave the box. A number past the end opens the last page. Turn them off with `firstLast={false}` and `pageBox={false}`.
 
 ### When Nobody Knows the Total
 
@@ -47,7 +51,7 @@ With `hrefFor` every page is a link that can be shared.
 
 ## Keyboard and Screen Readers
 
-<Keys rows={[["Tab", "Goes from page to page."], ["Enter or Space", "Opens the page."]]} />
+<Keys rows={[["Tab", "Goes from page to page."], ["Enter or Space", "Opens the page."], ["Enter in the box", "Opens the page you typed."], ["Escape in the box", "Puts the number back."]]} />
 
 - The new page is read out: "Page 3 of 52".
 - With several on one page, give each an `aria-label`.

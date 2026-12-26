@@ -1,5 +1,6 @@
 import { createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
 import { type PaperSize, resolveLocale, type WeekStart, withChoices } from "../lib/locale";
+import { joinWords, type WordSettings } from "../lib/words";
 
 export type UnitSystem = "metric" | "imperial";
 
@@ -21,6 +22,12 @@ export interface FormatSettings {
   weekStartsOn?: WeekStart;
   /** The paper that documents are printed on. @default the region's */
   paper?: PaperSize;
+  /**
+   * The words inside Vera's parts, such as "Clear" or "Load More", in your own language. Name only
+   * the ones you change, and keep them outside the component: `{ tableFooter: { more: "Mehr" } }`.
+   * `englishWords` from `@vera-ui/react/words` has them all.
+   */
+  words?: WordSettings;
 }
 
 const FormatContext = createContext<FormatSettings>({});
@@ -40,7 +47,7 @@ export interface FormatProviderProps extends FormatSettings {
 /**
  * Put once near the root of an app, with the company's or the person's own choices. Every part of
  * Vera inside then follows the same language, currency, units, time zone, clock, first day of the
- * week and paper. A second one inside changes only what it names.
+ * week, paper and words. A second one inside changes only what it names.
  */
 export function FormatProvider({
   children,
@@ -51,6 +58,7 @@ export function FormatProvider({
   hourCycle,
   weekStartsOn,
   paper,
+  words,
 }: FormatProviderProps): ReactElement {
   const outer = useFormat();
   const value = useMemo(() => {
@@ -66,7 +74,8 @@ export function FormatProvider({
       hourCycle: cycle,
       weekStartsOn: week,
       paper: paper ?? outer.paper,
+      words: joinWords(outer.words, words),
     };
-  }, [locale, units, currency, timeZone, hourCycle, weekStartsOn, paper, outer]);
+  }, [locale, units, currency, timeZone, hourCycle, weekStartsOn, paper, words, outer]);
   return <FormatContext.Provider value={value}>{children}</FormatContext.Provider>;
 }

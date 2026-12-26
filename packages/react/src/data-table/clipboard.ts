@@ -17,7 +17,7 @@ export function cellText<Row>(
     return NUMERIC.has(typeOf(column))
       ? String(cellValue(column, row) ?? "")
       : safeCell(textOf(column, row, settings));
-  return safeCell(editText(column, cellValue(column, row)));
+  return safeCell(editText(column, cellValue(column, row), settings));
 }
 
 /** Reads what a spreadsheet puts on the clipboard: tabs between cells, quotes around line breaks. */
