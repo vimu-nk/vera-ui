@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/signature",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Signatures for Vera UI: sign by finger, pen or mouse or type a name, with what was agreed, who signed and when.",
   "license": "MIT",
   "homepage": "https://github.com/vimu-nk/vera-ui#readme",
