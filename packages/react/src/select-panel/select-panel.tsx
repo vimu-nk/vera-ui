@@ -3,8 +3,10 @@ import { type ReactElement, type ReactNode, useRef, useState } from "react";
 import { Button, type ButtonProps } from "../button/button";
 import { Icon, type IconComponent } from "../icon/icon";
 import { useCount } from "../lib/count";
+import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { type PanelOption, SelectList } from "./select-list";
+import { selectPanelWords } from "./words";
 
 export type { PanelOption };
 
@@ -65,6 +67,7 @@ export function SelectPanel({
   className,
   ...list
 }: SelectPanelProps): ReactElement {
+  const words = useWords("selectPanel", selectPanelWords);
   const write = useCount();
   const [own, setOwn] = useState<readonly string[]>(defaultValue);
   const value = controlled ?? own;
@@ -127,7 +130,7 @@ export function SelectPanel({
               <span className="min-w-0">{footer}</span>
               {multiple && value.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={() => change([])}>
-                  Clear {write(value.length)}
+                  {words.clear(write(value.length))}
                 </Button>
               )}
             </div>

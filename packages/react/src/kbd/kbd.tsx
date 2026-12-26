@@ -1,6 +1,8 @@
 import type { HTMLAttributes, ReactElement } from "react";
 import { cn, tv, type VariantProps } from "../lib/cn";
 import { useIsApple } from "../lib/platform";
+import { useWords } from "../lib/use-words";
+import { kbdWords } from "./words";
 
 export const kbdStyles = tv({
   slots: {
@@ -26,33 +28,48 @@ export const kbdStyles = tv({
   defaultVariants: { tone: "default" },
 });
 
-/** Spoken and shown names for special keys. `mod` is ⌘ on Apple devices and Ctrl elsewhere. */
-const KEYS: Record<string, { apple: string; other: string; name: string }> = {
-  mod: { apple: "⌘", other: "Ctrl", name: "Command or Control" },
-  ctrl: { apple: "⌃", other: "Ctrl", name: "Control" },
-  shift: { apple: "⇧", other: "Shift", name: "Shift" },
-  alt: { apple: "⌥", other: "Alt", name: "Option or Alt" },
-  enter: { apple: "↵", other: "Enter", name: "Enter" },
-  backspace: { apple: "⌫", other: "Backspace", name: "Backspace" },
-  delete: { apple: "⌦", other: "Del", name: "Delete" },
-  escape: { apple: "Esc", other: "Esc", name: "Escape" },
-  tab: { apple: "⇥", other: "Tab", name: "Tab" },
-  up: { apple: "↑", other: "↑", name: "Up arrow" },
-  down: { apple: "↓", other: "↓", name: "Down arrow" },
-  left: { apple: "←", other: "←", name: "Left arrow" },
-  right: { apple: "→", other: "→", name: "Right arrow" },
-  space: { apple: "Space", other: "Space", name: "Space" },
+type Words = typeof kbdWords;
+/**
+ * Special keys: the sign on Apple devices, and the sign or the printed word elsewhere. `mod` is ⌘
+ * on Apple devices and Ctrl elsewhere.
+ */
+const KEYS = {
+  mod: ["⌘", "ctrlKey"],
+  ctrl: ["⌃", "ctrlKey"],
+  shift: ["⇧", "shiftKey"],
+  alt: ["⌥", "altKey"],
+  enter: ["↵", "enterKey"],
+  backspace: ["⌫", "backspaceKey"],
+  delete: ["⌦", "deleteKey"],
+  escape: [null, "escapeKey"],
+  tab: ["⇥", "tabKey"],
+  up: ["↑", null],
+  down: ["↓", null],
+  left: ["←", null],
+  right: ["→", null],
+  space: [null, "spaceKey"],
+} as const;
+
+const special = (key: string) => {
+  const name = key.toLowerCase();
+  return Object.hasOwn(KEYS, name) ? (name as keyof typeof KEYS) : undefined;
 };
 
-function keyLabel(key: string, apple: boolean): string {
-  const special = KEYS[key.toLowerCase()];
-  if (special) return apple ? special.apple : special.other;
-  return key.length === 1 ? key.toUpperCase() : key;
+function keyLabel(key: string, apple: boolean, words: Words): string {
+  const name = special(key);
+  if (!name) return key.length === 1 ? key.toUpperCase() : key;
+  const [sign, printed] = KEYS[name];
+  return (apple || !printed ? sign : null) ?? (printed ? words[printed] : "");
 }
 
 /** Turns a key list into readable text, for example `["mod", "k"]` to "Ctrl+K" or "⌘K". */
-export function formatShortcut(keys: readonly string[], apple = false): string {
-  return keys.map((key) => keyLabel(key, apple)).join(apple ? "" : "+");
+export function formatShortcut(
+  keys: readonly string[],
+  apple = false,
+  /** The words of the app, from `useWords("kbd", …)`. English when left out. */
+  words: Words = kbdWords,
+): string {
+  return keys.map((key) => keyLabel(key, apple, words)).join(apple ? "" : "+");
 }
 
 export interface KbdProps
@@ -72,11 +89,15 @@ export interface KbdProps
  * definition fits every platform. Screen readers hear the full key names.
  */
 export function Kbd({ keys, tone, className, ...rest }: KbdProps): ReactElement {
+  const words = useWords("kbd", kbdWords);
   const apple = useIsApple();
   const styles = kbdStyles({ tone });
-  const spoken = keys
-    .map((key) => KEYS[key.toLowerCase()]?.name ?? keyLabel(key, false))
-    .join(" plus ");
+  const spoken = words.together(
+    keys.map((key) => {
+      const name = special(key);
+      return name ? words[name] : keyLabel(key, false, words);
+    }),
+  );
   return (
     <kbd {...rest} className={styles.root({ class: className })}>
       <span className="sr-only">{spoken}</span>
@@ -85,7 +106,7 @@ export function Kbd({ keys, tone, className, ...rest }: KbdProps): ReactElement 
           // Keys can repeat (for example "g g"), so position is part of the key.
           // biome-ignore lint/suspicious/noArrayIndexKey: the list never reorders.
           <kbd key={`${key}-${index}`} className={cn(styles.key())}>
-            {keyLabel(key, apple)}
+            {keyLabel(key, apple, words)}
           </kbd>
         ))}
       </span>

@@ -26,6 +26,8 @@ import {
   smooth,
   springStyle,
 } from "../lib/overlay";
+import { useWords, withNode } from "../lib/use-words";
+import { alertDialogWords } from "./words";
 
 interface AlertDialogContext {
   close: () => void;
@@ -118,7 +120,7 @@ export function AlertDialogContent({
   description,
   children,
   actionLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   tone = "danger",
   onAction,
   onCancel,
@@ -126,6 +128,7 @@ export function AlertDialogContent({
   escapeAction = "cancel",
   className,
 }: AlertDialogContentProps): ReactElement {
+  const words = useWords("alertDialog", alertDialogWords);
   const ctx = useContext(Context);
   const [pending, setPending] = useState(false);
   const [typed, setTyped] = useState("");
@@ -182,7 +185,10 @@ export function AlertDialogContent({
             {confirmText !== undefined && (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={inputId} className="type-label-02 text-field-label">
-                  Type <strong className="font-semibold">{confirmText}</strong> to confirm
+                  {withNode(
+                    words.typeToConfirm,
+                    <strong className="font-semibold">{confirmText}</strong>,
+                  )}
                 </label>
                 <div className={inputBox.box()}>
                   <input
@@ -211,7 +217,7 @@ export function AlertDialogContent({
               render={<Button variant="secondary" />}
               onClick={() => onCancel?.()}
             >
-              {cancelLabel}
+              {cancelLabel ?? words.cancel}
             </BaseAlertDialog.Close>
             <Button
               variant={tone === "danger" ? "danger" : "primary"}

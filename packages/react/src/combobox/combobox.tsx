@@ -6,6 +6,7 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { type InputSize, inputActionStyles, inputBoxStyles } from "../lib/input-styles";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
 import { OptionIcon, OptionName } from "../select/option-label";
 import {
   flattenOptions,
@@ -14,6 +15,7 @@ import {
   type SelectItems,
   type SelectOption,
 } from "../select/select";
+import { comboboxWords } from "./words";
 
 interface Group {
   value: string;
@@ -67,8 +69,8 @@ export function Combobox({
   onInputValueChange,
   filter,
   loading = false,
-  loadingText = "Searching…",
-  emptyText = "No matches.",
+  loadingText,
+  emptyText,
   placeholder,
   size = "md",
   disabled,
@@ -77,10 +79,11 @@ export function Combobox({
   name,
   id,
   "aria-label": ariaLabel,
-  clearLabel = "Clear",
-  openLabel = "Show Options",
+  clearLabel,
+  openLabel,
   className,
 }: ComboboxProps): ReactElement {
+  const words = useWords("combobox", comboboxWords);
   const field = useFieldContext();
   const box = inputBoxStyles({ size });
   const styles = listboxStyles();
@@ -179,7 +182,7 @@ export function Combobox({
                   >
                     {option.label}
                     <BaseCombobox.ChipRemove
-                      aria-label={`Remove ${option.label}`}
+                      aria-label={words.remove(option.label)}
                       className={cn(
                         inputActionStyles({ size: "sm" }),
                         "hover:bg-chip-remove-hover",
@@ -198,13 +201,13 @@ export function Combobox({
         )}
         {loading && <Spinner className="size-icon-sm shrink-0 text-input-icon" />}
         <BaseCombobox.Clear
-          aria-label={clearLabel}
+          aria-label={clearLabel ?? words.clear}
           className={cn(inputActionStyles({ size }), "-me-1")}
         >
           <Icon icon={X} weight="bold" />
         </BaseCombobox.Clear>
         <BaseCombobox.Trigger
-          aria-label={openLabel}
+          aria-label={openLabel ?? words.showOptions}
           className={cn(inputActionStyles({ size }), "-me-1")}
         >
           <Icon
@@ -226,13 +229,13 @@ export function Combobox({
               {loading ? (
                 <>
                   <Spinner className="size-icon-sm" />
-                  {loadingText}
+                  {loadingText ?? words.searching}
                 </>
               ) : null}
             </BaseCombobox.Status>
             {!loading && (
               <BaseCombobox.Empty className={cn(styles.empty(), "empty:hidden")}>
-                {emptyText}
+                {emptyText ?? words.noMatches}
               </BaseCombobox.Empty>
             )}
             <BaseCombobox.List>

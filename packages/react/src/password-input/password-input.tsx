@@ -12,8 +12,10 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { inputActionStyles } from "../lib/input-styles";
 import { mergeRefs } from "../lib/refs";
+import { useWords } from "../lib/use-words";
 import { TextInput, type TextInputProps } from "../text-input/text-input";
 import { Tooltip } from "../tooltip/tooltip";
+import { passwordInputWords } from "./words";
 
 /** One rule a new password must meet, shown as a line that checks when it is met. */
 export interface PasswordRequirement {
@@ -23,24 +25,45 @@ export interface PasswordRequirement {
   test: (password: string) => boolean;
 }
 
+type Words = typeof passwordInputWords;
+/** The ready-made rules without a label of their own. They follow the language of the app. */
+const BUILT_IN = new WeakMap<PasswordRequirement, (words: Words) => string>();
+const builtIn = (
+  label: string | undefined,
+  write: (words: Words) => string,
+  test: PasswordRequirement["test"],
+): PasswordRequirement => {
+  const rule = { label: label ?? write(passwordInputWords), test };
+  if (label === undefined) BUILT_IN.set(rule, write);
+  return rule;
+};
+
 /** Ready-made rules. Combine them, or write your own `{ label, test }`. */
 export const passwordRules = {
-  minLength: (n: number, label = `At least ${n} characters`): PasswordRequirement => ({
-    label,
-    test: (p) => [...p].length >= n,
-  }),
-  upperAndLower: (label = "Upper and lower case letters"): PasswordRequirement => ({
-    label,
-    test: (p) => /\p{Lu}/u.test(p) && /\p{Ll}/u.test(p),
-  }),
-  number: (label = "At least one number"): PasswordRequirement => ({
-    label,
-    test: (p) => /\d/.test(p),
-  }),
-  symbol: (label = "At least one symbol, such as ! or #"): PasswordRequirement => ({
-    label,
-    test: (p) => /[^\p{L}\p{N}\s]/u.test(p),
-  }),
+  minLength: (n: number, label?: string): PasswordRequirement =>
+    builtIn(
+      label,
+      (words) => words.minLength(n),
+      (p) => [...p].length >= n,
+    ),
+  upperAndLower: (label?: string): PasswordRequirement =>
+    builtIn(
+      label,
+      (words) => words.upperAndLower,
+      (p) => /\p{Lu}/u.test(p) && /\p{Ll}/u.test(p),
+    ),
+  number: (label?: string): PasswordRequirement =>
+    builtIn(
+      label,
+      (words) => words.number,
+      (p) => /\d/.test(p),
+    ),
+  symbol: (label?: string): PasswordRequirement =>
+    builtIn(
+      label,
+      (words) => words.symbol,
+      (p) => /[^\p{L}\p{N}\s]/u.test(p),
+    ),
   notContaining: (words: readonly string[], label: string): PasswordRequirement => ({
     label,
     test: (p) => !words.some((w) => w && p.toLowerCase().includes(w.toLowerCase())),
@@ -133,9 +156,9 @@ const STRENGTH_COLOR = [
 export function PasswordInput({
   autoComplete = "current-password",
   capsLockWarning = true,
-  capsLockText = "Caps Lock is on.",
-  showLabel = "Show Password",
-  hideLabel = "Hide Password",
+  capsLockText,
+  showLabel: ownShow,
+  hideLabel: ownHide,
   size = "md",
   id,
   disabled,
@@ -145,46 +168,48 @@ export function PasswordInput({
   onChange,
   strength = false,
   requirements: requirementsProp,
-  strengthLabels = ["Weak", "Fair", "Good", "Strong"],
-  requirementText = (rule) =>
-    `Your password needs: ${rule.charAt(0).toLowerCase()}${rule.slice(1)}.`,
+  strengthLabels,
+  requirementText: ownText,
   ref,
   ...rest
 }: PasswordInputProps): ReactElement {
+  const words = useWords("passwordInput", passwordInputWords);
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
-  const label = visible ? hideLabel : showLabel;
+  const showLabel = ownShow ?? words.show;
+  const label = visible ? (ownHide ?? words.hide) : showLabel;
+  const requirementText = ownText ?? words.needs;
   const inputRef = useRef<HTMLInputElement>(null);
   const [password, setPassword] = useState(String(rest.value ?? rest.defaultValue ?? ""));
   const current = rest.value !== undefined ? String(rest.value) : password;
   const requirements = requirementsProp ?? (strength ? defaultPasswordRequirements : []);
   const met = requirements.map((rule) => rule.test(current));
+  const nameOf = (rule: PasswordRequirement) => BUILT_IN.get(rule)?.(words) ?? rule.label;
   const score: PasswordStrength = !strength
     ? 0
     : typeof strength === "function"
       ? strength(current)
       : estimatePasswordStrength(current);
-  const scoreLabel = score > 0 ? strengthLabels[score - 1] : "";
+  const scoreLabel =
+    score > 0
+      ? (strengthLabels ?? [words.weak, words.fair, words.good, words.strong])[score - 1]
+      : "";
 
   // Unmet rules block sending the form, with the first unmet rule as the message.
-  const firstUnmet = requirements.find((_, i) => !met[i]);
+  const unmet = requirements.find((_, i) => !met[i]);
+  const firstUnmet = unmet && nameOf(unmet);
   useEffect(() => {
-    inputRef.current?.setCustomValidity(
-      current && firstUnmet ? requirementText(firstUnmet.label) : "",
-    );
+    inputRef.current?.setCustomValidity(current && firstUnmet ? requirementText(firstUnmet) : "");
   }, [current, firstUnmet, requirementText]);
 
   // Say the strength after a pause in typing, not on every key.
   const [announced, setAnnounced] = useState("");
   useEffect(() => {
-    const timer = setTimeout(
-      () => setAnnounced(scoreLabel ? `Password strength: ${scoreLabel}.` : ""),
-      900,
-    );
+    const timer = setTimeout(() => setAnnounced(scoreLabel ? words.strength(scoreLabel) : ""), 900);
     return () => clearTimeout(timer);
-  }, [scoreLabel]);
+  }, [scoreLabel, words]);
   const listId = useMemo(() => `${inputId}-rules`, [inputId]);
 
   const readCapsLock = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -256,7 +281,7 @@ export function PasswordInput({
       {requirements.length > 0 && (
         <ul
           id={listId}
-          aria-label="Password Requirements"
+          aria-label={words.requirements}
           className="m-0 flex list-none flex-col gap-1 p-0"
         >
           {requirements.map((rule, i) => (
@@ -273,8 +298,8 @@ export function PasswordInput({
                 weight={met[i] ? "bold" : "regular"}
                 className="shrink-0"
               />
-              {rule.label}
-              <span className="sr-only">{met[i] ? ", done" : ", not yet"}</span>
+              {nameOf(rule)}
+              <span className="sr-only">{met[i] ? words.met : words.notMet}</span>
             </li>
           ))}
         </ul>
@@ -291,7 +316,7 @@ export function PasswordInput({
               weight="fill"
               className="shrink-0 text-support-warning-icon"
             />
-            {capsLockText}
+            {capsLockText ?? words.capsLock}
           </span>
         ) : null}
       </p>

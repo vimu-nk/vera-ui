@@ -12,6 +12,8 @@ import { ErrorText, useFieldContext } from "../field/field";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { type InputSize, inputActionStyles, inputBoxStyles } from "../lib/input-styles";
+import { useWords } from "../lib/use-words";
+import { tagInputWords } from "./words";
 
 export interface TagInputProps {
   value?: string[];
@@ -57,9 +59,10 @@ export function TagInput({
   name,
   id,
   "aria-label": ariaLabel,
-  removeLabel = (tag) => `Remove ${tag}`,
+  removeLabel,
   className,
 }: TagInputProps): ReactElement {
+  const words = useWords("tagInput", tagInputWords);
   const field = useFieldContext();
   const [inner, setInner] = useState<string[]>(defaultValue);
   const tags = value ?? inner;
@@ -83,11 +86,11 @@ export function TagInput({
       const tag = piece.trim();
       if (!tag) continue;
       if (max !== undefined && next.length >= max) {
-        setError(`You can add up to ${max} ${max === 1 ? "item" : "items"}.`);
+        setError(words.tooMany(max));
         break;
       }
       if (!allowDuplicates && next.some((t) => t.toLowerCase() === tag.toLowerCase())) {
-        setError(`${tag} is already added.`);
+        setError(words.alreadyAdded(tag));
         continue;
       }
       const problem = validate?.(tag, next);
@@ -100,7 +103,7 @@ export function TagInput({
     }
     if (added.length === 0) return false;
     setError(undefined);
-    commit(next, `Added ${added.join(", ")}.`);
+    commit(next, words.added(added.join(", ")));
     return true;
   };
 
@@ -109,7 +112,7 @@ export function TagInput({
     if (tag === undefined) return;
     commit(
       tags.filter((_, i) => i !== index),
-      `Removed ${tag}.`,
+      words.removed(tag),
     );
     setError(undefined);
     inputRef.current?.focus();
@@ -162,7 +165,7 @@ export function TagInput({
                 <button
                   type="button"
                   disabled={disabled}
-                  aria-label={removeLabel(tag)}
+                  aria-label={(removeLabel ?? words.remove)(tag)}
                   onClick={() => remove(index)}
                   className={cn(inputActionStyles({ size: "sm" }), "hover:bg-chip-remove-hover")}
                 >

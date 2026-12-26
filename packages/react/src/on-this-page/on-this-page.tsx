@@ -6,7 +6,9 @@ import { cn } from "../lib/cn";
 import { focusTarget } from "../lib/focus-target";
 import { Marker } from "../lib/marker";
 import { prefersReducedMotion } from "../lib/motion";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "../menu/menu";
+import { onThisPageWords } from "./words";
 
 export interface OnThisPageItem {
   /** The `id` of the heading or section it goes to. */
@@ -109,11 +111,13 @@ function useCurrentSection(
  */
 export function OnThisPage({
   items,
-  title = "On This Page",
+  title: given,
   offset = 24,
   display = "auto",
   className,
 }: OnThisPageProps): ReactElement | null {
+  const words = useWords("onThisPage", onThisPageWords);
+  const title = given ?? words.title;
   const [current, go] = useCurrentSection(items, offset);
   if (!items.length) return null;
   const jump = (event: MouseEvent, id: string) => {

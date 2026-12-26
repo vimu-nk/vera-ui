@@ -15,6 +15,10 @@ const PART = /^(?:\p{Lu}\p{Ll}+){2,}$/u;
 const SPOKEN =
   /^(?:aria-(?:label|description|roledescription|valuetext)|alt|label|title|hint|placeholder|description)$|(?:Label|Text|Title|Words)$/;
 const LETTERS = /\p{L}{2}/u;
+/** "MMM d, yyyy", "US CA MX" or "UTC": how a date is typed, countries and a time zone. */
+const CODES = /^(?:[yMdHhmsa.,:/\- ]+|[A-Z]{2}(?: [A-Z]{2})+|UTC[^\p{L}]*)$/u;
+/** Tells a developer what is wrong. */
+const FOR_DEVELOPERS = /^Vera UI: /;
 /** "Move Left", "Rows are sorted." or "Clear". Class names and ids don't look like that. */
 const READS_LIKE_WORDS = /^\p{Lu}[\p{L}’']*(?:[\s.,:?!…]|$)/u;
 
@@ -33,7 +37,8 @@ function wordsIn(file, code) {
       !LETTERS.test(text) ||
       KEYS.test(text) ||
       PART.test(text) ||
-      /^[A-Z]+$/.test(text)
+      /^[A-Z]+$/.test(text) ||
+      CODES.test(text)
     )
       return;
     if (spoken || READS_LIKE_WORDS.test(text)) add(node, text);
@@ -93,6 +98,7 @@ function wordsIn(file, code) {
     },
     TemplateLiteral: (node) => {
       const text = node.quasis.map((each) => each.value.cooked).join("…");
+      if (CODES.test(text) || FOR_DEVELOPERS.test(text)) return;
       const plain = node.quasis.map((each) => each.value.cooked).join(" ");
       // A sentence can also begin with a value: `${name} is hidden.`
       const sentence = /^\s+\p{L}+\s/u.test(node.quasis[1]?.value.cooked ?? "");
@@ -109,24 +115,15 @@ function wordsIn(file, code) {
  */
 const WAITING = {
   react: `
-    account-menu action-bar activity-feed aging-bar ai-label alert-dialog alert-list app-header
-    approval-trail avatar back-to-top badge banner bar-list bottom-navigation breadcrumbs
-    calendar capacity-row change-list charts checkbox code-snippet combobox command-palette
-    comment comparison-table confirm-popover container copy-button countdown dashboard-board
-    date-picker date-range-picker date-time-picker dialog draft-plan drawer empty-state
-    error-boundary event-calendar feature-tour field file-list file-upload floor-plan form
-    formatted-value freshness full-screen-task gantt-chart gauge icon-button image-viewer
-    import-steps info-tip inline-edit inline-message kanban-board kbd key-figure key-value-list
-    keyboard-shortcuts lib loading-bar measure-tree menu-button navigation-menu
-    notification-panel number-input on-this-page one-time-code org-chart page-header
-    password-input period-picker person pinned-and-recent print-sheet priority-indicator
-    process-diagram progress-bar proportion-bar record-pager record-presence repeat-picker
-    repeating-rows resizable-panels resource-schedule save-bar schedule scorecard search-input
-    section-message select select-panel sensitive-value session-timeout setup-checklist
-    shift-schedule show-more side-navigation side-panels skip-link slider split-view
-    stacked-headers steps table tabs tag tag-input target-bar task-tray text-input time-input
-    timeline toast toolbar tree trend unplanned-list unsaved-changes view-switcher wizard
-    work-queue working-hours workspace-switcher workspace-tabs
+    action-bar activity-feed aging-bar alert-list approval-trail avatar bar-list capacity-row
+    change-list charts code-snippet comment comparison-table container countdown
+    dashboard-board draft-plan event-calendar file-list floor-plan full-screen-task
+    gantt-chart gauge image-viewer import-steps inline-edit kanban-board key-figure
+    key-value-list measure-tree org-chart page-header period-picker person print-sheet
+    process-diagram proportion-bar resizable-panels resource-schedule save-bar schedule
+    scorecard sensitive-value setup-checklist shift-schedule show-more side-panels split-view
+    stacked-headers table target-bar timeline tree trend unplanned-list view-switcher wizard
+    work-queue working-hours
   `,
   shipping: `
     bay-plan berth-plan carbon-rating container-journey crane-plan crane-productivity

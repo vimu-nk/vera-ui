@@ -13,9 +13,11 @@ import {
 import { Button, type ButtonProps } from "../button/button";
 import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuTrigger } from "../menu/menu";
 import { toggleButtonStyles } from "../toggle-button/toggle-button";
 import { Tooltip } from "../tooltip/tooltip";
+import { toolbarWords } from "./words";
 
 export interface ToolbarAction {
   /** Names it in your code. Never shown. */
@@ -69,13 +71,14 @@ export interface ToolbarProps extends Omit<BaseToolbar.Root.Props, "className"> 
 export function Toolbar({
   actions,
   start,
-  moreLabel = "More Actions",
+  moreLabel,
   size = "md",
   framed = false,
   className,
   children,
   ...rest
 }: ToolbarProps): ReactElement {
+  const words = useWords("toolbar", toolbarWords);
   return (
     <BaseToolbar.Root
       {...rest}
@@ -93,7 +96,7 @@ export function Toolbar({
       {actions ? (
         <>
           {start && actions.length > 0 && <ToolbarSeparator />}
-          <AutoActions actions={actions} moreLabel={moreLabel} size={size} />
+          <AutoActions actions={actions} moreLabel={moreLabel ?? words.more} size={size} />
         </>
       ) : (
         children

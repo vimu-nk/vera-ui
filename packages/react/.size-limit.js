@@ -784,7 +784,7 @@ const all = [
     name: "DataTable",
     path: "dist/index.js",
     import: "{ DataTable, useDataTable }",
-    limit: "176 kB",
+    limit: "177 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -868,7 +868,7 @@ const all = [
     name: "ColorRules",
     path: "dist/index.js",
     import: "{ ColorRules, HighlightKey }",
-    limit: "154 kB",
+    limit: "155 kB",
     ignore: ["react", "react-dom"],
   },
   {

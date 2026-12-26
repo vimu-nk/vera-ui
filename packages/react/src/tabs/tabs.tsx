@@ -9,7 +9,9 @@ import { useMediaQuery } from "../lib/media";
 import { NavAnchor } from "../lib/nav-link";
 import { useOverflow } from "../lib/overflow";
 import { useStepMotion } from "../lib/step-motion";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuTrigger } from "../menu/menu";
+import { tabsWords } from "./words";
 
 export interface TabLabel {
   /** One or two words in Title Case: "Pay History". */
@@ -99,6 +101,7 @@ function Ruler({
   items: readonly TabLabel[];
   size: "md" | "lg";
 }) {
+  const words = useWords("tabs", tabsWords);
   const s = styles({ size });
   return (
     <div
@@ -113,7 +116,7 @@ function Ruler({
           </span>
         ))}
         <span data-ruler-more="" className={moreClasses}>
-          More <Icon icon={CaretDown} size="xs" />
+          {words.more} <Icon icon={CaretDown} size="xs" />
         </span>
       </div>
     </div>
@@ -160,6 +163,7 @@ export function Tabs({
   panelClassName = "pt-4",
   "aria-label": label,
 }: TabsProps): ReactElement {
+  const words = useWords("tabs", tabsWords);
   const [inner, setInner] = useState(
     defaultValue ?? items.find((item) => !item.disabled)?.value ?? "",
   );
@@ -241,7 +245,7 @@ export function Tabs({
           {!vertical && overflow.folded.length > 0 && (
             <Menu>
               <MenuTrigger render={<button type="button" />} className={moreClasses}>
-                More
+                {words.more}
                 <Icon icon={CaretDown} size="xs" weight="bold" />
               </MenuTrigger>
               <MenuContent align="end">
@@ -327,6 +331,7 @@ export function TabNavigation({
   className,
   "aria-label": label,
 }: TabNavigationProps): ReactElement {
+  const words = useWords("tabs", tabsWords);
   const index = items.findIndex((item) => item.id === current);
   const overflow = useOverflow(items.length, index, signatureOf(items));
   const s = styles({ size });
@@ -361,7 +366,7 @@ export function TabNavigation({
         {overflow.folded.length > 0 && (
           <Menu>
             <MenuTrigger render={<button type="button" />} className={moreClasses}>
-              More
+              {words.more}
               <Icon icon={CaretDown} size="xs" weight="bold" />
             </MenuTrigger>
             <MenuContent align="end">

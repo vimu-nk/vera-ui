@@ -12,8 +12,10 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
 import { OptionIcon, OptionName } from "../select/option-label";
 import { listboxStyles, type SelectOption } from "../select/select";
+import { selectPanelWords } from "./words";
 
 export interface PanelOption extends SelectOption {
   /** How many there are, shown at the end. */
@@ -50,11 +52,12 @@ export function SelectList({
   searchable = items.length > 7,
   onSearch,
   loading = false,
-  placeholder = "Search",
-  emptyText = "Nothing matches.",
+  placeholder,
+  emptyText,
   renderItem,
   className,
 }: SelectListProps): ReactElement {
+  const words = useWords("selectPanel", selectPanelWords);
   const write = useCount();
   const styles = listboxStyles();
   // What was chosen when the list opened comes first. It stays put while people check, so
@@ -113,15 +116,17 @@ export function SelectList({
         >
           <Icon icon={MagnifyingGlass} size="sm" className="shrink-0 text-listbox-item-icon" />
           <BaseCombobox.Input
-            aria-label={`Search ${label}`}
-            placeholder={placeholder}
+            aria-label={words.searchIn(label)}
+            placeholder={placeholder ?? words.searchPlaceholder}
             className="h-10 min-w-0 flex-1 bg-transparent type-body-compact-01 text-listbox-item-text outline-none placeholder:text-input-placeholder max-md:text-[1rem]"
           />
           {loading && <Spinner className="size-icon-sm shrink-0 text-listbox-item-icon" />}
         </div>
-        <BaseCombobox.Status className="sr-only">{loading ? "Searching…" : ""}</BaseCombobox.Status>
+        <BaseCombobox.Status className="sr-only">
+          {loading ? words.searching : ""}
+        </BaseCombobox.Status>
         <BaseCombobox.Empty className={cn(styles.empty(), "px-3 empty:hidden")}>
-          {loading ? "Searching…" : emptyText}
+          {loading ? words.searching : (emptyText ?? words.noMatches)}
         </BaseCombobox.Empty>
         <BaseCombobox.List
           aria-label={label}

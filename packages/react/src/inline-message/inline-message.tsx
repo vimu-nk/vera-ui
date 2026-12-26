@@ -3,6 +3,8 @@ import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { Spinner } from "../lib/spinner";
+import { useWords } from "../lib/use-words";
+import { inlineMessageWords } from "./words";
 
 export type InlineMessageState = "saving" | "saved" | "info" | "warning" | "error";
 
@@ -11,13 +13,6 @@ const LOOK: Record<Exclude<InlineMessageState, "saving">, [IconComponent, string
   info: [Info, "text-message-info-icon"],
   warning: [Warning, "text-message-warning-icon"],
   error: [XCircle, "text-message-danger-icon"],
-};
-const DEFAULT_TEXT: Record<InlineMessageState, string> = {
-  saving: "Saving…",
-  saved: "Saved",
-  info: "",
-  warning: "",
-  error: "Couldn't save",
 };
 
 export interface InlineMessageProps {
@@ -42,10 +37,11 @@ export function InlineMessage({
   state,
   children,
   onRetry,
-  retryLabel = "Retry",
+  retryLabel,
   fadeAfter = 4000,
   className,
 }: InlineMessageProps): ReactElement {
+  const words = useWords("inlineMessage", inlineMessageWords);
   const [faded, setFaded] = useState(false);
   useEffect(() => {
     setFaded(false);
@@ -54,7 +50,7 @@ export function InlineMessage({
     return () => clearTimeout(timer);
   }, [state, fadeAfter]);
 
-  const text = children ?? DEFAULT_TEXT[state];
+  const text = children ?? (state === "info" || state === "warning" ? "" : words[state]);
   return (
     <span
       role={state === "error" ? "alert" : "status"}
@@ -82,7 +78,7 @@ export function InlineMessage({
           className="inline-flex cursor-pointer items-center gap-1 font-medium text-link-primary underline-offset-2 hover:underline"
         >
           <Icon icon={ArrowClockwise} size="xs" weight="bold" />
-          {retryLabel}
+          {retryLabel ?? words.retry}
         </button>
       )}
     </span>

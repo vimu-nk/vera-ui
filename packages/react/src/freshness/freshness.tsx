@@ -14,6 +14,8 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { Spinner } from "../lib/spinner";
 import { formatAgo, formatExact, useNow } from "../lib/time";
+import { useWords } from "../lib/use-words";
+import { freshnessWords, syncStatusWords } from "./words";
 
 export interface FreshnessProps {
   /** When the data last arrived. */
@@ -48,6 +50,7 @@ export function Freshness({
   now: fixedNow,
   className,
 }: FreshnessProps): ReactElement {
+  const words = useWords("freshness", freshnessWords);
   const ticking = useNow();
   const now = fixedNow ?? ticking;
   const age = updatedAt === null ? Number.POSITIVE_INFINITY : now - Number(updatedAt);
@@ -68,20 +71,20 @@ export function Freshness({
         >
           <span className="size-2 rounded-full bg-freshness-live text-freshness-live animate-live reduced-motion:animate-none" />
         </span>
-        <span className="font-medium text-text-primary">Live</span>
-        {ago && <span className="sr-only">, updated {ago}</span>}
+        <span className="font-medium text-text-primary">{words.live}</span>
+        {ago && <span className="sr-only">{words.liveUpdated(ago)}</span>}
       </>
     );
   } else if (stale) {
     content = (
       <>
         <Icon icon={Warning} size="sm" weight="fill" className="text-freshness-stale-icon" />
-        <span className="font-medium text-freshness-stale">Out of Date</span>
-        <span>· {ago ? `Updated ${ago}` : "Never updated"}</span>
+        <span className="font-medium text-freshness-stale">{words.outOfDate}</span>
+        <span>· {ago ? words.updated(ago) : words.neverUpdated}</span>
       </>
     );
   } else {
-    content = <span>Updated {ago}</span>;
+    content = <span>{words.updated(ago ?? "")}</span>;
   }
 
   return (
@@ -99,7 +102,7 @@ export function Freshness({
       {onRefresh && (
         <IconButton
           icon={ArrowClockwise}
-          label={refreshing ? "Refreshing" : "Refresh"}
+          label={refreshing ? words.refreshing : words.refresh}
           size="sm"
           onClick={onRefresh}
           disabled={refreshing}
@@ -132,20 +135,20 @@ export function SyncStatus({
   onRetry,
   className,
 }: SyncStatusProps): ReactElement {
-  const waiting = `${pending} ${pending === 1 ? "Change" : "Changes"} Waiting`;
+  const words = useWords("syncStatus", syncStatusWords);
   const look: Record<SyncState, [ReactNode, string, string?]> = {
-    saving: [<Spinner key="s" className="size-icon-sm text-loading-spinner" />, "Saving…"],
+    saving: [<Spinner key="s" className="size-icon-sm text-loading-spinner" />, words.saving],
     synced: [
       <Icon key="i" icon={CloudCheck} size="sm" className="text-status-success-icon" />,
-      "All Changes Saved",
+      words.synced,
     ],
     waiting: [
       <Icon key="i" icon={CloudArrowUp} size="sm" className="text-freshness-waiting" />,
-      pending > 0 ? waiting : "Waiting to Send",
+      words.waiting(pending),
     ],
     offline: [
       <Icon key="i" icon={CloudSlash} size="sm" className="text-freshness-offline" />,
-      pending > 0 ? `Offline · ${waiting}` : "Offline",
+      words.offline(pending),
     ],
     error: [
       <Icon
@@ -155,7 +158,7 @@ export function SyncStatus({
         weight="fill"
         className="text-status-danger-icon"
       />,
-      "Couldn't Sync",
+      words.error,
       "text-freshness-offline",
     ],
   };
@@ -181,7 +184,7 @@ export function SyncStatus({
           onClick={onRetry}
           className="cursor-pointer font-medium text-link-primary underline-offset-2 hover:underline"
         >
-          Retry
+          {words.retry}
         </button>
       )}
     </span>

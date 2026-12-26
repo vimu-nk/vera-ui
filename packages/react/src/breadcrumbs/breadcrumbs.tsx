@@ -4,7 +4,9 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "../menu/menu";
+import { breadcrumbsWords } from "./words";
 
 export interface BreadcrumbItem {
   /** The page or record's name. */
@@ -43,9 +45,10 @@ const crumb = [
 export function Breadcrumbs({
   items,
   max = 4,
-  label = "Breadcrumbs",
+  label,
   className,
 }: BreadcrumbsProps): ReactElement | null {
+  const words = useWords("breadcrumbs", breadcrumbsWords);
   const last = items.length - 1;
   if (last < 0) return null;
   const parent = items[last - 1];
@@ -56,17 +59,20 @@ export function Breadcrumbs({
   const first = items[0] as BreadcrumbItem;
 
   return (
-    <nav aria-label={label} className={cn("min-w-0 type-body-compact-01", className)}>
+    <nav
+      aria-label={label ?? words.label}
+      className={cn("min-w-0 type-body-compact-01", className)}
+    >
       {parent?.href && (
         <NavAnchor
           href={parent.href}
+          aria-label={words.backTo(parent.label)}
           className={cn(
             crumb,
             "-ms-1 h-control-lg w-fit max-w-[calc(100%+0.25rem)] gap-1 pe-2 md:hidden",
           )}
         >
           <Icon icon={CaretLeft} size="sm" className="shrink-0" />
-          <span className="sr-only">Back to </span>
           <span className="truncate">{parent.label}</span>
         </NavAnchor>
       )}
@@ -80,7 +86,7 @@ export function Breadcrumbs({
             <Menu>
               <MenuTrigger
                 render={<button type="button" />}
-                aria-label={`Show ${folded.length} More Levels`}
+                aria-label={words.showMore(folded.length)}
                 className={cn(crumb, "data-[popup-open]:bg-crumb-background-hover")}
               >
                 <Icon icon={DotsThree} size="sm" weight="bold" />
@@ -123,6 +129,7 @@ function Crumb({
   current: boolean;
   separator?: boolean;
 }) {
+  const words = useWords("breadcrumbs", breadcrumbsWords);
   const inside = item.icon ? (
     <>
       <Icon icon={item.icon} size="sm" />
@@ -159,7 +166,7 @@ function Crumb({
           <Menu>
             <MenuTrigger
               render={<button type="button" />}
-              aria-label={`Others Beside ${item.label}`}
+              aria-label={words.othersBeside(item.label)}
               className={cn(
                 crumb,
                 "px-0.5 text-crumb-separator data-[popup-open]:bg-crumb-background-hover data-[popup-open]:[&_svg]:rotate-180",

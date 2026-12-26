@@ -5,9 +5,11 @@ import { useFormat } from "../formatted-value/format-provider";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { formatExact, fromLocal, toDay, toInstant, toLocal, utcOffset } from "../lib/time";
+import { useWords } from "../lib/use-words";
 import { useClock } from "../schedule/clock";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { TimeInput, type TimeInputProps } from "../time-input/time-input";
+import { dateTimePickerWords } from "./words";
 
 const HOUR = 3_600_000;
 
@@ -98,9 +100,11 @@ export function DateTimePicker({
   readOnly,
   required,
   name,
-  "aria-label": label = "Date and Time",
+  "aria-label": given,
   className,
 }: DateTimePickerProps): ReactElement {
+  const words = useWords("dateTimePicker", dateTimePickerWords);
+  const label = given ?? words.label;
   const settings = useFormat();
   const clock = useClock();
   const hourCycle = cycle ?? clock.hourCycle;
@@ -155,7 +159,7 @@ export function DateTimePicker({
     >
       <div className="flex flex-wrap items-center gap-2">
         <DatePicker
-          aria-label={`${label}, Day`}
+          aria-label={words.day(label)}
           value={day ? toLocal(day) : null}
           onValueChange={(date) => put(date ? fromLocal(date) : null, time ?? usualTime ?? null)}
           min={min ? toLocal(min) : undefined}
@@ -167,7 +171,7 @@ export function DateTimePicker({
           required={required}
         />
         <TimeInput
-          aria-label={`${label}, Time`}
+          aria-label={words.time(label)}
           value={typing ?? time}
           onValueChange={(next) => {
             setTyping(next);
@@ -188,15 +192,15 @@ export function DateTimePicker({
           </span>
         )}
       </div>
-      {change?.kind === "twice" && current && (
+      {change?.kind === "twice" && current && time && (
         <div className="mt-2 flex animate-enter flex-wrap items-center gap-2 type-helper-01 text-field-description reduced-motion:animate-none">
-          <span>The clocks go back, so {time && say(time)} comes twice.</span>
+          <span>{words.twice(say(time))}</span>
           <SegmentedControl
             size="sm"
-            aria-label={`Which ${time && say(time)}`}
+            aria-label={words.which(say(time))}
             options={[
-              { value: "first", label: `First (${utcOffset(change.first, timeZone)})` },
-              { value: "second", label: `Second (${utcOffset(change.second, timeZone)})` },
+              { value: "first", label: words.first(utcOffset(change.first, timeZone)) },
+              { value: "second", label: words.second(utcOffset(change.second, timeZone)) },
             ]}
             value={current.getTime() === change.second.getTime() ? "second" : "first"}
             onValueChange={(which) => commit(which === "second" ? change.second : change.first)}
@@ -209,8 +213,7 @@ export function DateTimePicker({
           className="m-0 mt-2 flex animate-enter items-start gap-1.5 type-helper-01 text-field-description reduced-motion:animate-none"
         >
           <Icon icon={Info} size="sm" className="mt-px shrink-0" />
-          The clocks go forward that night and skip {say(skipped.from)}, so this is now{" "}
-          {say(skipped.to)}.
+          {words.skipped(say(skipped.from), say(skipped.to))}
         </p>
       )}
       {name && <input type="hidden" name={name} value={current ? current.toISOString() : ""} />}

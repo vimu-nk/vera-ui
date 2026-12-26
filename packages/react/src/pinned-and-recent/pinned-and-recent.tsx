@@ -16,6 +16,7 @@ import { cn } from "../lib/cn";
 import { prefersReducedMotion } from "../lib/motion";
 import { NavAnchor } from "../lib/nav-link";
 import { readStored, writeStored } from "../lib/stored";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   Menu,
@@ -30,6 +31,7 @@ import {
 import { navRow } from "../side-navigation/nav-list";
 import { RailContext } from "../side-navigation/state";
 import { Tooltip } from "../tooltip/tooltip";
+import { pinnedAndRecentWords } from "./words";
 
 /** A page or record people can pin, in a form that can be saved. */
 export interface PinnedRecord {
@@ -82,6 +84,7 @@ export function usePinnedAndRecent({
   max = 5,
   initial,
 }: UsePinnedAndRecentOptions = {}): PinnedAndRecentState {
+  const words = useWords("pinnedAndRecent", pinnedAndRecentWords);
   const [saved, setSaved] = useState<Saved>(() =>
     read(storageKey, {
       pinned: [...(initial?.pinned ?? [])],
@@ -135,7 +138,7 @@ export function usePinnedAndRecent({
           ? before.pinned.filter((r) => r.id !== record.id)
           : [...before.pinned, { ...record }],
       }));
-      announce(off ? `${record.label} unpinned.` : `${record.label} pinned.`);
+      announce(off ? words.wasUnpinned(record.label) : words.wasPinned(record.label));
     },
     move: (from, to) => {
       const record = saved.pinned[from];
@@ -145,11 +148,11 @@ export function usePinnedAndRecent({
         pinned.splice(to, 0, record);
         return { ...before, pinned };
       });
-      announce(`${record.label} moved to ${to + 1} of ${saved.pinned.length}.`);
+      announce(words.wasMoved(record.label, to + 1, saved.pinned.length));
     },
     clearRecent: () => {
       update((before) => ({ ...before, recent: [] }));
-      announce("Recent list cleared.");
+      announce(words.wasCleared);
     },
   };
 }
@@ -164,14 +167,15 @@ export interface PinButtonProps {
 
 /** The pin beside a record's title. It fills in and drops into place when pressed. */
 export function PinButton({ record, state, size = "md", className }: PinButtonProps): ReactElement {
+  const words = useWords("pinnedAndRecent", pinnedAndRecentWords);
   const on = state.isPinned(record.id);
   return (
-    <Tooltip content={on ? "Unpin From Navigation" : "Pin to Navigation"}>
+    <Tooltip content={on ? words.unpinFromNavigation : words.pinToNavigation}>
       <Button
         variant="ghost"
         size={size}
         iconOnly
-        aria-label={`Pin ${record.label}`}
+        aria-label={words.pinRecord(record.label)}
         aria-pressed={on}
         onClick={() => state.togglePin(record)}
         className={cn(on && "[&_svg]:text-side-nav-icon-selected", className)}
@@ -209,10 +213,13 @@ export function PinnedAndRecent({
   state,
   current,
   icons = {},
-  pinnedLabel = "Pinned",
-  recentLabel = "Recent",
+  pinnedLabel: ownPinned,
+  recentLabel: ownRecent,
   className,
 }: PinnedAndRecentProps): ReactElement | null {
+  const words = useWords("pinnedAndRecent", pinnedAndRecentWords);
+  const pinnedLabel = ownPinned ?? words.pinned;
+  const recentLabel = ownRecent ?? words.recent;
   const rail = useContext(RailContext);
   const { pinned, recent } = state;
   if (!pinned.length && !recent.length) return null;
@@ -225,12 +232,10 @@ export function PinnedAndRecent({
     return (
       <div className={cn(styles.row(), className)}>
         <Menu>
-          <Tooltip content={`${pinnedLabel} and ${recentLabel}`} side="right">
+          <Tooltip content={words.both(pinnedLabel, recentLabel)} side="right">
             <MenuTrigger render={<button type="button" />} className={styles.link()}>
               <Icon icon={PushPin} size="sm" className={styles.icon()} />
-              <span className={styles.label()}>
-                {pinnedLabel} and {recentLabel}
-              </span>
+              <span className={styles.label()}>{words.both(pinnedLabel, recentLabel)}</span>
             </MenuTrigger>
           </Tooltip>
           <MenuContent side="right" align="start" sideOffset={12} sheetOnPhone={false}>
@@ -283,7 +288,7 @@ export function PinnedAndRecent({
                 "group-hover/list:opacity-100 pointer-coarse:opacity-100",
               )}
             >
-              Clear
+              {words.clear}
             </button>
           </ListHeading>
           <ul className="flex flex-col gap-0.5">
@@ -294,10 +299,10 @@ export function PinnedAndRecent({
                   icon={iconFor(record, Clock)}
                   current={record.id === current}
                 >
-                  <Tooltip content="Pin" side="right">
+                  <Tooltip content={words.pin} side="right">
                     <button
                       type="button"
-                      aria-label={`Pin ${record.label}`}
+                      aria-label={words.pinRecord(record.label)}
                       onClick={() => state.togglePin(record)}
                       className={rowButton}
                     >
@@ -378,6 +383,7 @@ function PinnedList({
   current?: string | null;
   iconFor: (record: PinnedRecord) => IconComponent;
 }) {
+  const words = useWords("pinnedAndRecent", pinnedAndRecentWords);
   const { pinned, move } = state;
   const list = useRef<HTMLUListElement>(null);
   const tops = useRef(new Map<string, number>());
@@ -481,7 +487,7 @@ function PinnedList({
             >
               <Menu>
                 <MenuTrigger
-                  render={<button type="button" aria-label={`Options for ${record.label}`} />}
+                  render={<button type="button" aria-label={words.optionsFor(record.label)} />}
                   className={rowButton}
                 >
                   <Icon icon={DotsThree} size="sm" weight="bold" />
@@ -493,7 +499,7 @@ function PinnedList({
                     disabled={index === 0}
                     onClick={() => move(index, index - 1)}
                   >
-                    Move Up
+                    {words.moveUp}
                   </MenuItem>
                   <MenuItem
                     icon={<Icon icon={ArrowDown} />}
@@ -501,14 +507,14 @@ function PinnedList({
                     disabled={index === pinned.length - 1}
                     onClick={() => move(index, index + 1)}
                   >
-                    Move Down
+                    {words.moveDown}
                   </MenuItem>
                   <MenuSeparator />
                   <MenuItem
                     icon={<Icon icon={PushPinSlash} />}
                     onClick={() => state.togglePin(record)}
                   >
-                    Unpin
+                    {words.unpin}
                   </MenuItem>
                 </MenuContent>
               </Menu>

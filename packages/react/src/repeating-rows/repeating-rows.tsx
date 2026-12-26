@@ -16,7 +16,9 @@ import { cn } from "../lib/cn";
 import { useFlip } from "../lib/flip";
 import { MoveHandle } from "../lib/move-handle";
 import { useReorder } from "../lib/reorder";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { repeatingRowsWords } from "./words";
 
 export interface RepeatingCell<Row> {
   row: Row;
@@ -99,7 +101,7 @@ export function RepeatingRows<Row>({
   columns,
   createRow,
   copyRow,
-  itemName = "Line",
+  itemName: given,
   addLabel,
   min = 1,
   max = Number.POSITIVE_INFINITY,
@@ -109,13 +111,15 @@ export function RepeatingRows<Row>({
   summary,
   className,
 }: RepeatingRowsProps<Row>): ReactElement {
+  const words = useWords("repeatingRows", repeatingRowsWords);
+  const itemName = given ?? words.item;
   const list = useRef<HTMLOListElement>(null);
   const [removed, setRemoved] = useState<{ row: Row; at: number } | null>(null);
   /** Where the keyboard goes once the rows have changed. */
   const goTo = useRef<{ row: string; column: string | null } | null>(null);
   const flip = useFlip(list);
   const ids = rows.map(rowId);
-  const name = (index: number) => `${itemName} ${index + 1}`;
+  const name = (index: number) => words.name(itemName, index + 1);
   const full = rows.length >= max;
 
   const focusCell = (id: string, column: string | null): boolean => {
@@ -146,7 +150,7 @@ export function RepeatingRows<Row>({
     const row = createRow();
     goTo.current = { row: rowId(row), column };
     change([...rows, row]);
-    announce(`${name(rows.length)} added.`);
+    announce(words.wasAdded(name(rows.length)));
   };
   const copy = (index: number) => {
     const from = rows[index];
@@ -154,7 +158,7 @@ export function RepeatingRows<Row>({
     const row = copyRow(from);
     goTo.current = { row: rowId(row), column: null };
     change([...rows.slice(0, index + 1), row, ...rows.slice(index + 1)]);
-    announce(`${name(index)} copied.`);
+    announce(words.wasCopied(name(index)));
   };
   const remove = (index: number) => {
     const row = rows[index];
@@ -165,7 +169,7 @@ export function RepeatingRows<Row>({
     if (near !== undefined) goTo.current = { row: rowId(near), column: null };
     onRowsChange(next);
     setRemoved({ row, at: index });
-    announce(`${name(index)} removed. You can undo this below the list.`);
+    announce(words.wasRemoved(name(index)));
   };
   const undo = () => {
     if (!removed) return;
@@ -173,7 +177,7 @@ export function RepeatingRows<Row>({
     next.splice(removed.at, 0, removed.row);
     goTo.current = { row: rowId(removed.row), column: null };
     change(next);
-    announce(`${name(removed.at)} is back.`);
+    announce(words.isBack(name(removed.at)));
   };
   const move = (id: string, to: number, dragged = false) => {
     const from = ids.indexOf(id);
@@ -185,7 +189,7 @@ export function RepeatingRows<Row>({
     // The rows already stepped aside while people dragged.
     if (dragged) flip();
     change(next);
-    announce(`${itemName} ${from + 1} is now ${to + 1} of ${rows.length}.`);
+    announce(words.wasMoved(name(from), to + 1, rows.length));
   };
   const { dragging, start, justDragged } = useReorder({
     axis: "y",
@@ -363,8 +367,8 @@ export function RepeatingRows<Row>({
                       <IconButton
                         icon={Copy}
                         size="sm"
-                        label={`Copy ${name(index)}`}
-                        tooltip="Copy"
+                        label={words.copyLine(name(index))}
+                        tooltip={words.copy}
                         disabled={full}
                         onClick={() => copy(index)}
                       />
@@ -373,8 +377,8 @@ export function RepeatingRows<Row>({
                       icon={Trash}
                       size="sm"
                       variant="danger-quiet"
-                      label={`Remove ${name(index)}`}
-                      tooltip="Remove"
+                      label={words.removeLine(name(index))}
+                      tooltip={words.remove}
                       disabled={rows.length <= min}
                       onClick={() => remove(index)}
                     />
@@ -388,7 +392,7 @@ export function RepeatingRows<Row>({
       <div className="mt-2 flex flex-wrap items-start gap-x-4 gap-y-3 @2xl:relative">
         {totals && totals.length > 0 && (
           <dl
-            aria-label="Totals"
+            aria-label={words.totals}
             className="order-last m-0 flex w-full flex-col gap-1 border-x border-transparent px-2 pt-1.5 type-body-compact-01 @max-2xl:px-3"
           >
             {totals.map((total) => (
@@ -425,18 +429,16 @@ export function RepeatingRows<Row>({
             disabled={full}
             startIcon={<Icon icon={Plus} />}
           >
-            {addLabel ?? `Add ${itemName}`}
+            {addLabel ?? words.add(itemName)}
           </Button>
           {full && (
-            <span className="type-body-compact-01 text-line-item-note">
-              That's all {max}. Remove one to add another.
-            </span>
+            <span className="type-body-compact-01 text-line-item-note">{words.full(max)}</span>
           )}
           {removed && (
             <span className="flex animate-enter items-center gap-1 type-body-compact-01 text-line-item-note reduced-motion:animate-none">
-              {name(removed.at)} removed.
+              {words.removed(name(removed.at))}
               <Button variant="ghost" size="sm" onClick={undo}>
-                Undo
+                {words.undo}
               </Button>
             </span>
           )}

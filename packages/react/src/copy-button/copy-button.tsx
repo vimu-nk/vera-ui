@@ -3,7 +3,9 @@ import { type ReactElement, useEffect, useRef, useState } from "react";
 import { Button, type ButtonProps } from "../button/button";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { Tooltip } from "../tooltip/tooltip";
+import { copyButtonWords } from "./words";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -34,9 +36,9 @@ export interface CopyButtonProps
  */
 export function CopyButton({
   value,
-  label = "Copy",
-  copiedLabel = "Copied",
-  failedLabel = "Copy Failed",
+  label: given,
+  copiedLabel,
+  failedLabel,
   iconOnly = false,
   resetAfter = 2000,
   onCopy,
@@ -44,6 +46,8 @@ export function CopyButton({
   size,
   ...rest
 }: CopyButtonProps): ReactElement {
+  const words = useWords("copyButton", copyButtonWords);
+  const label = given ?? words.copy;
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -62,7 +66,11 @@ export function CopyButton({
     timer.current = setTimeout(() => setState("idle"), resetAfter);
   };
 
-  const shown = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : label;
+  const shown = {
+    idle: label,
+    copied: copiedLabel ?? words.copied,
+    failed: failedLabel ?? words.failed,
+  }[state];
   const icon = state === "copied" ? Check : state === "failed" ? WarningCircle : Copy;
   const iconNode = (
     // The key restarts the small pop-in each time the icon changes.

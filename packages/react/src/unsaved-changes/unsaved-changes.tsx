@@ -1,13 +1,19 @@
 import { type ReactElement, useCallback, useEffect, useRef } from "react";
 import { AlertDialog, AlertDialogContent, confirm } from "../alert-dialog/alert-dialog";
+import { useWords } from "../lib/use-words";
+import { unsavedChangesWords } from "./words";
 
-const wording = {
-  title: "Discard Unsaved Changes?",
-  description: "You have changes that haven’t been saved. If you leave now, they’ll be lost.",
-  actionLabel: "Discard Changes",
-  cancelLabel: "Keep Editing",
-  tone: "warning",
-} as const;
+/** The question, in the words of the app. */
+function useWording() {
+  const words = useWords("unsavedChanges", unsavedChangesWords);
+  return {
+    title: words.title,
+    description: words.description,
+    actionLabel: words.discard,
+    cancelLabel: words.keepEditing,
+    tone: "warning",
+  } as const;
+}
 
 export interface UnsavedChangesDialogProps {
   open: boolean;
@@ -26,6 +32,7 @@ export function UnsavedChangesDialog({
   onKeepEditing,
   onDiscard,
 }: UnsavedChangesDialogProps): ReactElement {
+  const wording = useWording();
   return (
     // Cancel, Escape and the action report through their own callbacks.
     <AlertDialog open={open}>
@@ -43,6 +50,8 @@ export function UnsavedChangesDialog({
 export function useUnsavedChanges(dirty: boolean): () => Promise<boolean> {
   const dirtiref = useRef(dirty);
   dirtiref.current = dirty;
+  const wording = useRef<ReturnType<typeof useWording>>(null);
+  wording.current = useWording();
 
   useEffect(() => {
     if (!dirty) return;
@@ -53,5 +62,8 @@ export function useUnsavedChanges(dirty: boolean): () => Promise<boolean> {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
-  return useCallback(async () => (dirtiref.current ? confirm(wording) : true), []);
+  return useCallback(
+    async () => (dirtiref.current && wording.current ? confirm(wording.current) : true),
+    [],
+  );
 }

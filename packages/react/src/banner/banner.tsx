@@ -5,6 +5,8 @@ import { CloseButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useOnlineStatus } from "../lib/online";
 import { type Tone, toneIcons, toneNames } from "../lib/tones";
+import { useWords } from "../lib/use-words";
+import { bannerWords } from "./words";
 
 const TONES: Record<Tone, [string, string]> = {
   neutral: [
@@ -59,13 +61,15 @@ export function Banner({
   live = false,
   className,
 }: BannerProps): ReactElement {
+  const words = useWords("banner", bannerWords);
+  const tones = useWords("tones", toneNames);
   const [box, iconColor] = TONES[tone];
   const role = live ? (tone === "danger" || tone === "warning" ? "alert" : "status") : "region";
   const Wrapper = role === "region" ? "section" : "div";
   return (
     <Wrapper
       role={role === "region" ? undefined : role}
-      aria-label={role === "region" ? (title ?? toneNames[tone]) : undefined}
+      aria-label={role === "region" ? (title ?? tones[tone]) : undefined}
       data-tone={tone}
       className={cn(
         "flex w-full items-center gap-3 border-b px-4 py-2 text-banner-neutral-text",
@@ -81,12 +85,14 @@ export function Banner({
         className={cn("shrink-0", iconColor)}
       />
       <p className="min-w-0 flex-1">
-        <span className="sr-only">{toneNames[tone]}: </span>
+        <span className="sr-only">{tones[tone]}: </span>
         {title && <strong className="mr-1.5 font-semibold">{title}</strong>}
         {children}
       </p>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-      {onDismiss && <CloseButton label="Dismiss" onClick={onDismiss} className="-my-1 -mr-2" />}
+      {onDismiss && (
+        <CloseButton label={words.dismiss} onClick={onDismiss} className="-my-1 -mr-2" />
+      )}
     </Wrapper>
   );
 }
@@ -114,6 +120,7 @@ export function OfflineBanner({
   online: forced,
   className,
 }: OfflineBannerProps): ReactElement | null {
+  const words = useWords("banner", bannerWords);
   const browserOnline = useOnlineStatus();
   const online = forced ?? browserOnline;
   const wasOffline = useRef(false);
@@ -135,20 +142,16 @@ export function OfflineBanner({
   if (online) {
     return (
       <Banner tone="success" icon={CheckCircle} live className={className}>
-        You're back online.{pending > 0 ? " Sending your changes now." : ""}
+        {words.backOnline(pending)}
       </Banner>
     );
   }
-  const waiting =
-    pending > 0
-      ? ` ${pending} ${pending === 1 ? "change" : "changes"} will be sent when you reconnect.`
-      : " You can keep working; we'll reconnect when we can.";
   return (
     <Banner
       tone="warning"
       icon={WifiSlash}
       live
-      title="You're Offline"
+      title={words.offline}
       className={className}
       actions={
         onRetry ? (
@@ -157,12 +160,12 @@ export function OfflineBanner({
             onClick={onRetry}
             className="cursor-pointer type-body-compact-01 font-medium text-link-primary underline-offset-2 hover:underline"
           >
-            Try Again
+            {words.tryAgain}
           </button>
         ) : undefined
       }
     >
-      {children ?? waiting.trim()}
+      {children ?? words.offlineText(pending)}
     </Banner>
   );
 }

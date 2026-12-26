@@ -21,6 +21,7 @@ import { resolveLocale } from "../lib/locale";
 import { NavAnchor } from "../lib/nav-link";
 import { daysBetween, toDay, useNow } from "../lib/time";
 import { type Tone, toneIcons, toneNames } from "../lib/tones";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
   Menu,
@@ -36,6 +37,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { RelativeTime } from "../relative-time/relative-time";
 import { SegmentedControl } from "../segmented-control/segmented-control";
+import { notificationWords } from "./words";
 
 export interface NotificationAction {
   /** A verb first, in Title Case: "Approve". */
@@ -126,6 +128,7 @@ export function NotificationPanel({
   now: fixedNow,
   className,
 }: NotificationPanelProps): ReactElement {
+  const words = useWords("notifications", notificationWords);
   const ticking = useNow();
   const now = fixedNow ?? ticking;
   const settings = useFormat();
@@ -153,8 +156,8 @@ export function NotificationPanel({
 
   const nameDay = (item: NotificationItem, key: string): string => {
     const ago = daysBetween(key, today);
-    if (ago === 0) return "Today";
-    if (ago === 1) return "Yesterday";
+    if (ago === 0) return words.today;
+    if (ago === 1) return words.yesterday;
     return new Intl.DateTimeFormat(language, {
       weekday: "long",
       day: "numeric",
@@ -182,35 +185,31 @@ export function NotificationPanel({
   }
 
   return (
-    <section
-      ref={root}
-      aria-label="Notifications"
-      className={cn("flex min-h-0 flex-col", className)}
-    >
+    <section ref={root} aria-label={words.title} className={cn("flex min-h-0 flex-col", className)}>
       <header className="flex shrink-0 flex-col gap-2 border-notification-divider border-b px-4 pt-3 pb-3">
         {!hideTitle && (
           <h2 className="m-0 flex h-6 items-center type-heading-compact-01 text-notification-title">
-            Notifications
+            {words.title}
           </h2>
         )}
         <div className="flex items-center gap-1">
           <SegmentedControl
             size="sm"
-            aria-label="Show"
+            aria-label={words.show}
             value={filter}
             onValueChange={(next) => {
               setFilter(next);
               setKept(new Set());
             }}
             options={[
-              { value: "all", label: "All" },
-              { value: "unread", label: "Unread", count: unread.length || undefined },
+              { value: "all", label: words.all },
+              { value: "unread", label: words.unread, count: unread.length || undefined },
             ]}
           />
           <span className="flex-1" />
           <IconButton
             icon={Checks}
-            label="Mark All as Read"
+            label={words.markAllAsRead}
             size="sm"
             disabled={unread.length === 0}
             focusableWhenDisabled
@@ -219,18 +218,13 @@ export function NotificationPanel({
                 unread.map((item) => item.id),
                 true,
               );
-              announce("All notifications marked as read.");
+              announce(words.allMarkedAsRead);
             }}
           />
           <Menu>
             <MenuTrigger
               render={
-                <IconButton
-                  icon={DotsThree}
-                  iconWeight="bold"
-                  label="Notification Options"
-                  size="sm"
-                />
+                <IconButton icon={DotsThree} iconWeight="bold" label={words.options} size="sm" />
               }
             />
             <MenuContent align="end">
@@ -241,9 +235,9 @@ export function NotificationPanel({
                   onGroupingChange?.(next);
                 }}
               >
-                <MenuGroupLabel>Group By</MenuGroupLabel>
-                <MenuRadioItem value="day">Day</MenuRadioItem>
-                <MenuRadioItem value="record">Record</MenuRadioItem>
+                <MenuGroupLabel>{words.groupBy}</MenuGroupLabel>
+                <MenuRadioItem value="day">{words.day}</MenuRadioItem>
+                <MenuRadioItem value="record">{words.record}</MenuRadioItem>
               </MenuRadioGroup>
               {settingsHref && (
                 <>
@@ -254,7 +248,7 @@ export function NotificationPanel({
                     closeOnClick
                     icon={<Icon icon={GearSix} />}
                   >
-                    Notification Settings
+                    {words.settings}
                   </MenuLinkItem>
                 </>
               )}
@@ -268,13 +262,11 @@ export function NotificationPanel({
             size="sm"
             kind={filter === "unread" ? "all-done" : "first-use"}
             icon={Bell}
-            title={filter === "unread" ? "All Caught Up" : "No Notifications Yet"}
+            title={filter === "unread" ? words.caughtUp : words.noneYet}
             headingLevel={3}
             className="py-10"
           >
-            {filter === "unread"
-              ? "You have read everything."
-              : "Requests, changes and reminders will show up here."}
+            {filter === "unread" ? words.caughtUpText : words.noneYetText}
           </EmptyState>
         ) : grouping === "day" ? (
           days.map((day) => (
@@ -306,7 +298,7 @@ export function NotificationPanel({
         {onLoadMore && list.length > 0 && (
           <div className="px-4 pt-1 pb-4">
             <Button variant="ghost" size="sm" fullWidth loading={loadingMore} onClick={onLoadMore}>
-              Load Older
+              {words.loadOlder}
             </Button>
           </div>
         )}
@@ -330,6 +322,8 @@ interface EntryProps {
 
 function Entry({ items, clock, now, locale, timeZone, setRead, onOpen, onMute }: EntryProps) {
   const [item, ...older] = items as [NotificationItem, ...NotificationItem[]];
+  const words = useWords("notifications", notificationWords);
+  const tones = useWords("tones", toneNames);
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const id = useId();
@@ -340,11 +334,11 @@ function Entry({ items, clock, now, locale, timeZone, setRead, onOpen, onMute }:
     if (unread) setRead(ids, true);
     onOpen?.(item);
   };
-  const words = (
+  const heading = (
     <>
-      {item.tone && <span className="sr-only">{toneNames[item.tone]}: </span>}
+      {item.tone && <span className="sr-only">{tones[item.tone]}: </span>}
       {item.title}
-      {unread && <span className="sr-only">, unread</span>}
+      {unread && <span className="sr-only">{words.isUnread}</span>}
     </>
   );
   // The whole entry can be pressed, and its buttons sit on top.
@@ -389,14 +383,14 @@ function Entry({ items, clock, now, locale, timeZone, setRead, onOpen, onMute }:
         >
           {item.href ? (
             <NavAnchor href={item.href} onClick={open} className={press}>
-              {words}
+              {heading}
             </NavAnchor>
           ) : onOpen ? (
             <button type="button" onClick={open} className={cn(press, "cursor-pointer")}>
-              {words}
+              {heading}
             </button>
           ) : (
-            words
+            heading
           )}
         </p>
         {item.description && (
@@ -459,7 +453,7 @@ function Entry({ items, clock, now, locale, timeZone, setRead, onOpen, onMute }:
                 "hover:underline focus-visible:outline-2 focus-visible:outline-focus",
               )}
             >
-              {older.length} Earlier {older.length === 1 ? "Update" : "Updates"}
+              {words.earlier(older.length)}
               <Icon
                 icon={CaretDown}
                 size={12}
@@ -498,8 +492,8 @@ function Entry({ items, clock, now, locale, timeZone, setRead, onOpen, onMute }:
                 icon={DotsThree}
                 iconWeight="bold"
                 size="sm"
-                label={`Options for ${item.title}`}
-                tooltip="Options"
+                label={words.optionsFor(item.title)}
+                tooltip={words.optionsHint}
               />
             }
           />
@@ -508,14 +502,14 @@ function Entry({ items, clock, now, locale, timeZone, setRead, onOpen, onMute }:
               icon={<Icon icon={unread ? Check : EnvelopeSimple} />}
               onClick={() => setRead(unread ? ids : [item.id], unread)}
             >
-              {unread ? "Mark as Read" : "Mark as Unread"}
+              {unread ? words.markAsRead : words.markAsUnread}
             </MenuItem>
             {onMute && item.kind && (
               <MenuItem
                 icon={<Icon icon={BellSlash} />}
                 onClick={() => item.kind && onMute(item.kind)}
               >
-                Mute {item.kind.label}
+                {words.mute(item.kind.label)}
               </MenuItem>
             )}
           </MenuContent>
@@ -564,19 +558,25 @@ export function NotificationBell({
   className,
   ...panel
 }: NotificationBellProps): ReactElement {
+  const words = useWords("notifications", notificationWords);
   const count = panel.items.filter((item) => item.unread).length;
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
-          <AppHeaderAction icon={Bell} label="Notifications" count={count} countLabel="unread" />
+          <AppHeaderAction
+            icon={Bell}
+            label={words.title}
+            count={count}
+            countLabel={words.unreadCount}
+          />
         }
       />
       <PopoverContent
         align="end"
         width="lg"
         padding="none"
-        aria-label="Notifications"
+        aria-label={words.title}
         className={cn("md:h-[min(40rem,var(--available-height))]", className)}
       >
         <NotificationPanel {...panel} className="h-full max-md:h-[72dvh]" />

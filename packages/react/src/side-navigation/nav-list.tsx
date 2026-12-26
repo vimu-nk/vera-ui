@@ -16,6 +16,7 @@ import { Kbd } from "../kbd/kbd";
 import { cn, tv } from "../lib/cn";
 import { Marker } from "../lib/marker";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import {
   Menu,
   MenuContent,
@@ -26,6 +27,7 @@ import {
 } from "../menu/menu";
 import { Tooltip } from "../tooltip/tooltip";
 import { RailContext } from "./state";
+import { sideNavigationWords } from "./words";
 
 export interface NavItem {
   id: string;
@@ -129,6 +131,7 @@ interface RowLinkProps extends Omit<ComponentProps<"a">, "children"> {
 }
 
 function RowLink({ item, children, ...rest }: RowLinkProps) {
+  const words = useWords("sideNavigation", sideNavigationWords);
   return (
     <NavAnchor
       {...rest}
@@ -138,7 +141,7 @@ function RowLink({ item, children, ...rest }: RowLinkProps) {
       {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}
-      {item.external && <span className="sr-only">(opens in a new tab)</span>}
+      {item.external && <span className="sr-only">{words.newTab}</span>}
     </NavAnchor>
   );
 }
@@ -256,6 +259,7 @@ interface TopItemProps {
 }
 
 function TopItem({ item, current, rail, icons, hint, open, onToggle, onNavigate }: TopItemProps) {
+  const words = useWords("sideNavigation", sideNavigationWords);
   const listId = useId();
   const group = Boolean(item.items?.length);
   const inside = contains(item, current);
@@ -328,7 +332,7 @@ function TopItem({ item, current, rail, icons, hint, open, onToggle, onNavigate 
                     closeOnClick
                     onClick={onNavigate}
                   >
-                    Overview
+                    {words.overview}
                   </MenuLinkItem>
                 )}
                 {item.items?.map((child) => (
@@ -399,7 +403,7 @@ function TopItem({ item, current, rail, icons, hint, open, onToggle, onNavigate 
                 className={styles.button()}
                 aria-expanded={open}
                 aria-controls={listId}
-                aria-label={open ? `Hide ${item.label} Pages` : `Show ${item.label} Pages`}
+                aria-label={open ? words.hidePages(item.label) : words.showPages(item.label)}
                 onClick={onToggle}
               >
                 <Caret open={open} />

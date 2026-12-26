@@ -3,7 +3,9 @@ import { Sparkle } from "@phosphor-icons/react";
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { popupMotion } from "../tooltip/tooltip";
+import { aiLabelWords } from "./words";
 
 export interface AiLabelProps {
   /** The visible text. @default "AI" */
@@ -26,14 +28,15 @@ export interface AiLabelProps {
  * know what to check. Uses the Discovery tone and a sparkle, never a gradient.
  */
 export function AiLabel({
-  children = "AI",
-  title = "Made with AI",
+  children,
+  title,
   explanation,
   details,
   actions,
   size = "md",
   className,
 }: AiLabelProps): ReactElement {
+  const words = useWords("aiLabel", aiLabelWords);
   return (
     <Popover.Root>
       <Popover.Trigger
@@ -46,8 +49,8 @@ export function AiLabel({
         )}
       >
         <Icon icon={Sparkle} size={12} weight="fill" className="text-ai-label-icon" />
-        {children}
-        <span className="sr-only">: about this content</span>
+        {children ?? words.label}
+        <span className="sr-only">{words.about}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} className="z-(--vera-z-popover)">
@@ -60,7 +63,7 @@ export function AiLabel({
           >
             <Popover.Title className="flex items-center gap-1.5 type-heading-compact-01 text-text-primary">
               <Icon icon={Sparkle} size="sm" weight="fill" className="text-ai-label-icon" />
-              {title}
+              {title ?? words.title}
             </Popover.Title>
             <Popover.Description
               render={<div />}

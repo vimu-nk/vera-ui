@@ -16,6 +16,8 @@ import { Icon } from "../icon/icon";
 import { Menu, MenuContent, MenuItem } from "../menu/menu";
 import { cn } from "./cn";
 import { hint } from "./hint";
+import { moveHandleWords } from "./move-handle.words";
+import { useWords } from "./use-words";
 
 /**
  * The handle people drag something by. A press without a drag opens a menu with every way to
@@ -42,6 +44,7 @@ export function MoveHandle({
   children?: ReactNode;
   className?: string;
 }): ReactElement {
+  const words = useWords("moveHandle", moveHandleWords);
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const item = (label: string, icon: typeof ArrowUp, to: number, stay: boolean) => (
@@ -59,11 +62,11 @@ export function MoveHandle({
       <button
         ref={button}
         type="button"
-        aria-label={`Move ${name}`}
+        aria-label={words.move(name)}
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={last < 1}
-        {...hint("Drag, or Press to Move")}
+        {...hint(words.hint)}
         onPointerDown={onDragStart}
         onClick={() => {
           if (!justDragged()) setOpen(true);
@@ -95,13 +98,13 @@ export function MoveHandle({
           <MenuContent
             anchor={button}
             align="start"
-            aria-label={`Move ${name}`}
+            aria-label={words.move(name)}
             finalFocus={() => button.current}
           >
-            {item("Move Up", ArrowUp, at - 1, true)}
-            {item("Move Down", ArrowDown, at + 1, true)}
-            {item("Move to Top", ArrowLineUp, 0, false)}
-            {item("Move to Bottom", ArrowLineDown, last, false)}
+            {item(words.up, ArrowUp, at - 1, true)}
+            {item(words.down, ArrowDown, at + 1, true)}
+            {item(words.toTop, ArrowLineUp, 0, false)}
+            {item(words.toBottom, ArrowLineDown, last, false)}
           </MenuContent>
         </Menu>
       )}

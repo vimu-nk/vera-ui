@@ -14,6 +14,8 @@ import {
   springStyle,
   useShortcut,
 } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
+import { commandPaletteWords } from "./words";
 
 export interface CommandItem {
   /** Unique within its list. */
@@ -89,11 +91,13 @@ export function CommandPalette({
   open: openProp,
   onOpenChange,
   shortcut = ["mod", "k"],
-  placeholder = "Search pages, records and actions",
+  placeholder,
   onQueryChange,
-  emptyMessage = "No matches. Try another word.",
-  label = "Command Palette",
+  emptyMessage,
+  label: given,
 }: CommandPaletteProps): ReactElement {
+  const words = useWords("commandPalette", commandPaletteWords);
+  const label = given ?? words.label;
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
   const [query, setQuery] = useState("");
@@ -182,7 +186,7 @@ export function CommandPalette({
                 ))}
                 <Autocomplete.Input
                   aria-label={pages.at(-1)?.label ?? label}
-                  placeholder={pages.length ? "Search" : placeholder}
+                  placeholder={pages.length ? words.search : (placeholder ?? words.placeholder)}
                   className={cn(
                     "h-14 min-w-0 flex-1 bg-transparent type-body-02 text-command-input-text outline-none",
                     "placeholder:text-command-placeholder",
@@ -203,7 +207,7 @@ export function CommandPalette({
                 />
               </div>
               <Autocomplete.Empty className="px-4 py-8 text-center type-body-01 text-command-empty empty:hidden">
-                {emptyMessage}
+                {emptyMessage ?? words.noMatches}
               </Autocomplete.Empty>
               <Autocomplete.List className="min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain p-2 data-[empty]:hidden">
                 {(group: Group) => (
@@ -260,18 +264,18 @@ export function CommandPalette({
             <div className="hidden shrink-0 items-center gap-4 border-modal-divider border-t px-4 py-2 type-helper-01 text-command-item-hint md:flex">
               <span className="flex items-center gap-1.5">
                 <Kbd keys={["up"]} />
-                <Kbd keys={["down"]} /> Move
+                <Kbd keys={["down"]} /> {words.move}
               </span>
               <span className="flex items-center gap-1.5">
-                <Kbd keys={["enter"]} /> Choose
+                <Kbd keys={["enter"]} /> {words.choose}
               </span>
               {pages.length > 0 && (
                 <span className="flex items-center gap-1.5">
-                  <Kbd keys={["backspace"]} /> Back
+                  <Kbd keys={["backspace"]} /> {words.back}
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <Kbd keys={["escape"]} /> Close
+                <Kbd keys={["escape"]} /> {words.close}
               </span>
             </div>
           </BaseDialog.Popup>

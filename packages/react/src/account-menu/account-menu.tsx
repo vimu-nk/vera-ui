@@ -3,6 +3,7 @@ import { type ReactElement, type ReactNode, useContext, useState } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { initials } from "../lib/initials";
+import { useWords } from "../lib/use-words";
 import {
   Menu,
   MenuContent,
@@ -16,6 +17,7 @@ import {
   MenuTrigger,
 } from "../menu/menu";
 import { RailContext } from "../side-navigation/state";
+import { accountMenuWords } from "./words";
 
 export type ThemeChoice = "light" | "dark" | "system";
 export type DensityChoice = "default" | "compact";
@@ -84,9 +86,10 @@ export function AccountMenu({
   density,
   onDensityChange,
   onSignOut,
-  signOutLabel = "Sign Out",
+  signOutLabel,
   className,
 }: AccountMenuProps): ReactElement {
+  const words = useWords("accountMenu", accountMenuWords);
   const rail = useContext(RailContext);
   const row = variant === "row";
   const choices = Boolean(onThemeChange || onDensityChange);
@@ -113,7 +116,7 @@ export function AccountMenu({
         <Photo name={name} image={image} />
         {row && !rail ? (
           <>
-            <span className="sr-only">Account: </span>
+            <span className="sr-only">{words.account} </span>
             <span className="flex min-w-0 flex-1 flex-col text-start">
               <span className="truncate type-body-compact-01 font-medium text-account-name">
                 {name}
@@ -123,7 +126,9 @@ export function AccountMenu({
             <Icon icon={CaretUpDown} size="sm" className="shrink-0 text-switcher-icon" />
           </>
         ) : (
-          <span className="sr-only">Account: {name}</span>
+          <span className="sr-only">
+            {words.account} {name}
+          </span>
         )}
       </MenuTrigger>
       <MenuContent align={row ? "start" : "end"} side={row ? "top" : "bottom"} className="min-w-60">
@@ -139,26 +144,26 @@ export function AccountMenu({
         {choices && children && <MenuSeparator />}
         {onThemeChange && (
           <Choice
-            label="Theme"
+            label={words.theme}
             icon={Moon}
             value={theme ?? "system"}
             onChange={(value) => onThemeChange(value as ThemeChoice)}
             options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-              { value: "system", label: "Match System" },
+              { value: "light", label: words.light },
+              { value: "dark", label: words.dark },
+              { value: "system", label: words.system },
             ]}
           />
         )}
         {onDensityChange && (
           <Choice
-            label="Density"
+            label={words.density}
             icon={SlidersHorizontal}
             value={density ?? "default"}
             onChange={(value) => onDensityChange(value as DensityChoice)}
             options={[
-              { value: "default", label: "Comfortable" },
-              { value: "compact", label: "Compact" },
+              { value: "default", label: words.comfortable },
+              { value: "compact", label: words.compact },
             ]}
           />
         )}
@@ -166,7 +171,7 @@ export function AccountMenu({
           <>
             {(children || choices) && <MenuSeparator />}
             <MenuItem tone="danger" icon={<Icon icon={SignOut} />} onClick={onSignOut}>
-              {signOutLabel}
+              {signOutLabel ?? words.signOut}
             </MenuItem>
           </>
         )}

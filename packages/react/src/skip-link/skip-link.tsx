@@ -1,6 +1,8 @@
 import type { ComponentProps, ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { focusTarget } from "../lib/focus-target";
+import { useWords } from "../lib/use-words";
+import { skipLinkWords } from "./words";
 
 export interface SkipLinkProps extends ComponentProps<"a"> {
   /** The part of the page to jump to, for example "#main". That element needs the `id`. @default "#main" */
@@ -13,11 +15,12 @@ export interface SkipLinkProps extends ComponentProps<"a"> {
  */
 export function SkipLink({
   href = "#main",
-  children = "Skip to Content",
+  children,
   className,
   onClick,
   ...rest
 }: SkipLinkProps): ReactElement {
+  const words = useWords("skipLink", skipLinkWords);
   return (
     <a
       {...rest}
@@ -39,7 +42,7 @@ export function SkipLink({
         className,
       )}
     >
-      {children}
+      {children ?? words.skip}
     </a>
   );
 }

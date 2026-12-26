@@ -3,9 +3,11 @@ import { type ReactElement, useEffect, useRef } from "react";
 import { Avatar } from "../avatar/avatar";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { RelativeTime } from "../relative-time/relative-time";
+import { recordPresenceWords } from "./words";
 
 export interface PresentPerson {
   id: string;
@@ -31,14 +33,16 @@ export interface RecordPresenceProps {
 const firstName = (name: string) => name.split(" ")[0] ?? name;
 
 /** "Diana is editing Pay Details", or nothing while nobody edits. */
-function editingWords(people: readonly PresentPerson[]): string | null {
+function editingText(
+  people: readonly PresentPerson[],
+  words: typeof recordPresenceWords,
+): string | null {
   const [first, ...rest] = people.filter((person) => person.doing === "editing");
   if (!first) return null;
-  if (rest.length === 0)
-    return `${firstName(first.name)} is editing${first.part ? ` ${first.part}` : ""}`;
+  if (rest.length === 0) return words.isEditing(firstName(first.name), first.part);
   if (rest.length === 1)
-    return `${firstName(first.name)} and ${firstName(rest[0]?.name ?? "")} are editing`;
-  return `${rest.length + 1} people are editing`;
+    return words.areEditing(firstName(first.name), firstName(rest[0]?.name ?? ""));
+  return words.manyEditing(rest.length + 1);
 }
 
 /**
@@ -51,14 +55,15 @@ export function RecordPresence({
   max = 3,
   className,
 }: RecordPresenceProps): ReactElement | null {
-  const words = editingWords(people);
+  const words = useWords("recordPresence", recordPresenceWords);
+  const editing = editingText(people, words);
   // Someone starting to edit matters to a person who is about to do the same.
-  const told = useRef(words);
+  const told = useRef(editing);
   useEffect(() => {
-    if (told.current === words) return;
-    told.current = words;
-    if (words) announce(`${words}.`);
-  }, [words]);
+    if (told.current === editing) return;
+    told.current = editing;
+    if (editing) announce(`${editing}.`);
+  }, [editing]);
   if (people.length === 0) return null;
 
   // Whoever is editing comes first.
@@ -67,7 +72,7 @@ export function RecordPresence({
   );
   const shown = sorted.slice(0, sorted.length - max === 1 ? max + 1 : max);
   const rest = sorted.length - shown.length;
-  const names = `${sorted.length} ${sorted.length === 1 ? "Other Person" : "Others"} Here`;
+  const names = words.here(sorted.length);
   return (
     <Popover>
       <PopoverTrigger
@@ -99,9 +104,9 @@ export function RecordPresence({
           )}
         </span>
         <span className="sr-only">{names}. </span>
-        {words && (
+        {editing && (
           <span className="min-w-0 truncate type-body-compact-01 text-presence-text max-md:sr-only">
-            {words}
+            {editing}
           </span>
         )}
       </PopoverTrigger>
@@ -116,10 +121,8 @@ export function RecordPresence({
                 </span>
                 <span className="block type-helper-01 text-presence-text">
                   {person.doing === "editing"
-                    ? person.part
-                      ? `Editing ${person.part}`
-                      : "Editing"
-                    : (person.description ?? "Looking")}
+                    ? words.editing(person.part)
+                    : (person.description ?? words.looking)}
                   {person.since && (
                     <>
                       {" · "}

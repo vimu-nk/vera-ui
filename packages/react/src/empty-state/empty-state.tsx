@@ -8,41 +8,48 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { emptyStateWords } from "./words";
 
 export type EmptyStateKind = "first-use" | "no-results" | "all-done" | "no-access" | "error";
 
 const KINDS: Record<
   EmptyStateKind,
-  { icon: IconComponent; color: string; title: string; text?: string }
+  {
+    icon: IconComponent;
+    color: string;
+    title: keyof typeof emptyStateWords;
+    text?: keyof typeof emptyStateWords;
+  }
 > = {
   "first-use": {
     icon: FolderSimplePlus,
     color: "text-empty-state-icon",
-    title: "Nothing Here Yet",
+    title: "firstUse",
   },
   "no-results": {
     icon: MagnifyingGlass,
     color: "text-empty-state-icon",
-    title: "No Results",
-    text: "Try other words, or clear the filters to see everything.",
+    title: "noResults",
+    text: "noResultsText",
   },
   "all-done": {
     icon: CheckCircle,
     color: "text-empty-state-success",
-    title: "All Done",
-    text: "There's nothing waiting for you right now.",
+    title: "allDone",
+    text: "allDoneText",
   },
   "no-access": {
     icon: LockSimple,
     color: "text-empty-state-icon",
-    title: "You Don't Have Access",
-    text: "Ask an admin to give you access if you need it.",
+    title: "noAccess",
+    text: "noAccessText",
   },
   error: {
     icon: WarningCircle,
     color: "text-empty-state-danger",
-    title: "Something Went Wrong",
-    text: "Try again in a moment. If it keeps happening, contact support.",
+    title: "error",
+    text: "errorText",
   },
 };
 
@@ -117,9 +124,10 @@ export function EmptyState({
   headingLevel = 2,
   className,
 }: EmptyStateProps): ReactElement {
+  const words = useWords("emptyState", emptyStateWords);
   const look = KINDS[kind];
   const Heading = `h${headingLevel}` as const;
-  const text = children ?? look.text;
+  const text = children ?? (look.text && words[look.text]);
   return (
     <div
       data-kind={kind}
@@ -141,7 +149,7 @@ export function EmptyState({
                 : "type-heading-compact-01",
           )}
         >
-          {title ?? look.title}
+          {title ?? words[look.title]}
         </Heading>
         {text && (
           <div

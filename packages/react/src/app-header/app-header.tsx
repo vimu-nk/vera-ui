@@ -5,9 +5,11 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { Kbd } from "../kbd/kbd";
 import { cn } from "../lib/cn";
 import { NavAnchor } from "../lib/nav-link";
+import { useWords } from "../lib/use-words";
 import { useSideNavigation } from "../side-navigation/state";
 import { SkipLink } from "../skip-link/skip-link";
 import { Tooltip } from "../tooltip/tooltip";
+import { appHeaderWords } from "./words";
 
 const control = [
   "relative flex size-control-md shrink-0 cursor-pointer select-none items-center justify-center rounded-control text-app-header-icon",
@@ -115,6 +117,7 @@ export function AppHeader({
   skipTo = "#main",
   className,
 }: AppHeaderProps): ReactElement {
+  const words = useWords("appHeader", appHeaderWords);
   const nav = useSideNavigation();
   const tone = environment?.tone ?? "warning";
   const folded = nav?.state !== "open";
@@ -137,13 +140,13 @@ export function AppHeader({
         {nav && (
           <>
             <Tooltip
-              content={folded ? "Open Navigation" : "Fold Navigation"}
+              content={folded ? words.openNavigation : words.foldNavigation}
               shortcut={["mod", "b"]}
               side="bottom"
             >
               <button
                 type="button"
-                aria-label="Navigation"
+                aria-label={words.navigation}
                 aria-expanded={!folded}
                 onClick={nav.toggle}
                 className={cn(control, "max-md:hidden")}
@@ -153,7 +156,7 @@ export function AppHeader({
             </Tooltip>
             <button
               type="button"
-              aria-label="Menu"
+              aria-label={words.menu}
               aria-haspopup="dialog"
               aria-expanded={nav.phoneOpen}
               onClick={() => nav.setPhoneOpen(true)}
@@ -173,7 +176,7 @@ export function AppHeader({
         >
           {logo}
           {product && <span className="truncate type-heading-compact-01">{product}</span>}
-          {!product && <span className="sr-only">Home</span>}
+          {!product && <span className="sr-only">{words.home}</span>}
         </NavAnchor>
         {environment && (
           <span
@@ -201,7 +204,7 @@ export function AppHeader({
               >
                 <Icon icon={MagnifyingGlass} size="sm" />
                 <span className="min-w-0 flex-1 truncate text-start">
-                  {search.placeholder ?? "Search or Jump To"}
+                  {search.placeholder ?? words.searchPlaceholder}
                 </span>
                 <Kbd
                   keys={search.shortcut ?? ["mod", "k"]}
@@ -211,7 +214,7 @@ export function AppHeader({
               </button>
               <button
                 type="button"
-                aria-label="Search"
+                aria-label={words.search}
                 onClick={search.onOpen}
                 className={cn(control, "md:hidden")}
               >

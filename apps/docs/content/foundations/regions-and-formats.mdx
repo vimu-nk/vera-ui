@@ -61,7 +61,7 @@ Vera never adds up two currencies. The total then says "Mixed Currencies".
 ## What Vera Doesn't Do
 
 - **It doesn't exchange money.** 100 stays 100 when the currency changes. Rates belong to your server, with the day they are from.
-- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. For data tables, Pagination and the phone parts there is one place for all of them: `words` on the same provider. The other parts will follow.
+- **It doesn't translate.** `locale` writes numbers, dates, months and countries in the language you choose. Labels and messages are yours, and the short words inside Vera's parts, such as "Clear" or "Next Month", are English. Most parts let you replace them with a prop. For buttons, forms, messages, dialogs, menus, navigation, data tables and the phone parts there is one place for all of them: `words` on the same provider. Layouts, charts, schedules and the other add-ons will follow.
 
 ```tsx
 <FormatProvider

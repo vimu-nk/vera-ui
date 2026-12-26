@@ -6,6 +6,8 @@ import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useInputFormat } from "../lib/input-format";
 import { type InputSize, inputActionStyles, inputBoxStyles, inputWidth } from "../lib/input-styles";
+import { useWords } from "../lib/use-words";
+import { numberInputWords } from "./words";
 
 export interface NumberInputProps
   extends Omit<BaseNumberField.Root.Props, "className" | "render" | "prefix"> {
@@ -50,8 +52,8 @@ export function NumberInput({
   prefix,
   suffix,
   steppers = true,
-  decrementLabel = "Decrease",
-  incrementLabel = "Increase",
+  decrementLabel,
+  incrementLabel,
   placeholder,
   required,
   width,
@@ -60,6 +62,7 @@ export function NumberInput({
   "aria-labelledby": ariaLabelledBy,
   ...rest
 }: NumberInputProps): ReactElement {
+  const words = useWords("numberInput", numberInputWords);
   const field = useFieldContext();
   const styles = inputBoxStyles({ size });
   const written = useInputFormat(unit ? { style: "unit", unit, unitDisplay, ...format } : format);
@@ -88,11 +91,19 @@ export function NumberInput({
         {suffix && <span className={styles.affix({ class: "-ms-1" })}>{suffix}</span>}
         {steppers && (
           <span className="flex h-full shrink-0 items-stretch border-s border-input-divider">
-            <BaseNumberField.Decrement data-step="" aria-label={decrementLabel} className={action}>
+            <BaseNumberField.Decrement
+              data-step=""
+              aria-label={decrementLabel ?? words.decrease}
+              className={action}
+            >
               <Icon icon={Minus} weight="bold" />
             </BaseNumberField.Decrement>
             <span aria-hidden="true" className="my-1.5 w-px bg-input-divider" />
-            <BaseNumberField.Increment data-step="" aria-label={incrementLabel} className={action}>
+            <BaseNumberField.Increment
+              data-step=""
+              aria-label={incrementLabel ?? words.increase}
+              className={action}
+            >
               <Icon icon={Plus} weight="bold" />
             </BaseNumberField.Increment>
           </span>

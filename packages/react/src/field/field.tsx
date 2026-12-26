@@ -3,6 +3,8 @@ import { WarningCircle } from "@phosphor-icons/react";
 import { createContext, type ReactElement, type ReactNode, useContext } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
+import { fieldWords } from "./words";
 
 /** Messages for the browser's built-in checks, keyed by the ValidityState flag. */
 export type FieldMessages = Partial<
@@ -75,7 +77,7 @@ export function Field({
   error,
   required = false,
   optional = false,
-  optionalText = "(Optional)",
+  optionalText,
   messages,
   invalid,
   validationMode,
@@ -83,6 +85,7 @@ export function Field({
   children,
   ...rest
 }: FieldProps): ReactElement {
+  const words = useWords("field", fieldWords);
   const formMode = useContext(FormModeContext);
   return (
     <FieldContext.Provider value={{ required }}>
@@ -108,7 +111,7 @@ export function Field({
         {children}
         <FieldError
           messages={{
-            valueMissing: typeof label === "string" ? `${label} is required.` : undefined,
+            valueMissing: typeof label === "string" ? words.required(label) : undefined,
             ...messages,
           }}
         >
@@ -131,12 +134,13 @@ export interface FieldLabelProps extends Omit<BaseField.Label.Props, "className"
 export function FieldLabel({
   required,
   optional,
-  optionalText = "(Optional)",
+  optionalText,
   hidden,
   className,
   children,
   ...rest
 }: FieldLabelProps): ReactElement {
+  const words = useWords("field", fieldWords);
   return (
     <BaseField.Label
       {...rest}
@@ -154,7 +158,9 @@ export function FieldLabel({
         </span>
       )}
       {optional && !required && (
-        <span className="ms-1 font-normal text-field-optional">{optionalText}</span>
+        <span className="ms-1 font-normal text-field-optional">
+          {optionalText ?? words.optional}
+        </span>
       )}
     </BaseField.Label>
   );

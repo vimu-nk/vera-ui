@@ -17,6 +17,7 @@ import {
   phoneSheetScrim,
   sheetHandle,
 } from "../lib/overlay";
+import { useWords } from "../lib/use-words";
 import {
   Menu,
   MenuContent,
@@ -30,6 +31,7 @@ import { popoverSurface } from "../popover/popover";
 import { matchesLabel } from "../side-navigation/nav-list";
 import { RailContext } from "../side-navigation/state";
 import { popupMotion, Tooltip } from "../tooltip/tooltip";
+import { workspaceSwitcherWords } from "./words";
 
 export interface Workspace {
   id: string;
@@ -114,12 +116,14 @@ export function WorkspaceSwitcher({
   workspaces,
   value,
   onValueChange,
-  label = "Workspace",
+  label: given,
   actions,
   searchFrom = 7,
   compact,
   className,
 }: WorkspaceSwitcherProps): ReactElement | null {
+  const words = useWords("workspaceSwitcher", workspaceSwitcherWords);
+  const label = given ?? words.label;
   const rail = useContext(RailContext);
   const small = compact ?? rail;
   const [open, setOpen] = useState(false);
@@ -151,7 +155,7 @@ export function WorkspaceSwitcher({
     </>
   );
   const tip = (trigger: ReactElement) => (
-    <Tooltip content={`${label}: ${current.label}`} side="right" disabled={!small || open}>
+    <Tooltip content={words.chosen(label, current.label)} side="right" disabled={!small || open}>
       {trigger}
     </Tooltip>
   );
@@ -186,7 +190,7 @@ export function WorkspaceSwitcher({
                     {workspace.id === current.id && (
                       <>
                         <Tick />
-                        <span className="sr-only">(current)</span>
+                        <span className="sr-only">{words.current}</span>
                       </>
                     )}
                   </span>
@@ -218,7 +222,7 @@ export function WorkspaceSwitcher({
       autoHighlight
     >
       {tip(
-        <BaseCombobox.Trigger {...triggerProps} aria-label={`${label}: ${current.label}`}>
+        <BaseCombobox.Trigger {...triggerProps} aria-label={words.chosen(label, current.label)}>
           {inside}
         </BaseCombobox.Trigger>,
       )}
@@ -244,13 +248,13 @@ export function WorkspaceSwitcher({
             <div className="flex shrink-0 items-center gap-2 border-popover-border border-b px-3">
               <Icon icon={MagnifyingGlass} size="sm" className="shrink-0 text-switcher-icon" />
               <BaseCombobox.Input
-                aria-label={`Find a ${label}`}
-                placeholder={`Find a ${label}`}
+                aria-label={words.find(label)}
+                placeholder={words.find(label)}
                 className="h-10 min-w-0 flex-1 bg-transparent type-body-compact-01 text-switcher-text outline-none placeholder:text-command-placeholder max-md:h-12 max-md:type-body-compact-02"
               />
             </div>
             <BaseCombobox.Empty className="px-3 py-4 type-body-compact-01 text-switcher-description empty:hidden">
-              No matches. Try another word.
+              {words.noMatches}
             </BaseCombobox.Empty>
             <BaseCombobox.List className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain p-1 outline-none data-[empty]:hidden">
               {(group: { value: string; items: Workspace[] }) => (

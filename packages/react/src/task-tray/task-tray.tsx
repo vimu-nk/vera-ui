@@ -20,7 +20,9 @@ import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { CloseButton, IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
+import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { taskTrayWords } from "./words";
 
 export type TaskStatus = "queued" | "running" | "done" | "failed" | "canceled";
 
@@ -108,13 +110,14 @@ function TaskIcon({ task }: { task: BackgroundTask }): ReactElement {
   );
 }
 
-const STATUS_WORDS: Record<TaskStatus, string> = {
-  queued: "Waiting",
-  running: "Running",
-  done: "Done",
-  failed: "Failed",
-  canceled: "Canceled",
-};
+/** The word for each status. */
+const STATUS = {
+  queued: "statusQueued",
+  running: "statusRunning",
+  done: "statusDone",
+  failed: "statusFailed",
+  canceled: "statusCanceled",
+} as const;
 
 /**
  * A panel docked at the bottom of the screen listing long jobs that run in the background,
@@ -128,7 +131,7 @@ export function TaskTray(props: TaskTrayProps): ReactElement | null {
 
 function TaskTrayPanel({
   tasks,
-  title = "Background Tasks",
+  title,
   onCancel,
   onRetry,
   onOpen,
@@ -139,6 +142,7 @@ function TaskTrayPanel({
   liftToasts = true,
   className,
 }: TaskTrayProps): ReactElement {
+  const words = useWords("taskTray", taskTrayWords);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const tray = useRef<HTMLElement>(null);
   const listId = useId();
@@ -153,8 +157,8 @@ function TaskTrayPanel({
       : null;
   const summary =
     running.length > 0
-      ? `${running.length} Running${overall !== null ? ` · ${overall}%` : ""}`
-      : `${finished} ${finished === 1 ? "Task" : "Tasks"} Finished`;
+      ? words.running(running.length, overall === null ? undefined : `${overall}%`)
+      : words.finished(finished);
 
   // Announce tasks that finish or fail, once each.
   const seen = useRef(new Map<string, TaskStatus>());
@@ -166,11 +170,11 @@ function TaskTrayPanel({
         before !== task.status &&
         (task.status === "done" || task.status === "failed")
       ) {
-        announce(`${task.title}: ${STATUS_WORDS[task.status]}`);
+        announce(words.ended(task.title, words[STATUS[task.status]]));
       }
       seen.current.set(task.id, task.status);
     }
-  }, [tasks]);
+  }, [tasks, words]);
 
   // Keep toasts above the tray.
   useLayoutEffect(() => {
@@ -202,7 +206,7 @@ function TaskTrayPanel({
       <header className="relative flex items-center gap-2 bg-task-tray-header py-2 pr-2 pl-4">
         <div className="min-w-0 flex-1">
           <h2 id={headingId} className="type-heading-compact-01 text-task-tray-title">
-            {title}
+            {title ?? words.title}
           </h2>
           <p className="type-helper-01 tabular-nums text-task-tray-text" aria-live="polite">
             {summary}
@@ -210,13 +214,13 @@ function TaskTrayPanel({
         </div>
         <IconButton
           icon={collapsed ? CaretUp : CaretDown}
-          label={collapsed ? "Show Tasks" : "Hide Tasks"}
+          label={collapsed ? words.show : words.hide}
           size="sm"
           aria-expanded={!collapsed}
           aria-controls={listId}
           onClick={() => setCollapsed((c) => !c)}
         />
-        {onClose && running.length === 0 && <CloseButton label="Close Tasks" onClick={onClose} />}
+        {onClose && running.length === 0 && <CloseButton label={words.close} onClick={onClose} />}
         {collapsed && overall !== null && (
           <span className="absolute inset-x-0 bottom-0 h-0.5 bg-progress-track" aria-hidden="true">
             <span
@@ -240,11 +244,11 @@ function TaskTrayPanel({
                     {task.title}
                   </div>
                   <div className="type-helper-01 tabular-nums text-task-tray-text">
-                    <span className="sr-only">{STATUS_WORDS[task.status]}. </span>
+                    <span className="sr-only">{words[STATUS[task.status]]}. </span>
                     {task.detail ??
                       (task.status === "running" && typeof task.progress === "number"
                         ? `${Math.round(task.progress)}%`
-                        : STATUS_WORDS[task.status])}
+                        : words[STATUS[task.status]])}
                   </div>
                   {task.status === "running" && (
                     <div
@@ -272,21 +276,21 @@ function TaskTrayPanel({
                 <div className="flex shrink-0 items-center gap-1">
                   {active && onCancel && (
                     <Button variant="ghost" size="sm" onClick={() => onCancel(task.id)}>
-                      Cancel
+                      {words.cancel}
                       <span className="sr-only"> {task.title}</span>
                     </Button>
                   )}
                   {task.status === "failed" && onRetry && (
                     <IconButton
                       icon={ArrowClockwise}
-                      label={`Retry ${task.title}`}
+                      label={words.retry(task.title)}
                       size="sm"
                       onClick={() => onRetry(task.id)}
                     />
                   )}
                   {task.status === "done" && onOpen && (
                     <Button variant="subtle" size="sm" onClick={() => onOpen(task.id)}>
-                      {task.openLabel ?? "Open"}
+                      {task.openLabel ?? words.open}
                       <span className="sr-only"> {task.title}</span>
                     </Button>
                   )}
@@ -298,7 +302,7 @@ function TaskTrayPanel({
         {onClearFinished && finished > 0 && (
           <div className="flex justify-end border-t border-task-tray-divider px-2 py-1.5">
             <Button variant="ghost" size="sm" onClick={onClearFinished}>
-              Clear Finished
+              {words.clearFinished}
             </Button>
           </div>
         )}

@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { ExactText } from "../lib/exact";
 import { resolveLocale } from "../lib/locale";
+import { useWords } from "../lib/use-words";
 import { type FormatSettings, type UnitSystem, useFormat } from "./format-provider";
+import { formattedValueWords } from "./words";
 
 export type ValueType = "number" | "currency" | "percent" | "unit";
 
@@ -157,11 +159,12 @@ export interface EmptyValueProps {
 }
 
 /** A dash for a value nobody has filled in. Never used for zero, which is a real value. */
-export function EmptyValue({ label = "Not set", className }: EmptyValueProps): ReactElement {
+export function EmptyValue({ label, className }: EmptyValueProps): ReactElement {
+  const words = useWords("formattedValue", formattedValueWords);
   return (
     <span className={cn("text-fact-empty", className)}>
       <span aria-hidden="true">–</span>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? words.empty}</span>
     </span>
   );
 }
