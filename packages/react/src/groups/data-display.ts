@@ -16,6 +16,7 @@ export type {
   AvatarAccent,
   AvatarGroupPerson,
   AvatarGroupProps,
+  AvatarImage,
   AvatarProps,
   AvatarSize,
   Presence,
@@ -61,6 +62,22 @@ export type { LiveValueProps } from "../live-value/live-value";
 export { LiveValue } from "../live-value/live-value";
 export type { PersonProps } from "../person/person";
 export { Person } from "../person/person";
+export type {
+  PortraitBackground,
+  PortraitBeard,
+  PortraitClothColor,
+  PortraitClothes,
+  PortraitGender,
+  PortraitGlasses,
+  PortraitHair,
+  PortraitHairColor,
+  PortraitHeadwear,
+  PortraitLook,
+  PortraitMood,
+  PortraitSkin,
+} from "../portrait/looks";
+export type { PortraitProps } from "../portrait/portrait";
+export { Portrait } from "../portrait/portrait";
 export type { ProseProps } from "../prose/prose";
 export { Prose } from "../prose/prose";
 export type { RelativeTimeProps } from "../relative-time/relative-time";

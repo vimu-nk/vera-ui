@@ -135,7 +135,7 @@ function RadioOption({
         disabled={option.disabled}
         aria-invalid={invalid || undefined}
         aria-describedby={option.description ? descriptionId : undefined}
-        className={styles.circle({ class: "mt-0.5" })}
+        className={styles.circle({ class: "mt-px" })}
       >
         <RadioMark />
       </Radio.Root>

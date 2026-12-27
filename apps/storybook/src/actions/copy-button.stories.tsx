@@ -1,14 +1,21 @@
 import { CopyButton } from "@vera-ui/react";
-import { expect, fn, spyOn } from "storybook/test";
+import { expect, fn, screen, spyOn, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+
+/** What the browser refuses to copy. Every other text is copied, also on a page with all stories. */
+const BLOCKED = "BLOCKED-01";
 
 const meta = preview.meta({
   title: "Actions/Copy Button",
   component: CopyButton,
   args: { value: "EMP-04821", onCopy: fn() },
   beforeEach: () => {
-    // Tests run without clipboard permission, so stand in for the clipboard.
-    spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    // Tests run without clipboard permission, so it counts as copied when the browser refuses.
+    const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+    spyOn(navigator.clipboard, "writeText").mockImplementation(async (text) => {
+      if (text === BLOCKED) throw new Error("Blocked");
+      void write(text).catch(() => {});
+    });
   },
 });
 
@@ -31,16 +38,20 @@ export const IconOnly = meta.story({
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Copy Employee ID" }));
+    const button = canvas.getByRole("button", { name: "Copy Employee ID" });
+    await userEvent.click(button);
     await expect(canvas.getByRole("status")).toHaveTextContent("Copied");
+    await waitFor(() => expect(screen.getAllByText("Copied").length).toBeGreaterThan(1));
+    // The confirmation goes away by itself, and the tooltip with it.
+    await userEvent.unhover(button);
+    await waitFor(() => expect(button).not.toHaveAttribute("data-popup-open"), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText("Copy Employee ID")).toBeNull());
   },
 });
 
 export const Failed = meta.story({
   name: "When copying fails",
-  beforeEach: () => {
-    spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("Blocked"));
-  },
+  args: { value: BLOCKED },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("Copy Failed");

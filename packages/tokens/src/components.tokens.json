@@ -54,10 +54,10 @@
     "ghost": {
       "$type": "color",
       "background-hover": {
-        "$value": "{color.layer.01.hover}"
+        "$value": "{color.interactive.ghost.hover}"
       },
       "background-active": {
-        "$value": "{color.layer.01.active}"
+        "$value": "{color.interactive.ghost.active}"
       },
       "text": {
         "$value": "{color.text.primary}"
@@ -193,10 +193,10 @@
   "toggle": {
     "$type": "color",
     "background-pressed": {
-      "$value": "{color.layer.01.selected}"
+      "$value": "{color.toggle.pressed}"
     },
     "background-pressed-hover": {
-      "$value": "{color.layer.01.selected-hover}"
+      "$value": "{color.toggle.pressed-hover}"
     },
     "text-pressed": {
       "$value": "{color.link.primary}"
@@ -759,6 +759,213 @@
       "$value": "{radius.container}"
     }
   },
+  "photo": {
+    "$description": "Photo Editor",
+    "$type": "color",
+    "stage": {
+      "$value": "{color.layer.sunken}"
+    },
+    "shade": {
+      "$value": "{color.overlay}"
+    },
+    "frame": {
+      "$value": "{color.white}"
+    },
+    "frame-active": {
+      "$value": "{color.interactive}"
+    }
+  },
+  "portrait": {
+    "$description": "Portrait and Portrait Editor",
+    "$type": "color",
+    "skin": {
+      "porcelain": {
+        "$value": "{color.portrait.skin.porcelain}"
+      },
+      "porcelain-shade": {
+        "$value": "{color.portrait.skin.porcelain-shade}"
+      },
+      "fair": {
+        "$value": "{color.portrait.skin.fair}"
+      },
+      "fair-shade": {
+        "$value": "{color.portrait.skin.fair-shade}"
+      },
+      "tan": {
+        "$value": "{color.portrait.skin.tan}"
+      },
+      "tan-shade": {
+        "$value": "{color.portrait.skin.tan-shade}"
+      },
+      "olive": {
+        "$value": "{color.portrait.skin.olive}"
+      },
+      "olive-shade": {
+        "$value": "{color.portrait.skin.olive-shade}"
+      },
+      "brown": {
+        "$value": "{color.portrait.skin.brown}"
+      },
+      "brown-shade": {
+        "$value": "{color.portrait.skin.brown-shade}"
+      },
+      "deep": {
+        "$value": "{color.portrait.skin.deep}"
+      },
+      "deep-shade": {
+        "$value": "{color.portrait.skin.deep-shade}"
+      },
+      "blue": {
+        "$value": "{color.portrait.skin.blue}"
+      },
+      "blue-shade": {
+        "$value": "{color.portrait.skin.blue-shade}"
+      }
+    },
+    "hair": {
+      "black": {
+        "$value": "{color.portrait.hair.black}"
+      },
+      "brown": {
+        "$value": "{color.portrait.hair.brown}"
+      },
+      "chestnut": {
+        "$value": "{color.portrait.hair.chestnut}"
+      },
+      "blond": {
+        "$value": "{color.portrait.hair.blond}"
+      },
+      "red": {
+        "$value": "{color.portrait.hair.red}"
+      },
+      "gray": {
+        "$value": "{color.portrait.hair.gray}"
+      },
+      "white": {
+        "$value": "{color.portrait.hair.white}"
+      },
+      "blue": {
+        "$value": "{color.portrait.hair.blue}"
+      }
+    },
+    "back": {
+      "blue": {
+        "$value": "{color.portrait.back.blue}"
+      },
+      "teal": {
+        "$value": "{color.portrait.back.teal}"
+      },
+      "green": {
+        "$value": "{color.portrait.back.green}"
+      },
+      "yellow": {
+        "$value": "{color.portrait.back.yellow}"
+      },
+      "orange": {
+        "$value": "{color.portrait.back.orange}"
+      },
+      "magenta": {
+        "$value": "{color.portrait.back.magenta}"
+      },
+      "purple": {
+        "$value": "{color.portrait.back.purple}"
+      },
+      "gray": {
+        "$value": "{color.portrait.back.gray}"
+      }
+    },
+    "cloth": {
+      "blue": {
+        "$value": "{color.blue.700}"
+      },
+      "blue-shade": {
+        "$value": "{color.blue.800}"
+      },
+      "teal": {
+        "$value": "{color.teal.600}"
+      },
+      "teal-shade": {
+        "$value": "{color.teal.700}"
+      },
+      "green": {
+        "$value": "{color.green.600}"
+      },
+      "green-shade": {
+        "$value": "{color.green.700}"
+      },
+      "orange": {
+        "$value": "{color.orange.500}"
+      },
+      "orange-shade": {
+        "$value": "{color.orange.600}"
+      },
+      "red": {
+        "$value": "{color.red.600}"
+      },
+      "red-shade": {
+        "$value": "{color.red.700}"
+      },
+      "purple": {
+        "$value": "{color.purple.600}"
+      },
+      "purple-shade": {
+        "$value": "{color.purple.700}"
+      },
+      "magenta": {
+        "$value": "{color.magenta.600}"
+      },
+      "magenta-shade": {
+        "$value": "{color.magenta.700}"
+      },
+      "gray": {
+        "$value": "{color.gray.700}"
+      },
+      "gray-shade": {
+        "$value": "{color.gray.800}"
+      },
+      "white": {
+        "$value": "{color.white}"
+      },
+      "white-shade": {
+        "$value": "{color.gray.200}"
+      }
+    },
+    "ink": {
+      "$value": "{color.gray.950}"
+    },
+    "mouth-on-beard": {
+      "$value": "{color.orange.100}"
+    },
+    "undershirt": {
+      "$value": "{color.white}"
+    },
+    "cord": {
+      "$value": "{color.white}"
+    },
+    "hardhat": {
+      "$value": "{color.portrait.gear.hardhat}"
+    },
+    "hardhat-shade": {
+      "$value": "{color.portrait.gear.hardhat-shade}"
+    },
+    "vest": {
+      "$value": "{color.gray.800}"
+    },
+    "vest-panel": {
+      "$value": "{color.portrait.gear.vest}"
+    },
+    "vest-stripe": {
+      "$value": "{color.portrait.gear.stripe}"
+    },
+    "tile": {
+      "border": {
+        "$value": "{tile.border}"
+      },
+      "border-selected": {
+        "$value": "{tile.border-selected}"
+      }
+    }
+  },
   "error-summary": {
     "$type": "color",
     "background": {
@@ -786,10 +993,10 @@
     "neutral": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.gray.subtle}"
+        "$value": "{color.support.neutral.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.gray.text}"
+        "$value": "{color.support.neutral.label.text}"
       },
       "border": {
         "$value": "{color.accent.gray.border}"
@@ -804,10 +1011,10 @@
     "info": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.blue.subtle}"
+        "$value": "{color.support.info.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.blue.text}"
+        "$value": "{color.support.info.label.text}"
       },
       "border": {
         "$value": "{color.accent.blue.border}"
@@ -822,10 +1029,10 @@
     "success": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.green.subtle}"
+        "$value": "{color.support.success.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.green.text}"
+        "$value": "{color.support.success.label.text}"
       },
       "border": {
         "$value": "{color.accent.green.border}"
@@ -840,10 +1047,10 @@
     "warning": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.yellow.subtle}"
+        "$value": "{color.support.warning.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.yellow.text}"
+        "$value": "{color.support.warning.label.text}"
       },
       "border": {
         "$value": "{color.accent.yellow.border}"
@@ -858,10 +1065,10 @@
     "danger": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.red.subtle}"
+        "$value": "{color.support.danger.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.red.text}"
+        "$value": "{color.support.danger.label.text}"
       },
       "border": {
         "$value": "{color.accent.red.border}"
@@ -876,10 +1083,10 @@
     "discovery": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.purple.subtle}"
+        "$value": "{color.support.discovery.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.purple.text}"
+        "$value": "{color.support.discovery.label.text}"
       },
       "border": {
         "$value": "{color.accent.purple.border}"
@@ -2641,7 +2848,7 @@
     "$description": "Bulk Action Bar",
     "$type": "color",
     "background": {
-      "$value": "{color.layer.overlay}"
+      "$value": "{color.layer.01.selected}"
     },
     "border": {
       "$value": "{color.border.subtle.01}"
@@ -2649,21 +2856,14 @@
     "divider": {
       "$value": "{color.border.subtle.02}"
     },
-    "count-background": {
-      "$value": "{color.interactive}"
-    },
     "count-text": {
-      "$value": "{color.text.on-color}"
+      "$value": "{color.link.primary}"
     },
     "text": {
       "$value": "{color.text.primary}"
     },
     "label": {
       "$value": "{color.text.secondary}"
-    },
-    "radius": {
-      "$type": "dimension",
-      "$value": "{radius.overlay}"
     }
   },
   "rule": {
@@ -4730,6 +4930,39 @@
     },
     "grid": {
       "$value": "{color.geo.shore}"
+    },
+    "park": {
+      "$value": "{color.geo.park}"
+    },
+    "built": {
+      "$value": "{color.geo.built}"
+    },
+    "road": {
+      "$value": "{color.geo.road}"
+    },
+    "road-edge": {
+      "$value": "{color.geo.road-edge}"
+    },
+    "motorway": {
+      "$value": "{color.geo.motorway}"
+    },
+    "motorway-edge": {
+      "$value": "{color.geo.motorway-edge}"
+    },
+    "building": {
+      "$value": "{color.geo.building}"
+    },
+    "building-edge": {
+      "$value": "{color.geo.building-edge}"
+    },
+    "rail": {
+      "$value": "{color.geo.rail}"
+    },
+    "water-label": {
+      "$value": "{color.geo.water-label}"
+    },
+    "street-label": {
+      "$value": "{color.text.primary}"
     },
     "border": {
       "$value": "{color.border.subtle.01}"

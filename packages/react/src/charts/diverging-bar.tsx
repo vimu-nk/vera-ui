@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { readValues } from "./axis";
 import { chartWords, divergingBarWords } from "./chart.words";
 import { ChartKey } from "./chart-key";
@@ -177,6 +178,7 @@ function Single({
                     to={gap}
                     unit={unit}
                     solid={bars === "solid"}
+                    turn={[i, items.length]}
                     color={chartColor(colors[gap < 0 ? 0 : 1])}
                   />
                   <FieldValue place={place} at={gap} under={gap < 0}>
@@ -314,26 +316,32 @@ function Survey({
           {(slot, place, i) => (
             <>
               <Hit id={slot.id} active={active} />
-              {rows[i]?.parts.map((part) =>
-                part.share === 0 ? null : (
-                  <span
-                    key={part.answer.key}
-                    aria-hidden="true"
-                    style={place.span(part.from, part.to)}
-                    className="@container pointer-events-none absolute inset-y-1.5 px-px transition-[left,width] reduced-motion:transition-none"
-                  >
+              {/* The whole row opens from the middle line. */}
+              <span
+                style={appear("row", i, rows.length)}
+                className={cn("pointer-events-none absolute inset-0", appears)}
+              >
+                {rows[i]?.parts.map((part) =>
+                  part.share === 0 ? null : (
                     <span
-                      style={{
-                        backgroundColor: step(paint(part.answer)),
-                        color: `var(--vera-color-chart-diverging-text-0${paint(part.answer)})`,
-                      }}
-                      className="flex h-full items-center justify-center overflow-hidden rounded-drawing type-label-01 font-semibold tabular-nums"
+                      key={part.answer.key}
+                      aria-hidden="true"
+                      style={place.span(part.from, part.to)}
+                      className="@container pointer-events-none absolute inset-y-1.5 px-px transition-[left,width] reduced-motion:transition-none"
                     >
-                      <span className="@max-[30px]:hidden">{full(part.share)}</span>
+                      <span
+                        style={{
+                          backgroundColor: step(paint(part.answer)),
+                          color: `var(--vera-color-chart-diverging-text-0${paint(part.answer)})`,
+                        }}
+                        className="flex h-full items-center justify-center overflow-hidden rounded-drawing type-label-01 font-semibold tabular-nums"
+                      >
+                        <span className="@max-[30px]:hidden">{full(part.share)}</span>
+                      </span>
                     </span>
-                  </span>
-                ),
-              )}
+                  ),
+                )}
+              </span>
             </>
           )}
         </Field>

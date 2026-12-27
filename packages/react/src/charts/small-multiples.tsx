@@ -3,6 +3,7 @@ import { useFormat } from "../formatted-value/format-provider";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
 import { RollingNumber } from "../rolling-number/rolling-number";
+import { appears } from "./appear";
 import { readValues } from "./axis";
 import { chartWords, smallMultiplesWords } from "./chart.words";
 import { ModelTable, SpokenTable } from "./chart-table";
@@ -169,7 +170,7 @@ export function SmallMultiples<Row>({
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
                   aria-hidden="true"
-                  className="absolute inset-0 size-full overflow-visible"
+                  className={cn("absolute inset-0 size-full overflow-visible", appears)}
                 >
                   {shape === "area" &&
                     runs.map((run) => (

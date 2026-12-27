@@ -117,7 +117,10 @@ function Screen() {
                 { label: "Change Owner", icon: UserSwitch },
                 { label: "Delete", icon: Trash, tone: "danger" },
               ]}
-            />
+            >
+              {/* The one in the toolbar is covered now. */}
+              <ExportMenu size="sm" />
+            </BulkActionBar>
           }
           footer={
             <TableFooter>

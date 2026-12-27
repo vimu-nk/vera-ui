@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { readValues } from "./axis";
 import { chartWords, heatmapWords } from "./chart.words";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
@@ -195,6 +196,8 @@ export function Heatmap({
                             value === null
                               ? undefined
                               : {
+                                  // Along the diagonal, the way it is read.
+                                  ...appear("cell", r + c, rows.length + columns.length),
                                   backgroundColor: stepFill(scale, value),
                                   color: stepText(scale, value),
                                 }
@@ -202,7 +205,9 @@ export function Heatmap({
                           className={cn(
                             "flex min-w-0 flex-1 items-center justify-center rounded-drawing type-label-01 tabular-nums",
                             "transition-[background-color,scale] duration-fast-02 reduced-motion:transition-none",
-                            value === null && "border border-dashed border-drawing-join/60",
+                            value === null
+                              ? "border border-dashed border-drawing-join/60"
+                              : appears,
                             active === id &&
                               "z-1 outline-2 outline-offset-1 outline-drawing-active",
                           )}

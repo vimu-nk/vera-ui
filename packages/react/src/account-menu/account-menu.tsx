@@ -1,5 +1,6 @@
 import { CaretUpDown, Moon, SignOut, SlidersHorizontal } from "@phosphor-icons/react";
 import { type ReactElement, type ReactNode, useContext, useState } from "react";
+import type { AvatarImage } from "../avatar/avatar";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { initials } from "../lib/initials";
@@ -28,7 +29,7 @@ export interface AccountMenuProps {
   /** Email or role, under the name. */
   email?: string;
   /** Address of their photo. Left out, or while it loads, their initials show. */
-  image?: string;
+  image?: AvatarImage;
   /** avatar fits the App Header; row adds the name, for the foot of a Side Navigation. @default "avatar" */
   variant?: "avatar" | "row";
   /** Your own entries: MenuItems such as Your Profile and Help. */
@@ -48,7 +49,7 @@ export interface AccountMenuProps {
   className?: string;
 }
 
-function Photo({ name, image, large }: { name: string; image?: string; large?: boolean }) {
+function Photo({ name, image, large }: { name: string; image?: AvatarImage; large?: boolean }) {
   const [failed, setFailed] = useState(false);
   return (
     <span
@@ -59,7 +60,8 @@ function Photo({ name, image, large }: { name: string; image?: string; large?: b
       )}
     >
       {initials(name)}
-      {image && !failed && (
+      {typeof image === "object" && <span className="absolute inset-0">{image}</span>}
+      {typeof image === "string" && image && !failed && (
         <img
           src={image}
           alt=""

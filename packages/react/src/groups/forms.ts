@@ -58,6 +58,10 @@ export {
   PasswordInput,
   passwordRules,
 } from "../password-input/password-input";
+export type { PhotoEditorProps } from "../photo-editor/photo-editor";
+export { PhotoEditor } from "../photo-editor/photo-editor";
+export type { PortraitEditorProps } from "../portrait-editor/portrait-editor";
+export { PortraitEditor } from "../portrait-editor/portrait-editor";
 export type { RadioGroupProps } from "../radio-group/radio-group";
 export { RadioGroup } from "../radio-group/radio-group";
 export type { RepeatRule } from "../repeat-picker/repeat";

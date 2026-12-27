@@ -8,6 +8,9 @@ export type AnyTable = DataTableState<any>;
 
 export const TableContext = createContext<AnyTable | null>(null);
 
+/** Flashes the rows that were just copied, when the part is inside the Data Table. */
+export const CopiedContext = createContext<(ids: readonly string[]) => void>(() => {});
+
 /** The table a part belongs to: the one given, or the Data Table around it. */
 export function useTableContext(given: AnyTable | undefined, part: string): AnyTable {
   const around = useContext(TableContext);

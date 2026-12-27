@@ -7,11 +7,40 @@ import { Tooltip } from "../tooltip/tooltip";
 
 export const toggleButtonStyles = tv({
   base: [
+    "group/toggle",
     "data-[pressed]:border-toggle-border-pressed data-[pressed]:bg-toggle-background-pressed",
     "data-[pressed]:text-toggle-text-pressed data-[pressed]:hover:bg-toggle-background-pressed-hover",
     "data-[pressed]:[&_svg]:text-toggle-text-pressed",
   ],
 });
+
+/**
+ * The icon of a toggle: it gets solid when it is on. Without a label it gets thicker instead,
+ * because a solid "B" for Bold is a letter in a box. Needs `toggleButtonStyles` on the button.
+ */
+export function ToggleIcon({
+  icon,
+  iconOnly = false,
+}: {
+  icon: IconComponent;
+  iconOnly?: boolean;
+}): ReactElement {
+  const change = "transition-[opacity,scale] duration-fast-02 reduced-motion:transition-none";
+  return (
+    <span className="inline-grid *:[grid-area:1/1]">
+      <Icon icon={icon} className={cn(change, "group-data-[pressed]/toggle:opacity-0")} />
+      <Icon
+        icon={icon}
+        weight={iconOnly ? "bold" : "fill"}
+        className={cn(
+          change,
+          "scale-75 opacity-0",
+          "group-data-[pressed]/toggle:scale-100 group-data-[pressed]/toggle:opacity-100",
+        )}
+      />
+    </span>
+  );
+}
 
 export interface ToggleButtonProps extends Omit<BaseToggle.Props, "className"> {
   className?: string;
@@ -54,7 +83,7 @@ export function ToggleButton({
       aria-label={iconOnly ? label : undefined}
       className={cn(buttonStyles({ variant, size, iconOnly }), toggleButtonStyles(), className)}
     >
-      {icon && <Icon icon={icon} />}
+      {icon && <ToggleIcon icon={icon} iconOnly={iconOnly} />}
       {!iconOnly && children}
     </BaseToggle>
   );

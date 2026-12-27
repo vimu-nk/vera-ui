@@ -1,0 +1,95 @@
+const colors = {
+  blue: "Blue",
+  teal: "Teal",
+  green: "Green",
+  yellow: "Yellow",
+  orange: "Orange",
+  red: "Red",
+  purple: "Purple",
+  magenta: "Magenta",
+  gray: "Gray",
+  white: "White",
+};
+
+export const portraitEditorWords = {
+  /** Read out for the big picture. */
+  portrait: "Portrait",
+  surprise: "Surprise Me",
+  /** Read out after a surprise, with the names of what changed most. */
+  surprised: (hair: string, clothes: string) => `New look: ${hair}, ${clothes}`,
+  /** Names the switch between the four groups, for screen readers. */
+  sections: "Parts of the Portrait",
+  faceSection: "Face",
+  hairSection: "Hair",
+  headwearSection: "Headwear",
+  clothesSection: "Clothes",
+  hairCovered: "The headscarf covers the hair.",
+
+  // Above each row of choices.
+  hair: "Style",
+  hairColor: "Color",
+  skin: "Skin",
+  beard: "Beard",
+  glasses: "Glasses",
+  headwear: "On the Head",
+  headwearColor: "Color",
+  clothes: "Clothes",
+  clothesColor: "Color",
+  background: "Background",
+  mood: "Mood",
+
+  // The choices. Give a whole group at once.
+  hairNames: {
+    bald: "Bald",
+    buzz: "Buzz Cut",
+    short: "Short",
+    side: "Side Part",
+    quiff: "Quiff",
+    curls: "Curls",
+    afro: "Afro",
+    bob: "Bob",
+    long: "Long",
+    waves: "Waves",
+    bun: "Bun",
+    ponytail: "Ponytail",
+    braids: "Braids",
+  },
+  hairColorNames: {
+    black: "Black",
+    brown: "Brown",
+    chestnut: "Chestnut",
+    red: "Red",
+    blond: "Blond",
+    gray: "Gray",
+    white: "White",
+    blue: "Blue",
+  },
+  skinNames: {
+    porcelain: "Porcelain",
+    fair: "Fair",
+    tan: "Tan",
+    olive: "Olive",
+    brown: "Brown",
+    deep: "Deep",
+    blue: "Blue",
+  },
+  beardNames: { none: "None", stubble: "Stubble", mustache: "Mustache", beard: "Full Beard" },
+  glassesNames: { none: "None", round: "Round", square: "Square" },
+  headwearNames: {
+    none: "Nothing",
+    headscarf: "Headscarf",
+    turban: "Turban",
+    hardhat: "Hardhat",
+    cap: "Cap",
+  },
+  clothesNames: {
+    tee: "T-Shirt",
+    shirt: "Shirt",
+    blazer: "Blazer",
+    vest: "Safety Vest",
+    hoodie: "Hoodie",
+  },
+  moodNames: { smile: "Smiling", calm: "Calm" },
+  /** For clothes, headwear and the background. */
+  colorNames: colors,
+};

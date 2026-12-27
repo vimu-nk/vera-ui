@@ -1,5 +1,16 @@
 # @vera-ui/rive
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [a500256]
+- Updated dependencies [d5f4dd2]
+- Updated dependencies [0647a4c]
+- Updated dependencies [0647a4c]
+- Updated dependencies [b53d696]
+  - @vera-ui/react@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes

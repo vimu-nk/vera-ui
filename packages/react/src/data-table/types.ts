@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { AvatarImage } from "../avatar/avatar";
 import type { FormatValueOptions, MetricUnit, PlainUnit } from "../formatted-value/formatted-value";
 import type { IconComponent } from "../icon/icon";
 import type { Tone } from "../lib/tones";
@@ -76,7 +77,7 @@ export interface DataTableColumn<Row> {
   /** Where a link, person or first column goes. */
   href?: (row: Row) => string | undefined;
   /** For people: their picture. */
-  image?: (row: Row) => string | undefined;
+  image?: (row: Row) => AvatarImage | undefined;
   /** A second, quieter line: a role, an email, an address. */
   description?: (row: Row) => ReactNode;
   /** For sensitive values: fetches the value only when someone asks to see it. */

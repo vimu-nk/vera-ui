@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { ConfirmPopover } from "../confirm-popover/confirm-popover";
 import { Icon } from "../icon/icon";
@@ -32,7 +32,7 @@ import { commentWords } from "./words";
 
 export interface CommentAuthor {
   name: string;
-  image?: string;
+  image?: AvatarImage;
 }
 
 export interface CommentData {

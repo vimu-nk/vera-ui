@@ -228,6 +228,27 @@ const all = [
     ignore: ["react", "react-dom"],
   },
   {
+    name: "PhotoEditor",
+    path: "dist/index.js",
+    import: "{ PhotoEditor }",
+    limit: "97 kB",
+    ignore: ["react", "react-dom"],
+  },
+  {
+    name: "Portrait",
+    path: "dist/index.js",
+    import: "{ Portrait }",
+    limit: "29 kB",
+    ignore: ["react", "react-dom"],
+  },
+  {
+    name: "PortraitEditor",
+    path: "dist/index.js",
+    import: "{ PortraitEditor }",
+    limit: "45 kB",
+    ignore: ["react", "react-dom"],
+  },
+  {
     name: "Lozenge",
     path: "dist/index.js",
     import: "{ Lozenge }",
@@ -833,14 +854,14 @@ const all = [
     name: "BulkActionBar",
     path: "dist/index.js",
     import: "{ BulkActionBar }",
-    limit: "80 kB",
+    limit: "81 kB",
     ignore: ["react", "react-dom"],
   },
   {
     name: "ExportMenu",
     path: "dist/index.js",
     import: "{ ExportMenu }",
-    limit: "75 kB",
+    limit: "76 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -854,7 +875,7 @@ const all = [
     name: "useCellEditing",
     path: "dist/index.js",
     import: "{ useCellEditing }",
-    limit: "128 kB",
+    limit: "129 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -875,7 +896,7 @@ const all = [
     name: "ComparisonTable",
     path: "dist/index.js",
     import: "{ ComparisonTable }",
-    limit: "90 kB",
+    limit: "91 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -1416,7 +1437,7 @@ const all = [
     name: "Whole library",
     path: "dist/index.js",
     import: "*",
-    limit: "564 kB",
+    limit: "574 kB",
     ignore: ["react", "react-dom"],
   },
 ];

@@ -1,3 +1,4 @@
+import type { AvatarImage } from "../avatar/avatar";
 import { toInstant } from "../lib/time";
 import { addDays } from "../schedule/time-scale";
 import type { TagColor } from "../tag/tag";
@@ -7,7 +8,7 @@ export interface ShiftPerson {
   id: string;
   name: string;
   description?: string;
-  image?: string;
+  image?: AvatarImage;
   /** Hours in their contract for one week. */
   contract?: number;
 }

@@ -1,5 +1,7 @@
 import { ClipboardText, DownloadSimple } from "@phosphor-icons/react";
-import { type ReactElement, type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode, useContext, useState } from "react";
+import { SaidIcon, useSaid } from "../copy-button/copy-button";
+import { copyButtonWords } from "../copy-button/words";
 import { Icon } from "../icon/icon";
 import { useCount } from "../lib/count";
 import { toDay } from "../lib/time";
@@ -7,7 +9,8 @@ import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator } from "../menu/menu";
 import { MenuButton, type MenuButtonProps } from "../menu-button/menu-button";
-import { type AnyTable, useTableContext } from "./context";
+import { Tooltip } from "../tooltip/tooltip";
+import { type AnyTable, CopiedContext, countOf, useTableContext } from "./context";
 import { copyCells, downloadText, isExportable, toCells, toCsv } from "./export";
 import { dataTableWords, exportWords } from "./words";
 
@@ -47,7 +50,10 @@ export function ExportMenu({
   const write = useCount();
   const table = useTableContext(given, "ExportMenu");
   const words = useWords("export", exportWords);
-  const { cannotCopy } = useWords("dataTable", dataTableWords);
+  const { cannotCopy, rowsCopied } = useWords("dataTable", dataTableWords);
+  const { failed } = useWords("copyButton", copyButtonWords);
+  const flash = useContext(CopiedContext);
+  const [said, say] = useSaid();
   const [busy, setBusy] = useState(false);
   const { selection, matchedCount, matchedRows, noun, settings, filtered } = table;
   const { server, rows } = table.options;
@@ -80,62 +86,63 @@ export function ExportMenu({
   };
   const copy = async () => {
     const { columns, rows: chosen } = pick(selection.count > 0 ? "selected" : "view");
-    announce(
-      (await copyCells(toCells(columns, chosen, settings)))
-        ? words.copied(write(chosen.length))
-        : cannotCopy,
-    );
+    const fine = await copyCells(toCells(columns, chosen, settings));
+    announce(fine ? words.copied(write(chosen.length)) : cannotCopy);
+    // The menu has closed, so its button says how it went.
+    say(fine, fine ? rowsCopied(countOf(chosen.length, noun, settings.locale)) : failed);
+    if (fine) flash(chosen.map(table.rowId));
   };
-  const file = <Icon icon={DownloadSimple} />;
   const local = !remote || Boolean(onExport);
 
   return (
-    <MenuButton
-      label={words.label}
-      variant={variant}
-      size={size}
-      align={align}
-      loading={busy}
-      startIcon={file}
-    >
-      <MenuGroup>
-        <MenuGroupLabel>{words.file}</MenuGroupLabel>
-        {selection.count > 0 && (
-          <MenuItem onClick={() => save("selected")}>
-            {words.selected}
-            {n(selection.count)}
+    <Tooltip content={said.words} open={said.on}>
+      <MenuButton
+        label={words.label}
+        variant={variant}
+        size={size}
+        align={align}
+        loading={busy}
+        startIcon={<SaidIcon said={said} icon={DownloadSimple} />}
+      >
+        <MenuGroup>
+          <MenuGroupLabel>{words.file}</MenuGroupLabel>
+          {selection.count > 0 && (
+            <MenuItem onClick={() => save("selected")}>
+              {words.selected}
+              {n(selection.count)}
+            </MenuItem>
+          )}
+          <MenuItem onClick={() => save("view")}>
+            {local ? words.thisView : words.thisPage}
+            {n(local ? matchedCount : matchedRows.length)}
           </MenuItem>
+          {local && (filtered || table.view.hidden.length > 0) && (
+            <MenuItem onClick={() => save("all")}>
+              {words.everything}
+              {n(remote ? undefined : rows.length)}
+            </MenuItem>
+          )}
+        </MenuGroup>
+        {(!remote || selection.rows.length > 0) && (
+          <>
+            <MenuSeparator />
+            <MenuItem icon={<Icon icon={ClipboardText} />} onClick={copy}>
+              {selection.count > 0 ? words.copySelected : words.copyView}
+            </MenuItem>
+          </>
         )}
-        <MenuItem onClick={() => save("view")}>
-          {local ? words.thisView : words.thisPage}
-          {n(local ? matchedCount : matchedRows.length)}
-        </MenuItem>
-        {local && (filtered || table.view.hidden.length > 0) && (
-          <MenuItem onClick={() => save("all")}>
-            {words.everything}
-            {n(remote ? undefined : rows.length)}
-          </MenuItem>
+        {children && (
+          <>
+            <MenuSeparator />
+            {children}
+          </>
         )}
-      </MenuGroup>
-      {(!remote || selection.rows.length > 0) && (
-        <>
-          <MenuSeparator />
-          <MenuItem icon={<Icon icon={ClipboardText} />} onClick={copy}>
-            {selection.count > 0 ? words.copySelected : words.copyView}
-          </MenuItem>
-        </>
-      )}
-      {children && (
-        <>
-          <MenuSeparator />
-          {children}
-        </>
-      )}
-      {left.length > 0 && (
-        <p className="max-w-64 px-2 pt-2 pb-1 type-helper-01 text-menu-group-label">
-          {words.leftOut(left.length, left.map((column) => column.header).join(", "))}
-        </p>
-      )}
-    </MenuButton>
+        {left.length > 0 && (
+          <p className="max-w-64 px-2 pt-2 pb-1 type-helper-01 text-menu-group-label">
+            {words.leftOut(left.length, left.map((column) => column.header).join(", "))}
+          </p>
+        )}
+      </MenuButton>
+    </Tooltip>
   );
 }

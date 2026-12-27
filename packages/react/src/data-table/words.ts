@@ -126,6 +126,8 @@ export const dataTableWords = {
   copyColumn: (column: string) => `Copy ${column}`,
   /** Read out: "3 invoices copied." or "Amount copied." */
   copied: (what: string) => `${what} copied.`,
+  /** Shown beside the button that copied: "3 Invoices Copied". */
+  rowsCopied: (rows: string) => `${titleCase(rows)} Copied`,
   showOnly: (value: string) => `Show Only “${value}”`,
   filteredBy: (column: string) => `Filtered by ${column}.`,
 
@@ -142,8 +144,8 @@ export const bulkActionWords = {
   clear: "Clear Selection",
   nothing: "Nothing selected.",
   /** Read out. The first time, it also says where the actions are. */
-  chosen: (rows: string, first: boolean) =>
-    `${rows} selected.${first ? " Actions are below the table." : ""}`,
+  chosen: (rows: string, first: boolean, above: boolean) =>
+    `${rows} selected.${first ? ` Actions are ${above ? "above" : "below"} the table.` : ""}`,
   totalOf: (column: string) => `Total ${column}`,
   averageOf: (column: string) => `Average ${column}`,
   /** Above the totals: "3 Invoices". */

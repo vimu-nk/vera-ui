@@ -21,7 +21,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { EmptyState } from "../empty-state/empty-state";
 import { Icon, type IconComponent } from "../icon/icon";
@@ -63,7 +63,7 @@ export interface Alert {
   /** Alerts with the same word here come from one cause, and are shown as one. */
   related?: string;
   /** Who looks after it. */
-  takenBy?: { id?: string; name: string; image?: string; mine?: boolean };
+  takenBy?: { id?: string; name: string; image?: AvatarImage; mine?: boolean };
   /** Quiet until then, unless it gets more serious. */
   snoozedUntil?: DateValue;
 }
@@ -71,7 +71,7 @@ export interface Alert {
 export interface AlertPerson {
   id: string;
   name: string;
-  image?: string;
+  image?: AvatarImage;
   /** "On duty until 6:00 PM" */
   description?: string;
 }
@@ -92,7 +92,7 @@ export interface AlertListProps<Item extends Alert = Alert> {
   /** Who it can be passed on to. */
   people?: readonly AlertPerson[];
   /** The person who looks, for what they take. @default { name: "You" } */
-  me?: { name: string; image?: string };
+  me?: { name: string; image?: AvatarImage };
   /** Opens the alert, for example on a map beside the list. */
   onSelect?: (alert: Item) => void;
   selected?: string | null;

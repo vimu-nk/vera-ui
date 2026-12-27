@@ -60,7 +60,9 @@ export default function Example() {
       bulkActions={
         <BulkActionBar<Invoice>
           actions={[{ label: "Send Reminder", icon: PaperPlaneTilt, primary: true }]}
-        />
+        >
+          <ExportMenu size="sm" />
+        </BulkActionBar>
       }
       rowActions={() => [{ label: "Edit", icon: PencilSimple, primary: true }]}
       footer={

@@ -86,6 +86,14 @@ calendar:
 file-upload:
   field: Open the camera, and carry on when the signal comes back.
   customer: Say what kind of file and how large, before she picks one.
+photo-editor:
+  customer: Any photo from her phone fits, without another app to cut it first.
+  admin: New people get a face on their first day.
+portrait:
+  field: People can be told apart in the crew list, also without a photo.
+  admin: New people have a figure of their own before they add anything.
+portrait-editor:
+  customer: No photo online, and still not just two letters.
 repeating-rows:
   operator: Enter at the end of a row starts the next one.
 

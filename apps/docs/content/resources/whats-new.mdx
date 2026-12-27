@@ -7,6 +7,38 @@ keywords: [changelog, releases, versions, history, roadmap]
 
 The first release is 0.1.0, out on December 25, 2026. It is a beta: names can still change until 1.0. Every release after it gets a part on this page.
 
+## 0.2.0
+
+Out on December 27, 2026.
+
+**What to Replace**
+
+- Two tokens are gone, because the number of chosen rows has no box anymore: `bulk.count-background` and `bulk.radius`, also as the classes `bg-bulk-count-background` and `rounded-bulk`. Most apps never used them.
+- If people export chosen rows, put an `ExportMenu` in the [Bulk Action Bar](/components/bulk-action-bar) too. The bar now covers the one in the toolbar.
+- `image` of a person can be an element as well as an address. TypeScript tells you if your own code reads it from Vera's types as text.
+
+**New**
+
+- **Photos that fit.** In the [Photo Editor](/components/photo-editor) people add a photo or a logo, then move, zoom and turn it until it sits well.
+- **Portraits.** A [Portrait](/components/portrait) is a drawn person for everybody without a photo, and it fits wherever Vera shows a person. People make their own in the [Portrait Editor](/components/portrait-editor). Until then a blue figure stands for them, so nobody guesses how they look.
+- **Street maps your way.** They have Vera's colors and the font of your app, in light and dark. [Choose what they show](/components/map-settings#choose-what-streets-show), the language of the names, and the area that people can't leave. You can also [host one country yourself](/components/map-settings#host-one-country-yourself).
+- **Charts that open.** Bars, lines and gauges grow from where they start when they show up, and give way to reduced motion.
+
+**Changed**
+
+- The [Bulk Action Bar](/components/bulk-action-bar) takes the place of the toolbar, so no row moves when people choose some.
+- While people point at a chart, a tooltip has the numbers. The headline stays on the latest finished period.
+- Names on street maps come in Latin letters, unless you set `language`.
+- The icon of a [Toggle Button](/components/toggle-button) gets solid or bold when it is on, and status labels are stronger in light mode.
+- The [Floating Action Button](/components/floating-action-button) is 48 pixels high, not 56.
+
+**Repaired**
+
+- Street maps show motorways again.
+- Copying from the Bulk Action Bar and the Export Menu says that it worked, and the copied rows flash.
+- Checkboxes, radio buttons, switches and tiles line up with their label.
+- Events in the month of an [Event Calendar](/components/event-calendar) are no longer cut in half, and the hull of a [Vessel Profile](/components/vessel-profile) goes around the last bay.
+
 ## 0.1.2
 
 Out on December 27, 2026. Nothing changed its name, so there is nothing to replace.

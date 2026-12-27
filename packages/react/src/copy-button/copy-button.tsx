@@ -1,13 +1,56 @@
 import { Check, Copy, WarningCircle } from "@phosphor-icons/react";
-import { type ReactElement, useEffect, useRef, useState } from "react";
+import { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import { Button, type ButtonProps } from "../button/button";
-import { Icon } from "../icon/icon";
+import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
 import { Tooltip } from "../tooltip/tooltip";
 import { copyButtonWords } from "./words";
 
-type CopyState = "idle" | "copied" | "failed";
+/** What a button says after copying. The words stay while the tooltip fades out. */
+interface Said {
+  on: boolean;
+  fine: boolean;
+  words: string;
+}
+
+/** Remembers for a moment how copying went, for any button that copies something. */
+export function useSaid(resetAfter = 2000): [Said, (fine: boolean, words: string) => void] {
+  const [said, setSaid] = useState<Said>({ on: false, fine: true, words: "" });
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const say = useCallback(
+    (fine: boolean, words: string) => {
+      setSaid({ on: true, fine, words });
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setSaid((now) => ({ ...now, on: false })), resetAfter);
+    },
+    [resetAfter],
+  );
+  return [said, say];
+}
+
+/** The button's own icon, and for a moment a check or a warning in its place. */
+export function SaidIcon({ said, icon }: { said: Said; icon: IconComponent }): ReactElement {
+  const state = !said.on ? "idle" : said.fine ? "copied" : "failed";
+  return (
+    // The key restarts the small pop-in each time the icon changes.
+    <span
+      key={state}
+      className={cn("inline-flex", said.on && "animate-pop reduced-motion:animate-none")}
+    >
+      <Icon
+        icon={{ idle: icon, copied: Check, failed: WarningCircle }[state]}
+        weight={said.on ? "bold" : "regular"}
+        // Buttons color their own icons, and this color says how it went.
+        className={cn(
+          state === "copied" && "text-support-success-icon!",
+          state === "failed" && "text-support-danger-icon!",
+        )}
+      />
+    </span>
+  );
+}
 
 export interface CopyButtonProps
   extends Omit<
@@ -34,58 +77,54 @@ export interface CopyButtonProps
  * Copies text such as an ID, link or API key. The icon turns into a check and the label
  * says "Copied" for two seconds; screen readers hear it too.
  */
-export function CopyButton({
-  value,
+export function CopyButton({ value, onCopy, ...rest }: CopyButtonProps): ReactElement {
+  const copy = async () => {
+    const text = typeof value === "function" ? value() : value;
+    try {
+      await navigator.clipboard.writeText(text);
+      onCopy?.(text);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  return <CopyAction {...rest} copy={copy} />;
+}
+
+/** The button of a Copy Button, for parts that copy something else than plain text. */
+export function CopyAction({
+  copy,
+  quiet = false,
   label: given,
   copiedLabel,
   failedLabel,
   iconOnly = false,
-  resetAfter = 2000,
-  onCopy,
+  resetAfter,
   variant = iconOnly ? "ghost" : "secondary",
   size,
   ...rest
-}: CopyButtonProps): ReactElement {
+}: Omit<CopyButtonProps, "value" | "onCopy"> & {
+  /** Copies, and says whether it worked. */
+  copy: () => Promise<boolean>;
+  /** Leaves it to `copy` to tell screen readers. */
+  quiet?: boolean;
+}): ReactElement {
   const words = useWords("copyButton", copyButtonWords);
   const label = given ?? words.copy;
-  const [state, setState] = useState<CopyState>("idle");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    const text = typeof value === "function" ? value() : value;
-    let next: CopyState = "copied";
-    try {
-      await navigator.clipboard.writeText(text);
-      onCopy?.(text);
-    } catch {
-      next = "failed";
-    }
-    setState(next);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState("idle"), resetAfter);
+  const [said, say] = useSaid(resetAfter);
+  const [hinting, setHinting] = useState(false);
+  const press = async () => {
+    const done = copiedLabel ?? words.copied;
+    const fine = await copy();
+    say(fine, fine ? done : (failedLabel ?? words.failed));
   };
 
-  const shown = {
-    idle: label,
-    copied: copiedLabel ?? words.copied,
-    failed: failedLabel ?? words.failed,
-  }[state];
-  const icon = state === "copied" ? Check : state === "failed" ? WarningCircle : Copy;
-  const iconNode = (
-    // The key restarts the small pop-in each time the icon changes.
-    <span
-      key={state}
-      className={cn(
-        "inline-flex",
-        state !== "idle" && "animate-pop reduced-motion:animate-none",
-        state === "copied" && "text-support-success-icon",
-        state === "failed" && "text-support-danger-icon",
-      )}
-    >
-      <Icon icon={icon} weight={state === "idle" ? "regular" : "bold"} />
-    </span>
-  );
+  const shown = said.on ? said.words : label;
+  // The tooltip keeps its last words while it fades out, so "Copied" never turns back into the label.
+  const open = hinting || said.on;
+  const [tip, setTip] = useState(shown);
+  if (open && tip !== shown) setTip(shown);
+  const icon = <SaidIcon said={said} icon={Copy} />;
 
   const button = (
     <Button
@@ -94,25 +133,27 @@ export function CopyButton({
       size={size}
       iconOnly={iconOnly}
       aria-label={iconOnly ? label : undefined}
-      onClick={copy}
-      startIcon={iconOnly ? undefined : iconNode}
+      onClick={press}
+      startIcon={iconOnly ? undefined : icon}
     >
-      {iconOnly ? iconNode : shown}
+      {iconOnly ? icon : shown}
     </Button>
   );
 
   return (
     <>
       {iconOnly ? (
-        <Tooltip content={shown} open={state !== "idle" ? true : undefined}>
+        <Tooltip content={open ? shown : tip} open={open} onOpenChange={setHinting}>
           {button}
         </Tooltip>
       ) : (
         button
       )}
-      <span role="status" className="sr-only">
-        {state === "idle" ? "" : shown}
-      </span>
+      {!quiet && (
+        <span role="status" className="sr-only">
+          {said.on ? shown : ""}
+        </span>
+      )}
     </>
   );
 }

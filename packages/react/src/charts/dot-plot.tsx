@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
+import { appear, appears, inTurn } from "./appear";
 import { readValues } from "./axis";
 import { chartWords, dotPlotWords } from "./chart.words";
 import { type ChartColor, colorAt } from "./colors";
@@ -166,15 +167,21 @@ export function DotPlot({
                 {spots.length > 1 && (
                   <span
                     aria-hidden="true"
-                    style={place.span(Math.min(...ends), Math.max(...ends))}
-                    className="pointer-events-none absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-drawing-join/60 transition-[left,width] reduced-motion:transition-none"
+                    style={{
+                      ...place.span(Math.min(...ends), Math.max(...ends)),
+                      ...appear("row", i, items.length),
+                    }}
+                    className={cn(
+                      "pointer-events-none absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-drawing-join/60 transition-[left,width] reduced-motion:transition-none",
+                      appears,
+                    )}
                   />
                 )}
                 {spots.map((spot) => (
                   <span
                     key={spot.key}
                     aria-hidden="true"
-                    style={place.point(spot.at)}
+                    style={{ ...place.point(spot.at), ...inTurn(i, items.length) }}
                     className={cn(
                       "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2",
                       "animate-chip transition-[left] reduced-motion:animate-none reduced-motion:transition-none",

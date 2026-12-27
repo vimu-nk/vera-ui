@@ -4,6 +4,7 @@ import { writeCount } from "../lib/count";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
+import { appears } from "./appear";
 import { rankingChangeWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
@@ -146,7 +147,7 @@ export function RankingChange({
               width={plot}
               height={most * ROW}
               aria-hidden="true"
-              className="absolute inset-0 overflow-visible"
+              className={cn("absolute inset-0 overflow-visible", appears)}
             >
               {/* The quiet ones first, so the ones that matter lie on top. */}
               {[...lines]

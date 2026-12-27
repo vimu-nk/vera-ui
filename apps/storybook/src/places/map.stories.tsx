@@ -1,7 +1,7 @@
 import { type LngLat, type MapPlace, MapSettings, MapView } from "@vera-ui/maps";
 import { KeyValueList } from "@vera-ui/react";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { settled } from "../layout/settled";
 import { fleet, sites, towns, trips, zones } from "./data-maps";
@@ -193,6 +193,60 @@ export const Streets = meta.story({
       />
     </MapSettings>
   ),
+});
+
+/**
+ * What a street map shows is up to the app: leave out buildings, railways, parks, roads or names,
+ * and choose the language of the names. Try both under Controls.
+ */
+export const WhatStreetsShow = meta.story({
+  args: {
+    label: "Sites in New York",
+    places: sites.slice(0, 3),
+    center: [-74.006, 40.713],
+    zoom: 11,
+    height: 480,
+    hide: ["railways"],
+    language: "latin",
+  },
+  argTypes: {
+    hide: {
+      control: "inline-check",
+      options: ["roads", "buildings", "parks", "railways", "names"],
+    },
+    language: { control: "select", options: ["latin", "local", "de", "fr", "es"] },
+  },
+  render: (args) => (
+    <MapSettings base="streets" source={{ worker }}>
+      <MapView {...args} />
+    </MapSettings>
+  ),
+});
+
+/** A map of one region that people cannot leave, not by dragging and not by zooming out. */
+export const StaysInOneArea = meta.story({
+  args: {
+    label: "Our Sites",
+    places: sites,
+    names: towns,
+    land: northeast,
+    within: [-80, 39.5, -71.5, 45.2],
+    height: 480,
+    onMove: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const map = await canvas.findByRole("group", { name: "Map" });
+    const seen = () => (args.onMove as ReturnType<typeof fn>).mock.lastCall?.[0] ?? [];
+    for (let i = 0; i < 4; i += 1) await fireEvent.keyDown(map, { key: "+" });
+    for (let i = 0; i < 60; i += 1) await fireEvent.keyDown(map, { key: "ArrowLeft" });
+    await waitFor(() => expect(seen()[0]).toBeCloseTo(-80, 2));
+    for (let i = 0; i < 120; i += 1) await fireEvent.keyDown(map, { key: "ArrowDown" });
+    await waitFor(() => expect(seen()[1]).toBeCloseTo(39.5, 2));
+    for (let i = 0; i < 12; i += 1) await fireEvent.keyDown(map, { key: "-" });
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Zoom Out" })).toBeDisabled());
+    await settled();
+  },
 });
 
 /** A part without a map service: the message and a way to try again. */

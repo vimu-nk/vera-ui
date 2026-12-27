@@ -72,6 +72,50 @@
   /* A chip or a mark in a chart lands in its place. */
   --animate-chip: vera-chip 260ms var(--vera-easing-expressive-enter) backwards;
 
+  /* A chart shows up: bars, lines and boxes are uncovered from where they grow. */
+  --animate-chart-open: vera-chart-open var(--vera-duration-slow-02)
+    var(--vera-easing-expressive-enter) backwards;
+  --animate-chart-bloom: vera-chart-bloom var(--vera-duration-slow-02)
+    var(--vera-easing-expressive-enter) backwards;
+  --animate-chart-sweep: vera-chart-sweep 1ms linear backwards;
+  --animate-gauge-turn: vera-gauge-turn var(--vera-duration-slow-02)
+    var(--vera-easing-expressive-enter);
+  --animate-gauge-fill: vera-gauge-fill var(--vera-duration-slow-02)
+    var(--vera-easing-expressive-enter);
+
+  @keyframes vera-chart-open {
+    from {
+      clip-path: inset(var(--open-from, -12px 100% -12px -12px));
+    }
+    to {
+      clip-path: inset(-12px);
+    }
+  }
+  @keyframes vera-chart-bloom {
+    from {
+      opacity: 0;
+      scale: 0;
+    }
+  }
+  /* The path has a length of 1. How long it takes is set beside it, by the size of the part. */
+  @keyframes vera-chart-sweep {
+    from {
+      stroke-dasharray: 0 1;
+    }
+    to {
+      stroke-dasharray: 1 0;
+    }
+  }
+  @keyframes vera-gauge-turn {
+    from {
+      transform: rotate(var(--turn-from));
+    }
+  }
+  @keyframes vera-gauge-fill {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
   @keyframes vera-chip {
     from {
       opacity: 0;
@@ -188,6 +232,23 @@
     }
     100% {
       scale: 1;
+    }
+  }
+}
+
+/* Lines and areas that the chart engine draws. Everything else in a chart asks for it by class. */
+@layer components {
+  .ts-chart__line,
+  .ts-chart__area {
+    animation: var(--animate-chart-open);
+
+    /* What is not final yet comes after what is. */
+    &:is([data-ts-key*=" soft"], [data-ts-key*=" forecast"]) {
+      animation-delay: 400ms;
+    }
+
+    @variant reduced-motion {
+      animation: none;
     }
   }
 }

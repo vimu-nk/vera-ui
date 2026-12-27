@@ -54,11 +54,15 @@ export function TableToolbar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 border-b border-table-divider px-3 py-2.5 compact:py-1.5",
+        "flex flex-col gap-2.5 border-b border-table-divider px-3 py-2.5 compact:gap-1.5 compact:py-1.5",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {/* The Bulk Action Bar takes the place of this row, and leaves the filters in sight. */}
+      <div
+        data-table-tools=""
+        className="inert:invisible flex flex-wrap items-center gap-x-3 gap-y-2"
+      >
         {title && <h2 className="type-heading-02 text-table-header-text-active">{title}</h2>}
         {start}
         {search && (

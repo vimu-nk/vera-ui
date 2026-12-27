@@ -9,9 +9,9 @@ import { Menu, MenuContent, type MenuContentProps, MenuTrigger } from "../menu/m
 import { Tooltip } from "../tooltip/tooltip";
 import { menuButtonWords } from "./words";
 
-/** The caret turns over while its menu is open. */
+/** The caret turns over while its menu is open, not while a tooltip is. */
 const caret = (
-  <span className="inline-flex transition-transform duration-fast-02 ease-productive-standard in-data-[popup-open]:rotate-180 reduced-motion:transition-none">
+  <span className="inline-flex transition-transform duration-fast-02 ease-productive-standard in-aria-expanded:rotate-180 reduced-motion:transition-none">
     <Icon icon={CaretDown} weight="bold" />
   </span>
 );

@@ -38,6 +38,8 @@ export interface DonutChartProps {
 }
 
 const GAP = 1.6;
+/** How long the whole ring takes to turn open, in milliseconds. */
+const SWEEP = 700;
 
 /**
  * Parts of one whole, when one or two parts are the story. The numbers are in the key beside it,
@@ -148,10 +150,17 @@ export function DonutChart({
                   }
                   stroke={chartColor(arc.color)}
                   strokeWidth={out ? 18 : 15}
+                  pathLength={1}
+                  // Each part turns open where the one before it stops.
+                  style={{
+                    animationDuration: `${((arc.end - arc.start) / 360) * SWEEP}ms`,
+                    animationDelay: `${(arc.start / 360) * SWEEP}ms`,
+                  }}
                   onPointerEnter={point(arc.label)}
                   onPointerLeave={point(null)}
                   className={cn(
                     "fill-none transition-[stroke-width,opacity] duration-fast-02 reduced-motion:transition-none",
+                    "animate-chart-sweep reduced-motion:animate-none",
                     pointed !== null && !out && "opacity-35",
                   )}
                 />

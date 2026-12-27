@@ -1,0 +1,63 @@
+---
+title: Photo Editor
+description: "Lets people add their photo, or the logo of a company, and fit it into the frame."
+group: Forms
+order: 23.5
+package: "@vera-ui/react"
+keywords: [avatar, profile picture, crop, upload, zoom, rotate, logo, headshot]
+---
+
+<LiveDemo of="photo-editor/live" />
+
+## When to Use It
+
+Use it on a profile page, in the settings of a company, or when somebody adds a new employee. For any other file there's [File Upload](/components/file-upload).
+
+## How It Works
+
+People choose a photo or drop it on the avatar. A window opens, where they drag, zoom and turn it. Three small copies show how it looks in the sizes that others see.
+
+The photo always fills the frame, so nobody saves a picture with an empty edge. You get a finished square, 512 pixels wide unless you set `pixels`.
+
+## Examples
+
+### While It Is Sent
+
+Return a promise from `onSave`. The window stays open until the photo is there. If that fails, people keep their work and try again. Here the first try fails:
+
+<Demo of="photo-editor/sending" />
+
+### A Portrait Instead
+
+Not everybody wants to show a photo. With `onSavePortrait`, people can make a [Portrait](/components/portrait) in its place.
+
+<Demo of="photo-editor/portrait" />
+
+### A Company
+
+The frame is square, and a PNG logo keeps its see-through parts.
+
+<Demo of="photo-editor/company" />
+
+## Do and Don't
+
+<Compare>
+<Do of="photo-editor/do-photo">Take any photo, and let people fit it.</Do>
+<Dont of="photo-editor/dont-photo">Ask people to cut their photo somewhere else first.</Dont>
+</Compare>
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Arrow keys", "Move the photo."], ["+ and −", "Zoom."], ["Tab", "Goes on to Zoom, Rotate and the buttons."], ["Escape", "Closes the window without a change."]]} />
+
+- Nobody has to drag: a press on a spot brings it to the middle.
+- On a phone, two fingers zoom.
+- What went wrong is read out, and so is that the photo was saved.
+
+## Settings
+
+<Props of="PhotoEditor" />
+
+## Related
+
+<Related pages={["portrait-editor", "avatar", "file-upload"]} />

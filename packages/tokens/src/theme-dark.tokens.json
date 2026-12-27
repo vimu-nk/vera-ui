@@ -187,6 +187,15 @@
             "hex": "#1F2C52"
           }
         }
+      },
+      "ghost": {
+        "$description": "Behind something that has no background of its own.",
+        "hover": {
+          "$value": "{color.layer.01.hover}"
+        },
+        "active": {
+          "$value": "{color.layer.01.active}"
+        }
       }
     },
     "focus": {
@@ -230,6 +239,16 @@
     "toggle": {
       "off": {
         "$value": "{color.gray.600}"
+      },
+      "pressed": {
+        "$value": "{color.layer.01.selected-hover}"
+      },
+      "pressed-hover": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.2157, 0.4],
+          "hex": "#263766"
+        }
       }
     },
     "support": {
@@ -256,6 +275,15 @@
         },
         "icon": {
           "$value": "{color.red.400}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.red.900}"
+          },
+          "text": {
+            "$value": "{color.red.200}"
+          }
         }
       },
       "warning": {
@@ -275,6 +303,15 @@
         },
         "icon": {
           "$value": "{color.yellow.400}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.yellow.900}"
+          },
+          "text": {
+            "$value": "{color.yellow.200}"
+          }
         }
       },
       "success": {
@@ -294,6 +331,15 @@
         },
         "icon": {
           "$value": "{color.green.400}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.green.900}"
+          },
+          "text": {
+            "$value": "{color.green.200}"
+          }
         }
       },
       "info": {
@@ -313,6 +359,15 @@
         },
         "icon": {
           "$value": "{color.blue.400}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.blue.900}"
+          },
+          "text": {
+            "$value": "{color.blue.200}"
+          }
         }
       },
       "discovery": {
@@ -332,6 +387,15 @@
         },
         "icon": {
           "$value": "{color.purple.400}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.purple.900}"
+          },
+          "text": {
+            "$value": "{color.purple.200}"
+          }
         }
       },
       "neutral": {
@@ -351,6 +415,15 @@
         },
         "icon": {
           "$value": "{color.gray.400}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.gray.900}"
+          },
+          "text": {
+            "$value": "{color.gray.200}"
+          }
         }
       }
     },
@@ -679,7 +752,7 @@
       }
     },
     "geo": {
-      "$description": "Water on maps and its edge along the shore",
+      "$description": "Maps: water and its edge along the shore, and what a street map shows",
       "water": {
         "$value": {
           "colorSpace": "oklch",
@@ -696,6 +769,235 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.42, 0.07, 262]
+        }
+      },
+      "park": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.28, 0.04, 152]
+        }
+      },
+      "built": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.28, 0.017, 262]
+        }
+      },
+      "road": {
+        "$value": "{color.gray.800}"
+      },
+      "road-edge": {
+        "$value": "{color.gray.950}"
+      },
+      "motorway": {
+        "$value": "{color.gray.700}"
+      },
+      "motorway-edge": {
+        "$value": "{color.gray.950}"
+      },
+      "building": {
+        "$value": "{color.gray.900}"
+      },
+      "building-edge": {
+        "$value": "{color.gray.700}"
+      },
+      "rail": {
+        "$value": "{color.gray.600}"
+      },
+      "water-label": {
+        "$value": "{color.blue.300}"
+      }
+    },
+    "portrait": {
+      "$description": "Portraits: the colors of people. In dark, what is behind them changes, and the blue hair with it",
+      "skin": {
+        "porcelain": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.9207, 0.036, 53.7],
+            "hex": "#F9DFCF"
+          }
+        },
+        "porcelain-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8484, 0.0538, 51.1],
+            "hex": "#EBC4AE"
+          }
+        },
+        "fair": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.864, 0.0608, 57.1],
+            "hex": "#F2C9AC"
+          }
+        },
+        "fair-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.7748, 0.0762, 53.7],
+            "hex": "#DDA988"
+          }
+        },
+        "tan": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.7651, 0.0827, 58.2],
+            "hex": "#DBA67E"
+          }
+        },
+        "tan-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6794, 0.0885, 56.8],
+            "hex": "#C28A61"
+          }
+        },
+        "olive": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6744, 0.0871, 60.8],
+            "hex": "#BE8A5E"
+          }
+        },
+        "olive-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.5888, 0.0866, 59.5],
+            "hex": "#A37046"
+          }
+        },
+        "brown": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.5333, 0.0824, 53.7],
+            "hex": "#925F3D"
+          }
+        },
+        "brown-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.4556, 0.0758, 52.0],
+            "hex": "#784A2D"
+          }
+        },
+        "deep": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3903, 0.0593, 48.2],
+            "hex": "#5F3B28"
+          }
+        },
+        "deep-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3267, 0.0511, 47.0],
+            "hex": "#4A2C1D"
+          }
+        },
+        "blue": {
+          "$value": "{color.blue.300}"
+        },
+        "blue-shade": {
+          "$value": "{color.blue.400}"
+        }
+      },
+      "hair": {
+        "black": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.2596, 0.0149, 285.3],
+            "hex": "#23232B"
+          }
+        },
+        "brown": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3432, 0.0418, 46.5],
+            "hex": "#4B3226"
+          }
+        },
+        "chestnut": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.4637, 0.0832, 49.6],
+            "hex": "#7E4A2C"
+          }
+        },
+        "blond": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.783, 0.1013, 81.7],
+            "hex": "#D9B26A"
+          }
+        },
+        "red": {
+          "$value": "{color.orange.600}"
+        },
+        "gray": {
+          "$value": "{color.gray.400}"
+        },
+        "white": {
+          "$value": "{color.gray.100}"
+        },
+        "blue": {
+          "$value": "{color.blue.500}"
+        }
+      },
+      "back": {
+        "blue": {
+          "$value": "{color.blue.800}"
+        },
+        "teal": {
+          "$value": "{color.teal.800}"
+        },
+        "green": {
+          "$value": "{color.green.800}"
+        },
+        "yellow": {
+          "$value": "{color.yellow.800}"
+        },
+        "orange": {
+          "$value": "{color.orange.800}"
+        },
+        "magenta": {
+          "$value": "{color.magenta.800}"
+        },
+        "purple": {
+          "$value": "{color.purple.800}"
+        },
+        "gray": {
+          "$value": "{color.gray.800}"
+        }
+      },
+      "gear": {
+        "hardhat": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8035, 0.1525, 83.9],
+            "hex": "#EDB52F"
+          }
+        },
+        "hardhat-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6917, 0.1405, 77.9],
+            "hex": "#CB8F12"
+          }
+        },
+        "vest": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6591, 0.1809, 44.1],
+            "hex": "#E8641B"
+          }
+        },
+        "stripe": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.9227, 0.0667, 99.2],
+            "hex": "#F0E7B4"
+          }
         }
       }
     }

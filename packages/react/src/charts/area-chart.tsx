@@ -12,6 +12,7 @@ import { chartColor } from "./colors";
 import { dotStyle, ring } from "./line-chart";
 import {
   cursorMark,
+  drawnIn,
   Plot,
   type PlotDefinition,
   type PlotPoint,
@@ -88,6 +89,7 @@ export function AreaChart<Row>({
           // Solid parts are easier to tell apart than see-through ones that mix.
           fillOpacity: (many ? 0.9 : 0.18) * (part.soft ? 0.45 : 1) * (faded ? 0.3 : 1),
           curve: shape,
+          ...drawnIn,
         }),
         lineY(part.rows, {
           id: `${part.id} edge`,
@@ -100,6 +102,7 @@ export function AreaChart<Row>({
           strokeOpacity: faded ? 0.4 : 1,
           strokeDasharray: part.soft && !many ? "2 5" : undefined,
           curve: shape,
+          ...drawnIn,
         }),
       ]);
       return apart
