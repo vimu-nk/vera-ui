@@ -1,5 +1,21 @@
 # @vera-ui/shipping
 
+## 0.2.0
+
+### Patch Changes
+
+- b53d696: - Checkbox, Radio Group, Switch and Choice Tiles line up with the middle of their label.
+  - Times in the month of an Event Calendar stay on one line, so events are no longer cut in half.
+  - The hull of a Vessel Profile goes around the last bay, not through it.
+- Updated dependencies [a500256]
+- Updated dependencies [d5f4dd2]
+- Updated dependencies [0647a4c]
+- Updated dependencies [0647a4c]
+- Updated dependencies [b53d696]
+- Updated dependencies [e53dc36]
+  - @vera-ui/react@0.2.0
+  - @vera-ui/maps@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes
