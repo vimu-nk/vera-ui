@@ -1,6 +1,7 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { type ReactElement, type ReactNode, useId, useMemo, useState } from "react";
+import type { AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { ChangeList } from "../change-list/change-list";
 import { Dialog, DialogClose, DialogContent } from "../dialog/dialog";
@@ -55,7 +56,7 @@ export interface EditConflictProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Who saved first. */
-  person: { name: string; image?: string };
+  person: { name: string; image?: AvatarImage };
   /** When they saved it. */
   savedAt?: Date | string;
   /** Every field of the record that either of them changed. */

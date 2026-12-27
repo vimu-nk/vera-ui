@@ -8,7 +8,7 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { type ReactElement, type ReactNode, useState } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
@@ -24,7 +24,7 @@ export interface Approver {
   /** Needed when two approvers share a name. */
   id?: string;
   name: string;
-  image?: string;
+  image?: AvatarImage;
   /** Role or team: "Finance Manager". */
   description?: string;
   /** What they decided. @default "waiting" */

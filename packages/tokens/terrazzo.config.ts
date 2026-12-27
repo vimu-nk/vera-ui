@@ -18,6 +18,7 @@ const THEMED = [
   "layer",
   "link",
   "overlay",
+  "portrait",
   "skeleton",
   "support",
   "text",

@@ -16,7 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { EmptyState } from "../empty-state/empty-state";
 import { Icon, type IconComponent } from "../icon/icon";
@@ -48,7 +48,7 @@ export interface QueueAction<Item> {
 export interface QueuePerson {
   id: string;
   name: string;
-  image?: string;
+  image?: AvatarImage;
   description?: string;
 }
 

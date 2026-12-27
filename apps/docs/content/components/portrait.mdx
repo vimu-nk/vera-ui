@@ -1,0 +1,50 @@
+---
+title: Portrait
+description: "A drawn person, for people who have no photo or don't want one."
+group: Data Display
+order: 8.5
+package: "@vera-ui/react"
+keywords: [avatar, illustration, character, vector, svg, gender, skin tone, profile picture]
+---
+
+<LiveDemo of="portrait/live" />
+
+## When to Use It
+
+Use it in place of a photo, when faces make a list easier to read and many people haven't added one. To let people make their own, there's the [Portrait Editor](/components/portrait-editor).
+
+## Examples
+
+### In an Avatar
+
+Give it to an [Avatar](/components/avatar) as its `image`. The same works everywhere that Vera shows a person: in tables, comments, boards and schedules.
+
+<Demo of="portrait/avatar" />
+
+### Before They Choose
+
+Until somebody chooses a look, a blue figure stands for them. The same name always gets the same one. If people told you their gender, `gender` sets where the figure starts. It is blue then as well, so nobody guesses how they look.
+
+<Demo of="portrait/first" />
+
+## Do and Don't
+
+<Compare>
+<Do of="portrait/do-blue">Show the blue figure until people choose for themselves.</Do>
+<Dont of="portrait/dont-guess">Give somebody hair, skin or a gender because of their name. It will be wrong for real people.</Dont>
+</Compare>
+
+## Good to Know
+
+- `look` is a small object of plain words, such as `{ hair: "bob", skin: "tan" }`. Store it with the person.
+- A word that Vera doesn't know counts as not chosen, so an old look never breaks.
+- Below 32 pixels the face gets simpler, so it stays clear.
+- Every color is a token. `--vera-portrait-cloth-blue` changes the blue of all clothes, for example to the color of a uniform.
+
+## Settings
+
+<Props of="Portrait" />
+
+## Related
+
+<Related pages={["portrait-editor", "avatar", "person"]} />

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { AvatarImage } from "../avatar/avatar";
 
 /** One position, with the person in it when there is one. */
 export interface OrgPerson {
@@ -7,7 +8,7 @@ export interface OrgPerson {
   name?: string;
   /** In Title Case: "Payroll Manager". */
   role: string;
-  image?: string;
+  image?: AvatarImage;
   /** Who they report to. The ones without a manager are at the top. */
   manager?: string;
   /** Second managers, drawn as dotted lines. */

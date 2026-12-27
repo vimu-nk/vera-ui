@@ -13,6 +13,9 @@ export type Presence = "online" | "away" | "busy" | "offline";
 export type AvatarAccent =
   "blue" | "teal" | "green" | "lime" | "yellow" | "orange" | "red" | "magenta" | "purple" | "gray";
 
+/** The address of a photo, or a drawing such as `<Portrait />`. */
+export type AvatarImage = string | ReactElement;
+
 /** Pixels, from the size.avatar tokens. The cut-outs below are worked out from these. */
 export const avatarPixels: Record<AvatarSize, number> = {
   xs: 16,
@@ -99,8 +102,11 @@ function PresenceDot({ presence, size }: { presence: Presence; size: number }) {
 export interface AvatarProps {
   /** Whose it is: "Nicole Parker", "Lansdowne Traders". Read out, and used for the initials. */
   name: string;
-  /** Address of a photo or logo. Until it loads, or if it fails, the initials show. */
-  image?: string;
+  /**
+   * Address of a photo or logo. Until it loads, or if it fails, the initials show. For people
+   * without a photo, a `<Portrait />` fits here too.
+   */
+  image?: AvatarImage;
   /** People are round; companies, teams and things are square. @default "person" */
   kind?: "person" | "thing";
   /** Shows an icon in place of the initials, for a team or a machine account. */
@@ -134,17 +140,19 @@ export function Avatar({
   style,
 }: AvatarProps): ReactElement {
   const words = useWords("avatar", avatarWords);
-  const [state, setState] = useState<{ image?: string; status: "loaded" | "failed" }>();
+  const photo = typeof image === "string" ? image : undefined;
+  const drawn = Boolean(image) && !photo;
+  const [state, setState] = useState<{ photo?: string; status: "loaded" | "failed" }>();
   // On a page that came ready-made from a server, the picture is often there before React is, and
   // then its load event has passed.
   const look = useCallback(
     (picture: HTMLImageElement | null) => {
       if (picture?.complete)
-        setState({ image, status: picture.naturalWidth > 0 ? "loaded" : "failed" });
+        setState({ photo, status: picture.naturalWidth > 0 ? "loaded" : "failed" });
     },
-    [image],
+    [photo],
   );
-  const known = state?.image === image ? state?.status : undefined;
+  const known = state?.photo === photo ? state?.status : undefined;
   const px = avatarPixels[size];
   const dot = DOT[size];
   const center = px - dot / 2;
@@ -179,7 +187,9 @@ export function Avatar({
             : undefined
         }
       >
-        {icon ? (
+        {drawn ? (
+          <span className="absolute inset-0">{image}</span>
+        ) : icon ? (
           <Icon icon={icon} size={Math.round(px * 0.55)} />
         ) : letters ? (
           px < 24 ? (
@@ -190,14 +200,14 @@ export function Avatar({
         ) : (
           <Icon icon={Buildings} size={Math.round(px * 0.55)} />
         )}
-        {image && known !== "failed" && (
+        {photo && known !== "failed" && (
           <img
             ref={look}
-            src={image}
+            src={photo}
             alt=""
             draggable={false}
-            onLoad={() => setState({ image, status: "loaded" })}
-            onError={() => setState({ image, status: "failed" })}
+            onLoad={() => setState({ photo, status: "loaded" })}
+            onError={() => setState({ photo, status: "failed" })}
             className={cn(
               "absolute inset-0 size-full object-cover transition-opacity duration-moderate-01 reduced-motion:transition-none",
               known !== "loaded" && "opacity-0",
@@ -214,7 +224,7 @@ export interface AvatarGroupPerson {
   /** Needed when two people share a name. */
   id?: string;
   name: string;
-  image?: string;
+  image?: AvatarImage;
   /** Role or team, shown in the list of names. */
   description?: string;
   presence?: Presence;

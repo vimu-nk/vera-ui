@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { AvatarImage } from "../avatar/avatar";
 import { type DateValue, readDate } from "../lib/time";
 import type { Span } from "../schedule/items";
 import type { TagColor } from "../tag/tag";
@@ -57,7 +58,7 @@ export interface FloorBooking {
   /** A second line: "TAH-4573". */
   note?: string;
   /** Who it is for, with a picture in the details. */
-  person?: { name: string; image?: string };
+  person?: { name: string; image?: AvatarImage };
   /** Booked by the person who looks at it. */
   mine?: boolean;
   color?: TagColor;

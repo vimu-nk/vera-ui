@@ -759,6 +759,213 @@
       "$value": "{radius.container}"
     }
   },
+  "photo": {
+    "$description": "Photo Editor",
+    "$type": "color",
+    "stage": {
+      "$value": "{color.layer.sunken}"
+    },
+    "shade": {
+      "$value": "{color.overlay}"
+    },
+    "frame": {
+      "$value": "{color.white}"
+    },
+    "frame-active": {
+      "$value": "{color.interactive}"
+    }
+  },
+  "portrait": {
+    "$description": "Portrait and Portrait Editor",
+    "$type": "color",
+    "skin": {
+      "porcelain": {
+        "$value": "{color.portrait.skin.porcelain}"
+      },
+      "porcelain-shade": {
+        "$value": "{color.portrait.skin.porcelain-shade}"
+      },
+      "fair": {
+        "$value": "{color.portrait.skin.fair}"
+      },
+      "fair-shade": {
+        "$value": "{color.portrait.skin.fair-shade}"
+      },
+      "tan": {
+        "$value": "{color.portrait.skin.tan}"
+      },
+      "tan-shade": {
+        "$value": "{color.portrait.skin.tan-shade}"
+      },
+      "olive": {
+        "$value": "{color.portrait.skin.olive}"
+      },
+      "olive-shade": {
+        "$value": "{color.portrait.skin.olive-shade}"
+      },
+      "brown": {
+        "$value": "{color.portrait.skin.brown}"
+      },
+      "brown-shade": {
+        "$value": "{color.portrait.skin.brown-shade}"
+      },
+      "deep": {
+        "$value": "{color.portrait.skin.deep}"
+      },
+      "deep-shade": {
+        "$value": "{color.portrait.skin.deep-shade}"
+      },
+      "blue": {
+        "$value": "{color.portrait.skin.blue}"
+      },
+      "blue-shade": {
+        "$value": "{color.portrait.skin.blue-shade}"
+      }
+    },
+    "hair": {
+      "black": {
+        "$value": "{color.portrait.hair.black}"
+      },
+      "brown": {
+        "$value": "{color.portrait.hair.brown}"
+      },
+      "chestnut": {
+        "$value": "{color.portrait.hair.chestnut}"
+      },
+      "blond": {
+        "$value": "{color.portrait.hair.blond}"
+      },
+      "red": {
+        "$value": "{color.portrait.hair.red}"
+      },
+      "gray": {
+        "$value": "{color.portrait.hair.gray}"
+      },
+      "white": {
+        "$value": "{color.portrait.hair.white}"
+      },
+      "blue": {
+        "$value": "{color.portrait.hair.blue}"
+      }
+    },
+    "back": {
+      "blue": {
+        "$value": "{color.portrait.back.blue}"
+      },
+      "teal": {
+        "$value": "{color.portrait.back.teal}"
+      },
+      "green": {
+        "$value": "{color.portrait.back.green}"
+      },
+      "yellow": {
+        "$value": "{color.portrait.back.yellow}"
+      },
+      "orange": {
+        "$value": "{color.portrait.back.orange}"
+      },
+      "magenta": {
+        "$value": "{color.portrait.back.magenta}"
+      },
+      "purple": {
+        "$value": "{color.portrait.back.purple}"
+      },
+      "gray": {
+        "$value": "{color.portrait.back.gray}"
+      }
+    },
+    "cloth": {
+      "blue": {
+        "$value": "{color.blue.700}"
+      },
+      "blue-shade": {
+        "$value": "{color.blue.800}"
+      },
+      "teal": {
+        "$value": "{color.teal.600}"
+      },
+      "teal-shade": {
+        "$value": "{color.teal.700}"
+      },
+      "green": {
+        "$value": "{color.green.600}"
+      },
+      "green-shade": {
+        "$value": "{color.green.700}"
+      },
+      "orange": {
+        "$value": "{color.orange.500}"
+      },
+      "orange-shade": {
+        "$value": "{color.orange.600}"
+      },
+      "red": {
+        "$value": "{color.red.600}"
+      },
+      "red-shade": {
+        "$value": "{color.red.700}"
+      },
+      "purple": {
+        "$value": "{color.purple.600}"
+      },
+      "purple-shade": {
+        "$value": "{color.purple.700}"
+      },
+      "magenta": {
+        "$value": "{color.magenta.600}"
+      },
+      "magenta-shade": {
+        "$value": "{color.magenta.700}"
+      },
+      "gray": {
+        "$value": "{color.gray.700}"
+      },
+      "gray-shade": {
+        "$value": "{color.gray.800}"
+      },
+      "white": {
+        "$value": "{color.white}"
+      },
+      "white-shade": {
+        "$value": "{color.gray.200}"
+      }
+    },
+    "ink": {
+      "$value": "{color.gray.950}"
+    },
+    "mouth-on-beard": {
+      "$value": "{color.orange.100}"
+    },
+    "undershirt": {
+      "$value": "{color.white}"
+    },
+    "cord": {
+      "$value": "{color.white}"
+    },
+    "hardhat": {
+      "$value": "{color.portrait.gear.hardhat}"
+    },
+    "hardhat-shade": {
+      "$value": "{color.portrait.gear.hardhat-shade}"
+    },
+    "vest": {
+      "$value": "{color.gray.800}"
+    },
+    "vest-panel": {
+      "$value": "{color.portrait.gear.vest}"
+    },
+    "vest-stripe": {
+      "$value": "{color.portrait.gear.stripe}"
+    },
+    "tile": {
+      "border": {
+        "$value": "{tile.border}"
+      },
+      "border-selected": {
+        "$value": "{tile.border-selected}"
+      }
+    }
+  },
   "error-summary": {
     "$type": "color",
     "background": {

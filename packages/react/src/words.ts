@@ -118,7 +118,9 @@ import { paginationWords } from "./pagination/words";
 import { passwordInputWords } from "./password-input/words";
 import { periodPickerWords } from "./period-picker/words";
 import { personWords } from "./person/words";
+import { photoEditorWords } from "./photo-editor/words";
 import { pinnedAndRecentWords } from "./pinned-and-recent/words";
+import { portraitEditorWords } from "./portrait-editor/words";
 import { printSheetWords } from "./print-sheet/words";
 import { priorityWords } from "./priority-indicator/words";
 import { processDiagramWords } from "./process-diagram/words";
@@ -278,7 +280,9 @@ export const englishWords = {
   passwordInput: passwordInputWords,
   periodPicker: periodPickerWords,
   person: personWords,
+  photoEditor: photoEditorWords,
   pinnedAndRecent: pinnedAndRecentWords,
+  portraitEditor: portraitEditorWords,
   printSheet: printSheetWords,
   priority: priorityWords,
   processDiagram: processDiagramWords,

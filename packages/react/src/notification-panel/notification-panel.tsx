@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { type ReactElement, type ReactNode, useId, useRef, useState } from "react";
 import { AppHeaderAction } from "../app-header/app-header";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { EmptyState } from "../empty-state/empty-state";
 import { useFormat } from "../formatted-value/format-provider";
@@ -63,7 +63,7 @@ export interface NotificationItem {
   /** What sort it is, so people can mute it: "Leave Requests". */
   kind?: { id: string; label: string };
   /** The person behind it. */
-  actor?: { name: string; image?: string };
+  actor?: { name: string; image?: AvatarImage };
   /** For a message from the system: its icon, when there is no person. */
   icon?: IconComponent;
   /** Something is wrong, or has gone well. Shown by an icon and its color. */

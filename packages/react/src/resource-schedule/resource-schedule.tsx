@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { CapacityRow, type CapacitySpan } from "../capacity-row/capacity-row";
 import { EmptyState } from "../empty-state/empty-state";
@@ -67,7 +67,7 @@ export interface ScheduleResource {
   name: string;
   /** A second line: a role, a plate number, a floor. */
   description?: string;
-  image?: string;
+  image?: AvatarImage;
   /** People get a round picture, things none. @default "thing" */
   kind?: "person" | "thing";
   /** Rows with the same group sit together under its name. */

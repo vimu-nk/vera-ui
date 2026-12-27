@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { AvatarImage } from "../avatar/avatar";
 import type { IconComponent } from "../icon/icon";
 import { daysBetween } from "../lib/time";
 import { addDays, earlier, later, type TimeScale, weekdayOf } from "../schedule/time-scale";
@@ -31,7 +32,7 @@ export interface GanttTask {
   /** Where it was in the original plan. */
   planned?: { start: string; end: string };
   /** Who does it. */
-  owner?: { name: string; image?: string };
+  owner?: { name: string; image?: AvatarImage };
   /** @default "blue" */
   color?: TagColor;
   icon?: IconComponent;

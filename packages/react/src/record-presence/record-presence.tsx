@@ -1,6 +1,6 @@
 import { PencilSimple } from "@phosphor-icons/react";
 import { type ReactElement, useEffect, useRef } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
@@ -12,7 +12,7 @@ import { recordPresenceWords } from "./words";
 export interface PresentPerson {
   id: string;
   name: string;
-  image?: string;
+  image?: AvatarImage;
   /** Their role or team. */
   description?: string;
   /** @default "viewing" */

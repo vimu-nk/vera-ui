@@ -1,6 +1,6 @@
 import { ArrowUp, CaretDown, ClockCounterClockwise, Lightning } from "@phosphor-icons/react";
 import { Fragment, type ReactElement, type ReactNode, useId, useState } from "react";
-import { Avatar } from "../avatar/avatar";
+import { Avatar, type AvatarImage } from "../avatar/avatar";
 import { Button } from "../button/button";
 import { EmptyState } from "../empty-state/empty-state";
 import { useFormat } from "../formatted-value/format-provider";
@@ -17,7 +17,7 @@ import { activityFeedWords } from "./words";
 export interface ActivityItem {
   id: string;
   /** Who did it. For an import or a rule, its name with `automatic`. */
-  actor: { name: string; image?: string };
+  actor: { name: string; image?: AvatarImage };
   /** What they did, as the words after their name: "approved", "added 2 files to". */
   action: ReactNode;
   /** What they did it to, usually a Link. */

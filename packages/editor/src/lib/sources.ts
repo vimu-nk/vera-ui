@@ -1,4 +1,4 @@
-import type { IconComponent } from "@vera-ui/react";
+import type { AvatarImage, IconComponent } from "@vera-ui/react";
 import type { ReactNode } from "react";
 import type { Mention } from "./rich-text";
 
@@ -9,8 +9,8 @@ export interface MentionItem {
   label: string;
   /** A second line: a role, or what the record is about. */
   description?: string;
-  /** A photo, for people. */
-  image?: string;
+  /** A photo or a `<Portrait />`, for people. */
+  image?: AvatarImage;
   /** For records. */
   icon?: IconComponent;
   /** Where the name leads once the text is saved. */

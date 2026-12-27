@@ -1,0 +1,39 @@
+---
+title: Portrait Editor
+description: "People make their own portrait from hair, skin, glasses, headwear, clothes and colors."
+group: Forms
+order: 23.7
+package: "@vera-ui/react"
+keywords: [avatar builder, character, profile picture, customize, skin tone, hair, gender]
+---
+
+<LiveDemo of="portrait-editor/live" />
+
+## When to Use It
+
+Use it on a profile page or when people sign up. If they can add a photo as well, take the [Photo Editor](/components/photo-editor), which opens this one in a window.
+
+## How It Works
+
+Every choice shows the person's own figure with that one part changed. What makes no difference isn't asked: a hardhat is always yellow, so no color shows for it.
+
+You get the whole look after every choice. It is a small object of words. Store it, and give it to a [Portrait](/components/portrait).
+
+## Good to Know
+
+- Everybody can choose everything. `gender` only sets where the figure starts, and only if people told you.
+- Surprise Me mixes a new look, for people who don't want to choose.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes to the next row of choices."], ["Arrow keys", "Choose in a row."]]} />
+
+- Every choice has a name that is read out, and the chosen one is written above its row.
+
+## Settings
+
+<Props of="PortraitEditor" />
+
+## Related
+
+<Related pages={["portrait", "photo-editor", "avatar"]} />

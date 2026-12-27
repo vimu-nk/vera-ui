@@ -777,6 +777,199 @@
       "water-label": {
         "$value": "{color.blue.700}"
       }
+    },
+    "portrait": {
+      "$description": "Portraits: the colors of people. In dark, what is behind them changes, and the blue hair with it",
+      "skin": {
+        "porcelain": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.9207, 0.036, 53.7],
+            "hex": "#F9DFCF"
+          }
+        },
+        "porcelain-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8484, 0.0538, 51.1],
+            "hex": "#EBC4AE"
+          }
+        },
+        "fair": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.864, 0.0608, 57.1],
+            "hex": "#F2C9AC"
+          }
+        },
+        "fair-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.7748, 0.0762, 53.7],
+            "hex": "#DDA988"
+          }
+        },
+        "tan": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.7651, 0.0827, 58.2],
+            "hex": "#DBA67E"
+          }
+        },
+        "tan-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6794, 0.0885, 56.8],
+            "hex": "#C28A61"
+          }
+        },
+        "olive": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6744, 0.0871, 60.8],
+            "hex": "#BE8A5E"
+          }
+        },
+        "olive-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.5888, 0.0866, 59.5],
+            "hex": "#A37046"
+          }
+        },
+        "brown": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.5333, 0.0824, 53.7],
+            "hex": "#925F3D"
+          }
+        },
+        "brown-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.4556, 0.0758, 52.0],
+            "hex": "#784A2D"
+          }
+        },
+        "deep": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3903, 0.0593, 48.2],
+            "hex": "#5F3B28"
+          }
+        },
+        "deep-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3267, 0.0511, 47.0],
+            "hex": "#4A2C1D"
+          }
+        },
+        "blue": {
+          "$value": "{color.blue.300}"
+        },
+        "blue-shade": {
+          "$value": "{color.blue.400}"
+        }
+      },
+      "hair": {
+        "black": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.2596, 0.0149, 285.3],
+            "hex": "#23232B"
+          }
+        },
+        "brown": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3432, 0.0418, 46.5],
+            "hex": "#4B3226"
+          }
+        },
+        "chestnut": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.4637, 0.0832, 49.6],
+            "hex": "#7E4A2C"
+          }
+        },
+        "blond": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.783, 0.1013, 81.7],
+            "hex": "#D9B26A"
+          }
+        },
+        "red": {
+          "$value": "{color.orange.600}"
+        },
+        "gray": {
+          "$value": "{color.gray.400}"
+        },
+        "white": {
+          "$value": "{color.gray.100}"
+        },
+        "blue": {
+          "$value": "{color.blue.800}"
+        }
+      },
+      "back": {
+        "blue": {
+          "$value": "{color.blue.200}"
+        },
+        "teal": {
+          "$value": "{color.teal.200}"
+        },
+        "green": {
+          "$value": "{color.green.200}"
+        },
+        "yellow": {
+          "$value": "{color.yellow.200}"
+        },
+        "orange": {
+          "$value": "{color.orange.200}"
+        },
+        "magenta": {
+          "$value": "{color.magenta.200}"
+        },
+        "purple": {
+          "$value": "{color.purple.200}"
+        },
+        "gray": {
+          "$value": "{color.gray.200}"
+        }
+      },
+      "gear": {
+        "hardhat": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8035, 0.1525, 83.9],
+            "hex": "#EDB52F"
+          }
+        },
+        "hardhat-shade": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6917, 0.1405, 77.9],
+            "hex": "#CB8F12"
+          }
+        },
+        "vest": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6591, 0.1809, 44.1],
+            "hex": "#E8641B"
+          }
+        },
+        "stripe": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.9227, 0.0667, 99.2],
+            "hex": "#F0E7B4"
+          }
+        }
+      }
     }
   },
   "shadow": {
