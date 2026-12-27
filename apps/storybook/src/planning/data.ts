@@ -16,8 +16,8 @@ export const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format
 /** The plain day that many days from today. */
 export const day = (by: number) =>
   new Date(Date.parse(TODAY) + by * 86_400_000).toISOString().slice(0, 10);
-/** Monday of this week. */
-export const MONDAY = day(-((new Date(TODAY).getUTCDay() + 6) % 7));
+/** Monday of the week on show. That week starts on a Sunday, so on a Sunday it is tomorrow. */
+export const MONDAY = day(1 - new Date(TODAY).getUTCDay());
 export const weekday = (by: number) =>
   new Date(Date.parse(MONDAY) + by * 86_400_000).toISOString().slice(0, 10);
 /** A moment on the clock of New York: `at(day(0), 9.5)` is today at 9:30 AM. */
