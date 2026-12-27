@@ -127,6 +127,31 @@ export const Month = meta.story({
   render: () => <Calendar />,
 });
 
+/** In a narrow month the times give way, so an event is never cut in half. */
+export const MonthInLessSpace = meta.story({
+  name: "Month in Less Space",
+  render: () => (
+    <div data-testid="space" className="w-[60rem]">
+      <Calendar />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const space = canvas.getByTestId("space");
+    await canvas.findAllByRole("button", { name: /^Morning Meeting/ });
+    for (const width of ["58rem", "63rem", "66rem", "80rem", "60rem"]) {
+      space.style.width = width;
+      const cut = [...space.querySelectorAll("[data-item]")].filter((event) => {
+        const box = event.getBoundingClientRect();
+        return [...event.querySelectorAll("[aria-hidden] span")].some((part) => {
+          const { top, bottom, height } = part.getBoundingClientRect();
+          return height > 0 && (top < box.top - 1 || bottom > box.bottom + 1);
+        });
+      });
+      await expect(cut).toEqual([]);
+    }
+  },
+});
+
 /** Drag to move, drag an end to change the length, drag on an empty spot to add. */
 export const Week = meta.story({
   name: "Week",

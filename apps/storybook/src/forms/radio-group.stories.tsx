@@ -1,6 +1,7 @@
 import { RadioGroup } from "@vera-ui/react";
 import { expect, fn } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectInLine } from "./in-line";
 
 const meta = preview.meta({
   title: "Forms/Radio Group",
@@ -21,6 +22,7 @@ export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const monthly = canvas.getByRole("radio", { name: "Monthly" });
     await expect(monthly).toBeChecked();
+    await expectInLine(monthly, canvas.getByText("Monthly"));
     await userEvent.click(canvas.getByText("Weekly"));
     await expect(canvas.getByRole("radio", { name: "Weekly" })).toBeChecked();
     await userEvent.keyboard("{ArrowDown}");

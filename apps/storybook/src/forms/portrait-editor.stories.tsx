@@ -1,6 +1,7 @@
 import { PortraitEditor } from "@vera-ui/react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { settled } from "../layout/settled";
 
 const meta = preview.meta({
   title: "Forms/Portrait Editor",
@@ -23,6 +24,11 @@ export const Default = meta.story({
     await expect(args.onValueChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ hairColor: "red" }),
     );
+    // Its name fades in as a tooltip. Halfway, it has too little contrast for the axe check.
+    await waitFor(() =>
+      expect(screen.getByText("Red", { selector: "[data-hint-box]" })).toBeVisible(),
+    );
+    await settled();
   },
 });
 
