@@ -3,6 +3,7 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
+import { appears } from "./appear";
 import { readValues } from "./axis";
 import { chartWords, paretoChartWords } from "./chart.words";
 import { chartColor } from "./colors";
@@ -149,6 +150,7 @@ export function ParetoChart({
                       to={part.value}
                       unit={unit}
                       solid={bars === "solid"}
+                      turn={[i, parts.length]}
                       color={paint(part)}
                     />
                     <FieldValue place={place} at={part.value}>
@@ -179,7 +181,7 @@ export function ParetoChart({
                     viewBox="0 0 100 100"
                     preserveAspectRatio="none"
                     aria-hidden="true"
-                    className="absolute inset-0 size-full overflow-visible"
+                    className={cn("absolute inset-0 size-full overflow-visible", appears)}
                   >
                     <polyline
                       points={spots.map((spot) => `${spot.x},${spot.y}`).join(" ")}
@@ -242,6 +244,7 @@ export function ParetoChart({
                           unit={unit}
                           size="lg"
                           solid={bars === "solid"}
+                          turn={[i, parts.length]}
                           color={paint(part)}
                         />
                         <FieldValue place={place} at={part.value}>

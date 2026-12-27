@@ -171,6 +171,7 @@ export function WaterfallChart({
                     to={part.to}
                     unit={unit}
                     solid={bars === "solid"}
+                    turn={[i, parts.length]}
                     size="lg"
                     color={chartColor(COLORS[part.kind])}
                   />

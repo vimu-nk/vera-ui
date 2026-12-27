@@ -180,6 +180,8 @@
   --color-icon-secondary: var(--vera-color-icon-secondary);
   --color-interactive: var(--vera-color-interactive);
   --color-interactive-active: var(--vera-color-interactive-active);
+  --color-interactive-ghost-active: var(--vera-color-interactive-ghost-active);
+  --color-interactive-ghost-hover: var(--vera-color-interactive-ghost-hover);
   --color-interactive-hover: var(--vera-color-interactive-hover);
   --color-interactive-subtle: var(--vera-color-interactive-subtle);
   --color-interactive-subtle-hover: var(--vera-color-interactive-subtle-hover);
@@ -307,6 +309,8 @@
   --color-text-primary: var(--vera-color-text-primary);
   --color-text-secondary: var(--vera-color-text-secondary);
   --color-toggle-off: var(--vera-color-toggle-off);
+  --color-toggle-pressed: var(--vera-color-toggle-pressed);
+  --color-toggle-pressed-hover: var(--vera-color-toggle-pressed-hover);
   --color-white: var(--vera-color-white);
   --color-yellow-100: var(--vera-color-yellow-100);
   --color-yellow-200: var(--vera-color-yellow-200);

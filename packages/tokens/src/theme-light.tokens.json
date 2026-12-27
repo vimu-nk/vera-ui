@@ -167,6 +167,25 @@
         "hover": {
           "$value": "{color.blue.100}"
         }
+      },
+      "ghost": {
+        "$description": "Behind something that has no background of its own. See-through, so it shows on a page, a card and a tinted row.",
+        "hover": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.1804, 0.2, 0.2353],
+            "alpha": 0.09,
+            "hex": "#2E333C"
+          }
+        },
+        "active": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.1804, 0.2, 0.2353],
+            "alpha": 0.16,
+            "hex": "#2E333C"
+          }
+        }
       }
     },
     "focus": {
@@ -206,6 +225,12 @@
     "toggle": {
       "off": {
         "$value": "{color.gray.500}"
+      },
+      "pressed": {
+        "$value": "{color.blue.100}"
+      },
+      "pressed-hover": {
+        "$value": "{color.blue.200}"
       }
     },
     "support": {

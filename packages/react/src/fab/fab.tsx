@@ -8,14 +8,14 @@ export const fabStyles = tv({
   slots: {
     root: "z-40 flex flex-col-reverse gap-3",
     main: [
-      "relative inline-flex h-14 min-w-14 cursor-pointer select-none items-center justify-center gap-2",
+      "relative inline-flex h-control-xl min-w-control-xl cursor-pointer select-none items-center justify-center gap-2",
       "rounded-fab bg-fab-background text-fab-text shadow-overlay",
-      "type-body-compact-02 font-semibold whitespace-nowrap",
+      "type-body-compact-01 font-semibold whitespace-nowrap",
       "transition-[background-color,scale,translate] duration-fast-02 ease-productive-standard",
       "hover:bg-fab-background-hover active:scale-95 active:bg-fab-background-active",
       "reduced-motion:active:scale-100",
       "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-      "[&_svg]:size-icon-lg",
+      "[&_svg]:size-icon-md",
     ],
     scrim: "inset-0 z-30 bg-fab-scrim transition-opacity duration-moderate-01",
     list: "flex flex-col-reverse gap-3",
@@ -53,7 +53,7 @@ export const fabStyles = tv({
         action: "flex-col-reverse gap-1",
       },
     },
-    extended: { true: { main: "px-5" }, false: { main: "w-14" } },
+    extended: { true: { main: "px-4" }, false: { main: "w-control-xl" } },
   },
   defaultVariants: { showOn: "mobile", position: "fixed", align: "end", extended: false },
 });

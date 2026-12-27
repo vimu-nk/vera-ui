@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
+import { inTurn } from "./appear";
 import { radarChartWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
@@ -183,6 +184,7 @@ export function RadarChart({
                   strokeLinejoin="round"
                   strokeDasharray={[undefined, "7 4", "2 4"][SHAPES.indexOf(item.shape)]}
                   vectorEffect="non-scaling-stroke"
+                  className="origin-[100px_100px] animate-chart-bloom reduced-motion:animate-none"
                 />
               ))}
             </svg>
@@ -193,8 +195,13 @@ export function RadarChart({
                 return (
                   <span
                     key={`${item.name} ${measures[m]}`}
-                    style={{ left: `${x / 2}%`, top: `${y / 2}%`, ...drawnMotion }}
-                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] reduced-motion:transition-none"
+                    style={{
+                      left: `${x / 2}%`,
+                      top: `${y / 2}%`,
+                      ...drawnMotion,
+                      ...inTurn(1, 1),
+                    }}
+                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 animate-chip transition-[left,top] reduced-motion:animate-none reduced-motion:transition-none"
                   >
                     <Shape
                       shape={item.shape}

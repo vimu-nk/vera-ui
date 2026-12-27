@@ -9,6 +9,7 @@ import { combinedChartWords } from "./chart.words";
 import { colorAt } from "./colors";
 import { dotStyle } from "./line-chart";
 import type { ChartSeries } from "./model";
+import { drawnIn } from "./plot";
 import { writers } from "./words";
 
 export interface CombinedChartProps<Row>
@@ -69,6 +70,7 @@ export function CombinedChart<Row>({
               stroke: "var(--vera-plot-surface)",
               strokeWidth: 5,
               curve: curveFor(curve),
+              ...drawnIn,
             }),
             lineY(own, {
               ...line,
@@ -76,6 +78,7 @@ export function CombinedChart<Row>({
               stroke: paint(key),
               strokeWidth: 2.5,
               curve: curveFor(curve),
+              ...drawnIn,
             }),
             whenFocused(dot(own, { id: `${key} focus`, ...dotStyle, r: 4.5, fill: paint(key) }), {
               match: "x",

@@ -3,6 +3,7 @@ import { cn } from "../lib/cn";
 import { firstWeekday, resolveLocale } from "../lib/locale";
 import { formatExact } from "../lib/time";
 import { useWords } from "../lib/use-words";
+import { appears, inTurn } from "./appear";
 import { readValues } from "./axis";
 import { calendarHeatmapWords, chartWords } from "./chart.words";
 import { Drawing, type DrawnChartProps, useDrawn } from "./drawing";
@@ -183,12 +184,15 @@ export function CalendarHeatmap({
                 </span>
               ))}
             </span>
-            {months.map((month) => (
+            {months.map((month, m) => (
               <span key={month.id} className="flex flex-col">
                 <span className="h-5 type-helper-01 text-plot-tick">
                   {monthName.format(Date.parse(`${month.id}-01`))}
                 </span>
-                <span className="grid grid-flow-col grid-rows-7">
+                <span
+                  style={inTurn(m, months.length)}
+                  className={cn("grid grid-flow-col grid-rows-7", appears)}
+                >
                   {month.days.map((day) => {
                     const value = known.get(day.date) ?? null;
                     const why = marked?.[day.date];

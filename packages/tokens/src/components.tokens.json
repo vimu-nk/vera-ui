@@ -54,10 +54,10 @@
     "ghost": {
       "$type": "color",
       "background-hover": {
-        "$value": "{color.layer.01.hover}"
+        "$value": "{color.interactive.ghost.hover}"
       },
       "background-active": {
-        "$value": "{color.layer.01.active}"
+        "$value": "{color.interactive.ghost.active}"
       },
       "text": {
         "$value": "{color.text.primary}"
@@ -193,10 +193,10 @@
   "toggle": {
     "$type": "color",
     "background-pressed": {
-      "$value": "{color.layer.01.selected}"
+      "$value": "{color.toggle.pressed}"
     },
     "background-pressed-hover": {
-      "$value": "{color.layer.01.selected-hover}"
+      "$value": "{color.toggle.pressed-hover}"
     },
     "text-pressed": {
       "$value": "{color.link.primary}"

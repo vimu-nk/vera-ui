@@ -98,6 +98,11 @@ const HAND_SPRING = { type: "spring", stiffness: 520, damping: 44, mass: 1 } as 
 const WORDS = springEasing(DATA_SPRING.stiffness, DATA_SPRING.damping);
 const RENDERER = motion({ transition: DATA_SPRING, respectReducedMotion: true });
 
+/** A line is uncovered from left to right by CSS when it shows up, so the engine leaves that to it. */
+export const drawnIn = {
+  motion: ({ phase }: { phase: string }) => (phase === "enter" ? false : undefined),
+} as const;
+
 /** Labels that stay level and drop out before they touch. */
 export const TICK_LABELS = { fontSize: 12, opacity: 1, thin: { minGap: 10 } };
 
@@ -250,7 +255,7 @@ export interface PlotProps {
   className?: string;
 }
 
-/** `floating` is a tooltip beside the pointer; `above` writes the numbers over the chart. */
+/** Both show a tooltip beside the pointer. `above` also writes the numbers over the chart. */
 export type Readout = "floating" | "above";
 
 const LABEL_HEIGHT = 20;
@@ -346,12 +351,11 @@ export function Plot({
         use: tooltip,
         portal,
         motion: still ? false : HAND_SPRING,
-        anchor: "group-center",
+        // Beside the row, as high as the pointer.
+        anchor: { x: "group-center", y: "pointer" },
         placement: ["right", "left", "top", "bottom"],
         offset: 14,
         sticky: !measuring && !onSelect && !above,
-        // Still there for screen readers, which hear each place as the arrow keys reach it.
-        className: above ? "opacity-0!" : undefined,
         formatGroup: (points: readonly PlotFocus[]) => speak(points, model, settings),
       },
     } as never) as unknown as PlotDefinition;
@@ -394,7 +398,7 @@ export function Plot({
         <ReadoutRow
           model={model}
           scope={scope}
-          at={at}
+          at={own ? null : told}
           mark={mark}
           total={total && !percent}
           label={words.seriesOf(label)}
@@ -471,7 +475,7 @@ export function Plot({
             if (measuring) pick({ row: point.datum.row.id, series: point.datum.series });
             else onSelect?.(point.datum.row, point.datum.series);
           }}
-          renderTooltipBody={above ? undefined : body}
+          renderTooltipBody={body}
           onFocusGroupChange={(points) => setAt(points[0]?.datum.row ?? null)}
           className={cn(
             "font-condensed text-plot-tick",
@@ -860,8 +864,9 @@ function RulerEdge({
 }
 
 /**
- * The numbers at the pointer, written over the chart where nothing is covered, each digit rolling
- * as the pointer moves along. With nobody pointing, it rests on the latest finished one.
+ * The latest finished numbers, written over the chart like a headline. They stay still while
+ * people point at this chart, because the tooltip says what is there. When people point at a
+ * linked chart, these numbers go to the same moment.
  */
 function ReadoutRow({
   model,

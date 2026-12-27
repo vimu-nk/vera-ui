@@ -77,9 +77,9 @@ export interface DrawingProps {
   name?: string;
   scope: ChartScope;
   marks: readonly DrawnMark[];
-  /** `above` writes the numbers over the drawing, where they cover nothing. @default "floating" */
+  /** `above` also writes the numbers over the drawing, beside the tooltip. @default "floating" */
   readout?: Readout;
-  /** The mark whose numbers rest above while nobody points. */
+  /** The mark whose numbers stand above. */
   rest?: string;
   /** Finds the mark for a place on the drawing, for marks too small to hit. */
   nearest?: (x: number, y: number, box: DOMRect) => string | null;
@@ -129,7 +129,7 @@ export function Drawing({
       null;
     if (id !== active) setActive(id);
     if (byKey) setByKey(false);
-    if (id && readout === "floating") setSpot({ x: event.clientX, y: event.clientY });
+    if (id) setSpot({ x: event.clientX, y: event.clientY });
   };
   const leave = () => {
     setActive(null);
@@ -158,7 +158,8 @@ export function Drawing({
   };
   const text = describe(model, settings, scope.hidden);
   const label = model.label || scope.title || (name ?? words.chart);
-  const shown = mark ?? marks.find((each) => each.id === rest);
+  // It stays still while people point, because the tooltip says what is there.
+  const shown = marks.find((each) => each.id === rest);
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
@@ -199,9 +200,7 @@ export function Drawing({
         {children(active)}
       </div>
       {footer}
-      {readout === "floating" && mark && (
-        <Floating home={box} mark={mark} at={spot} onScroll={leave} />
-      )}
+      {mark && <Floating home={box} mark={mark} at={spot} onScroll={leave} />}
       <p aria-live="polite" className="sr-only">
         {byKey && mark
           ? [
@@ -247,7 +246,7 @@ function next(box: Element, from: string, [dx, dy]: readonly [number, number]) {
   return best?.id;
 }
 
-/** The numbers at the pointer, over the drawing, each digit rolling to the next. */
+/** The numbers over the drawing. They roll when new data comes in. */
 function Above({ mark }: { mark: DrawnMark }): ReactElement {
   const words = useWords("chart", chartWords);
   const one = mark.rows.length === 1;

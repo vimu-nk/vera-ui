@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { type ChartX, readAxis, readValues } from "./axis";
 import { chartWords, rangeBarWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
@@ -182,10 +183,12 @@ export function RangeBar({
                     ...place.span(cell.from, cell.to),
                     backgroundColor: `color-mix(in oklab, ${paint} 26%, var(--vera-plot-surface))`,
                     borderColor: paint,
+                    ...appear("row", i, items.length),
                   }}
                   className={cn(
                     "pointer-events-none absolute min-w-1 rounded-drawing border-x-4",
-                    "animate-chip transition-[left,width] reduced-motion:animate-none reduced-motion:transition-none",
+                    "transition-[left,width] reduced-motion:transition-none",
+                    appears,
                     acrossField(true, "lg"),
                   )}
                 />

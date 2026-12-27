@@ -76,8 +76,9 @@ export const calendarClassNames: Partial<ClassNames> = {
     "bg-calendar-range [&>button]:!bg-transparent [&>button]:!font-normal [&>button]:!text-calendar-range-text",
     "[&>button]:hover:!bg-calendar-day-hover",
   ),
-  outside: "[&>button]:text-calendar-outside-text",
-  disabled: "[&>button]:text-calendar-disabled-text [&>button]:line-through",
+  // A chosen day keeps its own text color, or it can't be read on the filled background.
+  outside: "[&:not([data-selected])>button]:text-calendar-outside-text",
+  disabled: "[&:not([data-selected])>button]:text-calendar-disabled-text [&>button]:line-through",
   hidden: "invisible",
   footer: "mt-3",
 };

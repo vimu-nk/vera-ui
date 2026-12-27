@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
+import { appear, appears } from "./appear";
 import { chipUnit, niceUnit } from "./chips";
 import { drawnMotion } from "./drawing";
 
@@ -355,6 +356,7 @@ export function ChipBar({
   size,
   solid = false,
   soft = false,
+  turn = [0, 1],
 }: {
   place: FieldPlace;
   from: number;
@@ -365,6 +367,8 @@ export function ChipBar({
   solid?: boolean;
   /** Drawn lighter with an outline: not final, or stepping back. */
   soft?: boolean;
+  /** Which one it is, of how many: they show up one after another. */
+  turn?: readonly [at: number, of: number];
 }): ReactElement {
   const way = to < from ? -1 : 1;
   const long = Math.abs(to - from);
@@ -380,9 +384,15 @@ export function ChipBar({
           <span
             key={cut}
             aria-hidden="true"
-            style={{ ...style, animationDelay: `${Math.min(i, 20) * 22}ms` }}
+            style={{
+              ...style,
+              ...(solid
+                ? appear(rows ? (way > 0 ? "left" : "right") : way > 0 ? "bottom" : "top", ...turn)
+                : { animationDelay: `${Math.min(i, 20) * 22}ms` }),
+            }}
             className={cn(
-              "pointer-events-none absolute animate-chip reduced-motion:animate-none",
+              "pointer-events-none absolute",
+              solid ? appears : "animate-chip reduced-motion:animate-none",
               "transition-[left,bottom,width,height] reduced-motion:transition-none",
               acrossField(rows, size),
             )}

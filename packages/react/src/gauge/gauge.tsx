@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import { useFormat } from "../formatted-value/format-provider";
 import {
   type FormatValueOptions,
@@ -136,7 +136,7 @@ export function Gauge({
             strokeWidth="6"
             strokeDasharray="1 1"
             strokeDashoffset={1 - share(value)}
-            className="stroke-gauge-zone transition-[stroke-dashoffset] duration-moderate-02 reduced-motion:transition-none"
+            className="animate-gauge-fill stroke-gauge-zone transition-[stroke-dashoffset] duration-moderate-02 reduced-motion:animate-none reduced-motion:transition-none"
           />
         )}
         {/* An instrument's scale: a longer mark every quarter. */}
@@ -159,13 +159,16 @@ export function Gauge({
         })}
         {known && (
           <g
-            style={{
-              transform: `rotate(${angle(value)}deg)`,
-              transformOrigin: "100px 100px",
-              transitionDuration: `${SWING.ms}ms`,
-              transitionTimingFunction: SWING.easing,
-            }}
-            className="transition-transform reduced-motion:transition-none"
+            style={
+              {
+                "--turn-from": `${START}deg`,
+                transform: `rotate(${angle(value)}deg)`,
+                transformOrigin: "100px 100px",
+                transitionDuration: `${SWING.ms}ms`,
+                transitionTimingFunction: SWING.easing,
+              } as CSSProperties
+            }
+            className="animate-gauge-turn transition-transform reduced-motion:animate-none reduced-motion:transition-none"
           >
             {/* A pointer on the rim rather than a hand from the middle, which would cross the number. */}
             <path

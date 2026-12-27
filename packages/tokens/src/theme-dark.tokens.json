@@ -187,6 +187,15 @@
             "hex": "#1F2C52"
           }
         }
+      },
+      "ghost": {
+        "$description": "Behind something that has no background of its own.",
+        "hover": {
+          "$value": "{color.layer.01.hover}"
+        },
+        "active": {
+          "$value": "{color.layer.01.active}"
+        }
       }
     },
     "focus": {
@@ -230,6 +239,16 @@
     "toggle": {
       "off": {
         "$value": "{color.gray.600}"
+      },
+      "pressed": {
+        "$value": "{color.layer.01.selected-hover}"
+      },
+      "pressed-hover": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.2157, 0.4],
+          "hex": "#263766"
+        }
       }
     },
     "support": {

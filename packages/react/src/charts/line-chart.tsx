@@ -12,6 +12,7 @@ import {
 import { chartColor } from "./colors";
 import {
   cursorMark,
+  drawnIn,
   Plot,
   type PlotDefinition,
   type PlotMark,
@@ -103,13 +104,14 @@ export function LinePlot<Row>({
       // Half a month beside whole ones would look like a crash, so it stands apart as a ring.
       const soFar = own.filter((point) => point.row.state === "so-far" && point.value !== null);
       return [
-        lineY(known, { id: series.key, ...style }),
+        lineY(known, { id: series.key, ...style, ...drawnIn }),
         ...(forecast < 0
           ? []
           : [
               lineY(own.slice(Math.max(0, forecast - 1)), {
                 id: `${series.key} forecast`,
                 ...style,
+                ...drawnIn,
                 strokeDasharray: "2 5",
               }),
             ]),
@@ -153,6 +155,7 @@ export function LinePlot<Row>({
                 fill: paint(shown[0]?.key ?? ""),
                 fillOpacity: 0.14,
                 curve: shape,
+                ...drawnIn,
               }),
             ]
           : []),

@@ -3,6 +3,7 @@ import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { chartWords, flowDiagramWords } from "./chart.words";
 import { type ChartColor, chartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
@@ -212,7 +213,7 @@ export function FlowDiagram({
                   width={width}
                   height={tall}
                   aria-hidden="true"
-                  className="absolute inset-0 overflow-visible"
+                  className={cn("absolute inset-0 overflow-visible", appears)}
                 >
                   {flow.links.map((link) => (
                     <path
@@ -246,8 +247,11 @@ export function FlowDiagram({
                       )}
                     >
                       <span
-                        style={{ backgroundColor: chartColor(colors.get(node.id) ?? 1) }}
-                        className="absolute inset-0 rounded-drawing"
+                        style={{
+                          backgroundColor: chartColor(colors.get(node.id) ?? 1),
+                          ...appear("top", node.stage, flow.stages),
+                        }}
+                        className={cn("absolute inset-0 rounded-drawing", appears)}
                       />
                       <span
                         {...hint(name(node.id), { whenCut: true })}

@@ -32,8 +32,8 @@ export interface CartesianProps<Row> extends ChartDataProps<Row> {
   tooltip?: (row: Row, series: string) => ReactNode;
   /**
    * Where the numbers appear when people point at the chart: `floating` in a tooltip beside the
-   * pointer, or `above` the chart, where they cover nothing. Charts by name, and charts with a
-   * `tooltip` of their own, always use `floating`.
+   * pointer, or `above` for the tooltip and a line of numbers over the chart. Charts by name, and
+   * charts with a `tooltip` of their own, always use `floating`.
    * @default "above"
    */
   readout?: Readout;

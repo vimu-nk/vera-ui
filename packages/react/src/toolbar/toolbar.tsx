@@ -15,7 +15,7 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuTrigger } from "../menu/menu";
-import { toggleButtonStyles } from "../toggle-button/toggle-button";
+import { ToggleIcon, toggleButtonStyles } from "../toggle-button/toggle-button";
 import { Tooltip } from "../tooltip/tooltip";
 import { toolbarWords } from "./words";
 
@@ -215,12 +215,15 @@ function AutoActions({
     list.map((action, index) => {
       const separator = index > 0 && !sameGroup(list[index - 1], action);
       const iconOnly = Boolean(action.icon) && !action.showLabel;
-      const content = iconOnly ? (
-        action.icon && <Icon icon={action.icon} />
-      ) : (
+      const content = (
         <>
-          {action.icon && <Icon icon={action.icon} />}
-          {action.label}
+          {action.icon &&
+            (action.pressed === undefined ? (
+              <Icon icon={action.icon} />
+            ) : (
+              <ToggleIcon icon={action.icon} iconOnly={iconOnly} />
+            ))}
+          {!iconOnly && action.label}
         </>
       );
       return (

@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useCount } from "../lib/count";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { readValues } from "./axis";
 import { chartWords, histogramWords } from "./chart.words";
 import { niceUnit } from "./chips";
@@ -198,12 +199,19 @@ export function Histogram({
                             key={n}
                             style={{
                               backgroundColor: chartColor(colorOf(bin)),
-                              animationDelay: `${n * 18}ms`,
+                              ...(bars === "chips"
+                                ? { animationDelay: `${n * 18}ms` }
+                                : appear("bottom", i, bins.length)),
                               // The last one is only as tall as what is left.
                               flexGrow: n === chips - 1 ? bin.count / unit - n || 1 : 1,
                               flexBasis: 0,
                             }}
-                            className="min-h-0 animate-chip rounded-drawing reduced-motion:animate-none"
+                            className={cn(
+                              "min-h-0 rounded-drawing",
+                              bars === "chips"
+                                ? "animate-chip reduced-motion:animate-none"
+                                : appears,
+                            )}
                           />
                         ))}
                       {bin.count > 0 && (

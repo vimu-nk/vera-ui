@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { writeCount } from "../lib/count";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { readValues } from "./axis";
 import { boxPlotWords, chartWords } from "./chart.words";
 import { type ChartColor, chartColor } from "./colors";
@@ -176,6 +177,7 @@ export function BoxPlot({
               const each = boxes[i] as (typeof boxes)[number];
               const paint = chartColor(each.color ?? 1);
               if (each.count === 0) return <Hit id={slot.id} active={active} />;
+              const opens = appear(rows ? "row" : "column", i, boxes.length);
               const thin = rows
                 ? "top-1/2 h-px -translate-y-1/2"
                 : "left-1/2 w-px -translate-x-1/2";
@@ -188,8 +190,8 @@ export function BoxPlot({
                 <div aria-hidden="true" className="contents">
                   <Hit id={slot.id} active={active} />
                   <span
-                    style={place.span(each.from, each.to)}
-                    className={cn(moves, thin, "bg-drawing-whisker")}
+                    style={{ ...place.span(each.from, each.to), ...opens }}
+                    className={cn(moves, appears, thin, "bg-drawing-whisker")}
                   />
                   {[each.from, each.to].map((end, n) => (
                     <span
@@ -204,8 +206,14 @@ export function BoxPlot({
                       ...place.span(each.low, each.high),
                       backgroundColor: `color-mix(in oklab, ${paint} 32%, var(--vera-plot-surface))`,
                       borderColor: paint,
+                      ...opens,
                     }}
-                    className={cn(moves, acrossField(rows, "lg"), "rounded-drawing border-[1.5px]")}
+                    className={cn(
+                      moves,
+                      appears,
+                      acrossField(rows, "lg"),
+                      "rounded-drawing border-[1.5px]",
+                    )}
                   />
                   <span
                     style={{ ...place.point(each.middle), backgroundColor: paint }}

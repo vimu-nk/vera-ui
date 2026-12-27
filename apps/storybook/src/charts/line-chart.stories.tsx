@@ -31,14 +31,15 @@ export const Default = meta.story({
     const chart = canvas.getByLabelText("Net Pay by Month");
     chart.focus();
     await userEvent.keyboard("{End}");
-    await waitFor(() => expect(canvas.getByText("December 2026, So Far")).toBeInTheDocument());
-    // Screen readers hear the same from the tooltip, which only they can reach.
-    const tip = document.querySelector(".ts-chart-tooltip") as HTMLElement;
-    await expect(tip).toHaveTextContent("December 2026, So Far");
-    await userEvent.keyboard("{ArrowLeft}");
-    await waitFor(() =>
-      expect(canvas.getByText(/November 2026 · Down 0.8% on October/)).toBeInTheDocument(),
-    );
+    const tip = () => document.querySelector(".ts-chart-tooltip");
+    await waitFor(() => expect(tip()).toHaveTextContent(/December 2026.*So Far.*\$291,000,000/));
+    // The headline stays on the last finished month while the tooltip moves.
+    const headline = canvas.getByText(/November 2026 · Down 0.8% on October/);
+    await expect(headline).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await waitFor(() => expect(tip()).toHaveTextContent(/October 2026/));
+    await expect(tip()).not.toHaveTextContent("So Far");
+    await expect(headline).toBeInTheDocument();
     chart.blur();
   },
 });

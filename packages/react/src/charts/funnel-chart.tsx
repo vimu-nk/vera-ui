@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
+import { appear, appears } from "./appear";
 import { chartWords, funnelChartWords } from "./chart.words";
 import { niceUnit } from "./chips";
 import { type ChartColor, chartColor } from "./colors";
@@ -155,16 +156,27 @@ export function FunnelChart({
                   className={cn("relative h-6", bars === "chips" && "chips-upright")}
                 >
                   <span
-                    style={{ width: wide(step.before), ...drawnMotion }}
-                    className="absolute inset-y-0 start-0 bg-drawing-lost transition-[width] reduced-motion:transition-none"
+                    style={{
+                      width: wide(step.before),
+                      ...drawnMotion,
+                      ...appear("left", i, steps.length),
+                    }}
+                    className={cn(
+                      "absolute inset-y-0 start-0 bg-drawing-lost transition-[width] reduced-motion:transition-none",
+                      appears,
+                    )}
                   />
                   <span
                     style={{
                       width: wide(step.stage.value),
                       backgroundColor: chartColor(color),
                       ...drawnMotion,
+                      ...appear("left", i, steps.length),
                     }}
-                    className="absolute inset-y-0 start-0 transition-[width] reduced-motion:transition-none"
+                    className={cn(
+                      "absolute inset-y-0 start-0 transition-[width] reduced-motion:transition-none",
+                      appears,
+                    )}
                   />
                 </div>
               </div>
