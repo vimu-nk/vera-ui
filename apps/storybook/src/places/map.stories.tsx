@@ -1,11 +1,6 @@
-import {
-  createExpression,
-  type StyleSpecification,
-  validateStyleMin,
-} from "@maplibre/maplibre-gl-style-spec";
+import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { type LngLat, type MapPlace, MapSettings, MapView, type StreetDetail } from "@vera-ui/maps";
 import { Button, KeyValueList } from "@vera-ui/react";
-import { Map as Engine } from "maplibre-gl";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useState } from "react";
 import { expect, fireEvent, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
@@ -258,8 +253,14 @@ function Choosing() {
   );
 }
 
+type Reader = typeof import("@maplibre/maplibre-gl-style-spec");
+
 /** What the engine writes for a city with these names. */
-function cityName(style: StyleSpecification, names: Record<string, string>) {
+function cityName(
+  { createExpression }: Reader,
+  style: StyleSpecification,
+  names: Record<string, string>,
+) {
   const city = style.layers.find(({ id }) => id === "cities");
   const field = city?.type === "symbol" ? city.layout?.["text-field"] : undefined;
   const read = createExpression(field, "text-field");
@@ -272,15 +273,17 @@ export const StreetChoices = meta.story({
   tags: ["!dev", "!autodocs"],
   render: () => <Choosing />,
   play: async ({ canvas }) => {
-    // Firefox on GitHub has no WebGL, so no map engine either. Chromium and WebKit do this test.
-    if (!document.createElement("canvas").getContext("webgl2")) return;
-    const draw = spyOn(Engine.prototype, "setStyle");
+    // The style is the same in every browser, and Firefox on GitHub has no WebGL for the engine.
+    if (!navigator.userAgent.includes("Chrome")) return;
+    const engine = await import("maplibre-gl");
+    const reader = await import("@maplibre/maplibre-gl-style-spec");
+    const draw = spyOn(engine.Map.prototype, "setStyle");
     const press = async (name: string) => {
       draw.mockClear();
       await userEvent.click(canvas.getByRole("button", { name }));
       await waitFor(() => expect(draw).toHaveBeenCalled(), { timeout: 8000 });
       const style = draw.mock.lastCall?.[0] as StyleSpecification;
-      await expect(validateStyleMin(style)).toEqual([]);
+      await expect(reader.validateStyleMin(style)).toEqual([]);
       return style;
     };
     const without: Record<StreetDetail, string[]> = {
@@ -315,7 +318,9 @@ export const StreetChoices = meta.story({
     };
     for (const [language, names] of Object.entries(written)) {
       const style = await press(`Names: ${language}`);
-      await expect([tokyo, zurich, onlyLocal].map((city) => cityName(style, city))).toEqual(names);
+      await expect([tokyo, zurich, onlyLocal].map((city) => cityName(reader, style, city))).toEqual(
+        names,
+      );
     }
     draw.mockRestore();
     await settled();
