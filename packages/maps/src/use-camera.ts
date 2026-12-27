@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from "@vera-ui/react/kit";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type Camera, flight, keepIn, type Size, worldSize } from "./camera";
+import { type Bounds, type Camera, flight, keepIn, type Size, worldSize } from "./camera";
 
 export interface CameraControl {
   camera: Camera;
@@ -24,16 +24,18 @@ export function useCamera(
   start: Camera,
   most: number,
   onPageScroll: (how: "wheel" | "touch") => void,
+  within?: Bounds,
 ): CameraControl {
   const [camera, setCamera] = useState(start);
   const [moving, setMoving] = useState(false);
   const now = useRef(camera);
   const frame = useRef(0);
-  const sizes = useRef({ size, most, onPageScroll });
-  sizes.current = { size, most, onPageScroll };
+  const sizes = useRef({ size, most, onPageScroll, within });
+  sizes.current = { size, most, onPageScroll, within };
 
   const jump = useCallback((to: Camera) => {
-    now.current = keepIn(to, sizes.current.size, sizes.current.most);
+    const { size, most, within } = sizes.current;
+    now.current = keepIn(to, size, most, within);
     setCamera(now.current);
   }, []);
   const stop = useCallback(() => {
@@ -43,7 +45,8 @@ export function useCamera(
   const fly = useCallback(
     (to: Camera) => {
       cancelAnimationFrame(frame.current);
-      const goal = keepIn(to, sizes.current.size, sizes.current.most);
+      const { size, most, within } = sizes.current;
+      const goal = keepIn(to, size, most, within);
       if (prefersReducedMotion(box.current)) return jump(goal);
       const { at, ms } = flight(now.current, goal, sizes.current.size);
       const began = performance.now();
@@ -69,9 +72,9 @@ export function useCamera(
   );
   const zoomBy = useCallback(
     (by: number, around?: { x: number; y: number }) => {
-      const { size, most } = sizes.current;
+      const { size, most, within } = sizes.current;
       const from = now.current;
-      const { zoom } = keepIn({ ...from, zoom: from.zoom + by }, size, most);
+      const { zoom } = keepIn({ ...from, zoom: from.zoom + by }, size, most, within);
       if (!around) return jump({ ...from, zoom });
       // The spot under the pointer stays under the pointer.
       const x = around.x - size.width / 2;
@@ -83,9 +86,9 @@ export function useCamera(
     [jump],
   );
 
-  // A new size keeps the middle where it was.
-  const key = `${size.width} ${size.height}`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only another size matters here
+  // A new size keeps the middle where it was, and a new area takes the map into it.
+  const key = `${size.width} ${size.height} ${within}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only another size or area matters here
   useLayoutEffect(() => {
     if (size.width > 0) jump(now.current);
   }, [key, jump]);

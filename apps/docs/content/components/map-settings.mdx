@@ -41,15 +41,84 @@ For a busy app, choose a service that you have a contract with. Any service with
   source={{
     worker,
     tiles: "https://maps.example.com/planet.json?key=YOUR_KEY",
-    glyphs: "https://maps.example.com/fonts/{fontstack}/{range}.pbf",
     credit: [{ text: "Example Maps", href: "https://maps.example.com" }],
   }}
 >
 ```
 
+## Host One Country Yourself
+
+You can serve the streets from your own server, as one file for one country. Then no other company sees where your readers look, and it works in a closed network.
+
+**1. Make the file.** [Planetiler](https://github.com/onthegomap/planetiler) is free and needs Java 25 or newer. It gets the map data by itself. The names of the areas are those of [Geofabrik](https://download.geofabrik.de):
+
+```sh
+java -Xmx2g -jar planetiler.jar --area=portugal --output=portugal.pmtiles
+```
+
+On Windows, write a plain file name as here. A path that starts with `C:` doesn't work.
+
+**2. Put it on your server,** like a picture. The server must be able to send a part of a file (HTTP range requests), as most do, because the map reads only what it shows.
+
+**3. Teach the map engine to read it,** once, before the first map:
+
+```tsx title="app.tsx"
+import { MapSettings } from "@vera-ui/maps";
+import { addProtocol } from "maplibre-gl";
+import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { Protocol } from "pmtiles";
+
+addProtocol("pmtiles", new Protocol().tile);
+
+<MapSettings
+  base="streets"
+  source={{
+    worker,
+    tiles: `pmtiles://${location.origin}/maps/portugal.pmtiles`,
+    credit: [
+      { text: "© OpenMapTiles", href: "https://www.openmaptiles.org" },
+      { text: "Data from OpenStreetMap", href: "https://www.openstreetmap.org/copyright" },
+    ],
+  }}
+>
+```
+
+Outside the country the map is empty, so give each map a [`within`](/components/map-view#how-it-works) that keeps people inside it. The file doesn't change by itself: make a new one when you want newer streets.
+
+## Choose What Streets Show
+
+A street map has roads, buildings, parks, railways and names. Leave out what your readers don't need:
+
+```tsx title="app.tsx"
+<MapSettings base="streets" source={{ worker }} hide={["buildings", "railways"]}>
+```
+
+Names come in Latin letters, so everybody can read them. Where nobody has written a Latin name yet, the map leaves the name out. `language` changes that:
+
+| `language` | Tokyo Shows As |
+| --- | --- |
+| `"latin"`, the default | Tokyo |
+| `"local"` | Tokyo, with 東京都 under it |
+| A code, such as `"de"` | Tokio, and the Latin name where there's no German one |
+
+## Change the Colors
+
+The colors come from Vera's tokens, so light, dark and your own brand work without a setting. To change one, set its variable on the map or anything around it:
+
+```css title="app.css"
+.delivery-map {
+  --vera-map-park: var(--vera-color-green-100);
+  --vera-map-motorway: var(--vera-color-blue-200);
+}
+```
+
+The names are `water`, `water-label`, `coast`, `land`, `built`, `park`, `road`, `road-edge`, `motorway`, `motorway-edge`, `building`, `building-edge`, `rail`, `country` and `street-label`.
+
+Names are written in the font of your app, IBM Plex unless you changed `--vera-font-family-sans`. No font comes from the map service.
+
 ## One Map That Differs
 
-A `base` on the map itself wins. Here every map has streets, and the overview stays plain:
+`base`, `hide` and `language` on the map itself win. Here every map has streets, and the overview stays plain:
 
 ```tsx
 <MapView label="All Regions" base="plain" places={regions} />

@@ -31,6 +31,7 @@ import {
   circleSpots,
   fitTo,
   type LngLat,
+  leastZoom,
   MAX_ZOOM,
   nearX,
   type Size,
@@ -43,7 +44,7 @@ import { groupPlaces, namesThatFit, type PlacedMarker } from "./groups";
 import { GroupList, MapCard } from "./map-card";
 import { GroupMarker, Marker } from "./marker";
 import { PlainBase } from "./plain/plain-base";
-import { type MapBase, useMapSettings } from "./settings";
+import { type MapBase, type StreetDetail, useMapSettings } from "./settings";
 import { MapShapes, ScaleBar } from "./shapes";
 import { StreetBase } from "./streets/street-base";
 import type { MapArea, MapContext, MapPlace, MapRoute, MapTone } from "./types";
@@ -87,10 +88,19 @@ export interface MapViewProps<Place extends MapPlace = MapPlace> {
   land?: readonly (readonly (readonly LngLat[])[])[];
   /** Vera's own plain world, or streets from a map service. @default from MapSettings, else "plain" */
   base?: MapBase;
+  /** What a street map leaves out, such as `["buildings"]`. @default from MapSettings */
+  hide?: readonly StreetDetail[];
+  /**
+   * The names on a street map: "latin", "local" for both, or a language code such as "de".
+   * @default from MapSettings, else "latin"
+   */
+  language?: string;
   /** Where the map starts. Without it, it shows everything on it. */
   center?: LngLat;
   /** How close to start: 0 is the whole world, 5 a country, 10 a city. */
   zoom?: number;
+  /** Keeps people inside a country or a city: west, south, east, north. */
+  within?: Bounds;
   /** The `id` of the place that is open, when your app keeps it. */
   selected?: string | null;
   /** The `id` of the place that is open at the start. */
@@ -144,8 +154,11 @@ export function MapView<Place extends MapPlace = MapPlace>({
   names = NONE,
   land,
   base,
+  hide,
+  language,
   center,
   zoom,
+  within,
   selected: selectedProp,
   defaultSelected = null,
   onSelect,
@@ -206,6 +219,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
     start,
     most,
     onPageScroll,
+    within,
   );
 
   const everything = useCallback(
@@ -492,7 +506,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
   const firstTab = markers.some((marker) => marker.key === tab) ? tab : (markers[0]?.key ?? null);
   const at = chosen && toPixels(chosen.at);
   const groupAt = members?.[0] && toPixels(members[0].at);
-  const least = Math.log2(Math.max(size.height, 200) / 512);
+  const least = leastZoom(size, within);
   const has = places.length + routes.length + areas.length > 0;
   return (
     <section
@@ -551,6 +565,8 @@ export function MapView<Place extends MapPlace = MapPlace>({
               <StreetBase
                 key={attempt}
                 source={settings.source}
+                hide={hide ?? settings.hide}
+                language={language ?? settings.language}
                 camera={camera}
                 size={size}
                 onReady={() => setStreets("ready")}
@@ -804,7 +820,7 @@ export function MapView<Place extends MapPlace = MapPlace>({
 const KINDS = {
   town: "type-label-01 text-map-label",
   spot: "type-label-01 text-map-label",
-  region: "type-label-01 font-medium text-map-label uppercase tracking-[0.14em]",
+  region: "type-label-01 font-medium text-map-label tracking-[0.04em]",
   water: "type-label-01 text-map-label italic tracking-[0.08em]",
 };
 

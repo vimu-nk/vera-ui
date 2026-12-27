@@ -9,7 +9,7 @@ export type { MapHandle, MapName, MapViewProps } from "./map-view";
 export { MapView } from "./map-view";
 export type { MapWithListProps } from "./map-with-list";
 export { MapWithList } from "./map-with-list";
-export type { MapBase, MapSettingsProps, StreetSource } from "./settings";
+export type { MapBase, MapSettingsProps, StreetDetail, StreetSource } from "./settings";
 export { MapSettings, openFreeMap } from "./settings";
 export type { MapArea, MapContext, MapPlace, MapRoute, MapTone } from "./types";
 export { englishMapWords } from "./words";

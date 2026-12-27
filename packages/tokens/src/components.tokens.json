@@ -4724,6 +4724,39 @@
     "grid": {
       "$value": "{color.geo.shore}"
     },
+    "park": {
+      "$value": "{color.geo.park}"
+    },
+    "built": {
+      "$value": "{color.geo.built}"
+    },
+    "road": {
+      "$value": "{color.geo.road}"
+    },
+    "road-edge": {
+      "$value": "{color.geo.road-edge}"
+    },
+    "motorway": {
+      "$value": "{color.geo.motorway}"
+    },
+    "motorway-edge": {
+      "$value": "{color.geo.motorway-edge}"
+    },
+    "building": {
+      "$value": "{color.geo.building}"
+    },
+    "building-edge": {
+      "$value": "{color.geo.building-edge}"
+    },
+    "rail": {
+      "$value": "{color.geo.rail}"
+    },
+    "water-label": {
+      "$value": "{color.geo.water-label}"
+    },
+    "street-label": {
+      "$value": "{color.text.primary}"
+    },
     "border": {
       "$value": "{color.border.subtle.01}"
     },

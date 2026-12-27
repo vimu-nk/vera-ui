@@ -734,7 +734,7 @@
       }
     },
     "geo": {
-      "$description": "Water on maps and its edge along the shore",
+      "$description": "Maps: water and its edge along the shore, and what a street map shows",
       "water": {
         "$value": "{color.blue.100}"
       },
@@ -743,6 +743,39 @@
       },
       "shore": {
         "$value": "{color.blue.300}"
+      },
+      "park": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.957, 0.024, 152]
+        }
+      },
+      "built": {
+        "$value": "{color.gray.50}"
+      },
+      "road": {
+        "$value": "{color.white}"
+      },
+      "road-edge": {
+        "$value": "{color.gray.300}"
+      },
+      "motorway": {
+        "$value": "{color.gray.200}"
+      },
+      "motorway-edge": {
+        "$value": "{color.gray.400}"
+      },
+      "building": {
+        "$value": "{color.gray.200}"
+      },
+      "building-edge": {
+        "$value": "{color.gray.300}"
+      },
+      "rail": {
+        "$value": "{color.gray.400}"
+      },
+      "water-label": {
+        "$value": "{color.blue.700}"
       }
     }
   },

@@ -49,16 +49,39 @@ export const kmPerPixel = (zoom: number, lat: number): number =>
 
 export const MAX_ZOOM = { plain: 11, streets: 18 };
 
+/** The farthest out that a map goes: the whole world, or the whole area it stays in. */
+export function leastZoom(size: Size, within?: Bounds): number {
+  const world = Math.log2(Math.max(size.height, 200) / 512);
+  if (!within || size.width === 0) return world;
+  const { left, right, top, bottom } = areaOf(within);
+  return Math.max(
+    world,
+    Math.log2(Math.min(size.width / (right - left), size.height / (bottom - top)) / 512),
+  );
+}
+
 /** Keeps the map on the screen: no empty space above the north or below the south. */
-export function keepIn(camera: Camera, size: Size, most: number): Camera {
-  const least = Math.log2(Math.max(size.height, 200) / 512);
-  const zoom = Math.max(least, Math.min(most, camera.zoom));
-  const half = size.height / 2 / worldSize(zoom);
+export function keepIn(camera: Camera, size: Size, most: number, within?: Bounds): Camera {
+  const area = within && size.width > 0 ? areaOf(within) : undefined;
+  const zoom = Math.max(leastZoom(size, within), Math.min(most, camera.zoom));
+  const half = { x: size.width / 2 / worldSize(zoom), y: size.height / 2 / worldSize(zoom) };
+  const hold = (at: number, from: number, to: number, room: number) =>
+    to - from <= room * 2 ? (from + to) / 2 : Math.max(from + room, Math.min(to - room, at));
+  const x = area
+    ? hold(nearX(camera.x, (area.left + area.right) / 2), area.left, area.right, half.x)
+    : camera.x;
   return {
-    x: ((camera.x % 1) + 1) % 1,
-    y: half >= 0.5 ? 0.5 : Math.max(half, Math.min(1 - half, camera.y)),
+    x: ((x % 1) + 1) % 1,
+    y: hold(area ? hold(camera.y, area.top, area.bottom, half.y) : camera.y, 0, 1, half.y),
     zoom,
   };
+}
+
+/** The sides of an area on the world. One over the date line runs past its end. */
+function areaOf([west, south, east, north]: Bounds) {
+  const left = toWorld([west, north]);
+  const right = toWorld([east, south]);
+  return { left: left.x, top: left.y, right: right.x + (east < west ? 1 : 0), bottom: right.y };
 }
 
 /** Shows all of some spots, with air around them. */

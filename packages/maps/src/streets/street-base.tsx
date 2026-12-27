@@ -1,8 +1,8 @@
 import type { Map as Engine } from "maplibre-gl";
 import { type ReactElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Camera, type Size, toLngLat } from "../camera";
-import type { StreetSource } from "../settings";
-import { readColors, streetStyle } from "./style";
+import type { StreetDetail, StreetSource } from "../settings";
+import { loadFonts, readColors, readFonts, streetStyle } from "./style";
 
 /** How long a map service may take before people get the plain map with a word about it. */
 const PATIENCE = 10_000;
@@ -13,12 +13,16 @@ const PATIENCE = 10_000;
  */
 export function StreetBase({
   source,
+  hide,
+  language,
   camera,
   size,
   onReady,
   onFail,
 }: {
   source: StreetSource;
+  hide?: readonly StreetDetail[];
+  language?: string;
   camera: Camera;
   size: Size;
   onReady: () => void;
@@ -31,7 +35,13 @@ export function StreetBase({
   const tell = useRef({ onReady, onFail });
   tell.current = { onReady, onFail };
   const [ready, setReady] = useState(false);
+  const look = useRef({ source, hide, language });
+  look.current = { source, hide, language };
+  const paintNow = useRef<() => void>(undefined);
+  // Apps write the service in place, so the same one arrives as a new object all the time.
+  const service = JSON.stringify(source);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only another service needs a new engine
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -42,16 +52,21 @@ export function StreetBase({
       if (here && !drawn) tell.current.onFail();
     };
     const late = setTimeout(fail, PATIENCE);
-    const paint = () => made?.setStyle(streetStyle(source, readColors(el)));
+    const { source } = look.current;
+    const style = () => streetStyle(source, readColors(el), readFonts(el), look.current);
+    const paint = () => {
+      made?.setStyle(style());
+    };
+    paintNow.current = paint;
     const themes = new MutationObserver(paint);
     const system = matchMedia("(prefers-color-scheme: dark)");
-    import("maplibre-gl").then((library) => {
+    Promise.all([import("maplibre-gl"), loadFonts(el)]).then(([library]) => {
       if (!here) return;
       if (source.worker) library.setWorkerUrl(source.worker);
       try {
         made = new library.Map({
           container: el,
-          style: streetStyle(source, readColors(el)),
+          style: style(),
           center: toLngLat(now.current.x, now.current.y) as [number, number],
           zoom: now.current.zoom,
           interactive: false,
@@ -98,7 +113,13 @@ export function StreetBase({
       engine.current = null;
       made?.remove();
     };
-  }, [source]);
+  }, [service]);
+
+  const shown = `${hide} ${language}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another look is painted on the same map
+  useEffect(() => {
+    paintNow.current?.();
+  }, [shown]);
 
   useLayoutEffect(() => {
     engine.current?.jumpTo({
