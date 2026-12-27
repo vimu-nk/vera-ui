@@ -272,6 +272,8 @@ export const StreetChoices = meta.story({
   tags: ["!dev", "!autodocs"],
   render: () => <Choosing />,
   play: async ({ canvas }) => {
+    // Firefox on GitHub has no WebGL, so no map engine either. Chromium and WebKit do this test.
+    if (!document.createElement("canvas").getContext("webgl2")) return;
     const draw = spyOn(Engine.prototype, "setStyle");
     const press = async (name: string) => {
       draw.mockClear();
