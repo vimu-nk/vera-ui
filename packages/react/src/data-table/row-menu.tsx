@@ -119,9 +119,9 @@ export function RowMenu({
             icon={<Icon icon={Copy} />}
             onClick={async () => {
               const text = textOf(column, table.current(row), table.settings);
-              announce(
-                (await copyCells([[text]])) ? words.copied(fullHeader(column)) : words.cannotCopy,
-              );
+              const fine = await copyCells([[text]]);
+              if (fine) onCopied([target.id]);
+              announce(fine ? words.copied(fullHeader(column)) : words.cannotCopy);
             }}
           >
             {words.copyColumn(column.header)}

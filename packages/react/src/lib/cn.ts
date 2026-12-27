@@ -105,7 +105,6 @@ const twMergeConfig: TWMergeConfig = {
         "snippet",
         "table",
         "filter",
-        "bulk",
         "trend",
         "figure",
         "meter",

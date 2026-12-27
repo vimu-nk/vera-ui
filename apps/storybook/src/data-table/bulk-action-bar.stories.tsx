@@ -3,11 +3,13 @@ import {
   BulkActionBar,
   DataTable,
   type DataTableColumn,
+  FilterBar,
   type TableAction,
   type TableSelection,
+  TableToolbar,
   useDataTable,
 } from "@vera-ui/react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { type Invoice, invoiceColumns, invoices } from "./data";
 
@@ -29,7 +31,13 @@ const actions: TableAction<TableSelection<Invoice>>[] = [
   { label: "Delete", icon: Trash, tone: "danger" },
 ];
 
-function Example({ columns = invoiceColumns }: { columns?: DataTableColumn<Invoice>[] }) {
+function Example({
+  columns = invoiceColumns,
+  toolbar = false,
+}: {
+  columns?: DataTableColumn<Invoice>[];
+  toolbar?: boolean;
+}) {
   const table = useDataTable({
     rows: invoices,
     columns,
@@ -43,6 +51,9 @@ function Example({ columns = invoiceColumns }: { columns?: DataTableColumn<Invoi
     <DataTable
       table={table}
       label="Invoices"
+      toolbar={
+        toolbar && <TableToolbar searchPlaceholder="Search Invoices" filters={<FilterBar />} />
+      }
       bulkActions={<BulkActionBar<Invoice> actions={actions} />}
     />
   );
@@ -70,6 +81,55 @@ export const Default = meta.story({
     await expect(bar.getByRole("button", { name: /Total Amount/ })).toBeVisible();
     await user.click(bar.getByRole("button", { name: "Send Reminder" }));
     await expect(send.mock.lastCall?.[0]).toHaveLength(4);
+  },
+});
+
+/** It takes the place of the toolbar, so the rows stay where they are and the filters in sight. */
+export const InTheToolbar = meta.story({
+  render: () => <Example toolbar />,
+  play: async ({ canvas }) => {
+    const row = canvas.getByRole("row", { name: /INV-2043/ });
+    const search = canvas.getByRole("searchbox", { name: "Search Invoices" });
+    const before = row.getBoundingClientRect().top;
+    await userEvent.click(within(row).getByRole("checkbox"));
+    const bar = await canvas.findByRole("region", { name: "Selected Rows" });
+    await expect(row.getBoundingClientRect().top).toBe(before);
+    await expect(search.closest("[inert]")).not.toBeNull();
+    // As much room above the filters as below them.
+    const filter = canvas.getByRole("button", { name: "Add Filter" }).getBoundingClientRect();
+    const head = canvas.getAllByRole("columnheader")[0]?.getBoundingClientRect().top ?? 0;
+    const above =
+      filter.top - (bar.offsetHeight + (bar.parentElement?.getBoundingClientRect().top ?? 0));
+    await expect(Math.abs(above - (head - filter.bottom))).toBeLessThanOrEqual(1);
+    await userEvent.click(within(bar).getByRole("button", { name: "Clear Selection" }));
+    await waitFor(() => expect(search.closest("[inert]")).toBeNull());
+    await userEvent.click(within(row).getByRole("checkbox"));
+    await waitFor(() => Promise.all(document.getAnimations().map((each) => each.finished)));
+  },
+});
+
+/** The copy button says how many rows it took, and the rows flash. */
+export const Copied = meta.story({
+  render: () => <Example toolbar />,
+  play: async ({ canvas }) => {
+    const write = spyOn(navigator.clipboard, "write").mockResolvedValue();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select INV-2042" }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select INV-2043" }));
+    const copy = await canvas.findByRole("button", { name: "Copy Rows" });
+    await userEvent.click(copy);
+    await waitFor(() => expect(within(document.body).getByText("2 Invoices Copied")).toBeVisible());
+    await expect(document.querySelectorAll("tr.animate-flash")).toHaveLength(2);
+    write.mockRejectedValue(new Error("Blocked"));
+    await userEvent.click(copy);
+    await waitFor(() => expect(within(document.body).getByText("Copy Failed")).toBeVisible());
+    write.mockRestore();
+    await userEvent.unhover(copy);
+    await waitFor(() => expect(within(document.body).queryByText("Copy Failed")).toBeNull(), {
+      timeout: 4000,
+    });
+    await waitFor(() => expect(document.querySelector("tr.animate-flash")).toBeNull(), {
+      timeout: 3000,
+    });
   },
 });
 

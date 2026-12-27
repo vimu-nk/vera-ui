@@ -786,10 +786,10 @@
     "neutral": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.gray.subtle}"
+        "$value": "{color.support.neutral.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.gray.text}"
+        "$value": "{color.support.neutral.label.text}"
       },
       "border": {
         "$value": "{color.accent.gray.border}"
@@ -804,10 +804,10 @@
     "info": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.blue.subtle}"
+        "$value": "{color.support.info.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.blue.text}"
+        "$value": "{color.support.info.label.text}"
       },
       "border": {
         "$value": "{color.accent.blue.border}"
@@ -822,10 +822,10 @@
     "success": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.green.subtle}"
+        "$value": "{color.support.success.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.green.text}"
+        "$value": "{color.support.success.label.text}"
       },
       "border": {
         "$value": "{color.accent.green.border}"
@@ -840,10 +840,10 @@
     "warning": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.yellow.subtle}"
+        "$value": "{color.support.warning.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.yellow.text}"
+        "$value": "{color.support.warning.label.text}"
       },
       "border": {
         "$value": "{color.accent.yellow.border}"
@@ -858,10 +858,10 @@
     "danger": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.red.subtle}"
+        "$value": "{color.support.danger.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.red.text}"
+        "$value": "{color.support.danger.label.text}"
       },
       "border": {
         "$value": "{color.accent.red.border}"
@@ -876,10 +876,10 @@
     "discovery": {
       "$type": "color",
       "background": {
-        "$value": "{color.accent.purple.subtle}"
+        "$value": "{color.support.discovery.label.bg}"
       },
       "text": {
-        "$value": "{color.accent.purple.text}"
+        "$value": "{color.support.discovery.label.text}"
       },
       "border": {
         "$value": "{color.accent.purple.border}"
@@ -2641,7 +2641,7 @@
     "$description": "Bulk Action Bar",
     "$type": "color",
     "background": {
-      "$value": "{color.layer.overlay}"
+      "$value": "{color.layer.01.selected}"
     },
     "border": {
       "$value": "{color.border.subtle.01}"
@@ -2649,21 +2649,14 @@
     "divider": {
       "$value": "{color.border.subtle.02}"
     },
-    "count-background": {
-      "$value": "{color.interactive}"
-    },
     "count-text": {
-      "$value": "{color.text.on-color}"
+      "$value": "{color.link.primary}"
     },
     "text": {
       "$value": "{color.text.primary}"
     },
     "label": {
       "$value": "{color.text.secondary}"
-    },
-    "radius": {
-      "$type": "dimension",
-      "$value": "{radius.overlay}"
     }
   },
   "rule": {

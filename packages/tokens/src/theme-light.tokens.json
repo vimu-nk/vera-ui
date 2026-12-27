@@ -257,6 +257,15 @@
         },
         "icon": {
           "$value": "{color.red.600}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.red.200}"
+          },
+          "text": {
+            "$value": "{color.red.900}"
+          }
         }
       },
       "warning": {
@@ -276,6 +285,15 @@
         },
         "icon": {
           "$value": "{color.yellow.500}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.yellow.200}"
+          },
+          "text": {
+            "$value": "{color.yellow.900}"
+          }
         }
       },
       "success": {
@@ -295,6 +313,15 @@
         },
         "icon": {
           "$value": "{color.green.600}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.green.200}"
+          },
+          "text": {
+            "$value": "{color.green.900}"
+          }
         }
       },
       "info": {
@@ -314,6 +341,15 @@
         },
         "icon": {
           "$value": "{color.blue.600}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.blue.200}"
+          },
+          "text": {
+            "$value": "{color.blue.900}"
+          }
         }
       },
       "discovery": {
@@ -333,6 +369,15 @@
         },
         "icon": {
           "$value": "{color.purple.600}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.purple.200}"
+          },
+          "text": {
+            "$value": "{color.purple.900}"
+          }
         }
       },
       "neutral": {
@@ -352,6 +397,15 @@
         },
         "icon": {
           "$value": "{color.gray.600}"
+        },
+        "label": {
+          "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
+          "bg": {
+            "$value": "{color.gray.200}"
+          },
+          "text": {
+            "$value": "{color.gray.900}"
+          }
         }
       }
     },

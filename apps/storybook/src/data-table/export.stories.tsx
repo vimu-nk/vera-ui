@@ -1,5 +1,5 @@
 import { DataTable, ExportMenu, TableToolbar, toCsv, useDataTable } from "@vera-ui/react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { type PayLine, payroll, payrollColumns } from "./data";
 
@@ -37,6 +37,27 @@ export const Default = meta.story({
     const menu = await within(document.body).findByRole("menu");
     await waitFor(() => expect(within(menu).getByText(/Bank Account is left/)).toBeVisible());
     await expect(within(menu).getByRole("menuitem", { name: "This View (7)" })).toBeVisible();
+  },
+});
+
+/** After copying, the menu is gone, so its button says how it went, and the rows flash. */
+export const Copied = meta.story({
+  render: () => <Example />,
+  play: async ({ canvas }) => {
+    const write = spyOn(navigator.clipboard, "write").mockResolvedValue();
+    const body = within(document.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Export" }));
+    await userEvent.click(await body.findByRole("menuitem", { name: "Copy This View" }));
+    await waitFor(() => expect(body.getByText("7 Employees Copied")).toBeVisible());
+    await expect(document.querySelectorAll("tr.animate-flash")).toHaveLength(7);
+    write.mockRestore();
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(body.queryByText("7 Employees Copied")).toBeNull(), {
+      timeout: 4000,
+    });
+    await waitFor(() => expect(document.querySelector("tr.animate-flash")).toBeNull(), {
+      timeout: 3000,
+    });
   },
 });
 

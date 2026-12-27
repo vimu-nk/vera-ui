@@ -31,7 +31,7 @@ import { LoadingBar } from "../loading-bar/loading-bar";
 import { Skeleton } from "../skeleton/skeleton";
 import { CardList } from "./cards";
 import type { AfterEdit } from "./cell-editor";
-import { type AnyTable, countOf, TableContext } from "./context";
+import { type AnyTable, CopiedContext, countOf, TableContext } from "./context";
 import { describeFilter, describeGroup } from "./filters";
 import { FullValue } from "./full-value";
 import { GroupRow, groupWidth, STACK } from "./group-row";
@@ -69,7 +69,10 @@ export interface DataTableProps<Row extends object> {
   label: string;
   /** Above the rows, usually a TableToolbar. */
   toolbar?: ReactNode;
-  /** Appears while rows are chosen, usually a BulkActionBar. */
+  /**
+   * Appears while rows are chosen, usually a BulkActionBar. It takes the place of the toolbar, and
+   * on phones it is at the bottom, near the thumb.
+   */
   bulkActions?: ReactNode;
   /** Under the rows. `false` leaves it out. @default a TableFooter */
   footer?: ReactNode;
@@ -1014,7 +1017,8 @@ export function TableFrame<Row extends object>({
       style={
         {
           maxHeight: inner ? height : undefined,
-          "--table-top": inner ? "0px" : `${stickyTop}px`,
+          // Below the Bulk Action Bar, which stays in view too.
+          "--table-top": inner ? "0px" : `calc(${stickyTop}px + var(--table-bar, 0px))`,
           scrollPaddingInlineStart: before + (pins[0]?.side === "start" ? (widths[0] ?? 0) : 0),
           scrollPaddingInlineEnd: mostActions,
           // What the keyboard moves to never ends up under the headings.
@@ -1260,90 +1264,94 @@ export function TableFrame<Row extends object>({
 
   return (
     <TableContext.Provider value={table}>
-      <section
-        ref={box}
-        aria-label={label}
-        data-layout={cards ? "cards" : "table"}
-        className={cn(
-          "relative min-w-0 overflow-clip rounded-table border border-table-border bg-table-background",
-          className,
-        )}
-      >
-        {toolbar}
-        <div className="relative">
-          <LoadingBar loading={loading && !none} label={words.updating(many)} />
-        </div>
-        {busy && (
-          <p role="status" className="sr-only">
-            {words.loading(many)}
-          </p>
-        )}
-        {error && !none && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-table-divider px-3 py-2 type-body-compact-01"
-          >
-            <Icon
-              icon={WarningCircle}
-              size="sm"
-              weight="fill"
-              className="text-support-danger-icon"
-            />
-            <span className="min-w-0 flex-1">{error}</span>
-            {onRetry && (
-              <Button variant="ghost" size="sm" onClick={onRetry}>
-                {words.tryAgain}
-              </Button>
-            )}
+      <CopiedContext.Provider value={flash}>
+        <section
+          ref={box}
+          aria-label={label}
+          data-layout={cards ? "cards" : "table"}
+          style={{ "--table-sticky": `${stickyTop}px` } as CSSProperties}
+          className={cn(
+            "relative min-w-0 overflow-clip rounded-table border border-table-border bg-table-background",
+            className,
+          )}
+        >
+          {!cards && bulkActions}
+          {toolbar}
+          <div className="relative">
+            <LoadingBar loading={loading && !none} label={words.updating(many)} />
           </div>
-        )}
-        {waiting}
-        {body}
-        {bulkActions}
-        <FullValue within={box} />
-        {editing?.together && (
-          <editing.parts.SaveBar
-            changes={editing.changes}
-            problems={editing.problems}
-            saving={editing.saving}
-            onSave={editing.save}
-            onDiscard={editing.discard}
-          />
-        )}
-        {rowMenu && (
-          <RowMenu
-            table={table}
-            target={menu?.target ?? null}
-            open={menu?.open ?? false}
-            onClose={() => setMenu((now) => now && { ...now, open: false })}
-            onCopied={flash}
-            actions={rowActions}
-          >
-            {menu && driver?.menu?.()}
-          </RowMenu>
-        )}
-        {movable && (
-          <MoveMenu
-            target={moving?.target ?? null}
-            open={moving?.open ?? false}
-            at={moving ? placeOf(moving.target.id) : -1}
-            last={options.rows.length - 1}
-            stuck={stuck}
-            onUnstick={() =>
-              table.setView({ sort: [], groupBy: [], search: "", filters: [], filterGroups: [] })
-            }
-            onMove={(to) => {
-              glide.current = true;
-              if (moving) moveRow(moving.target.id, to);
-            }}
-            onClose={() => setMoving((now) => now && { ...now, open: false })}
-          />
-        )}
-        {footer !== undefined
-          ? footer
-          : // The summary row already says how many rows there are.
-            !(paging === "none" && hasSummary && !cards && !none) && <TableFooter />}
-      </section>
+          {busy && (
+            <p role="status" className="sr-only">
+              {words.loading(many)}
+            </p>
+          )}
+          {error && !none && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-table-divider px-3 py-2 type-body-compact-01"
+            >
+              <Icon
+                icon={WarningCircle}
+                size="sm"
+                weight="fill"
+                className="text-support-danger-icon"
+              />
+              <span className="min-w-0 flex-1">{error}</span>
+              {onRetry && (
+                <Button variant="ghost" size="sm" onClick={onRetry}>
+                  {words.tryAgain}
+                </Button>
+              )}
+            </div>
+          )}
+          {waiting}
+          {body}
+          {cards && bulkActions}
+          <FullValue within={box} />
+          {editing?.together && (
+            <editing.parts.SaveBar
+              changes={editing.changes}
+              problems={editing.problems}
+              saving={editing.saving}
+              onSave={editing.save}
+              onDiscard={editing.discard}
+            />
+          )}
+          {rowMenu && (
+            <RowMenu
+              table={table}
+              target={menu?.target ?? null}
+              open={menu?.open ?? false}
+              onClose={() => setMenu((now) => now && { ...now, open: false })}
+              onCopied={flash}
+              actions={rowActions}
+            >
+              {menu && driver?.menu?.()}
+            </RowMenu>
+          )}
+          {movable && (
+            <MoveMenu
+              target={moving?.target ?? null}
+              open={moving?.open ?? false}
+              at={moving ? placeOf(moving.target.id) : -1}
+              last={options.rows.length - 1}
+              stuck={stuck}
+              onUnstick={() =>
+                table.setView({ sort: [], groupBy: [], search: "", filters: [], filterGroups: [] })
+              }
+              onMove={(to) => {
+                glide.current = true;
+                if (moving) moveRow(moving.target.id, to);
+              }}
+              onClose={() => setMoving((now) => now && { ...now, open: false })}
+            />
+          )}
+          {footer !== undefined
+            ? footer
+            : // The summary row already says how many rows there are.
+              !(paging === "none" && hasSummary && !cards && !none) && <TableFooter />}
+        </section>
+      </CopiedContext.Provider>
     </TableContext.Provider>
   );
 }

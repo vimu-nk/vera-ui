@@ -18,6 +18,8 @@ Use it when people do the same thing to several rows: send ten reminders, archiv
 
 Turn on `selectable`. As soon as somebody checks a row, the bar appears with the number of rows, the sum of what they chose, and your actions. The one that is `primary` is a button, and the rest go into a menu when there is no room.
 
+In a table with a [Table Toolbar](/components/table-toolbar), the bar takes the toolbar's place, so no row moves. The filters below it stay. To export the chosen rows, put an [Export Menu](/components/export-menu) in the bar too, because the one in the toolbar is covered. On phones the bar is at the bottom, near the thumb.
+
 When people take a whole page, the bar offers all matching rows on every page. Your action then gets `everything: true`, and your server has to do the work, because the browser may not know all of them.
 
 ## Examples
@@ -41,7 +43,8 @@ A function in `selectable` says which rows can be chosen. A draft was never sent
 <Keys rows={[["Space", "On a checkbox: takes the row, or leaves it out"], ["Shift+Space", "Takes all rows since the last one"]]} />
 
 - The number of chosen rows is announced when it changes.
-- The bar comes after the rows, and it stays at the lower edge of the screen while people scroll.
+- The bar comes before the rows, and it stays at the top of the screen while people scroll. On phones it comes after them and stays at the bottom.
+- After copying, the button says how many rows were copied, and those rows flash.
 
 ## Settings
 
