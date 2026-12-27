@@ -133,7 +133,8 @@ export function VesselProfile({
 
   // Everything is laid out from the bow; `x` turns it round when the bow is on the right.
   const NOSE = 1.7;
-  const TAIL = 0.55;
+  // Enough for the hull to curve up behind the last bay, not through it.
+  const TAIL = 1;
   const HOUSE = 0.85;
   const span = bays.length + structures.length * HOUSE + NOSE + TAIL;
   const step = width / span;
@@ -182,8 +183,8 @@ export function VesselProfile({
     `Q${p(0.75, deckLine + deep * 0.35)} ${p(0.92, deckLine + deep * 0.62)}`,
     `Q${p(0.3, deckLine + deep * 0.66)} ${p(0.36, deckLine + deep * 0.84)}`,
     `Q${p(0.45, keel)} ${p(1.3, keel)}`,
-    `L${p(stern - 1.5, keel)}`,
-    `Q${p(stern - 0.75, keel)} ${p(stern - 0.6, deckLine + deep * 0.62)}`,
+    `L${p(stern - 1.3, keel)}`,
+    `Q${p(stern - 0.85, keel)} ${p(stern - 0.6, deckLine + deep * 0.72)}`,
     `L${p(stern - 0.06, deckLine + deep * 0.45)}`,
     "Z",
   ].join("");

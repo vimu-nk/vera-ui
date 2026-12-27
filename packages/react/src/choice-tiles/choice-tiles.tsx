@@ -29,14 +29,14 @@ const tileStyles = tv({
     description: "type-helper-01 text-tile-description",
     meta: "mt-1 type-label-01 text-tile-description",
     radio: [
-      "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-choice-border bg-choice-background",
+      "mt-px flex size-4 shrink-0 items-center justify-center rounded-full border border-choice-border bg-choice-background",
       "transition-colors duration-fast-02",
       "group-data-[checked]/tile:border-choice-background-checked group-data-[checked]/tile:bg-choice-background-checked",
       "after:size-1.5 after:scale-0 after:rounded-full after:bg-choice-mark after:transition-transform after:content-['']",
       "group-data-[checked]/tile:after:scale-100",
     ],
     check: [
-      "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-choice border border-choice-border bg-choice-background text-choice-mark",
+      "mt-px flex size-4 shrink-0 items-center justify-center rounded-choice border border-choice-border bg-choice-background text-choice-mark",
       "transition-colors duration-fast-02",
       "group-data-[checked]/tile:border-transparent group-data-[checked]/tile:bg-choice-background-checked",
     ],

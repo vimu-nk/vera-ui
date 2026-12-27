@@ -246,7 +246,7 @@ export function MonthGrid<Item extends ScheduleItem>({
                         <span
                           className={cn("size-2.5 shrink-0", barLook({ ...item }), "rounded-[3px]")}
                         />
-                        <span className="text-schedule-text tabular-nums @max-4xl:hidden">
+                        <span className="shrink-0 whitespace-nowrap text-schedule-text tabular-nums @max-5xl:hidden">
                           {clock.time(whole.from)}
                         </span>
                         <span className="truncate font-medium">{item.title}</span>

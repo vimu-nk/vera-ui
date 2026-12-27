@@ -875,7 +875,7 @@ const all = [
     name: "ComparisonTable",
     path: "dist/index.js",
     import: "{ ComparisonTable }",
-    limit: "90 kB",
+    limit: "91 kB",
     ignore: ["react", "react-dom"],
   },
   {
