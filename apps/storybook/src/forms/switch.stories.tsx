@@ -1,6 +1,7 @@
 import { Switch } from "@vera-ui/react";
 import { expect, fn } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectInLine } from "./in-line";
 
 const meta = preview.meta({
   title: "Forms/Switch",
@@ -52,4 +53,8 @@ export const Sizes = meta.story({
       <Switch label="Disabled" disabled />
     </div>
   ),
+  play: async ({ canvas }) => {
+    for (const name of ["Small", "Medium"])
+      await expectInLine(canvas.getByRole("switch", { name }), canvas.getByText(name));
+  },
 });

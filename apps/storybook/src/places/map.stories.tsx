@@ -1,7 +1,14 @@
-import { type LngLat, type MapPlace, MapSettings, MapView } from "@vera-ui/maps";
-import { KeyValueList } from "@vera-ui/react";
+import {
+  createExpression,
+  type StyleSpecification,
+  validateStyleMin,
+} from "@maplibre/maplibre-gl-style-spec";
+import { type LngLat, type MapPlace, MapSettings, MapView, type StreetDetail } from "@vera-ui/maps";
+import { Button, KeyValueList } from "@vera-ui/react";
+import { Map as Engine } from "maplibre-gl";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fireEvent, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { settled } from "../layout/settled";
 import { fleet, sites, towns, trips, zones } from "./data-maps";
@@ -221,6 +228,96 @@ export const WhatStreetsShow = meta.story({
       <MapView {...args} />
     </MapSettings>
   ),
+});
+
+/** A map service without a single street, so this test needs no network. */
+const emptyService = () => {
+  const address = (parts: BlobPart[]) => URL.createObjectURL(new Blob(parts));
+  return address([JSON.stringify({ tilejson: "3.0.0", tiles: [address([])], maxzoom: 14 })]);
+};
+const details: StreetDetail[] = ["roads", "buildings", "parks", "railways", "names"];
+const languages = ["latin", "local", "de"];
+
+function Choosing() {
+  const [tiles] = useState(emptyService);
+  const [hide, setHide] = useState<StreetDetail[]>([]);
+  const [language, setLanguage] = useState("latin");
+  return (
+    <MapSettings base="streets" source={{ tiles, worker }} hide={hide} language={language}>
+      <div className="flex flex-wrap gap-2 pb-4">
+        <Button onClick={() => setHide([])}>Show All</Button>
+        {details.map((each) => (
+          <Button key={each} onClick={() => setHide([each])}>{`Without ${each}`}</Button>
+        ))}
+        {languages.map((each) => (
+          <Button key={each} onClick={() => setLanguage(each)}>{`Names: ${each}`}</Button>
+        ))}
+      </div>
+      <MapView label="Sites in New York" places={sites.slice(0, 3)} height={320} />
+    </MapSettings>
+  );
+}
+
+/** What the engine writes for a city with these names. */
+function cityName(style: StyleSpecification, names: Record<string, string>) {
+  const city = style.layers.find(({ id }) => id === "cities");
+  const field = city?.type === "symbol" ? city.layout?.["text-field"] : undefined;
+  const read = createExpression(field, "text-field");
+  if (read.result === "error") throw new Error(read.value.map(({ message }) => message).join());
+  return String(read.value.evaluate({ zoom: 10 }, { type: 1, properties: names }));
+}
+
+/** Only a test: what is left out, and the language of the names, reach the map engine. */
+export const StreetChoices = meta.story({
+  tags: ["!dev", "!autodocs"],
+  render: () => <Choosing />,
+  play: async ({ canvas }) => {
+    const draw = spyOn(Engine.prototype, "setStyle");
+    const press = async (name: string) => {
+      draw.mockClear();
+      await userEvent.click(canvas.getByRole("button", { name }));
+      await waitFor(() => expect(draw).toHaveBeenCalled(), { timeout: 8000 });
+      const style = draw.mock.lastCall?.[0] as StyleSpecification;
+      await expect(validateStyleMin(style)).toEqual([]);
+      return style;
+    };
+    const without: Record<StreetDetail, string[]> = {
+      roads: ["paths", "streets", "roads", "motorways", "road-names"],
+      buildings: ["buildings"],
+      parks: ["green", "parks"],
+      railways: ["rails"],
+      names: ["road-names", "water-names", "suburbs", "towns", "cities", "countries"],
+    };
+    for (const detail of details) {
+      const left = (await press(`Without ${detail}`)).layers.map(({ id }) => id);
+      const gone = without[detail];
+      await expect(left.filter((id) => gone.includes(id.replace("-edge", "")))).toEqual([]);
+      const others = Object.values(without).flat();
+      await expect(left).toEqual(expect.arrayContaining(others.filter((id) => !gone.includes(id))));
+    }
+    await press("Show All");
+
+    const tokyo = {
+      name: "東京",
+      "name:en": "Tokyo",
+      "name:de": "Tokio",
+      "name:latin": "Tōkyō",
+      "name:nonlatin": "東京",
+    };
+    const zurich = { name: "Zürich", "name:latin": "Zürich" };
+    const onlyLocal = { name: "東京", "name:nonlatin": "東京" };
+    const written = {
+      de: ["Tokio", "Zürich", ""],
+      local: ["Tokyo\n東京", "Zürich", "東京"],
+      latin: ["Tokyo", "Zürich", ""],
+    };
+    for (const [language, names] of Object.entries(written)) {
+      const style = await press(`Names: ${language}`);
+      await expect([tokyo, zurich, onlyLocal].map((city) => cityName(style, city))).toEqual(names);
+    }
+    draw.mockRestore();
+    await settled();
+  },
 });
 
 /** A map of one region that people cannot leave, not by dragging and not by zooming out. */

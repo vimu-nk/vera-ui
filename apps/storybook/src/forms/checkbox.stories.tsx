@@ -1,6 +1,7 @@
 import { Checkbox, CheckboxGroup } from "@vera-ui/react";
 import { expect, fn } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectInLine } from "./in-line";
 
 const meta = preview.meta({
   title: "Forms/Checkbox",
@@ -24,6 +25,8 @@ export const WithDescription = meta.story({
     description: "Parents see scores once the exam board publishes them.",
     defaultChecked: true,
   },
+  play: async ({ canvas }) =>
+    expectInLine(canvas.getByRole("checkbox"), canvas.getByText("Share Results With Parents")),
 });
 
 export const States = meta.story({

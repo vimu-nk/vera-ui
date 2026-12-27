@@ -19,6 +19,24 @@ export const Default = meta.story({
       <VesselProfile {...vessel} draft={{ forward: 12.8, aft: 13.4, limit: 14.5 }} />
     </ChartFrame>
   ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector("[data-mark]")).toBeVisible());
+    const hull = canvasElement.querySelector<SVGPathElement>("svg > path.fill-shipping-hull");
+    const sea = hull?.ownerSVGElement;
+    if (!hull || !sea) throw new Error("The vessel has no hull");
+    const from = sea.getBoundingClientRect();
+    // Every hold is inside the hull, down to its lowest corners.
+    const outside = [...canvasElement.querySelectorAll("[data-mark]")].filter((mark) => {
+      const hold = (mark.previousElementSibling as HTMLElement).getBoundingClientRect();
+      return [hold.left, hold.right].some((x) => {
+        const corner = sea.createSVGPoint();
+        corner.x = x - from.left;
+        corner.y = hold.bottom - from.top;
+        return !hull.isPointInFill(corner);
+      });
+    });
+    await expect(outside).toEqual([]);
+  },
 });
 
 function WithBay() {

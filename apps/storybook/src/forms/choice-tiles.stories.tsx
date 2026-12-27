@@ -2,6 +2,7 @@ import { Lightning, Moon, Package, Sun, Truck } from "@phosphor-icons/react";
 import { ChoiceTiles } from "@vera-ui/react";
 import { expect, fn } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectInLine } from "./in-line";
 
 const meta = preview.meta({
   title: "Forms/Choice Tiles",
@@ -47,6 +48,7 @@ export const Single = meta.story({
     await userEvent.click(evening);
     await expect(evening).toBeChecked();
     await expect(evening).toHaveAccessibleDescription("3:00 PM to 11:00 PM");
+    await expectInLine(evening.lastElementChild as HTMLElement, canvas.getByText("Evening Shift"));
     await expect(args.onValueChange).toHaveBeenCalledWith("evening");
   },
 });
@@ -79,5 +81,6 @@ export const Multiple = meta.story({
     await userEvent.click(express);
     await expect(express).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: "Standard" })).toBeChecked();
+    await expectInLine(express.lastElementChild as HTMLElement, canvas.getByText("Express"));
   },
 });
