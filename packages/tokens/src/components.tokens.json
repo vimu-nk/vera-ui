@@ -217,7 +217,7 @@
       "$value": "{color.layer.raised}"
     },
     "thumb-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.layer.raised}"
     },
     "text": {
       "$value": "{color.text.secondary}"

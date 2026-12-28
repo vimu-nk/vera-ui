@@ -16,20 +16,21 @@ import { hint } from "../lib/hint";
 export const segmentedStyles = tv({
   slots: {
     root: [
-      "relative isolate inline-flex items-stretch rounded-segmented bg-segmented-track p-0.5",
+      // The gap around the thumb, and the hairline.
+      "relative isolate inline-flex items-stretch rounded-segmented bg-segmented-track p-[calc(--spacing(0.5)+1px)]",
       // A hairline inside the edge, so the track reads on any surface in both themes.
       "shadow-[inset_0_0_0_1px_var(--vera-segmented-track-border)]",
     ],
     // The sliding thumb sits behind the chosen option and glides to the next one.
     thumb: [
-      "absolute top-0.5 bottom-0.5 left-0 -z-10 rounded-[calc(var(--vera-segmented-radius)-1px)]",
+      "absolute inset-y-[calc(--spacing(0.5)+1px)] left-0 -z-10 rounded-[calc(var(--vera-segmented-radius)-2px)]",
       "border border-segmented-thumb-border bg-segmented-thumb shadow-raised",
       "transition-[translate,width] duration-moderate-01 ease-productive-standard",
       "reduced-motion:transition-none",
     ],
     item: [
       "relative inline-flex min-w-0 flex-none cursor-pointer select-none items-center justify-center gap-1.5",
-      "rounded-[calc(var(--vera-segmented-radius)-1px)] font-medium whitespace-nowrap text-segmented-text",
+      "rounded-[calc(var(--vera-segmented-radius)-2px)] font-medium whitespace-nowrap text-segmented-text",
       "transition-colors duration-fast-02 ease-productive-standard hover:text-segmented-text-hover",
       "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus",
       "data-[checked]:text-segmented-text-selected",
