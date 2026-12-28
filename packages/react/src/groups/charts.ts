@@ -39,7 +39,7 @@ export type { FlowDiagramProps, FlowLink, FlowNode } from "../charts/flow-diagra
 export { FlowDiagram } from "../charts/flow-diagram";
 export type { FunnelChartProps, FunnelStage } from "../charts/funnel-chart";
 export { FunnelChart } from "../charts/funnel-chart";
-export type { HeatmapProps } from "../charts/heatmap";
+export type { HeatmapProps, HeatmapRow } from "../charts/heatmap";
 export { Heatmap } from "../charts/heatmap";
 export type { HistogramProps } from "../charts/histogram";
 export { Histogram } from "../charts/histogram";

@@ -15,7 +15,7 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useFlip } from "../lib/flip";
 import { MoveHandle } from "../lib/move-handle";
-import { useReorder } from "../lib/reorder";
+import { stepAside, useReorder } from "../lib/reorder";
 import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import { repeatingRowsWords } from "./words";
@@ -220,20 +220,6 @@ export function RepeatingRows<Row>({
     }
   };
 
-  /** While one line is dragged, the others step aside by its height. */
-  const shift = (id: string, index: number): CSSProperties | undefined => {
-    if (!dragging) return undefined;
-    if (dragging.id === id) return { translate: `0 ${dragging.by}px` };
-    const { from, to } = dragging;
-    const moved = list.current?.querySelector<HTMLElement>(
-      `[data-reorder="${CSS.escape(dragging.id)}"]`,
-    );
-    const height = moved?.offsetHeight ?? 40;
-    if (index > from && index <= to) return { translate: `0 ${-height}px` };
-    if (index < from && index >= to) return { translate: `0 ${height}px` };
-    return undefined;
-  };
-
   const tools = copyRow ? "4rem" : "2rem";
   const tracks = ["2rem", ...columns.map((column) => column.width ?? "minmax(0,1fr)"), tools].join(
     " ",
@@ -282,7 +268,7 @@ export function RepeatingRows<Row>({
                 key={id}
                 data-reorder={id}
                 data-flip={id}
-                style={shift(id, index)}
+                style={stepAside(list.current, dragging, id, index)}
                 className={cn(
                   "border-b border-line-item-border bg-line-item-background last:border-b-0 first:rounded-t-line-item @2xl:first:rounded-t-none",
                   mine && "relative z-1 bg-line-item-background-dragged shadow-dragged",

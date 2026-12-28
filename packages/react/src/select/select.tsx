@@ -12,8 +12,8 @@ import { popupMotion } from "../tooltip/tooltip";
 import { OptionIcon, OptionName } from "./option-label";
 import { selectWords } from "./words";
 
-export interface SelectOption {
-  value: string;
+export interface SelectOption<Value extends string = string> {
+  value: Value;
   /** In Title Case for names ("Finance Team"), as written for data ("New York"). */
   label: string;
   /** A second line, such as an employee's role. */
@@ -26,19 +26,26 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
-export interface SelectOptionGroup {
+export interface SelectOptionGroup<Value extends string = string> {
   /** The group heading, in Title Case. */
   label: string;
-  options: readonly SelectOption[];
+  options: readonly SelectOption<Value>[];
 }
 
-export type SelectItems = readonly (SelectOption | SelectOptionGroup)[];
+export type SelectItems<Value extends string = string> = readonly (
+  | SelectOption<Value>
+  | SelectOptionGroup<Value>
+)[];
 
-export function isOptionGroup(item: SelectOption | SelectOptionGroup): item is SelectOptionGroup {
+export function isOptionGroup<Value extends string>(
+  item: SelectOption<Value> | SelectOptionGroup<Value>,
+): item is SelectOptionGroup<Value> {
   return "options" in item;
 }
 
-export function flattenOptions(items: SelectItems): SelectOption[] {
+export function flattenOptions<Value extends string>(
+  items: SelectItems<Value>,
+): SelectOption<Value>[] {
   return items.flatMap((item) => (isOptionGroup(item) ? [...item.options] : [item]));
 }
 
@@ -76,16 +83,31 @@ export const listboxStyles = tv({
   },
 });
 
-export interface SelectProps {
+interface SelectOne<Value extends string> {
+  /** Pick several. The trigger shows the first and a count of the rest. */
+  multiple?: false;
+  value?: Value | null;
+  defaultValue?: Value | null;
+  onValueChange?: (value: Value | null) => void;
+}
+
+interface SelectSeveral<Value extends string> {
+  /** Pick several. The trigger shows the first and a count of the rest. */
+  multiple: true;
+  value?: Value[];
+  defaultValue?: Value[];
+  onValueChange?: (value: Value[]) => void;
+}
+
+/** One value, or a list of them with `multiple`. The values are those of the options. */
+export type SelectProps<Value extends string = string> = SelectBase<Value> &
+  (SelectOne<Value> | SelectSeveral<Value>);
+
+interface SelectBase<Value extends string> {
   /** The options, flat or in groups. */
-  items: SelectItems;
+  items: SelectItems<Value>;
   /** Shown before anything is chosen, such as "Choose a Department". */
   placeholder?: string;
-  /** Pick several. The trigger shows the first and a count of the rest. */
-  multiple?: boolean;
-  value?: string | string[] | null;
-  defaultValue?: string | string[] | null;
-  onValueChange?: (value: string | string[] | null) => void;
   /** 24, 32 or 40px tall. @default "md" */
   size?: InputSize;
   disabled?: boolean;
@@ -98,14 +120,22 @@ export interface SelectProps {
   /** Classes for the trigger. */
   className?: string;
   /** Draws the chosen value, for example with an avatar. */
-  renderValue?: (selected: SelectOption[]) => ReactNode;
+  renderValue?: (selected: SelectOption<Value>[]) => ReactNode;
 }
 
 /**
  * Choose from a list that opens below the field. Typing jumps to matching options. For long
  * lists, or when people know what they want to type, use a Combobox.
  */
-export function Select({
+export function Select<Value extends string = string>(
+  props: SelectBase<Value> & SelectSeveral<Value>,
+): ReactElement;
+export function Select<Value extends string = string>(
+  props: SelectBase<Value> & SelectOne<Value>,
+): ReactElement;
+// Two forms above, so TypeScript never reads a list of values as one value. This one is for both.
+export function Select<Value extends string = string>(props: SelectProps<Value>): ReactElement;
+export function Select<Value extends string = string>({
   items,
   placeholder,
   multiple = false,
@@ -121,7 +151,7 @@ export function Select({
   "aria-label": ariaLabel,
   className,
   renderValue,
-}: SelectProps): ReactElement {
+}: SelectProps<Value>): ReactElement {
   const words = useWords("select", selectWords);
   const field = useFieldContext();
   const all = flattenOptions(items);
@@ -135,7 +165,7 @@ export function Select({
       multiple={multiple}
       value={value as never}
       defaultValue={defaultValue as never}
-      onValueChange={(next) => onValueChange?.(next as string | string[] | null)}
+      onValueChange={(next) => (onValueChange as ((next: unknown) => void) | undefined)?.(next)}
       disabled={disabled}
       readOnly={readOnly}
       required={required ?? field.required}
@@ -150,7 +180,7 @@ export function Select({
           {(selected: string | string[] | null) => {
             const chosen = (Array.isArray(selected) ? selected : selected ? [selected] : [])
               .map(find)
-              .filter((option): option is SelectOption => option !== undefined);
+              .filter((option) => option !== undefined);
             if (chosen.length === 0) return placeholder ?? words.placeholder;
             if (renderValue) return renderValue(chosen);
             const [first] = chosen;

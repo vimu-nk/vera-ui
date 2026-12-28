@@ -56,6 +56,7 @@ export interface TimeInputProps {
   /** The time as "HH:mm" in 24-hour form, whatever is shown. */
   value?: string | null;
   defaultValue?: string | null;
+  /** Called with the time, or with null while the typed text is not a time. */
   onValueChange?: (value: string | null) => void;
   /** 12 shows an AM and PM switch. @default the FormatProvider's, else the language's own */
   hourCycle?: 12 | 24;
@@ -68,6 +69,8 @@ export interface TimeInputProps {
   name?: string;
   id?: string;
   "aria-label"?: string;
+  /** The id of the words that name it. Wins over the label of a Field. */
+  "aria-labelledby"?: string;
   /** @default (example) => `Enter a time like ${example}.` */
   invalidText?: (example: string) => string;
   /** Minutes between the times in the list. `false` hides the list button. @default 30 */
@@ -98,6 +101,7 @@ export function TimeInput({
   name,
   id,
   "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy,
   invalidText,
   step = 30,
   listStart = "00:00",
@@ -162,8 +166,7 @@ export function TimeInput({
     inputRef.current?.setCustomValidity(
       next.trim() && parsed === null ? (invalidText ?? words.invalid)(example) : "",
     );
-    if (parsed !== null) commit(parsed);
-    else if (!next.trim()) commit(null);
+    commit(parsed);
     return parsed;
   };
 
@@ -173,6 +176,7 @@ export function TimeInput({
         ref={mergeRefs(inputRef, ref)}
         id={id}
         aria-label={ariaLabel}
+        {...(labelledBy && { "aria-labelledby": labelledBy })}
         value={text}
         disabled={disabled}
         readOnly={readOnly}
@@ -194,7 +198,7 @@ export function TimeInput({
           }
         }}
         style={{ width: "6ch" }}
-        className={cn(box.input(), "flex-none tabular-nums")}
+        className={cn(box.input(), "flex-[1_0_auto] tabular-nums")}
       />
       {hourCycle === 12 && (
         <fieldset

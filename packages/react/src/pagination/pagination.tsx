@@ -30,6 +30,11 @@ export interface PaginationProps {
   total?: number;
   /** Whether there is a page after this one, when `total` is not known. */
   hasNext?: boolean;
+  /**
+   * How many rows this page really has, when `total` is not known. The last page is often shorter
+   * than the others, and without this it shows no range.
+   */
+  rowsOnPage?: number;
   /** Page sizes people can choose from. Give it with `onPageSizeChange`. */
   pageSizes?: readonly number[];
   /** Called with the new number of rows. Go back to page 1 as well. */
@@ -78,6 +83,7 @@ export function Pagination({
   pageSize,
   total,
   hasNext,
+  rowsOnPage,
   pageSizes,
   onPageSizeChange,
   noun: givenNoun,
@@ -93,8 +99,11 @@ export function Pagination({
   const sizeId = useId();
   const count = total === undefined ? undefined : Math.max(1, Math.ceil(total / pageSize));
   const first = (page - 1) * pageSize + 1;
-  const last = total === undefined ? page * pageSize : Math.min(page * pageSize, total);
+  const last =
+    total === undefined ? first - 1 + (rowsOnPage ?? pageSize) : Math.min(page * pageSize, total);
   const more = count === undefined ? Boolean(hasNext) : page < count;
+  // A last page of unknown length: a guess would be wrong more often than right.
+  const unknown = total === undefined && rowsOnPage === undefined && !more;
   // With seven pages or fewer, every page is already one press away.
   const long = count !== undefined && count > 7;
   const jumps = long && firstLast;
@@ -123,16 +132,18 @@ export function Pagination({
       )}
     >
       <div className="flex items-center gap-4 max-md:w-full max-md:justify-between">
-        <span className="tabular-nums">
-          {total === 0
-            ? words.none(noun)
-            : withNode(
-                (rows) => words.range(rows, noun, total === undefined ? undefined : n(total)),
-                <span className="font-medium text-pager-page-text">
-                  {first === last ? n(first) : `${n(first)}–${n(last)}`}
-                </span>,
-              )}
-        </span>
+        {!unknown && (
+          <span className="tabular-nums">
+            {last < first
+              ? words.none(noun)
+              : withNode(
+                  (rows) => words.range(rows, noun, total === undefined ? undefined : n(total)),
+                  <span className="font-medium text-pager-page-text">
+                    {first === last ? n(first) : `${n(first)}–${n(last)}`}
+                  </span>,
+                )}
+          </span>
+        )}
         {pageSizes && onPageSizeChange && (
           <span className="flex items-center gap-2">
             <span id={sizeId}>{words.perPage}</span>

@@ -14,7 +14,7 @@ import { Checkbox } from "../checkbox/checkbox";
 import { Dialog, DialogClose, DialogContent } from "../dialog/dialog";
 import { Field } from "../field/field";
 import { Icon } from "../icon/icon";
-import { readStored, writeStored } from "../lib/stored";
+import { readStored, useHydrated, useSavedState, writeStored } from "../lib/stored";
 import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
@@ -83,8 +83,10 @@ export function useSavedViews({
   defaultId = null,
   onChange,
 }: UseSavedViewsOptions = {}): SavedViewsState {
-  const [state, setState] = useState<Stored>(() => read(storageKey, { views: initial, defaultId }));
+  const first = (): Stored => ({ views: initial, defaultId });
+  const [state, setState] = useSavedState<Stored>(() => read(storageKey, first()), first);
   const latest = useRef(state);
+  latest.current = state;
   const tell = useRef(onChange);
   tell.current = onChange;
   const save = useCallback(
@@ -95,7 +97,7 @@ export function useSavedViews({
       writeStored(storageKey, next);
       tell.current?.(next.views, next.defaultId);
     },
-    [storageKey],
+    [storageKey, setState],
   );
   // Another tab may have saved something.
   useEffect(() => {
@@ -107,7 +109,7 @@ export function useSavedViews({
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [storageKey]);
+  }, [storageKey, setState]);
   return useMemo(
     () => ({
       ...state,
@@ -174,15 +176,16 @@ export function SavedViews({
   };
   // Opens with the default view, unless a link already asked for something else.
   const opened = useRef(false);
+  const hydrated = useHydrated();
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the table first shows
   useLayoutEffect(() => {
-    if (opened.current) return;
+    if (opened.current || !hydrated) return;
     opened.current = true;
     const first = views.find((view) => view.id === defaultId);
     if (!first || Object.keys(now).length > 0) return;
     setActiveId(first.id);
     applyView(table, first.view);
-  }, []);
+  }, [hydrated]);
 
   const update = (id: string, change: Partial<SavedView>) =>
     saved.setViews(views.map((view) => (view.id === id ? { ...view, ...change } : view)));

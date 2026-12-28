@@ -110,6 +110,11 @@ export const Keyboard = meta.story({
     await userEvent.tab();
     const button = canvas.getByRole("button");
     await expect(button).toHaveFocus();
+    // The outline has to be seen, not only to have a width.
+    await expect(getComputedStyle(button)).toMatchObject({
+      outlineStyle: "solid",
+      outlineWidth: "2px",
+    });
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(2);

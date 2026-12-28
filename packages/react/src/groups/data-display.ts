@@ -56,6 +56,8 @@ export type { ImageViewerProps, ViewerImage } from "../image-viewer/image-viewer
 export { ImageViewer } from "../image-viewer/image-viewer";
 export type { ItemListItem, ItemListProps } from "../item-list/item-list";
 export { ItemList } from "../item-list/item-list";
+export type { ReorderListItem, ReorderListProps } from "../item-list/reorder-list";
+export { ReorderList } from "../item-list/reorder-list";
 export type { KeyValueItem, KeyValueListProps } from "../key-value-list/key-value-list";
 export { KeyValueList } from "../key-value-list/key-value-list";
 export type { LiveValueProps } from "../live-value/live-value";

@@ -1,0 +1,27 @@
+{
+  "$description": "Dark, on what floats: dialogs, drawers, menus, popovers and toasts. They are as light as a quiet border on the page, so what lies on them is one step lighter.",
+  "color": {
+    "$type": "color",
+    "layer": {
+      "02": { "$value": "{color.gray.800}" },
+      "03": { "$value": "{color.gray.700}" }
+    },
+    "border": {
+      "subtle": {
+        "01": { "$value": "{color.gray.800}" },
+        "02": { "$value": "{color.gray.700}" }
+      },
+      "disabled": { "$value": "{color.gray.800}" }
+    },
+    "skeleton": {
+      "background": { "$value": "{color.gray.800}" },
+      "element": { "$value": "{color.gray.700}" }
+    },
+    "support": {
+      "neutral": { "label": { "bg": { "$value": "{color.gray.800}" } } }
+    },
+    "accent": {
+      "gray": { "subtle": { "$value": "{color.gray.800}" } }
+    }
+  }
+}

@@ -130,3 +130,17 @@ export const AsLinks = meta.story({
     await expect(box).toHaveValue("6");
   },
 });
+
+/** Nobody counted the rows. A short last page says how many it has, or shows no range. */
+export const ShortLastPage = meta.story({
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Pagination aria-label="Counted" page={2} pageSize={20} hasNext={false} rowsOnPage={3} />
+      <Pagination aria-label="Not Counted" page={2} pageSize={20} hasNext={false} />
+    </div>
+  ),
+  play: async () => {
+    await expect(screen.getByText("21–23")).toBeVisible();
+    await expect(screen.queryByText("21–40")).toBeNull();
+  },
+});

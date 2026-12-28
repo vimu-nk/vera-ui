@@ -1,6 +1,7 @@
 import { Container, FormatProvider, LineChart } from "@vera-ui/react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { writtenOn } from "./chart-text";
 import { attendance, branches, payroll, queue, USD, water } from "./data";
 
 const meta = preview.meta({
@@ -110,5 +111,54 @@ export const Hours = meta.story({
     await expect(
       canvas.getByRole("rowheader", { name: "December 21, 2026 at 12:00 AM (UTC-5)" }),
     ).toBeInTheDocument();
+  },
+});
+
+/** Scores are out of 100, whatever the best one is. */
+export const UpToAHundred = meta.story({
+  render: () => (
+    <LineChart
+      label="Average Score"
+      data={[
+        { test: "Test 1", average: 58 },
+        { test: "Test 2", average: 61 },
+        { test: "Test 3", average: 66 },
+      ]}
+      x="test"
+      series={[{ key: "average", name: "Average" }]}
+      fromZero
+      max={100}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(writtenOn(canvasElement)).toContain("100"));
+    await expect(writtenOn(canvasElement)).toContain("0");
+    await expect(writtenOn(canvasElement)).not.toContain("120");
+  },
+});
+
+/** Test B has no result and no likely range yet. It keeps its place, with a gap. */
+export const NamesKeepTheirPlace = meta.story({
+  render: () => (
+    <LineChart
+      label="Scores"
+      data={[
+        { test: "Test A", average: 58, low: 31, high: 82 },
+        { test: "Test B", average: null, low: null, high: null },
+        { test: "Test C", average: 66, low: 40, high: 97 },
+      ]}
+      x="test"
+      series={[{ key: "average", name: "Average" }]}
+      likely={["low", "high"]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(writtenOn(canvasElement).filter((text) => text.startsWith("Test"))).toEqual([
+        "Test A",
+        "Test B",
+        "Test C",
+      ]),
+    );
   },
 });

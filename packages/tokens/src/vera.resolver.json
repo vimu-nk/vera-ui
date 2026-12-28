@@ -32,7 +32,7 @@
   },
   "modifiers": {
     "theme": {
-      "description": "Color theme",
+      "description": "Color theme. dark-overlay is dark on what floats, such as a dialog",
       "contexts": {
         "light": [
           {
@@ -42,6 +42,14 @@
         "dark": [
           {
             "$ref": "./theme-dark.tokens.json"
+          }
+        ],
+        "dark-overlay": [
+          {
+            "$ref": "./theme-dark.tokens.json"
+          },
+          {
+            "$ref": "./theme-dark-overlay.tokens.json"
           }
         ]
       },

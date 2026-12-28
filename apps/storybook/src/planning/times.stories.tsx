@@ -69,7 +69,6 @@ export const InAField = meta.story({
   render: () => (
     <Field label="Interview" description="The candidate gets an invitation in their own time zone.">
       <DateTimePicker
-        aria-label="Interview"
         defaultValue={at(DAY, 15)}
         timeZone={ZONE}
         listStart="08:00"
@@ -77,6 +76,11 @@ export const InAField = meta.story({
       />
     </Field>
   ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("group", { name: "Interview" })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Interview, Day" })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Interview, Time" })).toBeVisible();
+  },
 });
 
 /** On the night the clocks go back, 1:30 AM comes twice. People choose which one they mean. */

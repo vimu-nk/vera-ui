@@ -1,11 +1,11 @@
 import { CaretDown, CaretLeft, CaretRight, DotsThree } from "@phosphor-icons/react";
-import { Fragment, type ReactElement } from "react";
+import { type ComponentProps, Fragment, type ReactElement } from "react";
 import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { hint } from "../lib/hint";
 import { NavAnchor } from "../lib/nav-link";
 import { useWords } from "../lib/use-words";
-import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "../menu/menu";
+import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuTrigger } from "../menu/menu";
 import { breadcrumbsWords } from "./words";
 
 export interface BreadcrumbItem {
@@ -13,6 +13,11 @@ export interface BreadcrumbItem {
   label: string;
   /** Leave out on the last item, the page people are on. */
   href?: string;
+  /**
+   * In place of `href`, for a level without an address of its own, such as a folder in a dialog.
+   * It looks like the links and is a button.
+   */
+  onClick?: () => void;
   /** For the first item, such as a house. The label is still read out. */
   icon?: IconComponent;
   /**
@@ -38,6 +43,21 @@ const crumb = [
   "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus",
 ].join(" ");
 
+/** A link, or a button for a level that has no address. */
+function Way({
+  item,
+  ...rest
+}: { item: BreadcrumbItem } & Pick<
+  ComponentProps<"a">,
+  "aria-label" | "className" | "children"
+>): ReactElement {
+  return item.href ? (
+    <NavAnchor href={item.href} {...rest} />
+  ) : (
+    <button type="button" onClick={item.onClick} {...rest} />
+  );
+}
+
 /**
  * Where this page sits, and the way back up. Each level can also open its neighbors, to move
  * from one department or site straight to another. Phones show one link back to the level above.
@@ -51,7 +71,8 @@ export function Breadcrumbs({
   const words = useWords("breadcrumbs", breadcrumbsWords);
   const last = items.length - 1;
   if (last < 0) return null;
-  const parent = items[last - 1];
+  const above = items[last - 1];
+  const parent = above?.href || above?.onClick ? above : undefined;
   // Keeps the first and as many of the last as fit; the middle goes into the menu.
   const keep = Math.max(2, max) - 1;
   const folded = items.length > max ? items.slice(1, items.length - keep + 1) : [];
@@ -63,9 +84,9 @@ export function Breadcrumbs({
       aria-label={label ?? words.label}
       className={cn("min-w-0 type-body-compact-01", className)}
     >
-      {parent?.href && (
-        <NavAnchor
-          href={parent.href}
+      {parent && (
+        <Way
+          item={parent}
           aria-label={words.backTo(parent.label)}
           className={cn(
             crumb,
@@ -74,11 +95,9 @@ export function Breadcrumbs({
         >
           <Icon icon={CaretLeft} size="sm" className="shrink-0" />
           <span className="truncate">{parent.label}</span>
-        </NavAnchor>
+        </Way>
       )}
-      <ol
-        className={cn("-ms-1 flex min-w-0 items-center gap-0.5", parent?.href && "max-md:hidden")}
-      >
+      <ol className={cn("-ms-1 flex min-w-0 items-center gap-0.5", parent && "max-md:hidden")}>
         <Crumb item={first} current={last === 0} />
         {folded.length > 0 && (
           <li className="flex shrink-0 items-center gap-0.5">
@@ -92,16 +111,17 @@ export function Breadcrumbs({
                 <Icon icon={DotsThree} size="sm" weight="bold" />
               </MenuTrigger>
               <MenuContent>
-                {folded.map((item) => (
-                  <MenuLinkItem
-                    key={item.label}
-                    render={<NavAnchor />}
-                    href={item.href}
-                    closeOnClick
-                  >
-                    {item.label}
-                  </MenuLinkItem>
-                ))}
+                {folded.map((item) =>
+                  item.href ? (
+                    <MenuLinkItem key={item.label} render={<NavAnchor />} href={item.href}>
+                      {item.label}
+                    </MenuLinkItem>
+                  ) : (
+                    <MenuItem key={item.label} onClick={item.onClick} disabled={!item.onClick}>
+                      {item.label}
+                    </MenuItem>
+                  ),
+                )}
               </MenuContent>
             </Menu>
           </li>
@@ -142,7 +162,7 @@ function Crumb({
     <li className={cn("flex min-w-0 items-center gap-0.5", current ? "shrink" : "shrink-[2]")}>
       {separator && <Separator />}
       <span className="group/crumb flex min-w-0 items-center">
-        {current || !item.href ? (
+        {current || !(item.href || item.onClick) ? (
           <span
             aria-current={current ? "page" : undefined}
             {...hint(item.label, { whenCut: true })}
@@ -154,13 +174,13 @@ function Crumb({
             {inside}
           </span>
         ) : (
-          <NavAnchor
-            href={item.href}
+          <Way
+            item={item}
             {...hint(item.label, { whenCut: true })}
             className={cn(crumb, "max-w-48")}
           >
             {inside}
-          </NavAnchor>
+          </Way>
         )}
         {item.siblings?.length ? (
           <Menu>
@@ -188,7 +208,6 @@ function Crumb({
                     render={<NavAnchor />}
                     href={sibling.href}
                     aria-current={on ? "true" : undefined}
-                    closeOnClick
                     className={cn(on && "font-medium text-side-nav-text-selected")}
                   >
                     {sibling.label}

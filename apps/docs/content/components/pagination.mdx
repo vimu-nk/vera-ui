@@ -27,7 +27,7 @@ With more than seven pages there are buttons to the first and the last page, and
 
 ### When Nobody Knows the Total
 
-Counting a million rows can take longer than showing them. Leave out `total` and say whether there `hasNext`.
+Counting a million rows can take longer than showing them. Leave out `total` and say with `hasNext` whether there is another page. Give `rowsOnPage` too, because the last page is often shorter than the others. Without it, the last page shows no range.
 
 <Demo of="pagination/unknown" />
 

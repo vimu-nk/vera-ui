@@ -17,7 +17,7 @@ import {
 import { type ReactElement, useEffect, useState } from "react";
 import { isHex, VERA_BLUE } from "@/lib/brand";
 import { USUAL, useLook } from "@/lib/look";
-import { REGIONS, type RegionId } from "@/lib/regions";
+import { REGIONS } from "@/lib/regions";
 
 /** Colors that show how far a brand can move away from Vera's blue. */
 export const BRANDS = [
@@ -125,7 +125,7 @@ export function LookSettings(): ReactElement {
           <Field label="Region" description="How the examples write money, numbers and dates.">
             <Select
               value={look.region}
-              onValueChange={(region) => look.change({ region: region as RegionId })}
+              onValueChange={(region) => region && look.change({ region })}
               items={REGIONS.map(({ id, name, settings }) => ({
                 value: id,
                 label: `${name}, ${settings.currency}`,

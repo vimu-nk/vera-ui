@@ -1,10 +1,11 @@
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
-import { type KeyboardEvent, type ReactElement, type ReactNode, useId, useRef } from "react";
+import { type ReactElement, type ReactNode, useId, useRef } from "react";
 import { CheckMark, checkboxBoxStyles } from "../checkbox/checkbox";
-import { Icon, type IconComponent } from "../icon/icon";
+import type { IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { Marker } from "../lib/marker";
 import { NavAnchor } from "../lib/nav-link";
+import { ItemContent, itemCover, itemRow, moveBetweenRows } from "./item-row";
 
 export interface ItemListItem {
   id: string;
@@ -48,8 +49,6 @@ export interface ItemListProps {
   className?: string;
 }
 
-const ROW = "[data-item-row]";
-
 /**
  * Rows of things: an icon or avatar, a title, a description and something at the end. For short
  * lists that need no columns. Up and down arrows move between rows that can be pressed.
@@ -71,22 +70,6 @@ export function ItemList({
   const single = selection === "single";
   const multiple = selection === "multiple";
 
-  const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-    const at = (event.target as HTMLElement).closest<HTMLElement>(ROW);
-    if (!at) return;
-    const rows = [...(list.current?.querySelectorAll<HTMLElement>(ROW) ?? [])];
-    const from = rows.indexOf(at);
-    const to = {
-      ArrowDown: from + 1,
-      ArrowUp: from - 1,
-      Home: 0,
-      End: rows.length - 1,
-    }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    rows[Math.min(Math.max(to, 0), rows.length - 1)]?.focus();
-  };
-
   const toggle = (id: string, on: boolean) =>
     onSelectedChange?.(on ? [...selected, id] : selected.filter((each) => each !== id));
 
@@ -94,7 +77,12 @@ export function ItemList({
 
   return (
     <div className={cn("min-w-0", className)}>
-      <ul ref={list} aria-label={label} onKeyDown={onKeyDown} className="relative flex flex-col">
+      <ul
+        ref={list}
+        aria-label={label}
+        onKeyDown={(event) => moveBetweenRows(list.current, event)}
+        className="relative flex flex-col"
+      >
         {single && (
           <Marker
             as="li"
@@ -112,23 +100,12 @@ export function ItemList({
               : undefined;
           const titleId = `${base}-${index}`;
           const interactive = !item.disabled && Boolean(press || item.href || multiple);
-          const cover = cn(
-            "min-w-0 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-['']",
-            "focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus",
-          );
           return (
             <li
               key={item.id}
               data-nav-current={single && chosen ? "true" : undefined}
               data-selected={chosen || undefined}
-              className={cn(
-                "group/item relative flex min-w-0 items-center gap-3 px-3 py-2.5 compact:py-1.5",
-                "transition-colors duration-fast-02",
-                divided && "border-b border-item-divider last:border-b-0",
-                interactive && "hover:bg-item-background-hover active:bg-item-background-active",
-                "data-[selected]:bg-item-background-selected",
-                item.disabled && "opacity-50",
-              )}
+              className={cn(itemRow(divided, interactive), item.disabled && "opacity-50")}
             >
               {multiple && (
                 <BaseCheckbox.Root
@@ -150,46 +127,29 @@ export function ItemList({
                   <CheckMark />
                 </BaseCheckbox.Root>
               )}
-              {item.start ??
-                (item.icon && <Icon icon={item.icon} className="shrink-0 text-item-icon" />)}
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span
-                  id={titleId}
-                  className="flex min-w-0 type-body-compact-01 font-medium text-item-title"
-                >
-                  {item.href && !item.disabled ? (
-                    <NavAnchor
-                      data-item-row={multiple ? undefined : ""}
-                      href={item.href}
-                      className={cover}
-                    >
-                      <span className="block truncate">{item.title}</span>
-                    </NavAnchor>
-                  ) : press ? (
-                    <button
-                      type="button"
-                      data-item-row=""
-                      aria-current={single ? chosen || undefined : undefined}
-                      onClick={press}
-                      className={cn(cover, "cursor-pointer")}
-                    >
-                      <span className="block truncate">{item.title}</span>
-                    </button>
-                  ) : (
-                    <span className="truncate">{item.title}</span>
-                  )}
-                </span>
-                {item.description && (
-                  <span className="truncate type-helper-01 text-item-description">
-                    {item.description}
-                  </span>
+              <ItemContent item={item} titleId={titleId}>
+                {item.href && !item.disabled ? (
+                  <NavAnchor
+                    data-item-row={multiple ? undefined : ""}
+                    href={item.href}
+                    className={itemCover}
+                  >
+                    <span className="block truncate">{item.title}</span>
+                  </NavAnchor>
+                ) : press ? (
+                  <button
+                    type="button"
+                    data-item-row=""
+                    aria-current={single ? chosen || undefined : undefined}
+                    onClick={press}
+                    className={cn(itemCover, "cursor-pointer")}
+                  >
+                    <span className="block truncate">{item.title}</span>
+                  </button>
+                ) : (
+                  <span className="truncate">{item.title}</span>
                 )}
-              </span>
-              {item.end && (
-                <span className="flex shrink-0 items-center gap-2 type-body-compact-01 text-item-description tabular-nums [&_a]:relative [&_a]:z-1 [&_button]:relative [&_button]:z-1">
-                  {item.end}
-                </span>
-              )}
+              </ItemContent>
             </li>
           );
         })}

@@ -1,4 +1,5 @@
-import { DatePicker, Field } from "@vera-ui/react";
+import { DatePicker, Field, TextInput, TimeInput } from "@vera-ui/react";
+import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 
@@ -28,6 +29,31 @@ export const Default = meta.story({
   },
 });
 
+/** In a column with other fields, the button sits at the end of the box. */
+export const FullWidth = meta.story({
+  render: () => (
+    <div className="flex w-80 flex-col gap-4">
+      <Field label="Invoice Number">
+        <TextInput defaultValue="INV-2087" />
+      </Field>
+      <Field label="Invoice Date">
+        <DatePicker className="w-full" defaultValue={new Date(2026, 11, 21)} />
+      </Field>
+      <Field label="Pickup">
+        <TimeInput className="w-full" defaultValue="09:30" />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const edge = canvas.getByRole("textbox", { name: "Invoice Number" }).parentElement;
+    const right = edge?.getBoundingClientRect().right ?? 0;
+    for (const name of ["Choose Date", "Choose Time"]) {
+      const button = canvas.getByRole("button", { name }).getBoundingClientRect();
+      await expect(right - button.right).toBeLessThan(8);
+    }
+  },
+});
+
 export const PickFromCalendar = meta.story({
   name: "Pick from calendar",
   args: { defaultValue: new Date(2026, 11, 21) },
@@ -52,6 +78,49 @@ export const Invalid = meta.story({
     await userEvent.tab();
     await waitFor(() => expect(input).toHaveAttribute("aria-invalid", "true"));
     await waitFor(() => expect(canvas.getByText(/Enter a date like/)).toBeVisible());
+  },
+});
+
+function Saved() {
+  const [date, setDate] = useState<Date | null>(new Date(2027, 4, 1));
+  return (
+    <div className="w-72">
+      <Field label="Invoice Date">
+        <DatePicker
+          locale="en-US"
+          min={new Date(2027, 0, 1)}
+          max={new Date(2027, 11, 31)}
+          value={date}
+          onValueChange={setDate}
+        />
+      </Field>
+      <p data-testid="saved">{date ? date.toDateString() : "nothing"}</p>
+    </div>
+  );
+}
+/** The app never holds a date that the field doesn't show. */
+export const ValueFollowsTheText = meta.story({
+  render: () => <Saved />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole<HTMLInputElement>("textbox", { name: "Invoice Date" });
+    const saved = canvas.getByTestId("saved");
+    // With Tab all of it is selected, also after it changed to the typing format.
+    await userEvent.tab();
+    await expect(input).toHaveValue("05/01/2027");
+    await expect([input.selectionStart, input.selectionEnd]).toEqual([0, 10]);
+    await userEvent.keyboard("2/31/2027");
+    await expect(input).toHaveValue("2/31/2027");
+    await expect(saved).toHaveTextContent("nothing");
+    // A real date outside the limits stays in the field too, with the reason below.
+    await userEvent.clear(input);
+    await userEvent.type(input, "6/2/2028");
+    await expect(saved).toHaveTextContent("nothing");
+    await userEvent.tab();
+    await expect(input).toHaveValue("06/02/2028");
+    await waitFor(() => expect(canvas.getByText(/Choose a date from/)).toBeVisible());
+    await userEvent.clear(input);
+    await userEvent.type(input, "6/2/2027");
+    await expect(saved).toHaveTextContent("Wed Jun 02 2027");
   },
 });
 

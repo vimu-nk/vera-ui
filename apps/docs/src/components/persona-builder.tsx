@@ -77,8 +77,9 @@ export function PersonaBuilder(): ReactElement {
           <Select
             value={base}
             onValueChange={(next) => {
-              setBase(next as PersonaId);
-              setLevels(levelsOf(next as PersonaId));
+              if (!next) return;
+              setBase(next);
+              setLevels(levelsOf(next));
             }}
             items={personas.map(({ id, first, kind }) => ({
               value: id,

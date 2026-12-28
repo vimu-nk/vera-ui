@@ -1,5 +1,6 @@
 import { ChartFrame, Heatmap } from "@vera-ui/react";
-import { expect } from "storybook/test";
+import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { gateHours, gateRows } from "./data-round-two";
 
@@ -40,4 +41,50 @@ export const Diverging = meta.story({
       />
     </ChartFrame>
   ),
+});
+
+const students = [
+  { id: "48213", points: [7, 4, 9] },
+  { id: "51877", points: [9, 8, null] },
+].map(({ id, points }) => ({
+  id,
+  label: "Neil Parker",
+  description: `ID ${id}`,
+  values: points.map((each) => (each === null ? null : each / 10)),
+  texts: points.map((each) => (each === null ? "Absent" : `${each} of 10`)),
+}));
+
+function Picked() {
+  const [row, setRow] = useState<string | null>(null);
+  return (
+    <>
+      <Heatmap
+        label="Points by Question"
+        columns={["Question 1", "Question 2", "Question 3"]}
+        rows={students}
+        valueLabel="Points"
+        format={{ type: "percent" }}
+        selectedRow={row}
+        onRowSelect={setRow}
+      />
+      <p className="mt-4 type-body-01">{row ? `Answers of ID ${row}` : "Choose a student."}</p>
+    </>
+  );
+}
+/** Two people with one name, their points in place of the share, and a row to open. */
+export const PickARow = meta.story({
+  render: () => <Picked />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Neil Parker.*51877/ }));
+    await expect(canvas.getByText("Answers of ID 51877")).toBeVisible();
+    const [first, second] = canvas.getAllByRole("button", { name: /Neil Parker/ });
+    await expect(first).toHaveAttribute("aria-pressed", "false");
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    const table = within(canvas.getByRole("table"));
+    await expect(
+      table.getByRole("rowheader", { name: "Neil Parker, ID 48213" }),
+    ).toBeInTheDocument();
+    await expect(table.getByRole("cell", { name: "7 of 10" })).toBeInTheDocument();
+    await expect(table.getByRole("cell", { name: "Absent" })).toBeInTheDocument();
+  },
 });

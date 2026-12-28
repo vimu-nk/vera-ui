@@ -18,6 +18,11 @@ export interface CardProps {
   imageAlt?: string;
   /** Shown in place of the picture when there is none, or anything of your own, like a chart. */
   media?: ReactNode;
+  /**
+   * The shape of the picture or `media` across the top, as a CSS ratio: "16/7" for a wide banner,
+   * "1/1" for a product. With `layout="row"` the picture is as tall as the card. @default "16/9"
+   */
+  imageRatio?: string;
   /** An icon plate before the title, when there is no picture. */
   icon?: IconComponent;
   /** A Lozenge or Status Indicator beside the title. */
@@ -56,6 +61,7 @@ export function Card({
   image,
   imageAlt = "",
   media,
+  imageRatio = "16/9",
   icon,
   status,
   children,
@@ -95,11 +101,12 @@ export function Card({
     >
       {picture && (
         <div
+          style={row ? undefined : { aspectRatio: imageRatio }}
           className={cn(
             "relative flex shrink-0 items-center justify-center overflow-hidden bg-card-media-background text-card-media-icon",
             row
               ? "w-28 rounded-s-[calc(var(--vera-card-radius)-1px)]"
-              : "aspect-video rounded-t-[calc(var(--vera-card-radius)-1px)]",
+              : "rounded-t-[calc(var(--vera-card-radius)-1px)]",
           )}
         >
           {image ? (

@@ -1,11 +1,14 @@
 import {
   Button,
   ChoiceTiles,
+  Container,
   Dialog,
   DialogClose,
   DialogContent,
   DialogTrigger,
+  Divider,
   Field,
+  Link,
   Select,
   TextInput,
   useDialog,
@@ -140,6 +143,111 @@ export const WithSteps = meta.story({
   },
 });
 
+function UploadScan() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog locked={busy} dirty>
+      <DialogTrigger render={<Button variant="secondary" />}>Upload Scan</DialogTrigger>
+      <DialogContent
+        title="Upload Scan"
+        size="sm"
+        footer={
+          <>
+            <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+            <Button onClick={() => setBusy(!busy)}>{busy ? "Stop" : "Start"}</Button>
+          </>
+        }
+      >
+        <p className="text-text-primary">The scan is lost when this closes too early.</p>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** People can type at once. The ✕ comes before the body, and is not where they start. */
+export const StartsOnTheFirstField = meta.story({
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Edit Employee</DialogTrigger>
+      <DialogContent title="Edit Employee" footer={<Button>Save Changes</Button>}>
+        <Field label="Name">
+          <TextInput defaultValue="Nicole Parker" />
+        </Field>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole("button", { name: "Edit Employee" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+  },
+});
+
+/** A line above the footer says that the body goes on, and one under the title that it began. */
+export const LongBody = meta.story({
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Read Terms</DialogTrigger>
+      <DialogContent title="Terms of Use" footer={<Button>Accept</Button>}>
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 40 }, (_, i) => `${i + 1}. Keep a copy of every signed form.`).map(
+            (line) => (
+              <p key={line}>{line}</p>
+            ),
+          )}
+          <Link href="#terms">Download the Terms</Link>
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Read Terms" }));
+    const dialog = await screen.findByRole("dialog", { name: "Terms of Use" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    const [header, body, footer] = Array.from(dialog.children) as HTMLElement[];
+    const line = (el: HTMLElement | undefined, edge: "Top" | "Bottom") =>
+      el && getComputedStyle(el)[`border${edge}Color`];
+    const none = "rgba(0, 0, 0, 0)";
+    await waitFor(() => expect(line(footer, "Top")).not.toBe(none));
+    await expect(line(header, "Bottom")).toBe(none);
+    body?.scrollTo({ top: body.scrollHeight });
+    await waitFor(() => expect(line(header, "Bottom")).not.toBe(none));
+    await waitFor(() => expect(line(footer, "Top")).toBe(none));
+  },
+});
+
+/** While something runs, no way out works: not Escape, not the ✕, not a click beside it. */
+export const Locked = meta.story({
+  name: "Locked while something runs",
+  render: () => <UploadScan />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Upload Scan" }));
+    const dialog = await screen.findByRole("dialog", { name: "Upload Scan" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    const close = screen.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    close.focus();
+    await expect(close).toHaveFocus();
+    await userEvent.keyboard("{Escape}{Enter}");
+    // It does not ask about unsaved changes either.
+    await expect(screen.queryByRole("alertdialog")).toBeNull();
+    await expect(dialog).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+    await expect(close).not.toHaveAttribute("aria-disabled");
+    await userEvent.click(close);
+    const ask = await screen.findByRole("alertdialog");
+    await waitFor(() => expect(ask).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Discard Changes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+});
+
 const sizes = ["sm", "md", "lg", "full"] as const;
 
 export const Sizes = meta.story({
@@ -160,6 +268,38 @@ export const Sizes = meta.story({
       ))}
     </div>
   ),
+});
+
+export const QuietLines = meta.story({
+  name: "Quiet lines show on it",
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Choose a File</DialogTrigger>
+      <DialogContent title="Choose a File">
+        <div className="flex flex-col gap-4 text-text-primary">
+          <p>Notes</p>
+          <Divider />
+          <p>Answers</p>
+          <div data-testid="area" className="rounded-container bg-layer-02 p-4">
+            Only you can see this.
+          </div>
+          <Container title="Course Files">Three files, 12 MB</Container>
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose a File" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a File" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    const { backgroundColor } = getComputedStyle(dialog);
+    await expect(getComputedStyle(screen.getByRole("separator")).backgroundColor).not.toBe(
+      backgroundColor,
+    );
+    await expect(getComputedStyle(screen.getByTestId("area")).backgroundColor).not.toBe(
+      backgroundColor,
+    );
+  },
 });
 
 export const LongContent = meta.story({

@@ -13,12 +13,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { DialogContext } from "../dialog/dialog";
+import { DialogClose, DialogContext } from "../dialog/dialog";
 import { CloseButton, IconButton } from "../icon-button/icon-button";
 import { cn, tv } from "../lib/cn";
 import { useGuardedOpen } from "../lib/guarded-open";
 import { bouncy } from "../lib/motion";
 import {
+  firstField,
   layer,
   modalDescription,
   scrim,
@@ -39,6 +40,11 @@ interface RootProps {
   onOpenChange?: (open: boolean) => void;
   /** True while there are unsaved changes: closing then asks Keep Editing or Discard Changes. */
   dirty?: boolean;
+  /**
+   * True while something runs that closing would cut off, such as an upload. Nothing that people
+   * do closes it then, not even a swipe. `useDialog().close()` still works. @default false
+   */
+  locked?: boolean;
   children: ReactNode;
 }
 
@@ -60,17 +66,18 @@ export function Drawer({
   defaultOpen,
   onOpenChange,
   dirty,
+  locked = false,
   side = "right",
   modal = true,
   children,
 }: DrawerProps): ReactElement {
-  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty });
+  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty, locked });
   return (
-    <DialogContext.Provider value={{ close: state.close, modal, open: state.open }}>
+    <DialogContext.Provider value={{ close: state.close, modal, open: state.open, locked }}>
       <SideContext.Provider value={side}>
         <BaseDrawer.Root
           open={state.open}
-          onOpenChange={(next) => state.request(next)}
+          onOpenChange={state.request}
           swipeDirection={side}
           modal={modal}
           disablePointerDismissal={!modal}
@@ -91,8 +98,11 @@ export function Drawer({
 export const DrawerTrigger = BaseDrawer.Trigger;
 export type DrawerTriggerProps = BaseDrawer.Trigger.Props;
 
-/** Closes the drawer or sheet (asking first when there are unsaved changes). Pass your own button with `render`. */
-export const DrawerClose = BaseDrawer.Close;
+/**
+ * Closes the drawer or sheet (asking first when there are unsaved changes). Pass your own button
+ * with `render`. It is off while the drawer is `locked`.
+ */
+export const DrawerClose = DialogClose;
 
 const drawerStyles = tv({
   slots: {
@@ -228,6 +238,7 @@ export function DrawerContent({
 
   const words = useWords("drawer", drawerWords);
   const stepping = Boolean(onPrevious || onNext);
+  const popup = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
   const direction = useRef<1 | -1 | null>(null);
   const playStep = useStepMotion("y");
@@ -245,8 +256,8 @@ export function DrawerContent({
     if (direction.current === null) return;
     const way = direction.current;
     direction.current = null;
-    if (body.ref.current) body.ref.current.scrollTop = 0;
-    playStep(way, heading.current, body.ref.current);
+    if (body.area.current) body.area.current.scrollTop = 0;
+    playStep(way, heading.current, body.area.current);
   }, [title, position]);
 
   return (
@@ -256,6 +267,11 @@ export function DrawerContent({
         className={cn(styles.viewport(), layer.dialog, !modal && "pointer-events-none")}
       >
         <BaseDrawer.Popup
+          ref={popup}
+          // On the first field of a form. Without one, or on touch, on the drawer itself.
+          initialFocus={(way) =>
+            (way !== "touch" && firstField(body.area.current)) || popup.current
+          }
           style={{ ...springStyle(smooth), "--drawer-width": `${width}px` } as CSSProperties}
           className={cn(styles.popup(), "pointer-events-auto", className)}
           onKeyDown={(event) => {
@@ -333,7 +349,7 @@ export function DrawerContent({
                 />
               </div>
             )}
-            <BaseDrawer.Close render={<CloseButton />} />
+            <DrawerClose render={<CloseButton />} />
           </div>
           <BaseDrawer.Content
             ref={body.ref}
@@ -375,15 +391,16 @@ export function BottomSheet({
   defaultOpen,
   onOpenChange,
   dirty,
+  locked = false,
   snapPoints,
   children,
 }: BottomSheetProps): ReactElement {
-  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty });
+  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty, locked });
   return (
-    <DialogContext.Provider value={{ close: state.close, modal: true, open: state.open }}>
+    <DialogContext.Provider value={{ close: state.close, modal: true, open: state.open, locked }}>
       <BaseDrawer.Root
         open={state.open}
-        onOpenChange={(next) => state.request(next)}
+        onOpenChange={state.request}
         swipeDirection="down"
         snapPoints={snapPoints}
         defaultSnapPoint={snapPoints?.[0]}

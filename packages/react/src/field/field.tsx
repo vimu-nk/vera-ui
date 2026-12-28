@@ -25,6 +25,8 @@ export type FieldMessages = Partial<
 interface FieldContextValue {
   /** The field must be filled in. Inputs inside pick this up for their `required` attribute. */
   required?: boolean;
+  /** The label, when it is plain text. For parts with several boxes that each need a name. */
+  label?: string;
 }
 
 const FieldContext = createContext<FieldContextValue>({});
@@ -88,7 +90,9 @@ export function Field({
   const words = useWords("field", fieldWords);
   const formMode = useContext(FormModeContext);
   return (
-    <FieldContext.Provider value={{ required }}>
+    <FieldContext.Provider
+      value={{ required, label: typeof label === "string" ? label : undefined }}
+    >
       <BaseField.Root
         {...rest}
         invalid={error ? true : invalid}

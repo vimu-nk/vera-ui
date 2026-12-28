@@ -12,6 +12,9 @@ export const sideNavigationWords = {
   overview: "Overview",
   showPages: (group: string) => `Show ${group} Pages`,
   hidePages: (group: string) => `Hide ${group} Pages`,
+  /** Name the button that folds a Secondary Navigation. Get its title. */
+  open: (title: string) => `Open ${title}`,
+  fold: (title: string) => `Fold ${title}`,
   /** On a phone, in a Secondary Navigation with no page chosen. */
   choosePage: "Choose a Page",
 };

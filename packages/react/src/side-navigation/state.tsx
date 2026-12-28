@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useShortcut } from "../lib/overlay";
-import { readStored, writeStored } from "../lib/stored";
+import { readStored, useSavedState, writeStored } from "../lib/stored";
 
 /** open: icons and labels. rail: icons only. hidden: out of the way. */
 export type SideNavigationState = "open" | "rail" | "hidden";
@@ -72,7 +72,10 @@ export function SideNavigationProvider({
   shortcut = ["mod", "b"],
   children,
 }: SideNavigationProviderProps): ReactElement {
-  const [saved, setSaved] = useState<Saved>(() => readStored<Saved>(storageKey) ?? {});
+  const [saved, setSaved] = useSavedState<Saved>(
+    () => readStored<Saved>(storageKey) ?? {},
+    () => ({}),
+  );
   const [wide, setWide] = useState(true);
   const [held, setHeld] = useState(0);
   const [phoneOpen, setPhoneOpen] = useState(false);
@@ -95,7 +98,7 @@ export function SideNavigationProvider({
         writeStored(storageKey, merged);
         return merged;
       }),
-    [storageKey],
+    [storageKey, setSaved],
   );
 
   const setState = useCallback(

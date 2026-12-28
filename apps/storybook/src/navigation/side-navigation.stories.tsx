@@ -1,20 +1,27 @@
-import { Gear } from "@phosphor-icons/react";
+import { Folder, Gear, Plus } from "@phosphor-icons/react";
 import {
   AccountMenu,
+  AppShell,
   Button,
+  Icon,
+  IconButton,
   type NavSection,
   SecondaryNavigation,
   SideNavigation,
   type SideNavigationProps,
   SideNavigationProvider,
   type SideNavigationState,
+  Tree,
+  type TreeItem,
   useSideNavigation,
   WorkspaceSwitcher,
 } from "@vera-ui/react";
 import { useState } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { settled } from "../layout/settled";
 import { sections, settings, workspaces } from "./data";
 import { StoryRouter } from "./router";
 
@@ -223,6 +230,86 @@ export const WithSecondaryNavigation = meta.story({
     await expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Billing");
     await userEvent.click(within(nav()).getByRole("link", { name: "Payroll" }));
     await expect(nav()).toHaveAttribute("data-state", "open");
+  },
+});
+
+const folders: TreeItem[] = [
+  {
+    id: "terms",
+    label: "Terms",
+    icon: Folder,
+    children: [{ id: "spring", label: "Spring", icon: Folder }],
+  },
+  { id: "letters", label: "Letters", icon: Folder },
+];
+/**
+ * Other content than pages, here a tree of folders beside the page. It stays in view while the
+ * page scrolls, and folds to a rail. Folders that were open are still open afterward.
+ */
+export const WithOwnContent = meta.story({
+  render: () => (
+    <AppShell>
+      <div className="flex max-md:block">
+        <SecondaryNavigation
+          title="Folders"
+          collapsible
+          rail={<IconButton icon={Folder} label="All Folders" />}
+        >
+          <Button size="sm" variant="secondary" startIcon={<Icon icon={Plus} />}>
+            Add Folder
+          </Button>
+          <Tree label="All Folders" items={folders} className="mt-3" />
+        </SecondaryNavigation>
+        <section aria-label="Files" className="h-[200dvh] flex-1 p-6 type-body-01">
+          Choose a folder.
+        </section>
+      </div>
+    </AppShell>
+  ),
+  play: async () => {
+    const panel = screen.getByRole("navigation", { name: "Folders" });
+    const main = document.querySelector("main") as HTMLElement;
+    main.scrollTo({ top: 400, behavior: "instant" });
+    await waitFor(() => expect(panel.getBoundingClientRect().top).toBe(0));
+    await expect(panel.getBoundingClientRect().height).toBe(main.clientHeight);
+    screen.getByRole("treeitem", { name: "Terms" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    const inside = await screen.findByRole("treeitem", { name: "Spring" });
+    await waitFor(() => expect(inside).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Fold Folders" }));
+    await expect(panel).toHaveAttribute("data-state", "rail");
+    await waitFor(() => expect(panel.getBoundingClientRect().width).toBeLessThan(80));
+    await expect(screen.queryByRole("tree")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Open Folders" }));
+    await waitFor(() => expect(screen.getByRole("treeitem", { name: "Spring" })).toBeVisible());
+    await userEvent.unhover(screen.getByRole("button", { name: "Fold Folders" }));
+    await settled();
+  },
+});
+
+/**
+ * A server can't know what this browser has saved. The page starts the way the server drew it,
+ * and folds right after.
+ */
+export const SavedOnAServerPage = meta.story({
+  render: () => <div data-testid="page" />,
+  play: async ({ canvas }) => {
+    const key = "vera-story-hydration";
+    const page = (
+      <SideNavigationProvider storageKey={key} shortcut={null}>
+        <SideNavigation sections={sections} current="stock" />
+      </SideNavigationProvider>
+    );
+    const place = canvas.getByTestId("page");
+    localStorage.removeItem(key);
+    place.innerHTML = renderToString(page);
+    localStorage.setItem(key, JSON.stringify({ state: "rail" }));
+    const problems: unknown[] = [];
+    const root = hydrateRoot(place, page, { onRecoverableError: (error) => problems.push(error) });
+    await waitFor(() => expect(nav()).toHaveAttribute("data-state", "rail"));
+    await expect(problems).toEqual([]);
+    root.unmount();
+    localStorage.removeItem(key);
   },
 });
 

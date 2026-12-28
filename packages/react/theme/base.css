@@ -285,6 +285,15 @@
 }
 
 /*
+ * Tailwind's `outline-none` also says that every later `outline-2` has the style "none", so the
+ * focus ring of a part would have a width and a color and still not show. Outside any layer, so it
+ * wins over the utility. What only has `outline-none` stays without an outline.
+ */
+.outline-none {
+  --tw-outline-style: solid;
+}
+
+/*
  * Prose: plain HTML in long text. Only elements without a class are styled, so Vera components
  * inside keep their own look, and it sits in the components layer, so utilities win over it.
  */

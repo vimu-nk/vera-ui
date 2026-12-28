@@ -1,5 +1,6 @@
 import { House } from "@phosphor-icons/react";
 import { Breadcrumbs } from "@vera-ui/react";
+import { useState } from "react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { StoryRouter } from "./router";
@@ -24,6 +25,29 @@ export const Default = meta.story({
       "aria-current",
       "page",
     );
+  },
+});
+
+const folders = ["Library", "Courses", "Accounting", "Spring", "Week 1"];
+function Folders() {
+  const [depth, setDepth] = useState(folders.length);
+  return (
+    <Breadcrumbs
+      items={folders.slice(0, depth).map((label, i) => ({ label, onClick: () => setDepth(i + 1) }))}
+    />
+  );
+}
+/** Folders in a dialog have no address. They are buttons, also in the menu of the middle ones. */
+export const WithoutAddresses = meta.story({
+  render: () => <Folders />,
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("link")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Show 2 More Levels" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Accounting" }));
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await expect(canvas.getByText("Accounting").closest("[aria-current]")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Library" }));
+    await expect(canvas.queryByText("Courses")).toBeNull();
   },
 });
 

@@ -68,3 +68,20 @@ export function niceUnit(rough: number): number {
 
 /** A round amount for one chip, so that the tallest bar has about ten. */
 export const chipUnit = (top: number, about = 10): number => niceUnit(top / about);
+
+/**
+ * The ends of a scale that stops at `max`, with a round start. Nothing when a value is higher:
+ * then the scale fits the data, as it does without a `max`.
+ */
+export function upTo(
+  max: number | undefined,
+  values: readonly number[],
+  count = 5,
+): readonly [number, number] | undefined {
+  const known = values.length > 0 ? values : [0];
+  if (max === undefined || Math.max(...known) > max) return undefined;
+  const low = Math.min(...known);
+  const step = niceUnit((max - low || Math.abs(max) || 1) / count);
+  const from = Number((Math.floor(low / step + 1e-9) * step).toPrecision(12));
+  return [from < max ? from : max - step, max];
+}

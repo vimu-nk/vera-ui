@@ -23,6 +23,7 @@ Choose a width by what people do there, not by what looks good on your own scree
 | `full` | Tables, dashboards, boards |
 | `form` | Forms and settings |
 | `reading` | Policies, articles, help |
+| `edge` | A map or a video that touches the edges |
 
 Put your sections in as children. Each one gets the same space around it.
 
@@ -39,6 +40,12 @@ Lines of about 70 letters are the easiest to read. That's what `reading` keeps t
 With `fill` the page doesn't scroll. The part inside does. Use it for a [Split View](/components/split-view), a board or a map.
 
 <Demo of="page/fill" screen />
+
+### From Edge to Edge
+
+With `width="edge"` the content has no margins, and [App Shell](/components/app-shell) keeps no strip free for a scrollbar. Add `fill` to give it the height that is left. A header keeps its margins.
+
+<Demo of="page/edge" screen />
 
 ## Do and Don't
 

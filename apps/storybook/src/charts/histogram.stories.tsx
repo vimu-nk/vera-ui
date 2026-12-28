@@ -1,4 +1,5 @@
 import { ChartFrame, Histogram } from "@vera-ui/react";
+import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { scores } from "./data-round-two";
 
@@ -30,4 +31,13 @@ export const Plain = meta.story({
       <Histogram values={scores} noun={["student", "students"]} />
     </ChartFrame>
   ),
+});
+
+/** Nobody can have more than 100, so a full score belongs to the last range. */
+export const UpToAHundred = meta.story({
+  render: () => <Histogram label="Scores" values={[55, 72, 100]} step={10} max={100} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("rowheader", { name: "90 to 100" })).toBeInTheDocument();
+    await expect(canvas.queryByRole("rowheader", { name: "100 to 110" })).toBeNull();
+  },
 });

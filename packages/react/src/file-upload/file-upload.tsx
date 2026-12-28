@@ -30,6 +30,14 @@ export interface UploadFile {
   retryable?: boolean;
 }
 
+/** What a row that the app draws can do. */
+export interface UploadFileActions {
+  /** Takes the file out, and stops its upload. */
+  remove: () => void;
+  /** Uploads it again, after an upload that failed. */
+  retry?: () => void;
+}
+
 export interface UploadHelpers {
   /** Report progress from 0 to 100. */
   onProgress: (percent: number) => void;
@@ -58,7 +66,7 @@ export interface FileUploadProps {
   accept?: string;
   /** Whether people can add more than one file. @default true */
   multiple?: boolean;
-  /** Largest file allowed, in bytes. */
+  /** Largest file allowed, in bytes: `25 * 1024 * 1024` or `25_000_000`. Both read "25 MB". */
   maxSize?: number;
   /** Most files allowed. */
   maxFiles?: number;
@@ -71,6 +79,12 @@ export interface FileUploadProps {
   onFilesChange?: (files: UploadFile[]) => void;
   /** "dropzone" is a large drop area; "button" is a single button for tight spaces. @default "dropzone" */
   variant?: "dropzone" | "button";
+  /**
+   * Draws what is inside a row yourself, for example with a field for the name of each file. The
+   * box around it, the checks and the messages for screen readers stay. Show `file.error` and a
+   * button that calls `remove`. `retry` is there only for an upload that can be tried again.
+   */
+  renderFile?: (file: UploadFile, actions: UploadFileActions) => ReactNode;
   /** A hint in a full sentence, such as "PDF or JPG, up to 10 MB." */
   hint?: ReactNode;
   /** @default "Drag files here or" */
@@ -98,6 +112,7 @@ export function FileUpload({
   onUpload,
   onFilesChange,
   variant = "dropzone",
+  renderFile,
   hint,
   dropText,
   buttonLabel,
@@ -191,7 +206,7 @@ export function FileUpload({
       let error: string | undefined;
       if (!matchesAccept(file, accept)) error = words.wrongType;
       else if (maxSize !== undefined && file.size > maxSize)
-        error = words.tooLarge(formatBytes(maxSize));
+        error = words.tooLarge(formatBytes(maxSize, maxSize));
       else if (index >= room) error = words.tooMany(maxFiles ?? 0);
       return {
         id,
@@ -299,15 +314,31 @@ export function FileUpload({
       )}
       {files.length > 0 && (
         <ul id={listId} aria-label={words.files} className="m-0 flex list-none flex-col gap-2 p-0">
-          {files.map((item) => (
-            <FileRow
-              key={item.id}
-              item={item}
-              onRemove={() => remove(item)}
-              onRetry={() => upload(item)}
-              canRetry={Boolean(onUpload) && item.status === "error" && item.retryable === true}
-            />
-          ))}
+          {files.map((item) => {
+            const actions = {
+              remove: () => remove(item),
+              retry:
+                onUpload && item.status === "error" && item.retryable
+                  ? () => upload(item)
+                  : undefined,
+            };
+            return (
+              <li
+                key={item.id}
+                data-status={item.status}
+                className={cn(
+                  "flex animate-enter items-center gap-3 rounded-upload border border-upload-file-border bg-upload-file-background px-3 py-2.5 reduced-motion:animate-none",
+                  "data-[status=error]:border-upload-error-border",
+                )}
+              >
+                {renderFile ? (
+                  renderFile(item, actions)
+                ) : (
+                  <FileRow item={item} limit={maxSize} {...actions} />
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {name && (
@@ -330,25 +361,18 @@ export function FileUpload({
 
 function FileRow({
   item,
-  onRemove,
-  onRetry,
-  canRetry,
-}: {
+  limit,
+  remove,
+  retry,
+}: UploadFileActions & {
   item: UploadFile;
-  onRemove: () => void;
-  onRetry: () => void;
-  canRetry: boolean;
+  /** The largest size, so that both are counted the same way. */
+  limit?: number;
 }): ReactElement {
   const words = useWords("fileUpload", fileUploadWords);
   const { file, status, progress, error } = item;
   return (
-    <li
-      data-status={status}
-      className={cn(
-        "flex animate-enter items-center gap-3 rounded-upload border border-upload-file-border bg-upload-file-background px-3 py-2.5 reduced-motion:animate-none",
-        "data-[status=error]:border-upload-error-border",
-      )}
-    >
+    <>
       <Icon icon={iconFor(file)} size="lg" weight="light" className="shrink-0 text-upload-icon" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-baseline gap-2">
@@ -359,7 +383,7 @@ function FileRow({
             {file.name}
           </span>
           <span className="shrink-0 type-helper-01 tabular-nums text-field-description">
-            {formatBytes(file.size)}
+            {formatBytes(file.size, limit)}
           </span>
         </div>
         {status === "uploading" && (
@@ -400,20 +424,20 @@ function FileRow({
           </span>
         )}
       </div>
-      {canRetry && (
+      {retry && (
         <IconButton
           icon={ArrowClockwise}
           label={words.retry(file.name)}
           size="sm"
-          onClick={onRetry}
+          onClick={retry}
         />
       )}
       <IconButton
         icon={X}
         label={status === "uploading" ? words.cancel(file.name) : words.remove(file.name)}
         size="sm"
-        onClick={onRemove}
+        onClick={remove}
       />
-    </li>
+    </>
   );
 }

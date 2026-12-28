@@ -62,6 +62,7 @@ export function TableFooter({ children, table: given, className }: TableFooterPr
           pageSize={table.view.pageSize}
           total={table.pageable}
           hasNext={server?.hasNext}
+          rowsOnPage={loading ? undefined : pageRows.length}
           pageSizes={sizes}
           onPageSizeChange={(pageSize) => table.setView({ pageSize })}
           noun={table.pageable === 1 ? one : many}

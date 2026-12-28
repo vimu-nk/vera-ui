@@ -1,6 +1,7 @@
 import { BarChart, Container } from "@vera-ui/react";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { writtenOn } from "./chart-text";
 import { bays, cash, exams, payThisYear, spending, USD } from "./data";
 
 const meta = preview.meta({
@@ -130,5 +131,53 @@ export const Clickable = meta.story({
     await userEvent.keyboard("{Home}{Enter}");
     await expect(opened).toHaveBeenCalledWith(payThisYear[0], "pay");
     chart.blur();
+  },
+});
+
+/** Scores are out of 100, so a bar for 60 fills little more than half of the plot. */
+export const UpToAHundred = meta.story({
+  render: () => (
+    <BarChart
+      label="Average Score"
+      data={[
+        { test: "Test 1", average: 58 },
+        { test: "Test 2", average: 60 },
+      ]}
+      x="test"
+      series={[{ key: "average", name: "Average" }]}
+      showValues={false}
+      max={100}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(writtenOn(canvasElement)).toContain("100"));
+  },
+});
+
+/** The first series has nothing for Q2. The quarters keep their order. */
+export const NamesKeepTheirPlace = meta.story({
+  render: () => (
+    <BarChart
+      label="Scores"
+      data={[
+        { quarter: "Q1", you: 71, average: 68 },
+        { quarter: "Q2", you: null, average: 74 },
+        { quarter: "Q3", you: 80, average: 70 },
+      ]}
+      x="quarter"
+      series={[
+        { key: "you", name: "You" },
+        { key: "average", name: "Average" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(writtenOn(canvasElement).filter((text) => text.startsWith("Q"))).toEqual([
+        "Q1",
+        "Q2",
+        "Q3",
+      ]),
+    );
   },
 });

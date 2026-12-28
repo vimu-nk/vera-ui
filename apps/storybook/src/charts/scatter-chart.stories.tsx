@@ -1,4 +1,5 @@
 import { ChartFrame, ScatterChart } from "@vera-ui/react";
+import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { students } from "./data-round-two";
 
@@ -51,4 +52,25 @@ export const Bubbles = meta.story({
       />
     </ChartFrame>
   ),
+});
+
+/** Both scales end where the scores do, and not above the best student. */
+export const UpToAHundred = meta.story({
+  render: () => (
+    <ScatterChart
+      label="Two Tests"
+      data={[
+        { student: "Neil Parker", first: 62, second: 71 },
+        { student: "Diana Foster", first: 97, second: 88 },
+        { student: "Tom Beckett", first: 45, second: 52 },
+      ]}
+      name="student"
+      x={{ key: "first", name: "First Test", fromZero: true, max: 100 }}
+      y={{ key: "second", name: "Second Test", fromZero: true, max: 90 }}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText("100")).toHaveLength(1);
+    await expect(canvas.queryByText("120")).toBeNull();
+  },
 });

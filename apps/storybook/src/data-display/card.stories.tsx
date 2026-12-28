@@ -100,6 +100,28 @@ export const ChooseFromAGrid = meta.story({
   },
 });
 
+/** A wide banner and a square product each keep their own shape. */
+export const OtherRatios = meta.story({
+  render: () => (
+    <div className="flex items-start gap-4">
+      <div className="w-80">
+        <Card title="Spring Course" image={van} imageAlt="A wide banner" imageRatio="16/7" />
+      </div>
+      <div className="w-48">
+        <Card title="Hand Truck" image={van} imageAlt="A square picture" imageRatio="1/1" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const ratio = (name: string) => {
+      const box = canvas.getByRole("img", { name }).parentElement?.getBoundingClientRect();
+      return box ? box.width / box.height : 0;
+    };
+    await expect(ratio("A wide banner")).toBeCloseTo(16 / 7, 1);
+    await expect(ratio("A square picture")).toBeCloseTo(1, 1);
+  },
+});
+
 export const WithoutAPicture = meta.story({
   render: () => (
     <CardGrid label="Courses" minWidth={260}>

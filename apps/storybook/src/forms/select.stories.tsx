@@ -1,4 +1,5 @@
 import { Field, Select } from "@vera-ui/react";
+import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { bays, departments } from "./data";
@@ -90,6 +91,38 @@ export const ColoredOptions = meta.story({
     await userEvent.click(trigger);
     await userEvent.click(await screen.findByRole("option", { name: "Overdue" }));
     await waitFor(() => expect(trigger).toHaveTextContent("Overdue"));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+  },
+});
+
+type Role = "admin" | "teacher";
+const roles: { value: Role; label: string }[] = [
+  { value: "admin", label: "Admin" },
+  { value: "teacher", label: "Teacher" },
+];
+function Roles() {
+  // No casts: the value has the type of the options, and is a list only with `multiple`.
+  const [one, setOne] = useState<Role | null>("teacher");
+  const [several, setSeveral] = useState<Role[]>(["admin"]);
+  return (
+    <div className="flex w-72 flex-col gap-6">
+      <Field label="Main Role">
+        <Select items={roles} value={one} onValueChange={setOne} />
+      </Field>
+      <Field label="All Roles">
+        <Select items={roles} multiple value={several} onValueChange={setSeveral} />
+      </Field>
+    </div>
+  );
+}
+export const TypedValues = meta.story({
+  render: () => <Roles />,
+  play: async ({ canvas, userEvent }) => {
+    const all = canvas.getByRole("combobox", { name: "All Roles" });
+    await userEvent.click(all);
+    await userEvent.click(await screen.findByRole("option", { name: "Teacher" }));
+    await waitFor(() => expect(all).toHaveTextContent("Admin+1"));
+    await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   },
 });

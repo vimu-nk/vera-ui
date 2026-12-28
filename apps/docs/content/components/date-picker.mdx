@@ -27,6 +27,14 @@ Days that can't be chosen are gray in the calendar, and typing one shows why it 
 
 <Demo of="date-picker/limits" />
 
+### When the Text Is Wrong
+
+`onValueChange` gives `null` as soon as the text isn't a date, or is outside `min` and `max`. What people typed stays in the field with the reason below it. So your app never saves a date that the field doesn't show.
+
+### In a Column
+
+The field is as wide as its longest date. Beside wider fields, `className="w-full"` lets it fill the column.
+
 ## Do and Don't
 
 <Compare>
@@ -45,6 +53,7 @@ Days that can't be chosen are gray in the calendar, and typing one shows why it 
 
 <Keys rows={[["Alt+Down", "Opens the calendar."], ["Arrow keys", "Move by a day or a week."], ["Page Up or Page Down", "Move by a month."], ["Enter", "Takes the day."], ["Escape", "Closes the calendar."]]} />
 
+- With Tab the whole date is selected, so typing replaces it.
 - Each day is read in full: "Thursday, December 24, 2026".
 
 ## Settings

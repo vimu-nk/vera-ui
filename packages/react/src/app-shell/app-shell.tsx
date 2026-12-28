@@ -31,8 +31,9 @@ export interface AppShellProps {
   /** A Page. */
   children: ReactNode;
   /**
-   * Changes with every page, usually the address. A new page then starts at the top, Back
-   * returns to where people had scrolled, and screen readers move on to the new page.
+   * Changes with every page, usually the address. A new page then starts at the top, or at the
+   * section that the address names after a "#". Back returns to where people had scrolled, and
+   * screen readers move on to the new page.
    */
   pageKey?: string;
   /**
@@ -93,6 +94,8 @@ function Frame({
     if (!el) return;
     const read = () => {
       el.style.setProperty("--vera-shell-gutter", `${el.offsetWidth - el.clientWidth}px`);
+      // For what stays in view beside the page while it scrolls, such as a Secondary Navigation.
+      el.style.setProperty("--vera-shell-height", `${el.clientHeight}px`);
       // The middle of the page is not the middle of the window once there is a menu beside it.
       const { left } = el.getBoundingClientRect();
       const middle = left + el.clientWidth / 2;
@@ -140,7 +143,7 @@ function Frame({
               // Relative, so hidden text for screen readers scrolls along and never makes the window longer.
               "relative flex min-h-0 min-w-0 flex-1 flex-col outline-none max-md:pb-(--shell-foot)",
               // Keeps the scrollbar's room, so pages of different lengths do not jump sideways.
-              "md:overflow-y-auto md:[scrollbar-gutter:stable] print:overflow-visible",
+              "md:overflow-y-auto md:not-has-[[data-page-flush]]:[scrollbar-gutter:stable] print:overflow-visible",
             )}
           >
             {children}
@@ -156,7 +159,24 @@ function Frame({
 /** Where people were on each page, for as long as the app is open. */
 const places = new Map<string, number>();
 
-/** Starts a new page at the top, and brings people back to their place when they go back. */
+/** The part of the page that the address names, as in "/profile#activity". */
+function namedIn(page: HTMLElement): HTMLElement | null {
+  const name = window.location.hash.slice(1);
+  if (!name) return null;
+  let id = name;
+  try {
+    id = decodeURIComponent(name);
+  } catch {
+    // A lone "%" is not an encoded sign. Then the id is what it says.
+  }
+  const part = document.getElementById(id);
+  return part && page.contains(part) ? part : null;
+}
+
+/**
+ * Starts a new page at the top or at the section in its address, and brings people back to their
+ * place when they go back.
+ */
 function usePlace(main: { current: HTMLElement | null }, key: string | undefined) {
   const returning = useRef(false);
   const before = useRef(key);
@@ -192,9 +212,12 @@ function usePlace(main: { current: HTMLElement | null }, key: string | undefined
     const el = main.current;
     if (!el || key === undefined || before.current === key) return;
     before.current = key;
-    const top = returning.current ? (places.get(key) ?? 0) : 0;
+    const back = returning.current;
+    const top = back ? (places.get(key) ?? 0) : 0;
     returning.current = false;
     const go = () => {
+      const part = back ? null : namedIn(el);
+      if (part) return part.scrollIntoView({ block: "start", behavior: "instant" });
       el.scrollTop = top;
       if (el.scrollTop !== top) window.scrollTo({ top, behavior: "instant" });
     };
@@ -203,7 +226,7 @@ function usePlace(main: { current: HTMLElement | null }, key: string | undefined
     // Someone who is typing in the header, or already on the page, stays where they are.
     if (!el.contains(active) && !(active instanceof HTMLElement && isTypingIn(active)))
       el.focus({ preventScroll: true });
-    if (top === 0) return;
+    if (top === 0 && (back || !window.location.hash)) return;
     // The rows may still be loading. Try again as the page grows, until people scroll themselves.
     const sizes = new ResizeObserver(go);
     for (const child of Array.from(el.children)) sizes.observe(child);

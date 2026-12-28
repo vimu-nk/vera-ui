@@ -377,7 +377,6 @@ export function TabNavigation({
                     key={item.id}
                     render={<NavAnchor />}
                     href={item.href}
-                    closeOnClick
                     icon={item.icon && <Icon icon={item.icon} />}
                   >
                     <FoldedLabel item={item} />

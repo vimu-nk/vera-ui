@@ -11,6 +11,7 @@ import { CloseButton } from "../icon-button/icon-button";
 import { cn, tv } from "../lib/cn";
 import { useGuardedOpen } from "../lib/guarded-open";
 import {
+  firstField,
   layer,
   modalDescription,
   modalMotion,
@@ -31,9 +32,15 @@ interface DialogContextValue {
   close: () => void;
   modal: boolean;
   open: boolean;
+  locked: boolean;
 }
 
-const Context = createContext<DialogContextValue>({ close: () => {}, modal: true, open: false });
+const Context = createContext<DialogContextValue>({
+  close: () => {},
+  modal: true,
+  open: false,
+  locked: false,
+});
 
 /** Closes the surrounding Dialog or Drawer from code, skipping the unsaved-changes question: call it after a save. */
 export function useDialog(): { close: () => void } {
@@ -52,6 +59,12 @@ export interface DialogProps {
    */
   dirty?: boolean;
   /**
+   * True while something runs that closing would cut off, such as an upload. Nothing that people
+   * do closes the dialog then, and it does not ask about unsaved changes. `useDialog().close()`
+   * still works, for when the work is done. @default false
+   */
+  locked?: boolean;
+  /**
    * `false` lets people keep using the page while the dialog is open, for side tasks such as
    * a calculator or notes. @default true
    */
@@ -65,15 +78,16 @@ export function Dialog({
   defaultOpen,
   onOpenChange,
   dirty,
+  locked = false,
   modal = true,
   children,
 }: DialogProps): ReactElement {
-  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty });
+  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty, locked });
   return (
-    <Context.Provider value={{ close: state.close, modal, open: state.open }}>
+    <Context.Provider value={{ close: state.close, modal, open: state.open, locked }}>
       <BaseDialog.Root
         open={state.open}
-        onOpenChange={(next) => state.request(next)}
+        onOpenChange={state.request}
         modal={modal}
         disablePointerDismissal={!modal}
       >
@@ -92,8 +106,16 @@ export function Dialog({
 export const DialogTrigger = BaseDialog.Trigger;
 export type DialogTriggerProps = BaseDialog.Trigger.Props;
 
-/** Closes the dialog (asking first when there are unsaved changes). Pass your own button with `render`. */
-export const DialogClose = BaseDialog.Close;
+/**
+ * Closes the dialog (asking first when there are unsaved changes). Pass your own button with
+ * `render`. It is off while the dialog is `locked`.
+ */
+export function DialogClose(props: BaseDialog.Close.Props): ReactElement {
+  const { locked } = useContext(Context);
+  // Off, but it keeps its place and the focus. The root itself refuses the click.
+  const off = locked ? { "aria-disabled": true, "data-disabled": "" } : undefined;
+  return <BaseDialog.Close {...props} {...off} />;
+}
 
 const dialogStyles = tv({
   slots: { viewport: modalViewport, popup: modalSurface },
@@ -135,7 +157,10 @@ export interface DialogContentProps {
   step?: number;
   /** How many steps the flow has. Shows "Step 2 of 4" and a segmented bar in the header. */
   stepCount?: number;
-  /** Where focus starts. By default, the first control in the dialog. */
+  /**
+   * Where focus starts. By default the first field, or the first button when there is none. On
+   * touch screens it starts on the dialog itself, so the keyboard doesn't cover it.
+   */
   initialFocus?: BaseDialog.Popup.Props["initialFocus"];
   className?: string;
 }
@@ -160,6 +185,7 @@ export function DialogContent({
   const styles = dialogStyles({ size });
   const body = useScrollEdges<HTMLDivElement>();
   const steps = step !== undefined && stepCount !== undefined && stepCount > 1;
+  const popup = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
   const last = useRef({ step, open });
   const playStep = useStepMotion("x");
@@ -170,9 +196,9 @@ export function DialogContent({
     // Starting over while the dialog opens or closes is not a step.
     if (!open || !wasOpen) return;
     if (from === undefined || step === undefined || from === step) return;
-    if (body.ref.current) body.ref.current.scrollTop = 0;
-    playStep(step > from ? 1 : -1, heading.current, body.ref.current);
-  }, [step, open, playStep, body.ref]);
+    if (body.area.current) body.area.current.scrollTop = 0;
+    playStep(step > from ? 1 : -1, heading.current, body.area.current);
+  }, [step, open, playStep, body.area]);
 
   return (
     <BaseDialog.Portal>
@@ -181,7 +207,11 @@ export function DialogContent({
         className={cn(styles.viewport(), layer.dialog, !modal && "pointer-events-none")}
       >
         <BaseDialog.Popup
-          initialFocus={initialFocus}
+          ref={popup}
+          initialFocus={
+            initialFocus ??
+            ((way) => (way === "touch" ? popup.current : (firstField(body.area.current) ?? true)))
+          }
           style={springStyle(smooth)}
           className={cn(styles.popup(), modalMotion, "pointer-events-auto", className)}
         >
@@ -202,7 +232,7 @@ export function DialogContent({
                 )}
               </div>
             </div>
-            {showClose && <BaseDialog.Close render={<CloseButton className="-me-2 -mt-1" />} />}
+            {showClose && <DialogClose render={<CloseButton className="-me-2 -mt-1" />} />}
           </div>
           <div
             ref={body.ref}

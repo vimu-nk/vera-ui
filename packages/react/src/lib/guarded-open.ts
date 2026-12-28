@@ -32,13 +32,16 @@ export function useGuardedOpen({
     state.current.onOpenChange?.(next);
   }, []);
 
-  /** Ask to open or close. Closing may be held back. */
+  /**
+   * Ask to open or close, as `onOpenChange` of a Base UI root. Closing may be held back, and Base
+   * UI hears about it, so a sheet that was swiped goes back to its place.
+   */
   const request = useCallback(
-    (next: boolean) => {
-      if (!next && state.current.locked) return;
+    (next: boolean, details?: { cancel: () => void }) => {
+      if (!next && state.current.locked) return details?.cancel();
       if (!next && state.current.dirty) {
         setAsking(true);
-        return;
+        return details?.cancel();
       }
       commit(next);
     },

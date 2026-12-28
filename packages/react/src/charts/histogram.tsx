@@ -16,6 +16,11 @@ export interface HistogramProps extends DrawnChartProps {
   values: readonly number[];
   /** How wide each range is. @default a round width that makes about ten */
   step?: number;
+  /**
+   * The highest value there can be, such as 100 for scores. The last range ends there and holds
+   * it: "90 to 100". A higher value still gets a range. Use a `step` that ends there too.
+   */
+  max?: number;
   /** What is counted: ["student", "students"]. @default ["value", "values"] */
   noun?: readonly [one: string, many: string];
   /** Lines to compare with, such as a pass mark. */
@@ -38,6 +43,7 @@ export function Histogram({
   label,
   values,
   step,
+  max,
   noun: givenNoun,
   lines = [],
   showMiddle = true,
@@ -57,9 +63,12 @@ export function Histogram({
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
   const low = sorted[0] ?? 0;
   const high = sorted.at(-1) ?? 1;
-  const wide = step ?? niceUnit((high - low || 1) / 11);
-  const from = Math.floor(low / wide + 1e-9) * wide;
-  const count = Math.max(1, Math.floor((high - from) / wide + 1e-9) + 1);
+  const ends = max !== undefined && high <= max;
+  const wide = step ?? niceUnit(((ends ? max : high) - low || 1) / 11);
+  const from = Math.floor((ends ? Math.min(low, max - wide) : low) / wide + 1e-9) * wide;
+  const count = ends
+    ? Math.max(1, Math.ceil((max - from) / wide - 1e-9))
+    : Math.max(1, Math.floor((high - from) / wide + 1e-9) + 1);
   const bins = Array.from({ length: count }, (_, i) => ({
     from: Number((from + i * wide).toPrecision(12)),
     to: Number((from + (i + 1) * wide).toPrecision(12)),

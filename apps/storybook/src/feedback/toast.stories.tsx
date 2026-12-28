@@ -1,6 +1,14 @@
-import { Button, ToastProvider, useToast } from "@vera-ui/react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  ToastProvider,
+  useToast,
+} from "@vera-ui/react";
 import { expect, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { settled } from "../layout/settled";
 
 const meta = preview.meta({
   title: "Feedback/Toast",
@@ -158,6 +166,50 @@ function PromiseExample() {
     </Button>
   );
 }
+
+function DialogExample() {
+  const toast = useToast();
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Upload Files</DialogTrigger>
+      <DialogContent
+        title="Upload Files"
+        footer={
+          <Button
+            onClick={() => toast.error("1 File Didn't Upload", { description: "Try again." })}
+          >
+            Upload
+          </Button>
+        }
+      >
+        <div className="h-dvh">The files go here.</div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+/** On a phone, the toast moves to the top, so the buttons of the dialog stay free. */
+export const OverADialog = meta.story({
+  // Also in the tests: Storybook gives the page the size of a phone.
+  globals: { viewport: { value: "mobile2" } },
+  render: () => <DialogExample />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Upload Files" }));
+    const upload = await within(document.body).findByRole("button", { name: "Upload" });
+    await waitFor(() => expect(upload).toBeVisible());
+    await userEvent.click(upload);
+    const title = await within(document.body).findByText("1 File Didn't Upload", {
+      selector: "h2",
+    });
+    await waitFor(() => expect(title).toBeVisible());
+    await settled();
+    const button = upload.getBoundingClientRect();
+    const over = document.elementFromPoint(
+      button.left + button.width / 2,
+      button.top + button.height / 2,
+    );
+    await expect(upload.contains(over)).toBe(true);
+  },
+});
 
 export const Promise_ = meta.story({
   name: "From a Promise",

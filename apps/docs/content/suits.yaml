@@ -262,6 +262,9 @@ card:
 item-list:
   field: Tall rows with two lines. He reads them at arm's length.
   operator: The list on the left, the details on the right, all day long.
+reorder-list:
+  operator: She puts the stops in the order she drives them, by hand or from the keyboard.
+  field: The grip is big enough for a thumb, and a press on it opens a menu.
 accordion:
   customer: Good for questions and answers. She opens one and leaves.
 show-more:

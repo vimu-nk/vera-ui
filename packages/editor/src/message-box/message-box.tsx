@@ -181,7 +181,7 @@ export function MessageBox({
       wrong
         ? words.wrongKind(wrong.name)
         : large && maxFileSize
-          ? words.tooLarge(large.name, formatBytes(maxFileSize))
+          ? words.tooLarge(large.name, formatBytes(maxFileSize, maxFileSize))
           : null,
     );
     const fine = added.filter(

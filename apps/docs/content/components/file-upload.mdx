@@ -33,6 +33,12 @@ Files that are too big or of the wrong kind are caught before they are sent.
 
 <Demo of="file-upload/limits" />
 
+### Your Own Rows
+
+With `renderFile` you draw what is inside each row, for example a title for every file. Leave out `onUpload` to only collect the files, and send them when people press your button. `onFilesChange` tells you what is in the list.
+
+<Demo of="file-upload/own" />
+
 ## Do and Don't
 
 <Compare>
@@ -57,6 +63,10 @@ Files that are too big or of the wrong kind are caught before they are sent.
 <Props of="FileUpload" />
 
 <Props of="UploadHelpers" title="What onUpload Gets" />
+
+<Props of="UploadFile" title="What renderFile Gets" />
+
+<Props of="UploadFileActions" title="What a Row Can Do" />
 
 ## Related
 

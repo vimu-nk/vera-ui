@@ -37,6 +37,8 @@ export interface ModelRow {
   /** As it reads in a sentence: "December". */
   spoken: string;
   values: Record<string, number | null>;
+  /** What people read in place of a number, by series: "7 of 10". */
+  texts?: Record<string, string | undefined>;
   /** Not final: the period is not over yet, or it is a forecast. */
   state?: "so-far" | "forecast";
 }
@@ -134,6 +136,7 @@ export function drawnModel(
       id: string;
       label: string;
       values: Record<string, number | null>;
+      texts?: ModelRow["texts"];
       state?: ModelRow["state"];
     }[];
     format?: FormatValueOptions;

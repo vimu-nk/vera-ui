@@ -15,7 +15,7 @@ import { Icon, type IconComponent } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { prefersReducedMotion } from "../lib/motion";
 import { NavAnchor } from "../lib/nav-link";
-import { readStored, writeStored } from "../lib/stored";
+import { readStored, useHydrated, useSavedState, writeStored } from "../lib/stored";
 import { useWords } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
 import {
@@ -85,12 +85,12 @@ export function usePinnedAndRecent({
   initial,
 }: UsePinnedAndRecentOptions = {}): PinnedAndRecentState {
   const words = useWords("pinnedAndRecent", pinnedAndRecentWords);
-  const [saved, setSaved] = useState<Saved>(() =>
-    read(storageKey, {
-      pinned: [...(initial?.pinned ?? [])],
-      recent: [...(initial?.recent ?? [])],
-    }),
-  );
+  const hydrated = useHydrated();
+  const first = (): Saved => ({
+    pinned: [...(initial?.pinned ?? [])],
+    recent: [...(initial?.recent ?? [])],
+  });
+  const [saved, setSaved] = useSavedState<Saved>(() => read(storageKey, first()), first);
 
   const update = useCallback(
     (change: (before: Saved) => Saved) =>
@@ -99,7 +99,7 @@ export function usePinnedAndRecent({
         writeStored(storageKey, next);
         return next;
       }),
-    [storageKey],
+    [storageKey, setSaved],
   );
 
   // Another tab pinned something: keep up with it.
@@ -110,20 +110,21 @@ export function usePinnedAndRecent({
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [storageKey]);
+  }, [storageKey, setSaved]);
 
   const latest = useRef(current);
   latest.current = current;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a visit is a new id, not a new object
   useEffect(() => {
     const record = latest.current;
-    if (!record) return;
+    // Not before the saved lists are here, or this visit would replace them.
+    if (!record || !hydrated) return;
     update((before) => ({
       ...before,
       // Keeps some spare, so unpinning or pinning never leaves the list short.
       recent: [record, ...before.recent.filter((r) => r.id !== record.id)].slice(0, max + 10),
     }));
-  }, [current?.id, current?.label, max, update]);
+  }, [current?.id, current?.label, max, update, hydrated]);
 
   const isPinned = (id: string) => saved.pinned.some((record) => record.id === id);
   return {
@@ -252,7 +253,6 @@ export function PinnedAndRecent({
                       key={record.id}
                       render={<NavAnchor />}
                       href={record.href}
-                      closeOnClick
                       icon={<Icon icon={iconFor(record, group.icon)} />}
                     >
                       {record.label}
