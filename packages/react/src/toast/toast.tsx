@@ -177,16 +177,26 @@ const ICON_COLORS: Record<Tone, string> = {
   discovery: "text-toast-discovery-icon",
 };
 
+/**
+ * On phones, toasts move to the top while a window with a scrim is open: at the bottom they would
+ * lie on its buttons, and an error stays until people close it. `--away` is the way the stack grows,
+ * -1 for up and 1 for down.
+ */
+const ON_TOP =
+  "[--away:-1] max-md:[body:has(.vera-scrim)_&]:[--away:1] max-md:[body:has(.vera-scrim)_&]:top-[calc(1rem+env(safe-area-inset-top,0px))] max-md:[body:has(.vera-scrim)_&]:bottom-auto";
+
 const ROOT = [
+  "max-md:[body:has(.vera-scrim)_&]:top-0 max-md:[body:has(.vera-scrim)_&]:bottom-auto max-md:[body:has(.vera-scrim)_&]:origin-top",
   "[--gap:0.5rem] [--peek:0.5rem] [--scale:calc(max(0,1-(var(--toast-index)*0.06)))] [--shrink:calc(1-var(--scale))]",
   "[--height:var(--toast-frontmost-height,var(--toast-height))]",
-  "[--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))]",
+  "[--offset-y:calc((var(--toast-offset-y)+var(--toast-index)*var(--gap))*var(--away)+var(--toast-swipe-movement-y))]",
   "absolute right-0 bottom-0 left-auto z-[calc(1000-var(--toast-index))] w-full origin-bottom select-none",
-  "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]",
+  "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))*var(--away)))_scale(var(--scale))]",
   "h-(--height) data-expanded:h-(--toast-height)",
   "data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-  "data-starting-style:[transform:translateY(150%)] data-limited:opacity-0 data-ending-style:opacity-0",
-  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
+  "data-starting-style:[transform:translateY(calc(var(--away)*-150%))] data-limited:opacity-0 data-ending-style:opacity-0",
+  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(calc(var(--away)*-150%))]",
+  "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
   "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
   "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
   "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -202,7 +212,12 @@ function ToastList(): ReactElement[] {
     const tone = (toast.type ?? "neutral") as ToastTone;
     const progress = toast.data?.progress;
     return (
-      <BaseToast.Root key={toast.id} toast={toast} className={ROOT}>
+      <BaseToast.Root
+        key={toast.id}
+        toast={toast}
+        swipeDirection={["up", "down", "right"]}
+        className={ROOT}
+      >
         <BaseToast.Content className="flex items-start gap-3 overflow-hidden p-inset-md pr-2 transition-opacity duration-moderate-01 data-behind:opacity-0 data-expanded:opacity-100">
           <span
             key={tone}
@@ -248,7 +263,8 @@ function ToastList(): ReactElement[] {
 
 /**
  * Put once near the root of the app. Toasts sit bottom right on desktop and bottom center on
- * phones, above anything that sets `--vera-toast-lift` (the Task Tray, a bottom bar).
+ * phones, above anything that sets `--vera-toast-lift` (the Task Tray, a bottom bar). While a
+ * dialog, drawer or sheet is open on a phone they sit at the top, so its buttons stay free.
  * F6 moves keyboard focus to them and back. Hovering or focusing pauses the timer.
  */
 export function ToastProvider({
@@ -269,6 +285,7 @@ export function ToastProvider({
             "right-1/2 bottom-[calc(1rem+var(--vera-toast-lift,0px))] w-[calc(100vw-2rem)] translate-x-1/2",
             "md:right-6 md:bottom-[calc(1.5rem+var(--vera-toast-lift,0px))] md:w-[22.5rem] md:translate-x-0",
             "transition-[bottom] duration-moderate-02",
+            ON_TOP,
             className,
           )}
         >
