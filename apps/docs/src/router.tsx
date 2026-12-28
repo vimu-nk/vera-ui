@@ -1,4 +1,5 @@
 import { createRouter, type RouterHistory } from "@tanstack/react-router";
+import { Broken } from "./components/broken";
 import { NotFound } from "./components/not-found";
 import { routeTree } from "./routeTree.gen";
 
@@ -11,6 +12,7 @@ export function getRouter(history?: RouterHistory) {
     scrollRestoration: false,
     trailingSlash: "always",
     defaultNotFoundComponent: NotFound,
+    defaultErrorComponent: Broken,
   });
 }
 
