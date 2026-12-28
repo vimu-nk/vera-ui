@@ -39,7 +39,7 @@ All packages get the same version and go out together.
 3. Commit, and push to `main`.
 4. On GitHub, open Actions, Release, Run Workflow. It runs every check again and puts the new
    versions on npm, then adds the release on GitHub and brings the
-   [website](https://veraui.vercel.app) up to date.
+   [website](https://vera-ui.vimunk.com) up to date.
 
 To put a correction of the website online between two releases, run the workflow Website the same way.
 
