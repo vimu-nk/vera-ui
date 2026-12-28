@@ -10,7 +10,7 @@ const otpStyles = tv({
   slots: {
     root: "flex items-center gap-2",
     slot: [
-      "rounded-input border border-input-border bg-input-background text-center text-input-text tabular-nums",
+      "min-w-0 rounded-input border border-input-border bg-input-background text-center text-input-text tabular-nums",
       "type-heading-compact-02 caret-interactive",
       "transition-[background-color,border-color,scale] duration-fast-02 ease-productive-standard",
       "hover:border-input-border-hover",

@@ -74,6 +74,20 @@ export const Statuses = meta.story({
 
 export const Large = meta.story({ args: { size: "lg" } });
 
+/** On a small phone the boxes shrink together and stay inside the form. */
+export const NarrowPhone = meta.story({
+  render: () => (
+    <div className="w-60" data-testid="form">
+      <OneTimeCode aria-label="Code" size="lg" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const last = canvas.getByRole("textbox", { name: "Character 6 of 6" });
+    const form = canvas.getByTestId("form").getBoundingClientRect();
+    await expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(form.right + 0.5);
+  },
+});
+
 export const Pin = meta.story({
   name: "Four-digit PIN",
   args: { length: 4, groupSize: undefined, mask: true },
