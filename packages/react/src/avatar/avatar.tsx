@@ -8,7 +8,7 @@ import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { avatarWords } from "./words";
 
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 export type Presence = "online" | "away" | "busy" | "offline";
 export type AvatarAccent =
   "blue" | "teal" | "green" | "lime" | "yellow" | "orange" | "red" | "magenta" | "purple" | "gray";
@@ -24,6 +24,7 @@ export const avatarPixels: Record<AvatarSize, number> = {
   lg: 32,
   xl: 40,
   "2xl": 64,
+  "3xl": 96,
 };
 const BOX: Record<AvatarSize, string> = {
   xs: "size-avatar-xs text-[0.5625rem]",
@@ -32,6 +33,7 @@ const BOX: Record<AvatarSize, string> = {
   lg: "size-avatar-lg text-[0.75rem]",
   xl: "size-avatar-xl text-[0.875rem]",
   "2xl": "size-avatar-2xl text-[1.375rem]",
+  "3xl": "size-avatar-3xl text-[2rem]",
 };
 const CORNER: Record<AvatarSize, string> = {
   xs: "rounded-075",
@@ -40,8 +42,17 @@ const CORNER: Record<AvatarSize, string> = {
   lg: "rounded-control",
   xl: "rounded-container",
   "2xl": "rounded-overlay",
+  "3xl": "rounded-overlay",
 };
-const DOT: Record<AvatarSize, number> = { xs: 6, sm: 7, md: 8, lg: 10, xl: 12, "2xl": 16 };
+const DOT: Record<AvatarSize, number> = {
+  xs: 6,
+  sm: 7,
+  md: 8,
+  lg: 10,
+  xl: 12,
+  "2xl": 16,
+  "3xl": 20,
+};
 const GAP = 2;
 
 const ACCENTS: Record<AvatarAccent, string> = {
@@ -111,7 +122,7 @@ export interface AvatarProps {
   kind?: "person" | "thing";
   /** Shows an icon in place of the initials, for a team or a machine account. */
   icon?: IconComponent;
-  /** 16, 20, 24, 32, 40 or 64 pixels. @default "lg" */
+  /** 16, 20, 24, 32, 40, 64 or 96 pixels. The largest is for the top of a profile. @default "lg" */
   size?: AvatarSize;
   /** Whether they can be reached now. Each state has its own shape as well as color. */
   presence?: Presence;
@@ -240,7 +251,7 @@ export interface AvatarGroupProps {
   /** All of them, when `people` holds only the first few. */
   total?: number;
   /** @default "md" */
-  size?: Exclude<AvatarSize, "2xl">;
+  size?: Exclude<AvatarSize, "2xl" | "3xl">;
   /** Tints each one by name. @default false */
   colorful?: boolean;
   className?: string;

@@ -32,7 +32,7 @@ function findTypes(): Map<string, string> {
   return found;
 }
 
-const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl"].map((size) => `"${size}"`);
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"].map((size) => `"${size}"`);
 /** From small to large, and a plain number last. */
 const place = (size: string) => (size === "number" ? SIZES.length : SIZES.indexOf(size));
 

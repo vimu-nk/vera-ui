@@ -16,7 +16,7 @@ export const Default = meta.story({
   },
 });
 
-const sizes: AvatarSize[] = ["xs", "sm", "md", "lg", "xl", "2xl"];
+const sizes: AvatarSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
 export const Sizes = meta.story({
   render: () => (
     <div className="flex flex-col gap-6">
@@ -30,8 +30,12 @@ export const Sizes = meta.story({
           <Avatar key={size} name="Isabel Shaw" size={size} />
         ))}
       </div>
+      <Avatar name="Nicole Parker" image={faces.nicole} size="3xl" presence="busy" />
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: /Busy/ }).getBoundingClientRect().width).toBe(96);
+  },
 });
 
 const states: Presence[] = ["online", "away", "busy", "offline"];

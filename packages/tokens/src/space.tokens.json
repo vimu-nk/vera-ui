@@ -387,6 +387,12 @@
           "value": 64,
           "unit": "px"
         }
+      },
+      "3xl": {
+        "$value": {
+          "value": 96,
+          "unit": "px"
+        }
       }
     },
     "touch": {
