@@ -37,6 +37,7 @@ export { Fieldset } from "../fieldset/fieldset";
 export type {
   FileUploadProps,
   UploadFile,
+  UploadFileActions,
   UploadHelpers,
   UploadStatus,
 } from "../file-upload/file-upload";

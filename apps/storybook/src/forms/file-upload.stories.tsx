@@ -1,4 +1,4 @@
-import { Field, FileUpload, type UploadHelpers } from "@vera-ui/react";
+import { Button, Field, FileUpload, TextInput, type UploadHelpers } from "@vera-ui/react";
 import { expect, fn, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 
@@ -66,6 +66,36 @@ export const ButtonOnly = meta.story({
       <FileUpload {...args} />
     </Field>
   ),
+});
+
+/** Rows of the app: every file gets a name before all of them are sent. */
+export const OwnRows = meta.story({
+  args: {
+    onUpload: undefined,
+    renderFile: (item, { remove }) => (
+      <div className="flex min-w-0 flex-1 items-end gap-3">
+        <Field label={`Title of ${item.file.name}`} error={item.error} className="min-w-0 flex-1">
+          <TextInput defaultValue={item.file.name.replace(/\.\w+$/, "")} />
+        </Field>
+        <Button variant="secondary" onClick={remove} aria-label={`Remove ${item.file.name}`}>
+          Remove
+        </Button>
+      </div>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText("Choose Files"), [
+      new File(["a"], "week-1.pdf", { type: "application/pdf" }),
+      new File(["b"], "week-2.pdf", { type: "application/pdf" }),
+    ]);
+    const first = await canvas.findByRole("textbox", { name: "Title of week-1.pdf" });
+    await userEvent.type(first, " Slides");
+    await expect(first).toHaveValue("week-1 Slides");
+    await userEvent.click(canvas.getByRole("button", { name: "Remove week-2.pdf" }));
+    await expect(canvas.queryByRole("textbox", { name: "Title of week-2.pdf" })).toBeNull();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(1);
+    await waitFor(() => expect(canvas.getByRole("listitem")).toBeVisible());
+  },
 });
 
 export const Disabled = meta.story({ args: { disabled: true } });
