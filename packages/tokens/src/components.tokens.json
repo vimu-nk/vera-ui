@@ -217,10 +217,10 @@
       "$value": "{color.layer.raised}"
     },
     "thumb-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "text": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.text.unselected}"
     },
     "text-hover": {
       "$value": "{color.text.primary}"

@@ -30,6 +30,9 @@ export const Default = meta.story({
     // Pressing the chosen option again keeps it chosen.
     await userEvent.click(month);
     await expect(month).toBeChecked();
+    // Its outline can be seen in both themes.
+    const thumb = getComputedStyle(month.parentElement?.querySelector("[aria-hidden]") as Element);
+    await expect(thumb.borderTopColor).not.toBe(thumb.backgroundColor);
   },
 });
 

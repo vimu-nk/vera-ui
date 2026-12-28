@@ -364,6 +364,7 @@
   --color-text-placeholder: var(--vera-color-text-placeholder);
   --color-text-primary: var(--vera-color-text-primary);
   --color-text-secondary: var(--vera-color-text-secondary);
+  --color-text-unselected: var(--vera-color-text-unselected);
   --color-toggle-off: var(--vera-color-toggle-off);
   --color-toggle-pressed: var(--vera-color-toggle-pressed);
   --color-toggle-pressed-hover: var(--vera-color-toggle-pressed-hover);

@@ -116,6 +116,9 @@
       "helper": {
         "$value": "{color.gray.200}"
       },
+      "unselected": {
+        "$value": "{color.gray.400}"
+      },
       "placeholder": {
         "$value": "{color.gray.300}"
       },
