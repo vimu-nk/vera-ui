@@ -8,6 +8,8 @@ const html = readFileSync(`${root}/index.html`, "utf8");
 const named = new Set(html.match(/\/assets\/[\w./-]+\.(?:js|css)/g));
 const missing = [...named].filter((file) => !existsSync(root + file));
 if (!named.size || missing.length) {
-  console.error(`The home page asks for files that don't exist: ${missing.join(", ") || "no files"}`);
+  console.error(
+    `The home page asks for files that don't exist: ${missing.join(", ") || "no files"}`,
+  );
   process.exit(1);
 }
