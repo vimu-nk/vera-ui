@@ -435,3 +435,20 @@ export const OpensAtASection = meta.story({
     await expect(document.querySelector("main")?.scrollTop).toBe(0);
   },
 });
+
+/** A video or a map reaches the right edge, without a strip for a scrollbar that never comes. */
+export const EdgeToEdge = meta.story({
+  render: () => (
+    <AppShell>
+      <Page width="edge" fill>
+        <div className="flex-1 bg-background-inverse" data-testid="video" />
+      </Page>
+    </AppShell>
+  ),
+  play: async ({ canvas }) => {
+    const video = canvas.getByTestId("video").getBoundingClientRect();
+    await expect(video.left).toBe(0);
+    await expect(video.right).toBe(document.documentElement.clientWidth);
+    await expect(video.bottom).toBeCloseTo(window.innerHeight, 0);
+  },
+});

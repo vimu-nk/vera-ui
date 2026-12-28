@@ -143,7 +143,7 @@ function Frame({
               // Relative, so hidden text for screen readers scrolls along and never makes the window longer.
               "relative flex min-h-0 min-w-0 flex-1 flex-col outline-none max-md:pb-(--shell-foot)",
               // Keeps the scrollbar's room, so pages of different lengths do not jump sideways.
-              "md:overflow-y-auto md:[scrollbar-gutter:stable] print:overflow-visible",
+              "md:overflow-y-auto md:not-has-[[data-page-flush]]:[scrollbar-gutter:stable] print:overflow-visible",
             )}
           >
             {children}

@@ -15,6 +15,7 @@ const WIDTH = {
   reading: "var(--vera-layout-reading-max)",
   form: "60rem",
   full: "var(--vera-layout-content-max)",
+  edge: "none",
 } as const;
 
 export interface PageProps {
@@ -26,7 +27,8 @@ export interface PageProps {
   footer?: ReactNode;
   /**
    * How wide the content may grow: `reading` for text, `form` for forms and settings, `full`
-   * for tables and dashboards. @default "full"
+   * for tables and dashboards, `edge` for a map or a video that touches the edges on all sides.
+   * @default "full"
    */
   width?: keyof typeof WIDTH;
   /**
@@ -54,9 +56,12 @@ export function Page({
 }: PageProps): ReactElement {
   const [held, setHeld] = useState(0);
   const context = useMemo(() => ({ setHeld }), []);
+  const edge = width === "edge";
   return (
     <PageContext value={context}>
       <div
+        // App Shell keeps no room for a scrollbar beside a page that has no use for it.
+        data-page-flush={edge || fill ? "" : undefined}
         style={
           {
             "--page-max": WIDTH[width],
@@ -76,9 +81,14 @@ export function Page({
         {header}
         <div
           className={cn(
-            "mx-auto flex w-full min-w-0 max-w-(--page-max) flex-1 flex-col gap-section-gap",
-            header ? "pt-section-gap" : "pt-6",
-            fill ? "md:min-h-0 md:pb-4 max-md:pb-6" : footer ? "pb-6" : "pb-10",
+            "flex min-w-0 flex-1 flex-col",
+            // The header and the footer keep their margins.
+            edge
+              ? "-ms-(--page-gutter) -me-(--page-gutter-end)"
+              : "mx-auto w-full max-w-(--page-max) gap-section-gap",
+            !edge && (header ? "pt-section-gap" : "pt-6"),
+            !edge && (fill ? "md:pb-4 max-md:pb-6" : footer ? "pb-6" : "pb-10"),
+            fill && "md:min-h-0",
             // What the keyboard or a link moves to never ends up under the header.
             "[&_:is(a,button,input,select,textarea,summary,[tabindex],[id])]:scroll-mt-[calc(var(--vera-page-top)+0.75rem)]",
             footer &&
