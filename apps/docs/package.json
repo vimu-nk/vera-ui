@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 6010",
-    "build": "vite build",
+    "build": "vite build && node build/check-files.mjs",
     "build:preview": "vite build --config vite.preview.config.ts",
     "check": "node build/check.mjs",
     "typecheck": "tsc -p tsconfig.json"

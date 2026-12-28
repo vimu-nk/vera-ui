@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "Maps for Vera UI: places, routes and areas on a map in Vera's colors, a list beside it, journeys that play again and a location picker. Works without a map service.",
   "license": "MIT",
-  "homepage": "https://github.com/vimu-nk/vera-ui#readme",
+  "homepage": "https://vera-ui.vimunk.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vimu-nk/vera-ui.git",

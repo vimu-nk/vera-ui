@@ -3,6 +3,7 @@ import { Button, CodeSnippet, Link, SegmentedControl, Tooltip } from "@vera-ui/r
 import type { ReactElement } from "react";
 import { useLook } from "@/lib/look";
 import { navigation, pages } from "@/lib/pages";
+import { version } from "../../../../packages/react/package.json";
 import { HomeScreen } from "./home-screen";
 import { BRANDS } from "./look-settings";
 
@@ -105,6 +106,11 @@ export function Home(): ReactElement {
     <div className="mx-auto w-full max-w-[84rem] px-4 pt-8 pb-20 md:px-8 md:pt-12">
       <header className="mb-8 grid items-end gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
+          <p className="mb-3 type-body-01">
+            <Link href={`/resources/whats-new#${version.replaceAll(".", "")}`} variant="standalone">
+              What's New in {version}
+            </Link>
+          </p>
           <h1 className="max-w-[18ch] type-heading-07 text-balance text-text-primary max-md:type-heading-06">
             For the Apps People Work In All Day
           </h1>

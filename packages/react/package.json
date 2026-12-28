@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "Vera UI: an enterprise React design system built on Base UI and Tailwind CSS v4.",
   "license": "MIT",
-  "homepage": "https://github.com/vimu-nk/vera-ui#readme",
+  "homepage": "https://vera-ui.vimunk.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vimu-nk/vera-ui.git",
