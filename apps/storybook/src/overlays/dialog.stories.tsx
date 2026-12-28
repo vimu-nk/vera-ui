@@ -1,10 +1,12 @@
 import {
   Button,
   ChoiceTiles,
+  Container,
   Dialog,
   DialogClose,
   DialogContent,
   DialogTrigger,
+  Divider,
   Field,
   Link,
   Select,
@@ -266,6 +268,38 @@ export const Sizes = meta.story({
       ))}
     </div>
   ),
+});
+
+export const QuietLines = meta.story({
+  name: "Quiet lines show on it",
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Choose a File</DialogTrigger>
+      <DialogContent title="Choose a File">
+        <div className="flex flex-col gap-4 text-text-primary">
+          <p>Notes</p>
+          <Divider />
+          <p>Answers</p>
+          <div data-testid="area" className="rounded-container bg-layer-02 p-4">
+            Only you can see this.
+          </div>
+          <Container title="Course Files">Three files, 12 MB</Container>
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose a File" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a File" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    const { backgroundColor } = getComputedStyle(dialog);
+    await expect(getComputedStyle(screen.getByRole("separator")).backgroundColor).not.toBe(
+      backgroundColor,
+    );
+    await expect(getComputedStyle(screen.getByTestId("area")).backgroundColor).not.toBe(
+      backgroundColor,
+    );
+  },
 });
 
 export const LongContent = meta.story({
