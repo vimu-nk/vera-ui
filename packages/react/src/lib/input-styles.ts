@@ -14,8 +14,8 @@ export const inputBoxStyles = tv({
       "pointer-coarse:type-body-compact-02",
       "transition-[background-color,border-color] duration-fast-02 ease-productive-standard",
       "hover:border-input-border-hover hover:bg-input-background-hover",
-      // The focus ring sits over the border, so the control does not shift.
-      "has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-1 has-[:focus-visible]:outline-focus",
+      // The focus ring sits over the border, so the control does not shift. A button inside has its own.
+      "has-[:focus-visible:not(button)]:outline-2 has-[:focus-visible:not(button)]:-outline-offset-1 has-[:focus-visible:not(button)]:outline-focus",
       "has-[[data-invalid]]:border-input-border-invalid",
       // A step button that stops at the limit does not turn the whole field off.
       "has-[:disabled:not([data-step])]:cursor-not-allowed has-[:disabled:not([data-step])]:border-input-border-disabled has-[:disabled:not([data-step])]:bg-input-background-disabled has-[:disabled:not([data-step])]:text-input-text-disabled",
