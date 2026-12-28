@@ -1,5 +1,21 @@
 # @vera-ui/shipping
 
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies [03acd57]
+- Updated dependencies [13c7779]
+- Updated dependencies [03acd57]
+- Updated dependencies [03acd57]
+- Updated dependencies [a392800]
+- Updated dependencies [03acd57]
+- Updated dependencies [03acd57]
+- Updated dependencies [dac7087]
+- Updated dependencies [03acd57]
+  - @vera-ui/react@0.3.0
+  - @vera-ui/maps@0.3.0
+
 ## 0.2.0
 
 ### Patch Changes
