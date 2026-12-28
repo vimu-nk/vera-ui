@@ -69,6 +69,8 @@ export interface TimeInputProps {
   name?: string;
   id?: string;
   "aria-label"?: string;
+  /** The id of the words that name it. Wins over the label of a Field. */
+  "aria-labelledby"?: string;
   /** @default (example) => `Enter a time like ${example}.` */
   invalidText?: (example: string) => string;
   /** Minutes between the times in the list. `false` hides the list button. @default 30 */
@@ -99,6 +101,7 @@ export function TimeInput({
   name,
   id,
   "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy,
   invalidText,
   step = 30,
   listStart = "00:00",
@@ -173,6 +176,7 @@ export function TimeInput({
         ref={mergeRefs(inputRef, ref)}
         id={id}
         aria-label={ariaLabel}
+        {...(labelledBy && { "aria-labelledby": labelledBy })}
         value={text}
         disabled={disabled}
         readOnly={readOnly}

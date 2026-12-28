@@ -1,6 +1,7 @@
 import { Info } from "@phosphor-icons/react";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useId, useState } from "react";
 import { DatePicker, type DatePickerProps } from "../date-picker/date-picker";
+import { useFieldContext } from "../field/field";
 import { useFormat } from "../formatted-value/format-provider";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
@@ -104,7 +105,10 @@ export function DateTimePicker({
   className,
 }: DateTimePickerProps): ReactElement {
   const words = useWords("dateTimePicker", dateTimePickerWords);
-  const label = given ?? words.label;
+  const field = useFieldContext();
+  const label = given ?? field.label ?? words.label;
+  const dayId = useId();
+  const timeId = useId();
   const settings = useFormat();
   const clock = useClock();
   const hourCycle = cycle ?? clock.hourCycle;
@@ -157,9 +161,16 @@ export function DateTimePicker({
       className={cn("m-0 min-w-0 border-0 p-0", className)}
       onBlur={() => setTyping(null)}
     >
+      {/* A Field names every box in it with its label, and only names by id win over that. */}
+      <span id={dayId} hidden>
+        {words.day(label)}
+      </span>
+      <span id={timeId} hidden>
+        {words.time(label)}
+      </span>
       <div className="flex flex-wrap items-center gap-2">
         <DatePicker
-          aria-label={words.day(label)}
+          aria-labelledby={dayId}
           value={day ? toLocal(day) : null}
           onValueChange={(date) => put(date ? fromLocal(date) : null, time ?? usualTime ?? null)}
           min={min ? toLocal(min) : undefined}
@@ -171,7 +182,7 @@ export function DateTimePicker({
           required={required}
         />
         <TimeInput
-          aria-label={words.time(label)}
+          aria-labelledby={timeId}
           value={typing ?? time}
           onValueChange={(next) => {
             setTyping(next);

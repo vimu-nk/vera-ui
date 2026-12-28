@@ -116,6 +116,8 @@ export interface DatePickerProps {
   name?: string;
   id?: string;
   "aria-label"?: string;
+  /** The id of the words that name it. Wins over the label of a Field. */
+  "aria-labelledby"?: string;
   /** Shown when the typed text is not a date. Gets an example in the right format. */
   invalidText?: (example: string) => string;
   /** Shown when the date is outside `min` and `max`. */
@@ -151,6 +153,7 @@ export function DatePicker({
   name,
   id,
   "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy,
   invalidText,
   outOfRangeText,
   openLabel: ownOpen,
@@ -260,6 +263,7 @@ export function DatePicker({
             ref={mergeRefs(inputRef, ref)}
             id={id}
             aria-label={ariaLabel}
+            {...(labelledBy && { "aria-labelledby": labelledBy })}
             value={
               !editing &&
               long &&
