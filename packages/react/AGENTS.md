@@ -9,11 +9,14 @@ all of it before you build or change a screen.
 
 1. **Design for this app.** Vera has parts and no page templates. Don't rebuild a page that you saw in
    an example, a story or another app. Begin with "Composing a Page" below.
-2. **Look for a part first.** The list is at the end. Write your own only when nothing fits, and say so.
-   Never rebuild a part by hand, such as a top bar, a menu, a table or an error page.
+2. **Look for a part first.** The list is at the end. When nothing fits, build your own from
+   Vera's classes: "Your Own Parts" below. Never rebuild a part that is in the list, such as a top bar,
+   a menu, a table or an error page.
 3. **Read a part's settings before you use it.** Each has a comment in the `.d.ts` files in `dist`.
    Never invent a setting: there is no `color="blue"`.
-4. **Tokens only.** No hex colors, no `text-[13px]`, no colors of Tailwind's own palette.
+4. **Tokens only.** No hex colors, no `text-[13px]`, no `bg-gray-100`, no `@theme` or
+   variables with values you made up. `text-sm`, `rounded-lg`, `shadow-md` and `bg-primary` do
+   nothing here, on purpose: never bring them back, use Vera's.
    - Surfaces: `bg-background`, `bg-layer-01`, `bg-layer-02`. Lines: `border-border-subtle-01`.
    - Text: `text-text-primary`, `text-text-secondary`. Styles: `type-heading-03`, `type-body-01`.
    - Space: `gap-section-gap`, `gap-stack-md`, `gap-inline-sm`, `p-inset-lg`. They follow the density.
@@ -27,6 +30,9 @@ all of it before you build or change a screen.
 9. **Only real things.** No search, bell, menu item, number or chart that the app has no use for.
 10. **Money, dates and numbers** go through `FormattedValue` and `FormatProvider`, never through your own formatting.
 11. **It works with a keyboard, a screen reader and a thumb.** Icon buttons have a label.
+12. **Run `vera-check` after every change to a screen,** and repair what it finds. If the app has no
+    script for it, add `"check:vera": "vera-check"` to its `package.json`. Only the developer allows a
+    value with `vera-ok`: ask first, and never write it to make the check pass.
 
 ## Setting Up
 
@@ -92,6 +98,142 @@ Draw it loading, empty, full, wrong and locked. Look at it in dark, in compact a
 - A search, a bell or a menu item that does nothing in this app.
 - Every page has the same arrangement, whatever the work is.
 - It would fit any other product if you changed the logo.
+
+## Your Own Parts
+
+No library has everything your work needs. Build your own parts whenever nothing here fits, and change the ones that nearly do. They look like Vera when they take their colors, text, corners and shadows from it.
+
+### Change a Part
+
+Take the first way that is enough:
+
+1. **A setting.** Every part lists its settings on its page.
+2. **A class on one of them.** `<Button className="w-full rounded-full">` changes this button only. Your class wins over Vera's.
+3. **A variable for all of them.** Every part has variables of its own, and Your Brand shows how to set them.
+4. **A part around it.** When the same change comes back a third time, give it a name:
+
+```tsx title="approve-button.tsx"
+import { Button, type ButtonProps } from "@vera-ui/react";
+
+export function ApproveButton(props: ButtonProps) {
+  return <Button variant="primary" className="min-w-40" {...props} />;
+}
+```
+
+Don't edit files in `node_modules`: the next install brings the old ones back.
+
+### Build Your Own
+
+This part isn't in Vera. It fits because every color, text style and corner comes from it, so it also follows dark, compact and your brand.
+
+```tsx
+import { Button, cn } from "@vera-ui/react";
+
+interface ClassSeatsProps {
+  title: string;
+  taken: number;
+  seats: number;
+  className?: string;
+}
+
+function ClassSeats({ title, taken, seats, className }: ClassSeatsProps) {
+  return (
+    <section
+      className={cn(
+        "grid w-72 gap-stack-md rounded-container border border-border-subtle-01 bg-layer-01 p-inset-md",
+        className,
+      )}
+    >
+      <div>
+        <h3 className="type-heading-02 text-text-primary">{title}</h3>
+        <p className="type-body-01 text-text-secondary">
+          {seats - taken} of {seats} seats free
+        </p>
+      </div>
+      <div aria-hidden className="grid grid-cols-10 gap-1">
+        {Array.from({ length: seats }, (_, seat) => `seat-${seat + 1}`).map((seat, index) => (
+          <span
+            key={seat}
+            className={cn(
+              "aspect-square rounded-indicator",
+              index < taken ? "bg-interactive" : "border border-border-strong-01",
+            )}
+          />
+        ))}
+      </div>
+      <Button variant="secondary">Add a Student</Button>
+    </section>
+  );
+}
+
+export default function Example() {
+  return <ClassSeats title="Biology, Room 204" taken={23} seats={30} />;
+}
+```
+
+| For | Use | Not |
+| --- | --- | --- |
+| Surfaces | `bg-layer-01`, `bg-layer-02` | `bg-white`, `bg-gray-100` |
+| Text colors | `text-text-primary`, `text-text-secondary` | `text-gray-500`, `text-[#475569]` |
+| Text styles | `type-heading-02`, `type-body-01`, `type-helper-01` | `text-sm`, `text-[13px]` |
+| Lines | `border-border-subtle-01` | `border-gray-200` |
+| Corners | `rounded-control`, `rounded-container`, `rounded-overlay` | `rounded-lg`, `rounded-[14px]` |
+| Shadows | `shadow-raised`, `shadow-overlay` | `shadow-md` |
+| Space | `gap-stack-md`, `p-inset-md`, which follow the density | `gap-4` works, but stays the same in compact |
+
+Widths, grids and positions are yours: `w-[22rem]` and `grid-cols-[1fr_auto]` are fine. For schedules, boards and charts of your own, `@vera-ui/react/kit` and `@vera-ui/react/chart-kit` have the pieces that Vera's are made of.
+
+**Some classes do nothing, on purpose.** Vera takes away Tailwind's own `text-sm`, `rounded-lg`, `shadow-md` and `bg-emerald-500`. Don't bring them back with values of your own. That is how an app ends up with two looks.
+
+### Bring a Part from Elsewhere
+
+A part made for shadcn uses names such as `bg-primary`. Give those names a value from Vera, and the part puts on Vera's look:
+
+```css title="app.css"
+@theme inline {
+  --color-primary: var(--vera-color-interactive);
+  --color-primary-foreground: var(--vera-color-text-on-color);
+  --color-muted-foreground: var(--vera-color-text-secondary);
+  --color-card: var(--vera-color-layer-01);
+  --color-border: var(--vera-color-border-subtle-01);
+  --radius-md: var(--vera-radius-control);
+  --radius-lg: var(--vera-radius-container);
+}
+```
+
+Add only the names that the part uses.
+
+### Let a Check Watch
+
+`vera-check` comes with `@vera-ui/react`. It finds colors, text sizes, corners and shadows that somebody made up, and says what to use. It looks at values only, so your own parts are welcome. Add it to your app:
+
+```json title="package.json"
+{
+  "scripts": {
+    "check:vera": "vera-check"
+  }
+}
+```
+
+Then `npm run check:vera` answers like this, and fails until it is repaired:
+
+```text
+src/pages/leave.tsx:14  bg-[#f1f5f9]
+    Use one of Vera's colors, such as bg-layer-01 or text-text-primary
+src/pages/leave.tsx:15  text-sm
+    Use type-body-01
+```
+
+Run it with your other checks, before every merge. `vera-check src/pages` looks at one folder.
+
+**You have the last word.** A partner's logo has its own color, and a wall display may need its own sizes. Allow it with a reason, on the same line or the one above:
+
+```tsx
+// vera-ok: the color of our partner's logo
+<span className="bg-[#e4572e]" />
+```
+
+`vera-ok-file: the reason` in the first five lines does it for a whole file. The check doesn't read `style` values that your code works out, or colors inside pictures.
 
 ## All Parts
 

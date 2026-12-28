@@ -26,6 +26,20 @@ The file inside the package has the rules, a guide to [composing a page](/patter
 
 **Add what only you know.** Who uses the app, what they do all day, and the words of your business. Three sentences about that do more for a good page than any example.
 
+## Let It Check Itself
+
+Instructions are easy to forget halfway through a long task. A check isn't. Add this to your app, and the assistant runs it after each screen and repairs what it finds:
+
+```json title="package.json"
+{
+  "scripts": {
+    "check:vera": "vera-check"
+  }
+}
+```
+
+It finds made-up colors, text sizes, corners and shadows, and says which of Vera's to use. Your own parts are welcome, and you can allow a value with a reason. [Your Own Parts](/get-started/your-own-parts#let-a-check-watch) has the details.
+
 ## The Whole Website as Text
 
 Every page here also has a twin in plain text.
@@ -46,4 +60,4 @@ An assistant gets the code right more often than the judgment. Look for these:
 - Three filled buttons in a row.
 - A dialog that asks "Are you sure?" where an Undo would be kinder.
 - Icon buttons without a real label.
-- Made-up colors beside Vera's own.
+- A `vera-ok` comment that you didn't ask for.
