@@ -94,6 +94,8 @@ function Frame({
     if (!el) return;
     const read = () => {
       el.style.setProperty("--vera-shell-gutter", `${el.offsetWidth - el.clientWidth}px`);
+      // For what stays in view beside the page while it scrolls, such as a Secondary Navigation.
+      el.style.setProperty("--vera-shell-height", `${el.clientHeight}px`);
       // The middle of the page is not the middle of the window once there is a menu beside it.
       const { left } = el.getBoundingClientRect();
       const middle = left + el.clientWidth / 2;
