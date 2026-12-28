@@ -27,6 +27,15 @@ import { Button } from "@vera-ui/react";
 <Button onClick={approve}>Approve Payroll</Button>;
 ```
 
+## With an AI Tool
+
+The package brings its own instructions for AI coding tools, `AGENTS.md`, always for the version you
+have. Point to them from the `AGENTS.md` of your app:
+
+```md
+Before you build or change a screen, read node_modules/@vera-ui/react/AGENTS.md and follow it.
+```
+
 ## Your Currency, Language and Units
 
 The examples are American. Your app decides for itself, once, near its root:

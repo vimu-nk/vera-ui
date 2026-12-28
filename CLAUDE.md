@@ -13,7 +13,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and [RELEASING.md](RELEASI
 | `packages/tokens`                                                               | Design tokens as DTCG JSON in `src/*.tokens.json`, built by Terrazzo                                                 |
 | `packages/react`                                                                | The parts, one folder each in `src`. `src/groups/*.ts` says what every entry exports. `src/lib` holds shared helpers |
 | `packages/shipping`, `maps`, `barcodes`, `signature`, `editor`, `phone`, `rive` | Add-ons. They use shared internals from `@vera-ui/react/kit` and `/chart-kit`                                        |
-| `apps/storybook/src`                                                            | Stories for every part and state, and whole pages in `src/pages`. Stories are the tests                              |
+| `apps/storybook/src`                                                            | Stories for every part and state. Stories are the tests                                                              |
 | `apps/docs`                                                                     | The website. Pages are MDX in `content`, examples are in `src/demos`. See its README                                 |
 
 ## Commands
@@ -54,6 +54,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Danger actions are always red, also at rest. The bin icon means delete, never archive.
 - Bars in charts are solid, start at zero, and there is no second axis. Meters are solid; segmented is an option.
 - Borders on the page. Shadows only for things that float.
+- No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
+  and explain pages in words (`content/patterns/composing-a-page.mdx`).
 - Row actions show on hover, on keyboard focus and always on touch.
 - Every drag also has a menu way and a keyboard way.
 - On phones, menus and popovers become bottom sheets, and wide schedules become a list.
@@ -100,4 +102,4 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 
 Follow [the guide](apps/docs/content/resources/contributing.mdx): tokens, one folder, an export in its group, a story
 for each state, a size budget, a page on the website with a Do and a Don't, its line in
-`suits.yaml`, then `pnpm check` and `pnpm changeset`.
+`suits.yaml`, `pnpm agents` for the instructions that AI tools get, then `pnpm check` and `pnpm changeset`.
