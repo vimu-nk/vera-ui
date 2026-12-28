@@ -11,6 +11,7 @@ import { CloseButton } from "../icon-button/icon-button";
 import { cn, tv } from "../lib/cn";
 import { useGuardedOpen } from "../lib/guarded-open";
 import {
+  firstField,
   layer,
   modalDescription,
   modalMotion,
@@ -20,7 +21,6 @@ import {
   scrim,
   smooth,
   springStyle,
-  firstField,
   useScrollEdges,
 } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";

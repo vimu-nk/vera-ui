@@ -93,11 +93,7 @@ export function Breadcrumbs({
               </MenuTrigger>
               <MenuContent>
                 {folded.map((item) => (
-                  <MenuLinkItem
-                    key={item.label}
-                    render={<NavAnchor />}
-                    href={item.href}
-                  >
+                  <MenuLinkItem key={item.label} render={<NavAnchor />} href={item.href}>
                     {item.label}
                   </MenuLinkItem>
                 ))}

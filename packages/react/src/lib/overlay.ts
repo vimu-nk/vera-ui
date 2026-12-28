@@ -1,11 +1,4 @@
-import {
-  type RefCallback,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefCallback, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { springEasing } from "./motion";
 
 /**

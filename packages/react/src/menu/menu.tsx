@@ -163,7 +163,11 @@ export function MenuLinkItem({
   ...rest
 }: MenuLinkItemProps): ReactElement {
   return (
-    <BaseMenu.LinkItem {...rest} closeOnClick={closeOnClick} className={menuItemStyles({ tone, class: className })}>
+    <BaseMenu.LinkItem
+      {...rest}
+      closeOnClick={closeOnClick}
+      className={menuItemStyles({ tone, class: className })}
+    >
       <ItemInside icon={icon} shortcut={shortcut}>
         {children}
       </ItemInside>
