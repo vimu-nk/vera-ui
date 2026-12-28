@@ -5,7 +5,7 @@ import {
   WarningCircle,
   Wrench,
 } from "@phosphor-icons/react";
-import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../button/button";
 import { CopyButton } from "../copy-button/copy-button";
 import { Countdown } from "../countdown/countdown";
@@ -83,8 +83,8 @@ export function ErrorPage({
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState(false);
   const look = KINDS[kind];
-  // The button is gone after asking, so the focus moves to what the page says now.
-  useEffect(() => {
+  // The button is gone after asking, so the focus moves to what the page says now, in the same step.
+  useLayoutEffect(() => {
     if (asked) heading.current?.focus();
   }, [asked]);
 
