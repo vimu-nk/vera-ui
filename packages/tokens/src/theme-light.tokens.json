@@ -29,10 +29,10 @@
           "$value": "{color.gray.100}"
         },
         "selected": {
-          "$value": "{color.blue.50}"
+          "$value": "{color.blue.100}"
         },
         "selected-hover": {
-          "$value": "{color.blue.100}"
+          "$value": "{color.blue.200}"
         }
       },
       "02": {
@@ -162,10 +162,10 @@
       },
       "subtle": {
         "$root": {
-          "$value": "{color.blue.50}"
+          "$value": "{color.blue.100}"
         },
         "hover": {
-          "$value": "{color.blue.100}"
+          "$value": "{color.blue.200}"
         }
       },
       "ghost": {
@@ -240,10 +240,10 @@
             "$value": "{color.red.600}"
           },
           "subtle": {
-            "$value": "{color.red.50}"
+            "$value": "{color.red.100}"
           },
           "subtle-hover": {
-            "$value": "{color.red.100}"
+            "$value": "{color.red.200}"
           },
           "subtle-active": {
             "$value": "{color.red.200}"
@@ -274,7 +274,7 @@
             "$value": "{color.yellow.400}"
           },
           "subtle": {
-            "$value": "{color.yellow.50}"
+            "$value": "{color.yellow.100}"
           }
         },
         "border": {
@@ -302,7 +302,7 @@
             "$value": "{color.green.600}"
           },
           "subtle": {
-            "$value": "{color.green.50}"
+            "$value": "{color.green.100}"
           }
         },
         "border": {
@@ -330,7 +330,7 @@
             "$value": "{color.blue.600}"
           },
           "subtle": {
-            "$value": "{color.blue.50}"
+            "$value": "{color.blue.100}"
           }
         },
         "border": {
@@ -358,7 +358,7 @@
             "$value": "{color.purple.600}"
           },
           "subtle": {
-            "$value": "{color.purple.50}"
+            "$value": "{color.purple.100}"
           }
         },
         "border": {
@@ -386,7 +386,7 @@
             "$value": "{color.gray.700}"
           },
           "subtle": {
-            "$value": "{color.gray.50}"
+            "$value": "{color.gray.100}"
           }
         },
         "border": {

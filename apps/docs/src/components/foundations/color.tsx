@@ -1,4 +1,4 @@
-import { announce, cn, SegmentedControl, Tooltip } from "@vera-ui/react";
+import { announce, Lozenge, SegmentedControl, Tooltip } from "@vera-ui/react";
 import { type ReactElement, useState } from "react";
 
 const HUES = [
@@ -144,15 +144,9 @@ export function Tones(): ReactElement {
           key={tone}
           className="m-0 flex items-center gap-3 border-border-subtle-01 border-b py-2.5"
         >
-          <span
-            className={cn("w-28 shrink-0 rounded-tag px-2 py-0.5 type-body-compact-01 font-medium")}
-            style={{
-              backgroundColor: `var(--vera-color-support-${tone}-bg-subtle)`,
-              color: `var(--vera-color-support-${tone}-text)`,
-            }}
-          >
-            {word}
-          </span>
+          <div className="w-28 shrink-0">
+            <Lozenge tone={tone}>{word}</Lozenge>
+          </div>
           <span className="type-body-01 text-text-secondary">{use}</span>
         </li>
       ))}
