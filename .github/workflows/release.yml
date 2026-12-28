@@ -38,7 +38,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - run: pnpm run release
       - run: git push --tags
-      # One entry for all packages, under the tag of @vera-ui/react. Before 1.0 it is a pre-release.
+      # One entry for all packages, under the tag of @vera-ui/react, with its part of What's New.
+      # Not a pre-release: the front page of the repository would then show only the tags.
       - name: Put the release on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +47,7 @@ jobs:
           version=$(node -p "require('./packages/react/package.json').version")
           tag="@vera-ui/react@$version"
           gh release view "$tag" > /dev/null 2>&1 && exit 0
-          early=false
-          case "$version" in 0.* | *-*) early=true ;; esac
-          gh release create "$tag" --verify-tag --prerelease=$early --title "$version" \
-            --notes "All packages are on npm at $version. What changed: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/apps/docs/content/resources/whats-new.mdx"
+          node scripts/whats-new.mjs > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --verify-tag --title "$version" --notes-file "$RUNNER_TEMP/notes.md"
+      # The website describes the version on npm. Vercel builds this branch.
+      - run: git push origin HEAD:refs/heads/website

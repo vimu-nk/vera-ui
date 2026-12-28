@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "Motion for Vera UI: plays Rive files in your app's colors, with a still picture for people who want less motion, and six animated scenes drawn in code.",
   "license": "MIT",
-  "homepage": "https://github.com/vimu-nk/vera-ui#readme",
+  "homepage": "https://veraui.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vimu-nk/vera-ui.git",

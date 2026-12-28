@@ -1,0 +1,21 @@
+name: Website
+
+# Started by hand, on the Actions tab, to put a correction online between two releases. Every
+# release does the same by itself. Vercel builds whatever is on the branch `website`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  online:
+    name: Put It Online
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: git push origin HEAD:refs/heads/website

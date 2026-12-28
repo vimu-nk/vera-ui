@@ -4,6 +4,7 @@ import {
   AppHeader,
   AppHeaderAction,
   AppShell,
+  Button,
   CommandPalette,
   ConfirmHost,
   FormatProvider,
@@ -91,7 +92,11 @@ export function Shell({ children }: { children: ReactNode }): ReactElement {
                         <LookSettings />
                       </>
                     }
-                  />
+                  >
+                    <Button size="sm" variant="ghost" href="/resources/whats-new">
+                      What's New
+                    </Button>
+                  </AppHeader>
                 }
                 navigation={
                   <SideNavigation

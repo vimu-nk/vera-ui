@@ -34,10 +34,14 @@ All packages get the same version and go out together.
 
 1. `pnpm version-packages`. It takes the notes in `.changeset`, raises the version and writes the
    changelogs. Read them once as somebody who has to update an app.
-2. Bring [What's New](apps/docs/content/resources/whats-new.mdx) up to date.
+2. Bring [What's New](apps/docs/content/resources/whats-new.mdx) up to date. The part of the new
+   version is also the text of the release on GitHub, and the checks fail without it.
 3. Commit, and push to `main`.
 4. On GitHub, open Actions, Release, Run Workflow. It runs every check again and puts the new
-   versions on npm, then adds the release on GitHub.
+   versions on npm, then adds the release on GitHub and brings the
+   [website](https://veraui.vercel.app) up to date.
+
+To put a correction of the website online between two releases, run the workflow Website the same way.
 
 ## When something went wrong
 
