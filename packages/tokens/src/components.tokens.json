@@ -1177,7 +1177,7 @@
     "$description": "Badge counts and dots",
     "$type": "color",
     "background": {
-      "$value": "{color.layer.01.active}"
+      "$value": "{color.support.neutral.label.bg}"
     },
     "text": {
       "$value": "{color.text.primary}"
@@ -1940,7 +1940,7 @@
       "$value": "{color.icon.secondary}"
     },
     "logo-background": {
-      "$value": "{color.accent.blue.subtle}"
+      "$value": "{color.support.info.label.bg}"
     },
     "logo-text": {
       "$value": "{color.accent.blue.text}"
@@ -1954,7 +1954,7 @@
     "$description": "Account Menu",
     "$type": "color",
     "avatar-background": {
-      "$value": "{color.accent.blue.subtle}"
+      "$value": "{color.support.info.label.bg}"
     },
     "avatar-text": {
       "$value": "{color.accent.blue.text}"
@@ -2149,7 +2149,7 @@
     "$description": "Avatar, Avatar Group and Person",
     "$type": "color",
     "background": {
-      "$value": "{color.accent.blue.subtle}"
+      "$value": "{color.support.info.label.bg}"
     },
     "text": {
       "$value": "{color.accent.blue.text}"
