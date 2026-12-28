@@ -26,13 +26,17 @@ export const NoAccess = meta.story({
   args: {
     kind: "no-access",
     title: "You Can't Open Payroll Yet",
+    headingLevel: 2,
     children: "It shows what people earn. Roger Bennett decides who can see it.",
     onAskForAccess: fn(async () => {}),
   },
   play: async ({ args }) => {
     await userEvent.click(screen.getByRole("button", { name: "Ask for Access" }));
-    await waitFor(() => expect(h1()).toHaveTextContent("We Passed Your Question On"));
-    await expect(h1()).toHaveFocus();
+    const title = await screen.findByRole("heading", {
+      level: 2,
+      name: "We Passed Your Question On",
+    });
+    await expect(title).toHaveFocus();
     await expect(args.onAskForAccess).toHaveBeenCalledOnce();
     await expect(screen.queryByRole("button", { name: "Ask for Access" })).toBeNull();
   },

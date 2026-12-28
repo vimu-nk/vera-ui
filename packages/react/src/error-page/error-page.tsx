@@ -56,6 +56,8 @@ export interface ErrorPageProps {
    * App Shell around it, such as maintenance or a mistake before people have signed in.
    */
   brand?: ReactNode;
+  /** 2 under a Page Header, which has the main heading already. @default 1 */
+  headingLevel?: 1 | 2 | 3;
   className?: string;
 }
 
@@ -76,6 +78,7 @@ export function ErrorPage({
   onReady,
   actions,
   brand,
+  headingLevel = 1,
   className,
 }: ErrorPageProps): ReactElement {
   const words = useWords("errorPage", errorPageWords);
@@ -83,6 +86,7 @@ export function ErrorPage({
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState(false);
   const look = KINDS[kind];
+  const Heading = `h${headingLevel}` as const;
   // The button is gone after asking, so the focus moves to what the page says now, in the same step.
   useLayoutEffect(() => {
     if (asked) heading.current?.focus();
@@ -136,13 +140,13 @@ export function ErrorPage({
         size="lg"
       />
       <div className="flex flex-col gap-stack-xs">
-        <h1
+        <Heading
           ref={heading}
           tabIndex={-1}
           className="type-heading-04 text-balance text-empty-state-title outline-none"
         >
           {asked ? words.asked : (title ?? words[look.title])}
-        </h1>
+        </Heading>
         <div className="type-body-02 text-empty-state-text">
           {asked ? words.askedText : (children ?? words[look.text])}
         </div>

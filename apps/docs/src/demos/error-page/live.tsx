@@ -1,5 +1,11 @@
 import { Button, ErrorPage } from "@vera-ui/react";
 
 export default function Example() {
-  return <ErrorPage kind="not-found" actions={<Button variant="secondary">Search</Button>} />;
+  return (
+    <ErrorPage
+      headingLevel={2}
+      kind="not-found"
+      actions={<Button variant="secondary">Search</Button>}
+    />
+  );
 }

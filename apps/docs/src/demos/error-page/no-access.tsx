@@ -5,7 +5,12 @@ const ask = () => new Promise((done) => setTimeout(done, 600));
 
 export default function Example() {
   return (
-    <ErrorPage kind="no-access" title="You Can't Open Payroll Yet" onAskForAccess={ask}>
+    <ErrorPage
+      headingLevel={3}
+      kind="no-access"
+      title="You Can't Open Payroll Yet"
+      onAskForAccess={ask}
+    >
       It shows what people earn. Roger Bennett decides who can see it.
     </ErrorPage>
   );
