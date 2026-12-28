@@ -329,7 +329,6 @@ function TopItem({ item, current, rail, icons, hint, open, onToggle, onNavigate 
                     render={<NavAnchor />}
                     href={item.href}
                     aria-current={item.id === current ? "page" : undefined}
-                    closeOnClick
                     onClick={onNavigate}
                   >
                     {words.overview}
@@ -341,7 +340,6 @@ function TopItem({ item, current, rail, icons, hint, open, onToggle, onNavigate 
                     render={<NavAnchor />}
                     href={child.href}
                     aria-current={child.id === current ? "page" : undefined}
-                    closeOnClick
                     onClick={onNavigate}
                     className="aria-[current=page]:font-medium aria-[current=page]:text-side-nav-text-selected"
                   >

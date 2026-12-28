@@ -252,7 +252,6 @@ export function PinnedAndRecent({
                       key={record.id}
                       render={<NavAnchor />}
                       href={record.href}
-                      closeOnClick
                       icon={<Icon icon={iconFor(record, group.icon)} />}
                     >
                       {record.label}

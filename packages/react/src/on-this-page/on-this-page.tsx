@@ -190,7 +190,6 @@ export function OnThisPage({
                 <MenuLinkItem
                   key={item.id}
                   href={`#${item.id}`}
-                  closeOnClick
                   onClick={(event) => jump(event, item.id)}
                   className={cn(
                     item.level === 2 && "ps-6",

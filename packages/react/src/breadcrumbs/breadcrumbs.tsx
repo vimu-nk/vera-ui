@@ -97,7 +97,6 @@ export function Breadcrumbs({
                     key={item.label}
                     render={<NavAnchor />}
                     href={item.href}
-                    closeOnClick
                   >
                     {item.label}
                   </MenuLinkItem>
@@ -188,7 +187,6 @@ function Crumb({
                     render={<NavAnchor />}
                     href={sibling.href}
                     aria-current={on ? "true" : undefined}
-                    closeOnClick
                     className={cn(on && "font-medium text-side-nav-text-selected")}
                   >
                     {sibling.label}

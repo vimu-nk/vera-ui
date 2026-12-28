@@ -317,7 +317,6 @@ function Actions({
                       key={each.id}
                       render={<NavAnchor />}
                       href={each.href}
-                      closeOnClick
                       icon={each.icon && <Icon icon={each.icon} />}
                     >
                       {each.label}

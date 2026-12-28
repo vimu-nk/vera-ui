@@ -245,7 +245,6 @@ export function NotificationPanel({
                   <MenuLinkItem
                     render={<NavAnchor />}
                     href={settingsHref}
-                    closeOnClick
                     icon={<Icon icon={GearSix} />}
                   >
                     {words.settings}

@@ -147,19 +147,23 @@ export function MenuItem({
   );
 }
 
-export interface MenuLinkItemProps extends Omit<BaseMenu.LinkItem.Props, "className">, ItemExtras {}
+export interface MenuLinkItemProps extends Omit<BaseMenu.LinkItem.Props, "className">, ItemExtras {
+  /** Closes the menu when people choose the link. @default true */
+  closeOnClick?: boolean;
+}
 
 /** A menu entry that goes to another page. Pass a router link with `render` if needed. */
 export function MenuLinkItem({
   icon,
   shortcut,
   tone,
+  closeOnClick = true,
   className,
   children,
   ...rest
 }: MenuLinkItemProps): ReactElement {
   return (
-    <BaseMenu.LinkItem {...rest} className={menuItemStyles({ tone, class: className })}>
+    <BaseMenu.LinkItem {...rest} closeOnClick={closeOnClick} className={menuItemStyles({ tone, class: className })}>
       <ItemInside icon={icon} shortcut={shortcut}>
         {children}
       </ItemInside>

@@ -35,6 +35,27 @@ const meta = preview.meta({
   component: MenuContent,
 });
 
+/** With a router the page changes and the menu stays on it, so the link closes the menu. */
+export const LinksCloseIt = meta.story({
+  render: () => (
+    <Menu>
+      <MenuTrigger render={<Button variant="ghost" />}>Account</MenuTrigger>
+      <MenuContent>
+        <MenuLinkItem href="#profile" onClick={(event) => event.preventDefault()}>
+          Your Profile
+        </MenuLinkItem>
+      </MenuContent>
+    </Menu>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Account" }));
+    const link = await screen.findByRole("menuitem", { name: "Your Profile" });
+    await waitFor(() => expect(link).toBeVisible());
+    await userEvent.click(link);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  },
+});
+
 export const Default = meta.story({
   render: () => (
     <Menu>

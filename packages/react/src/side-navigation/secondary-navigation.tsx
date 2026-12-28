@@ -95,7 +95,6 @@ export function SecondaryNavigation({
                     href={item.href}
                     icon={item.icon && <Icon icon={item.icon} />}
                     aria-current={item.id === current ? "page" : undefined}
-                    closeOnClick
                     className="aria-[current=page]:font-medium aria-[current=page]:text-side-nav-text-selected"
                   >
                     {item.label}
