@@ -132,6 +132,9 @@ empty-state:
   admin: On the first day everything is empty. Offer an import.
 result:
   customer: Say that it worked, what comes next and where she finds it again.
+error-page:
+  customer: Say whose mistake it was, and give her one way on.
+  operator: The number helps support to find what happened.
 error-boundary:
   operator: Only one part breaks, and she can go on working in the rest.
 freshness:

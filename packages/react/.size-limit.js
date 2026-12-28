@@ -368,6 +368,13 @@ const all = [
     ignore: ["react", "react-dom"],
   },
   {
+    name: "ErrorPage",
+    path: "dist/index.js",
+    import: "{ ErrorPage }",
+    limit: "66 kB",
+    ignore: ["react", "react-dom"],
+  },
+  {
     name: "ErrorBoundary",
     path: "dist/index.js",
     import: "{ ErrorBoundary }",

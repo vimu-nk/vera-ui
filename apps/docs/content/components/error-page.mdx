@@ -1,0 +1,76 @@
+---
+title: Error Page
+description: "For the moments when there is no page: a wrong address, no access, a mistake of yours, or maintenance."
+group: Feedback
+order: 6.5
+package: "@vera-ui/react"
+keywords: [404, 403, 500, 503, not found, forbidden, maintenance]
+---
+
+<LiveDemo of="error-page/live" wide />
+
+## When to Use It
+
+Use it in place of a whole page. It says what happened and what people can do now. When only one part of a page is empty or broken, use an [Empty State](/components/empty-state) or an [Error Boundary](/components/error-boundary) there.
+
+Put it inside your [App Shell](/components/app-shell), so the menu stays and nobody is at a dead end. Give it a `brand` when there is no menu to show, and it fills the window.
+
+## Examples
+
+### No Access
+
+The page exists, just not for them. Say why, name the person who decides, and let people ask with one press.
+
+<Demo of="error-page/no-access" wide />
+
+### Something Broke
+
+Trying again comes first. The number is for the person on the phone with your support, so it can be copied.
+
+<Demo of="error-page/broken" wide />
+
+### Planned Maintenance
+
+The clock says how long it still takes. `onReady` runs when the time is over, so the page can load the app again.
+
+<Demo of="error-page/maintenance" wide late />
+
+### When a Page Crashes
+
+Put one [Error Boundary](/components/error-boundary) around each page, with this part as its answer.
+
+```tsx
+<ErrorBoundary fallback={({ reset }) => <ErrorPage kind="error" onRetry={reset} />}>
+  <Orders />
+</ErrorBoundary>
+```
+
+## Do and Don't
+
+<Compare>
+<Do of="error-page/do-words">Say what is locked and who can open it.</Do>
+<Dont of="error-page/dont-words">A number and "your administrator" help nobody.</Dont>
+</Compare>
+
+**Answer with the right number.** Your server still has to send 404, 403, 500 or 503, or search engines keep the page.
+
+**Keep the maintenance page outside your app.** It has to work when the app doesn't.
+
+## Wording
+
+- It is never the reader's fault: "We can't find that page", not "You entered a wrong address".
+- Only promise that nothing is lost when you know it.
+- No jokes. People came here to do something.
+
+## Keyboard and Screen Readers
+
+- The title is the main heading of the page.
+- After Ask for Access, the focus moves to the new title, so screen readers read the answer.
+
+## Settings
+
+<Props of="ErrorPage" />
+
+## Related
+
+<Related pages={["empty-state", "error-boundary", "result", "countdown"]} />

@@ -78,6 +78,7 @@ import { draftPlanWords } from "./draft-plan/words";
 import { drawerWords } from "./drawer/words";
 import { emptyStateWords } from "./empty-state/words";
 import { errorBoundaryWords } from "./error-boundary/words";
+import { errorPageWords } from "./error-page/words";
 import { eventCalendarWords } from "./event-calendar/words";
 import { featureTourWords } from "./feature-tour/words";
 import { fieldWords } from "./field/words";
@@ -236,6 +237,7 @@ export const englishWords = {
   editConflict: editConflictWords,
   emptyState: emptyStateWords,
   errorBoundary: errorBoundaryWords,
+  errorPage: errorPageWords,
   errorSummary: errorSummaryWords,
   eventCalendar: eventCalendarWords,
   export: exportWords,
