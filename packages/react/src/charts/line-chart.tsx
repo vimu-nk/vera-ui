@@ -9,6 +9,7 @@ import {
   pointsOf,
   useCartesian,
 } from "./cartesian";
+import { upTo } from "./chips";
 import { chartColor } from "./colors";
 import {
   cursorMark,
@@ -27,6 +28,11 @@ export interface LineChartProps<Row> extends CartesianProps<Row> {
   curve?: ChartCurveName;
   /** Starts the scale at zero. Lines may start higher, to show small changes. @default false */
   fromZero?: boolean;
+  /**
+   * Where the scale ends, such as 100 for scores, so charts beside each other can be compared.
+   * A higher value in the data still fits. @default a round number above the highest value
+   */
+  max?: number;
   /** Fields with the lowest and highest likely values, shaded behind the first series. */
   likely?: readonly [keyof Row & string, keyof Row & string];
   /** Writes the latest value at the end of each line, when there is room. @default true */
@@ -49,6 +55,7 @@ export function LineChart<Row>(props: LineChartProps<Row>): ReactElement {
 export function LinePlot<Row>({
   curve = "straight",
   fromZero = false,
+  max,
   likely,
   endValues = true,
   height = 280,
@@ -177,7 +184,15 @@ export function LinePlot<Row>({
       ],
       scales: {
         x: placeScale(model, width),
-        y: valueScale({ tick: read.tick }),
+        y: valueScale({
+          tick: read.tick,
+          domain: upTo(max, [
+            ...points.flatMap((point) => point.value ?? []),
+            ...range.flatMap((point) => [point.low, point.high]),
+            ...lines.flatMap((line) => [line.at ?? [], line.from ?? [], line.to ?? []].flat()),
+            ...(fromZero ? [0] : []),
+          ]),
+        }),
       },
       theme: { ...plotTheme, palette: model.series.map((each) => chartColor(each.color)) },
       margin: {
@@ -202,6 +217,7 @@ export function LinePlot<Row>({
         seriesKey,
         curve,
         fromZero,
+        max,
         numbers,
         likely?.join(),
       ]}

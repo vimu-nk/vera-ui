@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { useWidth } from "../lib/use-width";
 import { type CartesianProps, everyFew, pointsOf, useCartesian } from "./cartesian";
-import { type ChipPoint, chipsOf, chipUnit, stacked as stackedPoints } from "./chips";
+import { type ChipPoint, chipsOf, chipUnit, stacked as stackedPoints, upTo } from "./chips";
 import { chartColor } from "./colors";
 import {
   cursorMark,
@@ -39,6 +39,12 @@ export interface BarChartProps<Row> extends CartesianProps<Row> {
   bars?: "solid" | "chips";
   /** What one chip stands for. @default a round amount that makes about ten in the tallest bar */
   chip?: number;
+  /**
+   * Where the scale ends, such as 100 for scores, so charts beside each other can be compared.
+   * A higher value in the data still fits. Not for shares, which always end at 100%.
+   * @default a round number above the highest value
+   */
+  max?: number;
   /** Keeps the color on these bars and turns the rest gray, to make a point. */
   highlight?: (row: Row) => boolean;
 }
@@ -65,6 +71,7 @@ export function BarPlot<Row>({
   showValues,
   bars = "solid",
   chip,
+  max,
   highlight,
   height: given,
   className,
@@ -126,7 +133,8 @@ export function BarPlot<Row>({
   const ends = piles.map((point) => point.high ?? point.value ?? 0);
   const goals = percent ? [] : lines.flatMap((line) => line.at ?? line.to ?? []);
   const lineHeights = linePoints.map((point) => point.value ?? 0);
-  const top = Math.max(0, ...ends, ...goals, ...lineHeights);
+  const highest = Math.max(0, ...ends, ...goals, ...lineHeights);
+  const top = percent ? highest : Math.max(highest, max ?? 0);
   const bottom = Math.min(0, ...ends, ...lineHeights);
   // Under six pixels a chip reads as a stripe.
   const room = (rows ? inner * 0.7 : height - 60) / 8;
@@ -213,7 +221,7 @@ export function BarPlot<Row>({
         ? [0, 1]
         : chipped
           ? [Math.floor(bottom / unit) * unit, Math.ceil(top / unit) * unit]
-          : undefined,
+          : upTo(max, [bottom, highest]),
       count: percent ? 5 : undefined,
       // The numbers are on the bars, so an axis would only repeat them.
       hidden: numbers !== undefined,
@@ -275,6 +283,7 @@ export function BarPlot<Row>({
           rows,
           numbers,
           chipped && unit,
+          max,
           [...lit].join("\n"),
         ]}
         references={lines}

@@ -5,6 +5,7 @@ import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
 import { readValues } from "./axis";
 import { scatterChartWords } from "./chart.words";
+import { upTo } from "./chips";
 import { type ChartColor, colorAt } from "./colors";
 import { Drawing, type DrawnChartProps, drawnMotion, useDrawn } from "./drawing";
 import { roundScale } from "./field";
@@ -21,6 +22,11 @@ export interface ScatterMeasure<Row> {
   format?: FormatValueOptions;
   /** Starts its scale at zero. @default false */
   fromZero?: boolean;
+  /**
+   * Where its scale ends, such as 100 for scores. A higher value in the data still fits. For `x`
+   * and `y`. @default a round number above the highest value
+   */
+  max?: number;
 }
 
 export interface ScatterChartProps<Row> extends Omit<DrawnChartProps, "format"> {
@@ -148,35 +154,44 @@ export function ScatterChart<Row>({
   const width = (measured || 640) - 48;
   const tall = scope.height ?? height;
   // Big marks need room, or they cross the edges of the plot.
-  const around = (values: number[], long: number) => {
+  const around = (values: number[], long: number, max = Number.NEGATIVE_INFINITY) => {
     const low = Math.min(...values);
     const high = Math.max(...values);
     const room = size ? ((high - low) * 24) / Math.max(120, long) : 0;
-    return [low < 0 ? low - room : Math.max(0, low - room), high + room];
+    return [
+      low < 0 ? low - room : Math.max(0, low - room),
+      high <= max ? Math.min(max, high + room) : high + room,
+    ];
   };
-  const sx = roundScale(
+  const scaleOf = (measure: ScatterMeasure<Row>, values: number[], count: number) => {
+    const domain = upTo(measure.max, measure.fromZero ? [0, ...values] : values, count);
+    if (!domain) return roundScale(values, count, undefined, measure.fromZero ?? false);
+    const { ticks } = roundScale(domain, count, undefined, false);
+    return { domain, ticks: ticks.filter((tick) => tick >= domain[0] && tick <= domain[1]) };
+  };
+  const sx = scaleOf(
+    x,
     [
       ...around(
         points.map((p) => p.x),
         width,
+        x.max,
       ),
       ...(quarters ? [quarters.x] : []),
     ],
     Math.max(2, Math.min(8, Math.floor(width / 80))),
-    undefined,
-    x.fromZero ?? false,
   );
-  const sy = roundScale(
+  const sy = scaleOf(
+    y,
     [
       ...around(
         points.map((p) => p.y),
         tall,
+        y.max,
       ),
       ...(quarters ? [quarters.y] : []),
     ],
     5,
-    undefined,
-    y.fromZero ?? false,
   );
   const px = (value: number) => ((value - sx.domain[0]) / (sx.domain[1] - sx.domain[0])) * 100;
   const py = (value: number) => ((value - sy.domain[0]) / (sy.domain[1] - sy.domain[0])) * 100;
