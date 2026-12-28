@@ -225,7 +225,7 @@ export function DatePicker({
       <div ref={boxRef} className={cn(box.box(), "w-fit max-w-full pe-1", className)}>
         {/* The field is as wide as its longest possible date, plus a little headroom: the
             hidden copies below share one grid cell with the input and set its width. */}
-        <span className="inline-grid h-full min-w-0 self-stretch [&>*]:[grid-area:1/1]">
+        <span className="inline-grid h-full min-w-0 grow self-stretch [&>*]:[grid-area:1/1]">
           {sizers.map((text) => (
             <span
               key={text}

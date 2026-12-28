@@ -194,7 +194,7 @@ export function TimeInput({
           }
         }}
         style={{ width: "6ch" }}
-        className={cn(box.input(), "flex-none tabular-nums")}
+        className={cn(box.input(), "flex-[1_0_auto] tabular-nums")}
       />
       {hourCycle === 12 && (
         <fieldset

@@ -1,4 +1,4 @@
-import { DatePicker, Field } from "@vera-ui/react";
+import { DatePicker, Field, TextInput, TimeInput } from "@vera-ui/react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 
@@ -25,6 +25,31 @@ export const Default = meta.story({
     await expect(input).toHaveValue("January 5, 2027");
     await userEvent.click(input);
     await expect(input).toHaveValue("01/05/2027");
+  },
+});
+
+/** In a column with other fields, the button sits at the end of the box. */
+export const FullWidth = meta.story({
+  render: () => (
+    <div className="flex w-80 flex-col gap-4">
+      <Field label="Invoice Number">
+        <TextInput defaultValue="INV-2087" />
+      </Field>
+      <Field label="Invoice Date">
+        <DatePicker className="w-full" defaultValue={new Date(2026, 11, 21)} />
+      </Field>
+      <Field label="Pickup">
+        <TimeInput className="w-full" defaultValue="09:30" />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const edge = canvas.getByRole("textbox", { name: "Invoice Number" }).parentElement;
+    const right = edge?.getBoundingClientRect().right ?? 0;
+    for (const name of ["Choose Date", "Choose Time"]) {
+      const button = canvas.getByRole("button", { name }).getBoundingClientRect();
+      await expect(right - button.right).toBeLessThan(8);
+    }
   },
 });
 
