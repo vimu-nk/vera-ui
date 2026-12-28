@@ -140,6 +140,58 @@ export const WithSteps = meta.story({
   },
 });
 
+function UploadScan() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog locked={busy} dirty>
+      <DialogTrigger render={<Button variant="secondary" />}>Upload Scan</DialogTrigger>
+      <DialogContent
+        title="Upload Scan"
+        size="sm"
+        footer={
+          <>
+            <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+            <Button onClick={() => setBusy(!busy)}>{busy ? "Stop" : "Start"}</Button>
+          </>
+        }
+      >
+        <p className="text-text-primary">The scan is lost when this closes too early.</p>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** While something runs, no way out works: not Escape, not the ✕, not a click beside it. */
+export const Locked = meta.story({
+  name: "Locked while something runs",
+  render: () => <UploadScan />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Upload Scan" }));
+    const dialog = await screen.findByRole("dialog", { name: "Upload Scan" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    const close = screen.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    close.focus();
+    await expect(close).toHaveFocus();
+    await userEvent.keyboard("{Escape}{Enter}");
+    // It does not ask about unsaved changes either.
+    await expect(screen.queryByRole("alertdialog")).toBeNull();
+    await expect(dialog).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+    await expect(close).not.toHaveAttribute("aria-disabled");
+    await userEvent.click(close);
+    const ask = await screen.findByRole("alertdialog");
+    await waitFor(() => expect(ask).toBeVisible());
+    await userEvent.click(screen.getByRole("button", { name: "Discard Changes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+});
+
 const sizes = ["sm", "md", "lg", "full"] as const;
 
 export const Sizes = meta.story({

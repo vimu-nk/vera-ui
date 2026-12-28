@@ -31,9 +31,15 @@ interface DialogContextValue {
   close: () => void;
   modal: boolean;
   open: boolean;
+  locked: boolean;
 }
 
-const Context = createContext<DialogContextValue>({ close: () => {}, modal: true, open: false });
+const Context = createContext<DialogContextValue>({
+  close: () => {},
+  modal: true,
+  open: false,
+  locked: false,
+});
 
 /** Closes the surrounding Dialog or Drawer from code, skipping the unsaved-changes question: call it after a save. */
 export function useDialog(): { close: () => void } {
@@ -52,6 +58,12 @@ export interface DialogProps {
    */
   dirty?: boolean;
   /**
+   * True while something runs that closing would cut off, such as an upload. Nothing that people
+   * do closes the dialog then, and it does not ask about unsaved changes. `useDialog().close()`
+   * still works, for when the work is done. @default false
+   */
+  locked?: boolean;
+  /**
    * `false` lets people keep using the page while the dialog is open, for side tasks such as
    * a calculator or notes. @default true
    */
@@ -65,15 +77,16 @@ export function Dialog({
   defaultOpen,
   onOpenChange,
   dirty,
+  locked = false,
   modal = true,
   children,
 }: DialogProps): ReactElement {
-  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty });
+  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty, locked });
   return (
-    <Context.Provider value={{ close: state.close, modal, open: state.open }}>
+    <Context.Provider value={{ close: state.close, modal, open: state.open, locked }}>
       <BaseDialog.Root
         open={state.open}
-        onOpenChange={(next) => state.request(next)}
+        onOpenChange={state.request}
         modal={modal}
         disablePointerDismissal={!modal}
       >
@@ -92,8 +105,16 @@ export function Dialog({
 export const DialogTrigger = BaseDialog.Trigger;
 export type DialogTriggerProps = BaseDialog.Trigger.Props;
 
-/** Closes the dialog (asking first when there are unsaved changes). Pass your own button with `render`. */
-export const DialogClose = BaseDialog.Close;
+/**
+ * Closes the dialog (asking first when there are unsaved changes). Pass your own button with
+ * `render`. It is off while the dialog is `locked`.
+ */
+export function DialogClose(props: BaseDialog.Close.Props): ReactElement {
+  const { locked } = useContext(Context);
+  // Off, but it keeps its place and the focus. The root itself refuses the click.
+  const off = locked ? { "aria-disabled": true, "data-disabled": "" } : undefined;
+  return <BaseDialog.Close {...props} {...off} />;
+}
 
 const dialogStyles = tv({
   slots: { viewport: modalViewport, popup: modalSurface },
@@ -202,7 +223,7 @@ export function DialogContent({
                 )}
               </div>
             </div>
-            {showClose && <BaseDialog.Close render={<CloseButton className="-me-2 -mt-1" />} />}
+            {showClose && <DialogClose render={<CloseButton className="-me-2 -mt-1" />} />}
           </div>
           <div
             ref={body.ref}

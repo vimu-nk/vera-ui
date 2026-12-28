@@ -1,6 +1,6 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { ReactElement, ReactNode } from "react";
-import { DialogContext } from "../dialog/dialog";
+import { DialogClose, DialogContext } from "../dialog/dialog";
 import { CloseButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useGuardedOpen } from "../lib/guarded-open";
@@ -15,6 +15,11 @@ export interface FullScreenTaskProps {
   onOpenChange?: (open: boolean) => void;
   /** True while there are unsaved changes: closing then asks Keep Editing or Discard Changes. */
   dirty?: boolean;
+  /**
+   * True while something runs that closing would cut off, such as an upload. Nothing that people
+   * do closes it then. `useDialog().close()` still works. @default false
+   */
+  locked?: boolean;
   /** The button that opens it. */
   trigger?: ReactElement<Record<string, unknown>>;
   /** The job, in Title Case: "New Booking". */
@@ -46,6 +51,7 @@ export function FullScreenTask({
   defaultOpen,
   onOpenChange,
   dirty,
+  locked = false,
   trigger,
   title,
   note,
@@ -57,10 +63,10 @@ export function FullScreenTask({
   closeLabel,
   className,
 }: FullScreenTaskProps): ReactElement {
-  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty });
+  const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty, locked });
   return (
-    <DialogContext.Provider value={{ close: state.close, modal: true, open: state.open }}>
-      <BaseDialog.Root open={state.open} onOpenChange={(next) => state.request(next)}>
+    <DialogContext.Provider value={{ close: state.close, modal: true, open: state.open, locked }}>
+      <BaseDialog.Root open={state.open} onOpenChange={state.request}>
         {trigger && <BaseDialog.Trigger render={trigger} />}
         <BaseDialog.Portal>
           <BaseDialog.Popup
@@ -94,7 +100,7 @@ export function FullScreenTask({
                 )}
               </div>
               {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-              <BaseDialog.Close render={<CloseButton label={closeLabel} />} />
+              <DialogClose render={<CloseButton label={closeLabel} />} />
             </div>
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
               <Page width={width} fill={fill} footer={footer} className="flex-[1_0_auto]">

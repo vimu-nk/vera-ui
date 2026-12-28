@@ -147,6 +147,28 @@ export const Filters = meta.story({
   },
 });
 
+/** An upload that closing would cut off: Escape and the buttons wait until it is done. */
+export const Locked = meta.story({
+  name: "Locked while something runs",
+  render: () => (
+    <div className="flex h-96 items-center justify-center">
+      <Drawer locked>
+        <DrawerTrigger render={<Button variant="secondary" />}>Import Drivers</DrawerTrigger>
+        <DrawerContent title="Import Drivers">Row 40 of 120.</DrawerContent>
+      </Drawer>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Import Drivers" }));
+    const drawer = await screen.findByRole("dialog", { name: "Import Drivers" });
+    await waitFor(() => expect(drawer).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await settled();
+    await expect(drawer).toBeVisible();
+  },
+});
+
 export const Sheet = meta.story({
   name: "Bottom Sheet",
   render: () => (
