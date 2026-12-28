@@ -18,7 +18,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "agents": "node apps/docs/build/agents.ts",
-    "check": "pnpm lint && node apps/docs/build/agents.ts --check && pnpm build && node scripts/check-styles.mjs && node scripts/check-words.mjs && pnpm typecheck && pnpm -r run check:package && pnpm -r run size && pnpm test",
+    "check": "pnpm lint && node apps/docs/build/agents.ts --check && pnpm build && node scripts/check-styles.mjs && node scripts/check-words.mjs && node --test scripts/vera-check.test.mjs && pnpm typecheck && pnpm -r run check:package && pnpm -r run size && pnpm test",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish"

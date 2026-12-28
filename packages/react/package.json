@@ -14,7 +14,11 @@
   "sideEffects": [
     "*.css"
   ],
+  "bin": {
+    "vera-check": "./bin/vera-check.mjs"
+  },
   "files": [
+    "bin",
     "dist",
     "theme",
     "theme.css",

@@ -6,18 +6,20 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { importLine } from "../src/lib/import-line.ts";
+import { readDemo } from "./code.ts";
 import { readPages } from "./site.ts";
 
 const FILE = fileURLToPath(new URL("../../../packages/react/AGENTS.md", import.meta.url));
 
 const pages = readPages();
 
-/** A page's text without links, which lead nowhere inside a package. */
+/** A page's text with the code of its examples, and without links, which lead nowhere inside a package. */
 const plain = (url: string) => {
   const page = pages.find((each) => each.url === url);
   if (!page) throw new Error(`${url} is gone, and AGENTS.md needs it`);
   return page.body
     .replace(/^<Related .*\/>$/gm, "")
+    .replace(/^<Demo of="(.+)" \/>$/gm, (_, of) => `\`\`\`tsx\n${readDemo(of)}\n\`\`\``)
     .replace(/\[([^\]]+)\]\(\/[^)]+\)/g, "$1")
     .replace(/^(#+) /gm, "$1# ")
     .trim();
@@ -48,11 +50,14 @@ all of it before you build or change a screen.
 
 1. **Design for this app.** Vera has parts and no page templates. Don't rebuild a page that you saw in
    an example, a story or another app. Begin with "Composing a Page" below.
-2. **Look for a part first.** The list is at the end. Write your own only when nothing fits, and say so.
-   Never rebuild a part by hand, such as a top bar, a menu, a table or an error page.
+2. **Look for a part first.** The list is at the end. When nothing fits, build your own from
+   Vera's classes: "Your Own Parts" below. Never rebuild a part that is in the list, such as a top bar,
+   a menu, a table or an error page.
 3. **Read a part's settings before you use it.** Each has a comment in the \`.d.ts\` files in \`dist\`.
    Never invent a setting: there is no \`color="blue"\`.
-4. **Tokens only.** No hex colors, no \`text-[13px]\`, no colors of Tailwind's own palette.
+4. **Tokens only.** No hex colors, no \`text-[13px]\`, no \`bg-gray-100\`, no \`@theme\` or
+   variables with values you made up. \`text-sm\`, \`rounded-lg\`, \`shadow-md\` and \`bg-primary\` do
+   nothing here, on purpose: never bring them back, use Vera's.
    - Surfaces: \`bg-background\`, \`bg-layer-01\`, \`bg-layer-02\`. Lines: \`border-border-subtle-01\`.
    - Text: \`text-text-primary\`, \`text-text-secondary\`. Styles: \`type-heading-03\`, \`type-body-01\`.
    - Space: \`gap-section-gap\`, \`gap-stack-md\`, \`gap-inline-sm\`, \`p-inset-lg\`. They follow the density.
@@ -66,6 +71,9 @@ all of it before you build or change a screen.
 9. **Only real things.** No search, bell, menu item, number or chart that the app has no use for.
 10. **Money, dates and numbers** go through \`FormattedValue\` and \`FormatProvider\`, never through your own formatting.
 11. **It works with a keyboard, a screen reader and a thumb.** Icon buttons have a label.
+12. **Run \`vera-check\` after every change to a screen,** and repair what it finds. If the app has no
+    script for it, add \`"check:vera": "vera-check"\` to its \`package.json\`. Only the developer allows a
+    value with \`vera-ok\`: ask first, and never write it to make the check pass.
 
 ## Setting Up
 
@@ -81,6 +89,10 @@ Dark is \`data-theme="dark"\` on \`<html>\`, compact is \`data-density="compact"
 ## Composing a Page
 
 ${plain("/patterns/composing-a-page")}
+
+## Your Own Parts
+
+${plain("/get-started/your-own-parts")}
 
 ## All Parts
 

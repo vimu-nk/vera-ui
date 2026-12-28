@@ -36,6 +36,16 @@ have. Point to them from the `AGENTS.md` of your app:
 Before you build or change a screen, read node_modules/@vera-ui/react/AGENTS.md and follow it.
 ```
 
+## Your Own Parts
+
+Build your own from Vera's classes, and change Vera's with `className` or `--vera-*` variables. The
+command `vera-check` comes with the package. It finds colors, text sizes, corners and shadows that
+somebody made up, and says what to use. Add it to the scripts of your app:
+
+```json
+"check:vera": "vera-check"
+```
+
 ## Your Currency, Language and Units
 
 The examples are American. Your app decides for itself, once, near its root:

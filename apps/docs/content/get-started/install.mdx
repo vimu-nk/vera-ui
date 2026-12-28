@@ -75,4 +75,6 @@ import { FormatProvider, ToastProvider, TooltipProvider } from "@vera-ui/react";
 
 ## What Changes in Tailwind
 
-Vera replaces Tailwind's own colors, text sizes, corners and shadows with its own, so nobody can pick a blue that is nearly right. `bg-layer-01` works and `bg-blue-500` is Vera's blue. Spacing such as `p-4` and layout such as `flex` stay as you know them.
+Vera replaces Tailwind's own colors, text sizes, corners and shadows with its own, so nobody can pick a blue that is nearly right. `bg-layer-01` works and `bg-blue-500` is Vera's blue. Spacing such as `p-4` and layout such as `flex` stay as you know them. `text-sm` and `rounded-lg` do nothing: [Your Own Parts](/get-started/your-own-parts) shows what to use.
+
+Keep the order of the imports. With Vera before Tailwind, all of Tailwind's own values come back.
