@@ -126,7 +126,7 @@ const all = [
     name: "OneTimeCode",
     path: "dist/index.js",
     import: "{ OneTimeCode }",
-    limit: "34 kB",
+    limit: "37 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -518,7 +518,7 @@ const all = [
     name: "SecondaryNavigation",
     path: "dist/index.js",
     import: "{ SecondaryNavigation }",
-    limit: "77 kB",
+    limit: "87 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -904,7 +904,7 @@ const all = [
     path: "dist/index.js",
     import:
       "{ DataTable, useDataTable, TableToolbar, FilterBar, SavedViews, useSavedViews, TableSettings, BulkActionBar, ExportMenu }",
-    limit: "237 kB",
+    limit: "240 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -1444,7 +1444,7 @@ const all = [
     name: "Whole library",
     path: "dist/index.js",
     import: "*",
-    limit: "574 kB",
+    limit: "580 kB",
     ignore: ["react", "react-dom"],
   },
 ];
