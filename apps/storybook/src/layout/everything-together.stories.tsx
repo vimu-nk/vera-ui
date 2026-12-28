@@ -391,3 +391,47 @@ export const KeepsYourPlace = meta.story({
     await settled();
   },
 });
+
+function Sections(): ReactElement {
+  const [page, setPage] = useState("orders");
+  // What a router does: the address first, then the page.
+  const open = (next: string, hash = "") => {
+    window.history.replaceState(
+      null,
+      "",
+      hash || window.location.pathname + window.location.search,
+    );
+    setPage(next);
+  };
+  return (
+    <AppShell pageKey={page}>
+      <Page header={<PageHeader title={page === "orders" ? "Orders" : "Nicole Parker"} />}>
+        {page === "orders" ? (
+          <Button onClick={() => open("profile", "#activity")}>See the Activity</Button>
+        ) : (
+          <>
+            <div className="h-[150dvh]">About Nicole</div>
+            <section id="activity" aria-label="Activity" className="h-[150dvh]">
+              <Button onClick={() => open("orders")}>Back to Orders</Button>
+            </section>
+          </>
+        )}
+      </Page>
+    </AppShell>
+  );
+}
+
+/** A link such as /profile#activity opens the page at that section, not at the top. */
+export const OpensAtASection = meta.story({
+  render: () => <Sections />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "See the Activity" }));
+    const section = await canvas.findByRole("region", { name: "Activity" });
+    await waitFor(() => expect(section.getBoundingClientRect().top).toBeLessThan(200));
+    await expect(section.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    // A page without a section in its address still starts at the top.
+    await userEvent.click(canvas.getByRole("button", { name: "Back to Orders" }));
+    await waitFor(() => expect(canvas.getByRole("heading", { level: 1 })).toBeVisible());
+    await expect(document.querySelector("main")?.scrollTop).toBe(0);
+  },
+});

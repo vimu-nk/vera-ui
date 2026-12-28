@@ -31,8 +31,9 @@ export interface AppShellProps {
   /** A Page. */
   children: ReactNode;
   /**
-   * Changes with every page, usually the address. A new page then starts at the top, Back
-   * returns to where people had scrolled, and screen readers move on to the new page.
+   * Changes with every page, usually the address. A new page then starts at the top, or at the
+   * section that the address names after a "#". Back returns to where people had scrolled, and
+   * screen readers move on to the new page.
    */
   pageKey?: string;
   /**
@@ -156,7 +157,24 @@ function Frame({
 /** Where people were on each page, for as long as the app is open. */
 const places = new Map<string, number>();
 
-/** Starts a new page at the top, and brings people back to their place when they go back. */
+/** The part of the page that the address names, as in "/profile#activity". */
+function namedIn(page: HTMLElement): HTMLElement | null {
+  const name = window.location.hash.slice(1);
+  if (!name) return null;
+  let id = name;
+  try {
+    id = decodeURIComponent(name);
+  } catch {
+    // A lone "%" is not an encoded sign. Then the id is what it says.
+  }
+  const part = document.getElementById(id);
+  return part && page.contains(part) ? part : null;
+}
+
+/**
+ * Starts a new page at the top or at the section in its address, and brings people back to their
+ * place when they go back.
+ */
 function usePlace(main: { current: HTMLElement | null }, key: string | undefined) {
   const returning = useRef(false);
   const before = useRef(key);
@@ -192,9 +210,12 @@ function usePlace(main: { current: HTMLElement | null }, key: string | undefined
     const el = main.current;
     if (!el || key === undefined || before.current === key) return;
     before.current = key;
-    const top = returning.current ? (places.get(key) ?? 0) : 0;
+    const back = returning.current;
+    const top = back ? (places.get(key) ?? 0) : 0;
     returning.current = false;
     const go = () => {
+      const part = back ? null : namedIn(el);
+      if (part) return part.scrollIntoView({ block: "start", behavior: "instant" });
       el.scrollTop = top;
       if (el.scrollTop !== top) window.scrollTo({ top, behavior: "instant" });
     };
@@ -203,7 +224,7 @@ function usePlace(main: { current: HTMLElement | null }, key: string | undefined
     // Someone who is typing in the header, or already on the page, stays where they are.
     if (!el.contains(active) && !(active instanceof HTMLElement && isTypingIn(active)))
       el.focus({ preventScroll: true });
-    if (top === 0) return;
+    if (top === 0 && (back || !window.location.hash)) return;
     // The rows may still be loading. Try again as the page grows, until people scroll themselves.
     const sizes = new ResizeObserver(go);
     for (const child of Array.from(el.children)) sizes.observe(child);
