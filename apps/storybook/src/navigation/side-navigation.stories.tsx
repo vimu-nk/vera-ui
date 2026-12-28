@@ -274,13 +274,14 @@ export const WithOwnContent = meta.story({
     await expect(panel.getBoundingClientRect().height).toBe(main.clientHeight);
     screen.getByRole("treeitem", { name: "Terms" }).focus();
     await userEvent.keyboard("{ArrowRight}");
-    await expect(await screen.findByRole("treeitem", { name: "Spring" })).toBeVisible();
+    const inside = await screen.findByRole("treeitem", { name: "Spring" });
+    await waitFor(() => expect(inside).toBeVisible());
     await userEvent.click(screen.getByRole("button", { name: "Fold Folders" }));
     await expect(panel).toHaveAttribute("data-state", "rail");
     await waitFor(() => expect(panel.getBoundingClientRect().width).toBeLessThan(80));
     await expect(screen.queryByRole("tree")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Open Folders" }));
-    await expect(screen.getByRole("treeitem", { name: "Spring" })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("treeitem", { name: "Spring" })).toBeVisible());
     await userEvent.unhover(screen.getByRole("button", { name: "Fold Folders" }));
     await settled();
   },

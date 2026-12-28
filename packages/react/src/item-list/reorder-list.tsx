@@ -28,7 +28,10 @@ export interface ReorderListProps {
   selected?: string | null;
   /** Called with the `id` of the row people press. Leave it out for rows that open nothing. */
   onSelectedChange?: (id: string) => void;
-  /** Counts the rows. The number turns into the grip when people point at the row. */
+  /**
+   * Counts the rows. The number turns into the grip when people point at the row. On touch screens
+   * both show.
+   */
   numbered?: boolean;
   /** Lines between rows. @default true */
   divided?: boolean;
@@ -130,7 +133,8 @@ export function ReorderList({
             )}
           >
             <MoveHandle
-              name={nameOf(index)}
+              // The number is on the button, so its name has it too.
+              name={numbered ? words.numbered(index + 1, nameOf(index)) : nameOf(index)}
               at={index}
               last={items.length - 1}
               onMove={(to) => move(item.id, to)}
@@ -138,8 +142,17 @@ export function ReorderList({
               justDragged={justDragged}
               className="z-1 text-item-description"
             >
-              {numbered ? index + 1 : undefined}
+              {numbered && index + 1}
             </MoveHandle>
+            {/* On touch screens the grip always shows, so the number stands beside it. */}
+            {numbered && (
+              <span
+                aria-hidden="true"
+                className="hidden type-body-compact-01 text-item-description tabular-nums pointer-coarse:inline"
+              >
+                {index + 1}
+              </span>
+            )}
             <ItemContent item={item}>
               {onSelectedChange ? (
                 <button

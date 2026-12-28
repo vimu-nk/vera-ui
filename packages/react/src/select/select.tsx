@@ -165,7 +165,7 @@ export function Select<Value extends string = string>({
       multiple={multiple}
       value={value as never}
       defaultValue={defaultValue as never}
-      onValueChange={onValueChange as ((next: unknown) => void) | undefined}
+      onValueChange={(next) => (onValueChange as ((next: unknown) => void) | undefined)?.(next)}
       disabled={disabled}
       readOnly={readOnly}
       required={required ?? field.required}

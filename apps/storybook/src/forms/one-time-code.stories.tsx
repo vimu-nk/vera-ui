@@ -40,7 +40,7 @@ function Checked() {
     </Field>
   );
 }
-/** The boxes are locked while the code is checked, and the focus stays in them. */
+/** The boxes are locked while the code is checked. After a wrong one, people start over. */
 export const CheckedByTheApp = meta.story({
   render: () => <Checked />,
   play: async ({ canvas, userEvent }) => {
@@ -54,7 +54,11 @@ export const CheckedByTheApp = meta.story({
     await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent(/doesn't match/));
     await expect(last).toHaveAttribute("aria-invalid", "true");
     await expect(last).not.toHaveAttribute("readonly");
-    await userEvent.keyboard("6");
+    // Back at the start: the next key empties the boxes, also when it is the same as before.
+    await waitFor(() => expect(first).toHaveFocus());
+    await userEvent.keyboard("1");
+    await expect(last).toHaveValue("");
+    await userEvent.keyboard("23456");
     await waitFor(() => expect(canvas.getByText("Code accepted")).toBeVisible());
     await expect(last).toHaveValue("6");
     await expect(last).not.toHaveAttribute("aria-invalid");

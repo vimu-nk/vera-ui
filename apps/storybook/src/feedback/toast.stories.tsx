@@ -189,13 +189,17 @@ function DialogExample() {
 }
 /** On a phone, the toast moves to the top, so the buttons of the dialog stay free. */
 export const OverADialog = meta.story({
+  // Also in the tests: Storybook gives the page the size of a phone.
+  globals: { viewport: { value: "mobile2" } },
   render: () => <DialogExample />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Upload Files" }));
     const upload = await within(document.body).findByRole("button", { name: "Upload" });
     await waitFor(() => expect(upload).toBeVisible());
     await userEvent.click(upload);
-    const title = await within(document.body).findByText("1 File Didn't Upload");
+    const title = await within(document.body).findByText("1 File Didn't Upload", {
+      selector: "h2",
+    });
     await waitFor(() => expect(title).toBeVisible());
     await settled();
     const button = upload.getBoundingClientRect();

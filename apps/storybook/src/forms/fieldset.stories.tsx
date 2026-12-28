@@ -64,7 +64,7 @@ export const LikeAField = meta.story({
     </div>
   ),
   play: async ({ canvas }) => {
-    const group = canvas.getByRole("group", { name: "Photo (Optional)" });
+    const group = canvas.getByRole("group", { name: /^Photo/ });
     const legend = getComputedStyle(within(group).getByText("Photo"));
     const label = getComputedStyle(canvas.getByText("Name"));
     await expect([legend.fontSize, legend.fontWeight]).toEqual([label.fontSize, label.fontWeight]);

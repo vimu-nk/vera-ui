@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogTrigger,
   Field,
+  Link,
   Select,
   TextInput,
   useDialog,
@@ -193,6 +194,7 @@ export const LongBody = meta.story({
               <p key={line}>{line}</p>
             ),
           )}
+          <Link href="#terms">Download the Terms</Link>
         </div>
       </DialogContent>
     </Dialog>

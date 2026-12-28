@@ -1,5 +1,5 @@
 import { OTPField } from "@base-ui/react/otp-field";
-import { Fragment, type ReactElement, useId } from "react";
+import { Fragment, type KeyboardEvent, type ReactElement, useEffect, useId, useRef } from "react";
 import { useFieldContext } from "../field/field";
 import { InlineMessage, type InlineMessageState } from "../inline-message/inline-message";
 import { cn, tv } from "../lib/cn";
@@ -76,6 +76,30 @@ export function OneTimeCode({
   const nameId = useId();
   const name = rest["aria-label"];
   const styles = otpStyles({ size });
+  const root = useRef<HTMLDivElement>(null);
+  // After a wrong code people start over: back to the first box, and their next key empties all.
+  // Typed over box by box, a full code would never count as complete again.
+  const startOver = useRef(false);
+  useEffect(() => {
+    const box = root.current?.querySelector<HTMLInputElement>("input:not([aria-hidden])");
+    startOver.current =
+      status === "wrong" && Boolean(root.current?.contains(document.activeElement));
+    if (!startOver.current) return;
+    box?.focus();
+    box?.select();
+  }, [status]);
+  const empty = (event: KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void }) => {
+    const { key, ctrlKey, metaKey, altKey } = event;
+    // Keyboards on Android don't say which key it was.
+    const types = (key.length === 1 || key === "Unidentified") && !ctrlKey && !metaKey && !altKey;
+    if (!startOver.current || !types) return;
+    startOver.current = false;
+    event.preventBaseUIHandler();
+    // The field's own shortcut to empty it, so the app hears of it the usual way.
+    event.currentTarget.dispatchEvent(
+      new window.KeyboardEvent("keydown", { key: "Backspace", ctrlKey: true, bubbles: true }),
+    );
+  };
   const wrong = status === "wrong" ? { "aria-invalid": true, "data-invalid": "" } : undefined;
   const boxes = (
     <OTPField.Root
@@ -108,6 +132,7 @@ export function OneTimeCode({
             aria-label={index === 0 ? undefined : words.character(index + 1, length)}
             aria-labelledby={index === 0 && name ? nameId : undefined}
             autoFocus={autoFocus && index === 0}
+            onKeyDown={empty}
             {...wrong}
             className={cn(styles.slot())}
           />
@@ -116,7 +141,7 @@ export function OneTimeCode({
     </OTPField.Root>
   );
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div ref={root} className="flex min-w-0 flex-col gap-1.5">
       {boxes}
       {/* The line keeps its room, so nothing below moves when it speaks. */}
       {status && (

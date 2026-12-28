@@ -24,7 +24,7 @@ Use it to check that somebody has the phone or the email they gave you. For a wh
 
 ### Check It by Itself
 
-`onValueComplete` runs with the last digit, so there is no button to look for. `status` tells people how the check goes: `checking` and `accepted` lock the boxes, and `wrong` asks them to try again.
+`onValueComplete` runs with the last digit, so there is no button to look for. `status` tells people how the check goes: `checking` and `accepted` lock the boxes. `wrong` asks them to try again: the first box has the focus, and their next key empties all boxes.
 
 <Demo of="one-time-code/check" />
 

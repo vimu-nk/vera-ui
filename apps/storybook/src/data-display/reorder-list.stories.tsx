@@ -59,7 +59,7 @@ const titles = () =>
 export const Default = meta.story({
   render: () => <Ordered />,
   play: async ({ canvas }) => {
-    const grip = canvas.getByRole("button", { name: "Move Income and Costs" });
+    const grip = canvas.getByRole("button", { name: "Move 3. Income and Costs" });
     const row = grip.closest("li") as HTMLElement;
     const { x, y, height } = grip.getBoundingClientRect();
     const at = (by: number) => ({ clientX: x + 5, clientY: y + 5 + by });
@@ -123,7 +123,7 @@ export const OwnContent = meta.story({
     />
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Move Albany" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Move 1. Albany" })).toBeVisible();
   },
 });
 
