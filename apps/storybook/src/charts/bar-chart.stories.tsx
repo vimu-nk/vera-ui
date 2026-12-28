@@ -153,3 +153,31 @@ export const UpToAHundred = meta.story({
     await waitFor(() => expect(writtenOn(canvasElement)).toContain("100"));
   },
 });
+
+/** The first series has nothing for Q2. The quarters keep their order. */
+export const NamesKeepTheirPlace = meta.story({
+  render: () => (
+    <BarChart
+      label="Scores"
+      data={[
+        { quarter: "Q1", you: 71, average: 68 },
+        { quarter: "Q2", you: null, average: 74 },
+        { quarter: "Q3", you: 80, average: 70 },
+      ]}
+      x="quarter"
+      series={[
+        { key: "you", name: "You" },
+        { key: "average", name: "Average" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(writtenOn(canvasElement).filter((text) => text.startsWith("Q"))).toEqual([
+        "Q1",
+        "Q2",
+        "Q3",
+      ]),
+    );
+  },
+});

@@ -178,13 +178,11 @@ export function placeScale(model: ChartModel, width: number) {
   const { axis, rows } = model;
   const room = Math.max(2, Math.floor((width - 48) / (axis.grain === "time" ? 72 : 60)));
   if (axis.kind === "name") {
-    const values = everyFew(
-      rows.map((row) => row.id),
-      (id) => id,
-      width,
-    );
+    const ids = rows.map((row) => row.id);
+    const values = everyFew(ids, (id) => id, width);
     return {
-      scale: () => scalePoint<string>().padding(0.1),
+      // Ready-made: given a function, the engine takes the order from the marks, first drawn first.
+      scale: scalePoint<string>().domain(ids).padding(0.1),
       axis: {
         line: { stroke: "var(--vera-plot-axis)", strokeOpacity: 1 },
         ticks: { size: 0, padding: 8, values },

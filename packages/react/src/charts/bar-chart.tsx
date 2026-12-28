@@ -199,11 +199,11 @@ export function BarPlot<Row>({
     const body = chipped ? { ...shared, fill: "transparent", stroke: "none" } : shared;
     const ids = model.rows.map((row) => row.id);
     const names = {
-      scale: () =>
-        scaleBand<string>()
-          .domain(ids)
-          .paddingInner(many && !stacked ? 0.28 : 0.32)
-          .paddingOuter(0.16),
+      // Ready-made: given a function, the engine takes the order from the marks, first drawn first.
+      scale: scaleBand<string>()
+        .domain(ids)
+        .paddingInner(many && !stacked ? 0.28 : 0.32)
+        .paddingOuter(0.16),
       axis: {
         line: false as const,
         ticks: {

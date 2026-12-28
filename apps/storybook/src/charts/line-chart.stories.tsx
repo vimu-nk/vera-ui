@@ -136,3 +136,29 @@ export const UpToAHundred = meta.story({
     await expect(writtenOn(canvasElement)).not.toContain("120");
   },
 });
+
+/** Test B has no result and no likely range yet. It keeps its place, with a gap. */
+export const NamesKeepTheirPlace = meta.story({
+  render: () => (
+    <LineChart
+      label="Scores"
+      data={[
+        { test: "Test A", average: 58, low: 31, high: 82 },
+        { test: "Test B", average: null, low: null, high: null },
+        { test: "Test C", average: 66, low: 40, high: 97 },
+      ]}
+      x="test"
+      series={[{ key: "average", name: "Average" }]}
+      likely={["low", "high"]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(writtenOn(canvasElement).filter((text) => text.startsWith("Test"))).toEqual([
+        "Test A",
+        "Test B",
+        "Test C",
+      ]),
+    );
+  },
+});
