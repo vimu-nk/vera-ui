@@ -181,6 +181,38 @@ export const StartsOnTheFirstField = meta.story({
   },
 });
 
+/** A line above the footer says that the body goes on, and one under the title that it began. */
+export const LongBody = meta.story({
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Read Terms</DialogTrigger>
+      <DialogContent title="Terms of Use" footer={<Button>Accept</Button>}>
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 40 }, (_, i) => `${i + 1}. Keep a copy of every signed form.`).map(
+            (line) => (
+              <p key={line}>{line}</p>
+            ),
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Read Terms" }));
+    const dialog = await screen.findByRole("dialog", { name: "Terms of Use" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    const [header, body, footer] = Array.from(dialog.children) as HTMLElement[];
+    const line = (el: HTMLElement | undefined, edge: "Top" | "Bottom") =>
+      el && getComputedStyle(el)[`border${edge}Color`];
+    const none = "rgba(0, 0, 0, 0)";
+    await waitFor(() => expect(line(footer, "Top")).not.toBe(none));
+    await expect(line(header, "Bottom")).toBe(none);
+    body?.scrollTo({ top: body.scrollHeight });
+    await waitFor(() => expect(line(header, "Bottom")).not.toBe(none));
+    await waitFor(() => expect(line(footer, "Top")).toBe(none));
+  },
+});
+
 /** While something runs, no way out works: not Escape, not the ✕, not a click beside it. */
 export const Locked = meta.story({
   name: "Locked while something runs",

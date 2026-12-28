@@ -196,9 +196,9 @@ export function DialogContent({
     // Starting over while the dialog opens or closes is not a step.
     if (!open || !wasOpen) return;
     if (from === undefined || step === undefined || from === step) return;
-    if (body.ref.current) body.ref.current.scrollTop = 0;
-    playStep(step > from ? 1 : -1, heading.current, body.ref.current);
-  }, [step, open, playStep, body.ref]);
+    if (body.area.current) body.area.current.scrollTop = 0;
+    playStep(step > from ? 1 : -1, heading.current, body.area.current);
+  }, [step, open, playStep, body.area]);
 
   return (
     <BaseDialog.Portal>
@@ -210,7 +210,7 @@ export function DialogContent({
           ref={popup}
           initialFocus={
             initialFocus ??
-            ((way) => (way === "touch" ? popup.current : (firstField(body.ref.current) ?? true)))
+            ((way) => (way === "touch" ? popup.current : (firstField(body.area.current) ?? true)))
           }
           style={springStyle(smooth)}
           className={cn(styles.popup(), modalMotion, "pointer-events-auto", className)}

@@ -1,4 +1,11 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type RefCallback,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { springEasing } from "./motion";
 
 /**
@@ -56,36 +63,44 @@ export const sheetHandle = "mx-auto mt-1 mb-2 h-1 w-9 shrink-0 rounded-full bg-s
 
 /**
  * Which edges of a scrolling area have more content past them, so headers and footers only
- * draw a dividing line when something is hidden behind them.
+ * draw a dividing line when something is hidden behind them. The area may come later than the part
+ * that asks, as in a dialog, so it listens from the moment `ref` gets it. `area` holds it.
  */
 export function useScrollEdges<T extends HTMLElement>(): {
-  ref: RefObject<T | null>;
+  ref: RefCallback<T>;
+  area: RefObject<T | null>;
   top: boolean;
   bottom: boolean;
 } {
-  const ref = useRef<T | null>(null);
+  const area = useRef<T | null>(null);
   const [edges, setEdges] = useState({ top: false, bottom: false });
-  const measure = useCallback(() => {
-    const el = ref.current;
+  const ref = useCallback((el: T | null) => {
+    area.current = el;
     if (!el) return;
-    const top = el.scrollTop > 0;
-    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
-    setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
-  }, []);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    measure();
-    el.addEventListener("scroll", measure, { passive: true });
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    for (const child of Array.from(el.children)) observer.observe(child);
-    return () => {
-      el.removeEventListener("scroll", measure);
-      observer.disconnect();
+    const measure = () => {
+      const top = el.scrollTop > 0;
+      const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
     };
-  }, [measure]);
-  return { ref, ...edges };
+    const sizes = new ResizeObserver(measure);
+    // The next step of a dialog brings other children.
+    const watch = () => {
+      sizes.disconnect();
+      sizes.observe(el);
+      for (const child of Array.from(el.children)) sizes.observe(child);
+    };
+    const children = new MutationObserver(watch);
+    children.observe(el, { childList: true });
+    el.addEventListener("scroll", measure, { passive: true });
+    watch();
+    return () => {
+      area.current = null;
+      el.removeEventListener("scroll", measure);
+      children.disconnect();
+      sizes.disconnect();
+    };
+  }, []);
+  return { ref, area, ...edges };
 }
 
 /** True when the keyboard event comes from somewhere people type. */

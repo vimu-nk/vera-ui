@@ -256,8 +256,8 @@ export function DrawerContent({
     if (direction.current === null) return;
     const way = direction.current;
     direction.current = null;
-    if (body.ref.current) body.ref.current.scrollTop = 0;
-    playStep(way, heading.current, body.ref.current);
+    if (body.area.current) body.area.current.scrollTop = 0;
+    playStep(way, heading.current, body.area.current);
   }, [title, position]);
 
   return (
@@ -270,7 +270,7 @@ export function DrawerContent({
           ref={popup}
           // On the first field of a form. Without one, or on touch, on the drawer itself.
           initialFocus={(way) =>
-            (way !== "touch" && firstField(body.ref.current)) || popup.current
+            (way !== "touch" && firstField(body.area.current)) || popup.current
           }
           style={{ ...springStyle(smooth), "--drawer-width": `${width}px` } as CSSProperties}
           className={cn(styles.popup(), "pointer-events-auto", className)}
