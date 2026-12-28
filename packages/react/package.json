@@ -18,7 +18,8 @@
     "dist",
     "theme",
     "theme.css",
-    "fonts.css"
+    "fonts.css",
+    "AGENTS.md"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

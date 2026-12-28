@@ -34,7 +34,7 @@ export interface NavigationMenuProps {
   items: readonly NavigationMenuItem[];
   /** The `id` of the item or link people are on. */
   current?: string | null;
-  /** header is for the dark App Header; page for a light surface. @default "header" */
+  /** `header` is for the App Header, `page` for anywhere else. @default "header" */
   surface?: "header" | "page";
   /** Names it for screen readers. @default "Areas" */
   label?: string;

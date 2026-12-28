@@ -1798,43 +1798,43 @@
     }
   },
   "app-header": {
-    "$description": "App Header: dark ink in light and dark themes",
+    "$description": "App Header: the same surface as Side Navigation. Black is a setting of the part",
     "$type": "color",
     "background": {
-      "$value": "{color.gray.975}"
+      "$value": "{color.layer.01}"
     },
     "border": {
-      "$value": "{color.gray.900}"
+      "$value": "{color.border.subtle.01}"
     },
     "text": {
-      "$value": "{color.white}"
+      "$value": "{color.text.primary}"
     },
     "text-muted": {
-      "$value": "{color.gray.300}"
+      "$value": "{color.text.secondary}"
     },
     "icon": {
-      "$value": "{color.gray.200}"
+      "$value": "{color.icon.secondary}"
     },
     "item-background-hover": {
-      "$value": "{color.gray.900}"
+      "$value": "{color.layer.01.hover}"
     },
     "item-background-active": {
-      "$value": "{color.gray.800}"
+      "$value": "{color.layer.01.active}"
     },
     "field-background": {
-      "$value": "{color.gray.950}"
+      "$value": "{color.field.01}"
     },
     "field-border": {
-      "$value": "{color.gray.800}"
+      "$value": "{color.border.field}"
     },
     "field-border-hover": {
-      "$value": "{color.gray.700}"
+      "$value": "{color.text.secondary}"
     },
     "focus": {
-      "$value": "{color.blue.300}"
+      "$value": "{color.focus}"
     },
     "marker": {
-      "$value": "{color.blue.400}"
+      "$value": "{color.interactive}"
     },
     "environment-warning": {
       "$value": "{color.yellow.400}"

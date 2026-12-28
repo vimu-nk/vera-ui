@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
 import { importLine } from "../src/lib/import-line.ts";
-import { readDemo, readReadyMade } from "./code.ts";
+import { readDemo } from "./code.ts";
 import { type PropTable, readProps } from "./props.ts";
 import { type PageInfo, readPages } from "./site.ts";
 import { readTokens } from "./tokens.ts";
@@ -18,7 +18,6 @@ const SECTIONS = [
   ["personas", "Personas"],
   ["patterns", "Patterns"],
   ["writing", "Writing"],
-  ["examples", "Examples"],
   ["components", "Components"],
   ["resources", "Resources"],
 ] as const;
@@ -60,11 +59,6 @@ async function toText(page: PageInfo & { body: string }): Promise<string> {
   let text = page.body.replace(/```[\s\S]*?```/g, aside);
   text = text.replace(/^import .*;\n/gm, "");
   text = text.replace(/<(?:Live)?Demo ([^>]*)\/>/g, (_, of) => aside(example(attribute(of, "of"))));
-  text = text.replace(/<ReadyMade ([^>]*)\/>/g, (_, of) =>
-    of.includes("withCode={false}")
-      ? ""
-      : aside(`\`\`\`tsx\n${readReadyMade(attribute(of, "of"))}\n\`\`\``),
-  );
   text = text.replace(
     /<(Do|Dont) ([^>]*)>([\s\S]*?)<\/\1>/g,
     (_, kind, of, words) =>

@@ -1,6 +1,6 @@
 ---
 title: App Header
-description: "The dark bar on top: logo, search, alerts and your account."
+description: "The bar on top: logo, search, alerts and your account."
 group: Navigation
 order: 3
 package: "@vera-ui/react"
@@ -22,11 +22,17 @@ Use one in every app, on every page. It holds what is true everywhere: which app
 
 <Demo of="app-header/test" wide />
 
+### A Black Bar
+
+The bar looks like the navigation below it and follows the theme. With `theme="dark"` it stays black in light too. Your logo then needs its version for a dark background.
+
+<Demo of="app-header/dark" wide />
+
 ## Do and Don't
 
 **Two or three actions, not eight.** Everything in the bar is on every page, all day long.
 
-**Keep it dark.** The ink is Vera's own signature and the same in both themes. Your logo needs a version for a dark background.
+**Don't build a bar of your own.** This one lines up with the navigation and the page, and follows the space and the density of the app.
 
 ## Wording
 

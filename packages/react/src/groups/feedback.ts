@@ -13,6 +13,8 @@ export type {
   ErrorBoundaryProps,
 } from "../error-boundary/error-boundary";
 export { ErrorBoundary } from "../error-boundary/error-boundary";
+export type { ErrorPageKind, ErrorPageProps } from "../error-page/error-page";
+export { ErrorPage } from "../error-page/error-page";
 export type { FreshnessProps, SyncState, SyncStatusProps } from "../freshness/freshness";
 export { Freshness, SyncStatus } from "../freshness/freshness";
 export type { InlineMessageProps, InlineMessageState } from "../inline-message/inline-message";

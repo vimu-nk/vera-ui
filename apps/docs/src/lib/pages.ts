@@ -2,7 +2,6 @@ import { pages } from "virtual:site";
 import {
   Boat,
   Books,
-  Browser,
   Browsers,
   Cards,
   ChartBar,
@@ -130,13 +129,6 @@ export const navigation: NavSection[] = [
         label: "Writing",
         icon: PencilLine,
         items: inside("writing").map(toItem),
-      },
-      {
-        id: "/examples",
-        href: overview("/examples"),
-        label: "Examples",
-        icon: Browser,
-        items: inside("examples").map(toItem),
       },
     ],
   },

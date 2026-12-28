@@ -96,7 +96,6 @@ const ABOUT: Record<string, string> = {
   Personas: "Five people who use apps in very different ways, and how to build for each.",
   Patterns: "How the parts work together for jobs that every app has.",
   Writing: "The words on buttons, in errors and on empty pages.",
-  Examples: "Whole pages to try and to copy, each with the reasons behind it.",
   Resources: "What is new, how to help, and the small print.",
   ...Object.fromEntries(groups.map(({ title, description }) => [title, description])),
 };

@@ -64,7 +64,7 @@ function Demo({ environment }: { environment?: { label: string; tone?: "warning"
   );
 }
 
-/** Dark ink on both themes: product, search, a few actions, and the account. */
+/** The surface of the Side Navigation: product, search, a few actions, and the account. */
 export const Default = meta.story({
   render: () => <Demo />,
   play: async () => {
@@ -91,4 +91,18 @@ export const TestEnvironment = meta.story({
 /** A calmer color for training and demo copies. */
 export const TrainingEnvironment = meta.story({
   render: () => <Demo environment={{ label: "Training", tone: "info" }} />,
+});
+
+/** Black in both themes, for an app that wants it. */
+export const Dark = meta.story({
+  render: () => (
+    <>
+      <AppHeader product="Vera People" theme="dark" search={{ onOpen: () => {} }} />
+      <div data-testid="ink" className="bg-gray-975" />
+    </>
+  ),
+  play: async () => {
+    const colorOf = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
+    await expect(colorOf(screen.getByRole("banner"))).toBe(colorOf(screen.getByTestId("ink")));
+  },
 });

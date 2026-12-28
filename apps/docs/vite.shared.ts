@@ -16,11 +16,6 @@ export const alias = [
     find: "your-router",
     replacement: fileURLToPath(new URL("./src/lib/demo-router.tsx", import.meta.url)),
   },
-  // The ready-made pages are written once, for Storybook, and shown here as they are.
-  {
-    find: /^ready-made\//,
-    replacement: fileURLToPath(new URL("../storybook/src/pages/", import.meta.url)),
-  },
 ];
 
 /** What the website and its preview build in the same way. */

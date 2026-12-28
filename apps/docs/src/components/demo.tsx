@@ -1,13 +1,5 @@
 import { CheckCircle, XCircle } from "@phosphor-icons/react";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-  Icon,
-  SegmentedControl,
-  ToggleButton,
-} from "@vera-ui/react";
+import { Icon, SegmentedControl, ToggleButton } from "@vera-ui/react";
 import {
   type ComponentType,
   type ReactElement,
@@ -52,7 +44,6 @@ const useHere = (late: boolean): boolean =>
 /** An example on a page of its own, for parts that fill a window. */
 function Screen({
   of,
-  start,
   theme,
   density,
   title,
@@ -60,8 +51,6 @@ function Screen({
   className,
 }: {
   of: string;
-  /** Where to start in the app of ready-made pages, instead of an example. */
-  start?: string;
   theme: "light" | "dark";
   density: "compact" | "default";
   title: string;
@@ -70,7 +59,7 @@ function Screen({
   className: string;
 }): ReactElement {
   const query = new URLSearchParams({
-    ...(start ? { start } : { demo: of }),
+    demo: of,
     theme,
     density,
     ...(bare ? { bare: "1" } : {}),
@@ -115,17 +104,10 @@ function Desk({ width, height, children }: { width: number; height: number; chil
 function Window({
   size,
   ...rest
-}: Pick<Parameters<typeof Screen>[0], "of" | "start" | "theme" | "density"> & {
+}: Pick<Parameters<typeof Screen>[0], "of" | "theme" | "density"> & {
   size: true | "low" | "desk";
 }): ReactElement {
-  // A ready-made page gets the window of a laptop, an example a smaller one.
-  const height = rest.start
-    ? "h-[820px]"
-    : size === "desk"
-      ? "h-[700px]"
-      : size === "low"
-        ? "h-72"
-        : "h-[36rem]";
+  const height = size === "desk" ? "h-[700px]" : size === "low" ? "h-72" : "h-[36rem]";
   const screen = (
     <Screen
       {...rest}
@@ -136,7 +118,7 @@ function Window({
   );
   if (size !== "desk") return screen;
   return (
-    <Desk width={rest.start ? 1312 : 1120} height={rest.start ? 820 : 700}>
+    <Desk width={1120} height={700}>
       {screen}
     </Desk>
   );
@@ -188,20 +170,11 @@ export function LiveDemo({
   of,
   part: Part,
   source,
-  start,
-  title,
   phone: startsAsPhone = false,
   wide = false,
   screen = false,
   late = false,
-  withCode = true,
 }: FromMdx & {
-  /** Left out when the page shows the same file already. */
-  withCode?: boolean;
-  /** Where to start in the app of ready-made pages, instead of an example. */
-  start?: string;
-  /** Names the code. */
-  title?: string;
   /** Starts at the width of a phone, for a part that wide screens don't show. */
   phone?: boolean;
   /** Takes the whole width, for tables, charts and pages. */
@@ -224,9 +197,7 @@ export function LiveDemo({
   const shownDensity = (compact ?? usuallyCompact) ? "compact" : "default";
   return (
     <div className="my-6">
-      <div
-        className={`overflow-hidden border border-border-subtle-01 ${withCode ? "rounded-t-container border-b-0" : "rounded-container"}`}
-      >
+      <div className="overflow-hidden rounded-t-container border border-border-subtle-01 border-b-0">
         <div className="flex flex-wrap items-center gap-2 border-border-subtle-01 border-b bg-layer-01 p-2">
           <SegmentedControl
             aria-label="Theme of This Example"
@@ -256,34 +227,11 @@ export function LiveDemo({
           >
             Compact
           </ToggleButton>
-          {start && (
-            <Dialog>
-              <DialogTrigger render={<Button size="sm" variant="ghost" className="ms-auto" />}>
-                Fill the Window
-              </DialogTrigger>
-              <DialogContent
-                size="full"
-                title={title ?? "Example"}
-                className="[&>div:last-child]:overflow-hidden [&>div:last-child]:p-0"
-              >
-                <Screen
-                  of={of}
-                  start={start}
-                  bare
-                  theme={shownTheme}
-                  density={shownDensity}
-                  title="The example in a window of its own"
-                  className="block h-full w-full"
-                />
-              </DialogContent>
-            </Dialog>
-          )}
         </div>
         {phone ? (
           <div className="flex justify-center bg-background p-4">
             <Screen
               of={of}
-              start={start}
               bare={Boolean(screen)}
               theme={shownTheme}
               density={shownDensity}
@@ -292,7 +240,7 @@ export function LiveDemo({
             />
           </div>
         ) : screen ? (
-          <Window of={of} start={start} size={screen} theme={shownTheme} density={shownDensity} />
+          <Window of={of} size={screen} theme={shownTheme} density={shownDensity} />
         ) : (
           // Without a choice of its own, the example follows the page.
           <div
@@ -305,27 +253,10 @@ export function LiveDemo({
           </div>
         )}
       </div>
-      {withCode && <CodeBlock {...source} maxLines={14} className="my-0 rounded-t-none" />}
+      <CodeBlock {...source} maxLines={14} className="my-0 rounded-t-none" />
     </div>
   );
 }
-
-const Nothing = () => null;
-
-/** One of the ready-made pages, in the app that they all belong to, with its code. */
-export const ReadyMade = ({
-  name,
-  ...rest
-}: {
-  /** The file of the page, such as `list`. */
-  of: string;
-  start: string;
-  /** The name of the page, for the window that it fills. */
-  name: string;
-  source: Source;
-  phone?: boolean;
-  withCode?: boolean;
-}): ReactElement => <LiveDemo {...rest} title={name} part={Nothing} screen="desk" />;
 
 /** Two examples beside each other: how to do it, and how not to. */
 export function Compare({ children }: { children: ReactNode }): ReactElement {

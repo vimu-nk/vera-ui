@@ -28,6 +28,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: node apps/docs/build/agents.ts --check
       - run: pnpm build
       - run: node scripts/check-styles.mjs
       - run: node scripts/check-words.mjs

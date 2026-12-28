@@ -3,8 +3,7 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "your-router": ["./src/lib/demo-router.tsx"],
-      "ready-made/*": ["../storybook/src/pages/*"]
+      "your-router": ["./src/lib/demo-router.tsx"]
     },
     "types": ["vite/client", "node"],
     "declaration": false,

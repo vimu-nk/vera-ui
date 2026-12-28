@@ -61,7 +61,6 @@ export default defineConfig({
               name: "add-ons",
               test: /packages\/(?:maps|barcodes|signature|editor|phone|rive|shipping)\/dist/,
             },
-            { name: "ready-made", test: /storybook\/src\// },
             { name: "tokens", test: /virtual:tokens/ },
             { name: "examples", test: /src\/demos\// },
             { name: "pages", test: /content\/|virtual:props/ },

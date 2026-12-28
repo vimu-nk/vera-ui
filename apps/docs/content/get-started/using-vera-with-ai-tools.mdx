@@ -1,11 +1,34 @@
 ---
 title: Using Vera with AI Tools
-description: This whole website as plain text, so an assistant can build with Vera and get it right.
+description: One file of instructions that comes with the package, so an assistant can build with Vera and get it right.
 order: 9
-keywords: [llm, llms.txt, claude, cursor, copilot, prompt]
+keywords: [llm, agents.md, llms.txt, claude, cursor, copilot, prompt]
 ---
 
-Assistants write good code when they know the names of things. Without that they invent a `color="blue"` that Vera doesn't have. So every page here has a twin in plain text.
+Assistants write good code when they know the names of things. Without that they invent a `color="blue"` that Vera doesn't have, or copy the look of the last app they saw. So the package brings its own instructions.
+
+## Tell Your Assistant
+
+Most tools read a file called `AGENTS.md` at the top of your project before they start. Put this in it:
+
+```md title="AGENTS.md"
+This app uses Vera UI with Tailwind CSS 4.
+Before you build or change a screen, read node_modules/@vera-ui/react/AGENTS.md and follow it.
+```
+
+Claude Code reads `CLAUDE.md`. One line there is enough:
+
+```md title="CLAUDE.md"
+@AGENTS.md
+```
+
+The file inside the package has the rules, a guide to [composing a page](/patterns/composing-a-page) and a list of every part with one line on each. It comes with the version you installed, so it never talks about a part you don't have.
+
+**Add what only you know.** Who uses the app, what they do all day, and the words of your business. Three sentences about that do more for a good page than any example.
+
+## The Whole Website as Text
+
+Every page here also has a twin in plain text.
 
 | Address | What It Holds |
 | --- | --- |
@@ -15,26 +38,11 @@ Assistants write good code when they know the names of things. Without that they
 
 The settings tables and the code in these files come from the same source as the pages, so they are never behind.
 
-## Tell Your Assistant
-
-Put a few lines in the file that your tool reads for each project, such as `CLAUDE.md`, `AGENTS.md` or your editor's rules:
-
-```md title="AGENTS.md"
-This app uses Vera UI (@vera-ui/react) with Tailwind CSS 4.
-
-- Before you use a part, read its page: <docs address>/components/<name>.md
-- Look for a part first. Write your own only if none fits, and say so.
-- Use token names for looks: bg-layer-01, text-text-secondary, type-body-01, p-inset-md.
-  Never use hex colors or arbitrary values such as text-[13px].
-- Titles, labels and buttons use Title Case. Sentences use normal case. Nothing is in all capitals.
-- One primary button on a screen. Buttons say what happens: "Approve Payroll", not "Submit".
-- Show what loading, empty and failed look like for every list and table.
-```
-
 ## Check What It Made
 
 An assistant gets the code right more often than the judgment. Look for these:
 
+- A page that would fit any other app. Ask it to begin with the [four questions](/patterns/composing-a-page#1-four-questions-first).
 - Three filled buttons in a row.
 - A dialog that asks "Are you sure?" where an Undo would be kinder.
 - Icon buttons without a real label.
