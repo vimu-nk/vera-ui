@@ -12,7 +12,8 @@ import {
   WorkspaceSwitcher,
 } from "@vera-ui/react";
 import { useState } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { sections, settings, workspaces } from "./data";
@@ -223,6 +224,32 @@ export const WithSecondaryNavigation = meta.story({
     await expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Billing");
     await userEvent.click(within(nav()).getByRole("link", { name: "Payroll" }));
     await expect(nav()).toHaveAttribute("data-state", "open");
+  },
+});
+
+/**
+ * A server can't know what this browser has saved. The page starts the way the server drew it,
+ * and folds right after.
+ */
+export const SavedOnAServerPage = meta.story({
+  render: () => <div data-testid="page" />,
+  play: async ({ canvas }) => {
+    const key = "vera-story-hydration";
+    const page = (
+      <SideNavigationProvider storageKey={key} shortcut={null}>
+        <SideNavigation sections={sections} current="stock" />
+      </SideNavigationProvider>
+    );
+    const place = canvas.getByTestId("page");
+    localStorage.removeItem(key);
+    place.innerHTML = renderToString(page);
+    localStorage.setItem(key, JSON.stringify({ state: "rail" }));
+    const problems: unknown[] = [];
+    const root = hydrateRoot(place, page, { onRecoverableError: (error) => problems.push(error) });
+    await waitFor(() => expect(nav()).toHaveAttribute("data-state", "rail"));
+    await expect(problems).toEqual([]);
+    root.unmount();
+    localStorage.removeItem(key);
   },
 });
 
