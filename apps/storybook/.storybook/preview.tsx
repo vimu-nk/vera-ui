@@ -163,7 +163,6 @@ export default definePreview({
           "Shipping",
           "Barcodes and Labels",
           "Signatures",
-          "Examples",
         ],
       },
     },

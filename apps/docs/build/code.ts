@@ -42,14 +42,6 @@ export function readDemo(name: string): string {
   return readFileSync(join(DEMOS, `${name}.tsx`), "utf8").trimEnd();
 }
 
-/** The code of a ready-made page. The pages live with the stories, where they are tested. */
-export function readReadyMade(name: string): string {
-  return readFileSync(
-    new URL(`../../storybook/src/pages/${name}.tsx`, import.meta.url),
-    "utf8",
-  ).trimEnd();
-}
-
 /** `import code from "./demo.tsx?code"` gives an example's own text, already colored. */
 export function codeFiles(): Plugin {
   return {
@@ -143,7 +135,7 @@ const variable = (name: string, local: string) => ({
 });
 
 /**
- * Lets pages say `<Demo of="button/variants" />`, `<ReadyMade of="list" start="invoices" />` and `<Props of="Button" />` without imports, and
+ * Lets pages say `<Demo of="button/variants" />` and `<Props of="Button" />` without imports, and
  * colors blocks of code while the site is built, so readers never download a highlighter.
  */
 export function remarkVera() {
@@ -177,10 +169,6 @@ export function remarkVera() {
               load(`${local}Code`, `/src/demos/${of}.tsx?code`),
             );
             child.attributes?.push(variable("part", local), variable("source", `${local}Code`));
-          }
-          if (child.name === "ReadyMade") {
-            imports.push(load(local, `ready-made/${of}.tsx?code`));
-            child.attributes?.push(variable("source", local));
           }
           if (child.name === "Props") {
             imports.push(load(local, `virtual:props/${of}`));

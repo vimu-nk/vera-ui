@@ -2,7 +2,7 @@ import { Link } from "@vera-ui/react";
 import type { ComponentProps } from "react";
 import { Checklist, Keys, Note } from "./blocks";
 import { CodeBlock } from "./code";
-import { Compare, Demo, Do, Dont, LiveDemo, ReadyMade } from "./demo";
+import { Compare, Demo, Do, Dont, LiveDemo } from "./demo";
 import { BrandPicker } from "./look-settings";
 import { PageList } from "./page-list";
 import { PartPicker } from "./part-picker";
@@ -35,6 +35,5 @@ export const parts = {
   PersonaParts,
   PersonaTable,
   Props,
-  ReadyMade,
   Related,
 };

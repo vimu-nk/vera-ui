@@ -6,7 +6,7 @@ import { settingsOf } from "@/lib/regions";
 
 const demos = import.meta.glob<{ default: ComponentType }>("../demos/**/*.tsx");
 
-/** One example, or one of the ready-made pages, alone on a small page, so it can be shown at the real width of a phone. */
+/** One example, alone on a small page, so it can be shown at the real width of a phone. */
 export function FrameContent(): ReactElement {
   const [Part, setPart] = useState<ComponentType | null>(null);
   const [bare, setBare] = useState(false);
@@ -20,11 +20,7 @@ export function FrameContent(): ReactElement {
       root.dataset.theme = query.get("theme") === "dark" ? "dark" : "light";
       root.dataset.density = query.get("density") === "compact" ? "compact" : "default";
     });
-    const start = query.get("start");
-    if (start)
-      void import("ready-made/app").then(({ App }) => setPart(() => () => <App start={start} />));
-    else
-      void demos[`../demos/${query.get("demo")}.tsx`]?.().then((all) => setPart(() => all.default));
+    void demos[`../demos/${query.get("demo")}.tsx`]?.().then((all) => setPart(() => all.default));
     return () => clearTimeout(settle);
   }, []);
   return (

@@ -1,0 +1,60 @@
+---
+title: Composing a Page
+description: "How to get from the work people do to a page that fits it. There is no page to copy, on purpose."
+order: 0.5
+keywords: [layout, template, page design, structure, start, ai]
+---
+
+Vera has parts and no ready-made pages. A page that was made for somebody else's work never quite fits yours, and an app of copied pages looks like every other app. So begin with the work.
+
+## 1. Four Questions First
+
+Answer them in one sentence each, before you choose a part:
+
+1. **Who opens this page, how often, and on what?** All day at a desk is another page than twice a year on a phone.
+2. **What do they want to know first?** That goes to the top, and it's the largest thing on the page.
+3. **What do they do here most?** That is the one main button.
+4. **What is it like on a bad day?** Empty, two thousand rows, late, no connection.
+
+## 2. The Shape Follows the Work
+
+| The Work | The Shape | Parts |
+| --- | --- | --- |
+| Go through many of the same | A list, and the open one beside it | [Split View](/components/split-view), [Data Table](/components/data-table) |
+| Decide one after the other | One at a time, with the reasons | [Work Queue](/components/work-queue) |
+| Look something up | The facts at the top, then one tab for each question | [Page Header](/components/page-header), [Tab Navigation](/components/tab-navigation) |
+| Compare | One wide table or one chart | [Comparison Table](/components/comparison-table), [Charts](/components/charts) |
+| Fill something in | One column, in named groups | [Form Layout](/components/form-layout), [Wizard](/components/wizard) |
+| Plan over time | The plan, and what has no time yet beside it | [Resource Schedule](/components/resource-schedule), [Unplanned List](/components/unplanned-list) |
+| Watch what happens | A map or a board from edge to edge | [Map View](/components/map-view), [Alert List](/components/alert-list) |
+| See how things are | What needs somebody, then a few numbers | [Dashboards](/patterns/dashboards) |
+
+Most pages have one shape. If yours needs three, it is probably three pages.
+
+## 3. One Frame for All Pages
+
+The menu and the bar on top are the same everywhere, so they stand once, around all pages: an [App Shell](/components/app-shell) with a [Side Navigation](/components/side-navigation), and an [App Header](/components/app-header) if you need one. Don't draw your own bar.
+
+Inside it, each page is a [Page](/components/page) with a [Page Header](/components/page-header). They bring the margins, so you never set them by hand. Choose the `width` by what is on the page: `reading` for text, `form` for forms and settings, `full` for tables, `edge` for a map.
+
+## 4. Give Weight, Not Boxes
+
+- **One thing leads.** It gets the most room. Four equal cards say that nothing matters more than the rest.
+- **Space groups first,** then a thin line, then a [Container](/components/container). Never a card in a card.
+- **One filled button on a page.** The others are quiet, or in the menu behind the three dots.
+- **Use the names for space:** `gap-section-gap` between sections, `gap-stack-md` inside them.
+- **Color says something:** a state, a link, the main button. It never decorates.
+
+## 5. Finish It
+
+Draw it loading, empty, full, wrong and locked. Look at it in dark, in compact and at 375 px. Then use it once with the keyboard alone.
+
+## Signs That It Was Copied
+
+- Four key figures on top, although nobody asked for them.
+- A chart that leads to no decision.
+- A search, a bell or a menu item that does nothing in this app.
+- Every page has the same arrangement, whatever the work is.
+- It would fit any other product if you changed the logo.
+
+<Related pages={["/foundations/design-principles", "/patterns/finding-your-way", "/components/page", "/components/app-shell"]} />
