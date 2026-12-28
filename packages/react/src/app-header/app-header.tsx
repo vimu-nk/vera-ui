@@ -1,5 +1,5 @@
 import { List, MagnifyingGlass, SidebarSimple } from "@phosphor-icons/react";
-import type { ComponentProps, ReactElement, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from "react";
 import { Badge } from "../badge/badge";
 import { Icon, type IconComponent } from "../icon/icon";
 import { Kbd } from "../kbd/kbd";
@@ -73,7 +73,7 @@ export function AppHeaderAction({
 }
 
 export interface AppHeaderProps {
-  /** Your logo, about 20px tall. Drawn on dark ink. */
+  /** Your logo, about 20px tall. On a black bar it needs its version for dark. */
   logo?: ReactNode;
   /** The app's name, beside the logo. */
   product?: ReactNode;
@@ -95,14 +95,20 @@ export interface AppHeaderProps {
   actions?: ReactNode;
   /** The Account Menu, last. */
   account?: ReactNode;
+  /**
+   * `auto` follows the theme, like the Side Navigation below it. `dark` keeps the bar black in
+   * both themes.
+   * @default "auto"
+   */
+  theme?: "auto" | "dark";
   /** Where the built-in Skip Link jumps. `null` leaves it out. @default "#main" */
   skipTo?: string | null;
   className?: string;
 }
 
 /**
- * The bar across the top of every page, in dark ink on both themes. It holds the product, the
- * search, a few actions and the account. Inside a SideNavigationProvider it also gets the
+ * The bar across the top of every page. It looks like the Side Navigation, and holds the product,
+ * the search, a few actions and the account. Inside a SideNavigationProvider it also gets the
  * button that opens and folds the Side Navigation.
  */
 export function AppHeader({
@@ -114,6 +120,7 @@ export function AppHeader({
   children,
   actions,
   account,
+  theme = "auto",
   skipTo = "#main",
   className,
 }: AppHeaderProps): ReactElement {
@@ -125,8 +132,10 @@ export function AppHeader({
     <>
       {skipTo && <SkipLink href={skipTo} />}
       <header
+        {...(theme === "dark" ? { "data-theme": "dark", style: BLACK } : {})}
         className={cn(
-          "relative flex h-layout-header-height w-full shrink-0 items-center gap-3 border-app-header-border border-b bg-app-header-background ps-2 pe-3 text-app-header-text",
+          // It starts where the icons of the navigation start, and ends where the page ends.
+          "relative flex h-layout-header-height w-full shrink-0 items-center gap-inline-md border-app-header-border border-b bg-app-header-background ps-2 pe-page-margin text-app-header-text",
           "z-(--vera-z-nav) max-md:gap-1 max-md:pe-2",
           className,
         )}
@@ -149,7 +158,8 @@ export function AppHeader({
                 aria-label={words.navigation}
                 aria-expanded={!folded}
                 onClick={nav.toggle}
-                className={cn(control, "max-md:hidden")}
+                // The name of the app then stands over the labels of the navigation.
+                className={cn(control, "-me-inline-md max-md:hidden")}
               >
                 <Icon icon={SidebarSimple} size="md" />
               </button>
@@ -169,7 +179,7 @@ export function AppHeader({
         <NavAnchor
           href={href}
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-control px-1 py-1 text-inherit no-underline outline-none",
+            "flex min-w-0 items-center gap-2 rounded-control px-0.5 py-1 text-inherit no-underline outline-none",
             "focus-visible:outline-2 focus-visible:outline-app-header-focus",
             !nav && "ms-2",
           )}
@@ -196,7 +206,7 @@ export function AppHeader({
                 type="button"
                 onClick={search.onOpen}
                 className={cn(
-                  "flex h-control-md w-full max-w-[26rem] cursor-pointer items-center gap-2 rounded-control border border-app-header-field-border bg-app-header-field-background px-2.5",
+                  "flex h-control-md w-full max-w-[26rem] cursor-pointer items-center gap-2 rounded-input border border-app-header-field-border bg-app-header-field-background px-3",
                   "type-body-compact-01 text-app-header-text-muted transition-colors duration-fast-02 outline-none max-md:hidden",
                   "hover:border-app-header-field-border-hover hover:text-app-header-text",
                   "focus-visible:outline-2 focus-visible:outline-app-header-focus",
@@ -224,7 +234,7 @@ export function AppHeader({
           )}
         </div>
         {(actions || account) && (
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-inline-xs">
             {actions}
             {account && <div className="flex md:ms-1">{account}</div>}
           </div>
@@ -233,6 +243,9 @@ export function AppHeader({
     </>
   );
 }
+
+/** The dark theme for the bar alone, on the darkest gray. */
+const BLACK = { "--vera-app-header-background": "var(--vera-color-background)" } as CSSProperties;
 
 const ENVIRONMENT = {
   warning: "bg-app-header-environment-warning",
