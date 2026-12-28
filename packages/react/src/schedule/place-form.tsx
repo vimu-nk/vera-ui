@@ -87,14 +87,13 @@ export function PlaceForm({
         {allDay ? (
           <DatePicker
             aria-label={words.starts}
-            value={isDayOnly(draft.start) ? local(draft.start) : null}
+            value={ends && isDayOnly(draft.start) ? local(draft.start) : null}
             onValueChange={start}
           />
         ) : (
           <DateTimePicker
             aria-label={words.starts}
-            value={ends ? new Date(from) : undefined}
-            defaultValue={new Date(from)}
+            value={ends ? new Date(from) : null}
             onValueChange={start}
             timeZone={clock.timeZone}
             step={15}

@@ -56,6 +56,7 @@ export interface TimeInputProps {
   /** The time as "HH:mm" in 24-hour form, whatever is shown. */
   value?: string | null;
   defaultValue?: string | null;
+  /** Called with the time, or with null while the typed text is not a time. */
   onValueChange?: (value: string | null) => void;
   /** 12 shows an AM and PM switch. @default the FormatProvider's, else the language's own */
   hourCycle?: 12 | 24;
@@ -162,8 +163,7 @@ export function TimeInput({
     inputRef.current?.setCustomValidity(
       next.trim() && parsed === null ? (invalidText ?? words.invalid)(example) : "",
     );
-    if (parsed !== null) commit(parsed);
-    else if (!next.trim()) commit(null);
+    commit(parsed);
     return parsed;
   };
 

@@ -41,11 +41,14 @@ export const TwelveHour = meta.story({
 
 export const Invalid = meta.story({
   name: "Typed time not valid",
-  args: { hourCycle: 24 },
-  play: async ({ canvas, userEvent }) => {
+  args: { hourCycle: 24, defaultValue: "07:30" },
+  play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("textbox", { name: "Shift Start" });
+    await userEvent.clear(input);
     await userEvent.type(input, "25:00");
     await userEvent.tab();
+    await expect(input).toHaveValue("25:00");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(null);
     await waitFor(() => expect(canvas.getByText("Enter a time like 14:30.")).toBeVisible());
   },
 });

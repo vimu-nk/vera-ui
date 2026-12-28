@@ -2,7 +2,15 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
 import { CalendarBlank } from "@phosphor-icons/react";
 import { format as formatDate, isValid, parse, startOfDay } from "date-fns";
-import { type ReactElement, type Ref, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactElement,
+  type Ref,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { Matcher } from "react-day-picker";
 import { Button } from "../button/button";
 import { Calendar } from "../calendar/calendar";
@@ -76,6 +84,7 @@ export const calendarPopupClass = cn(
 export interface DatePickerProps {
   value?: Date | null;
   defaultValue?: Date | null;
+  /** Called with the date, or with null while the typed text is not a date that can be chosen. */
   onValueChange?: (date: Date | null) => void;
   /**
    * The language that sets the order of day, month and year ("en-US" types 12/21/2026, "en-GB"
@@ -181,14 +190,26 @@ export function DatePicker({
     ]),
   ];
 
-  // Keep the text in step when the value changes from outside.
+  const outOfRange = (d: Date) => (min && d < startOfDay(min)) || (max && d > startOfDay(max));
+  /** The date in the text, or null when it is not a date or outside the limits. */
+  const read = (typed: string) => {
+    const parsed = parseDate(typed, format);
+    return parsed && !outOfRange(parsed) ? parsed : null;
+  };
+
+  // Keep the text in step when the value changes from outside. Text that gives no date stays, so
+  // people see what they typed and what is wrong with it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only react to the value itself.
   useEffect(() => {
-    const parsed = parseDate(text, format);
-    if ((parsed?.getTime() ?? null) !== (date?.getTime() ?? null)) setText(show(date));
+    if ((read(text)?.getTime() ?? null) !== (date?.getTime() ?? null)) setText(show(date));
   }, [date?.getTime()]);
 
-  const outOfRange = (d: Date) => (min && d < startOfDay(min)) || (max && d > startOfDay(max));
+  // The browser selects the text when people get here with Tab, and loses that when the text
+  // changes to the typing format. A click puts the caret where people want it.
+  const pressed = useRef(false);
+  useLayoutEffect(() => {
+    if (editing && !pressed.current) inputRef.current?.select();
+  }, [editing]);
 
   const check = (next: string) => {
     const input = inputRef.current;
@@ -239,24 +260,33 @@ export function DatePicker({
             ref={mergeRefs(inputRef, ref)}
             id={id}
             aria-label={ariaLabel}
-            value={!editing && long && date && parseDate(text, format) ? long.format(date) : text}
+            value={
+              !editing &&
+              long &&
+              date &&
+              parseDate(text, format)?.getTime() === startOfDay(date).getTime()
+                ? long.format(date)
+                : text
+            }
             disabled={disabled}
             readOnly={readOnly}
             required={required ?? field.required}
             placeholder={shownPlaceholder}
+            onPointerDown={() => {
+              pressed.current = true;
+            }}
             onFocus={() => setEditing(true)}
             inputMode="numeric"
             autoComplete="off"
             onValueChange={(next) => {
               setText(next);
               check(next);
-              const parsed = parseDate(next, format);
-              if (parsed && !outOfRange(parsed) && parsed.getTime() !== date?.getTime())
-                commit(parsed);
-              if (!next.trim() && date) commit(null);
+              const found = read(next);
+              if ((found?.getTime() ?? null) !== (date?.getTime() ?? null)) commit(found);
             }}
             onBlur={() => {
               setEditing(false);
+              pressed.current = false;
               const parsed = parseDate(text, format);
               if (parsed) setText(show(parsed));
             }}
