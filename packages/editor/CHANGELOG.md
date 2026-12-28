@@ -1,5 +1,21 @@
 # @vera-ui/editor
 
+## 0.3.0
+
+### Patch Changes
+
+- 03acd57: - Message Box writes a file limit set in steps of 1024 the way it was set: `25 * 1024 * 1024` is "25 MB".
+- Updated dependencies [03acd57]
+- Updated dependencies [13c7779]
+- Updated dependencies [03acd57]
+- Updated dependencies [03acd57]
+- Updated dependencies [a392800]
+- Updated dependencies [03acd57]
+- Updated dependencies [03acd57]
+- Updated dependencies [dac7087]
+- Updated dependencies [03acd57]
+  - @vera-ui/react@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

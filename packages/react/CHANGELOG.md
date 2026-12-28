@@ -1,5 +1,49 @@
 # @vera-ui/react
 
+## 0.3.0
+
+### Minor Changes
+
+- 03acd57: - Line Chart, Bar Chart, Combined Chart, Histogram and the measures of Scatter Chart take `max`, the end of the scale.
+  - Heatmap rows take an `id`, a `description` and `texts`, and can be picked with `selectedRow` and `onRowSelect`.
+  - Line, Area and Bar Charts keep names in the order of the data, also when some have no value.
+- 03acd57: - Select knows the type of its values, and `value` is a list only with `multiple`. TypeScript now refuses a state that can hold both one value and a list.
+  - One-Time Code shows whether the code is being checked, accepted or wrong with `status`, takes `autoFocus`, and fits narrow phones.
+  - Fieldset takes `size="field"`, `optional` and `optionalText`.
+  - Date Picker and Time Input give `null` while the typed text can't be used, instead of the last good value.
+  - Date Picker and Time Input fill the width they are given. The two boxes of Date Time Picker have names of their own for screen readers.
+  - File Upload draws rows of your own with `renderFile`.
+  - A file limit set in steps of 1024 reads the same as in your hint: `25 * 1024 * 1024` is "25 MB". `formatBytes` takes the limit as its second value.
+- 03acd57: - Breadcrumbs levels take `onClick` in place of `href`, for folders without an address.
+  - Secondary Navigation holds other content than pages, folds to a rail with `collapsible`, and stays in view inside App Shell.
+  - `Page` takes `width="edge"` for a map or a video that touches every edge.
+  - App Shell opens a page at the section named in its address.
+  - Saved navigation, tables and lists no longer cause a hydration error on pages made on a server.
+  - Pagination takes `rowsOnPage`, for a short last page when nobody knows the total.
+- a392800: - New: Error Page, for a wrong address, no access, a mistake on your side, and maintenance.
+  - App Header follows the theme and looks like the Side Navigation. `theme="dark"` keeps it black in light too. Check that your logo can be seen on a light bar.
+  - `AGENTS.md` in the package tells AI coding tools how to build with this version of Vera.
+- 03acd57: - Card takes `imageRatio`, for pictures that are not 16 to 9.
+  - Avatar has a size `3xl`, 96 pixels.
+- 03acd57: - New: Reorder List. People put rows in order by dragging, with Alt and the arrow keys, or from a menu on the grip.
+- dac7087: - New: the command `vera-check` finds colors, text sizes, corners and shadows that an app made up, and says which of Vera's to use. Your own parts are welcome, and `vera-ok: the reason` allows a value.
+  - `AGENTS.md` explains how to build and change parts of your own, and which of Tailwind's classes do nothing.
+- 03acd57: - Dialog, Drawer, Bottom Sheet and Full Screen Task take `locked`, so nobody closes them while work is running.
+  - They start on their first field. `initialFocus` still wins.
+  - The lines above and below a long body show from the start, and follow content that changes.
+  - On phones, toasts move to the top while a dialog, drawer or sheet is open, so they don't cover its buttons.
+  - `MenuLinkItem` closes its menu when pressed.
+
+### Patch Changes
+
+- 13c7779: - The focus outline shows again on every part. With Tailwind CSS 4, most parts gave it a width and a color but no style.
+  - Quiet lines, `layer-02`, gray labels and skeletons show on dialogs, menus and everything else that floats in dark.
+- Updated dependencies [13c7779]
+- Updated dependencies [a392800]
+- Updated dependencies [03acd57]
+- Updated dependencies [03acd57]
+  - @vera-ui/tokens@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

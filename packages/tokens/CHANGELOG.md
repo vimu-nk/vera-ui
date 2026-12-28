@@ -1,5 +1,21 @@
 # @vera-ui/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- a392800: - New: Error Page, for a wrong address, no access, a mistake on your side, and maintenance.
+  - App Header follows the theme and looks like the Side Navigation. `theme="dark"` keeps it black in light too. Check that your logo can be seen on a light bar.
+  - `AGENTS.md` in the package tells AI coding tools how to build with this version of Vera.
+- 03acd57: - Card takes `imageRatio`, for pictures that are not 16 to 9.
+  - Avatar has a size `3xl`, 96 pixels.
+- 03acd57: - New: Reorder List. People put rows in order by dragging, with Alt and the arrow keys, or from a menu on the grip.
+
+### Patch Changes
+
+- 13c7779: - The focus outline shows again on every part. With Tailwind CSS 4, most parts gave it a width and a color but no style.
+  - Quiet lines, `layer-02`, gray labels and skeletons show on dialogs, menus and everything else that floats in dark.
+
 ## 0.2.0
 
 ### Minor Changes

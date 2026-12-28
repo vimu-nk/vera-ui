@@ -7,6 +7,44 @@ keywords: [changelog, releases, versions, history, roadmap]
 
 The first release is 0.1.0, out on December 25, 2026. It is a beta: names can still change until 1.0. Every release after it gets a part on this page.
 
+## 0.3.0
+
+Out on December 28, 2026.
+
+**What to Replace**
+
+- The [App Header](/components/app-header) follows the theme now, so it is light in light mode. A logo made for a black bar needs its other version. To keep the black bar, set `theme="dark"`.
+- [Select](/components/select) knows the type of its values. TypeScript tells you where a state can hold both one value and a list: use a list only with `multiple`.
+- [Date Picker](/components/date-picker) and [Time Input](/components/time-input) give `null` while the typed text can't be used. Before, they kept the last good value.
+- Dialogs, drawers and full screen tasks start on their first field. If yours should start somewhere else, set `initialFocus`.
+- `MenuLinkItem` closes its menu when pressed. You can take away your own `closeOnClick`.
+
+**New**
+
+- **Your own parts, in one look.** The new command `vera-check` finds colors, text sizes, corners and shadows that somebody made up, and says what to use. [Your Own Parts](/get-started/your-own-parts) shows how to change a part and how to build one.
+- **Instructions for AI tools.** `AGENTS.md` comes with the package and fits the version you have. [Point your assistant to it](/get-started/using-vera-with-ai-tools), and begin a page with [Composing a Page](/patterns/composing-a-page).
+- **Error pages.** [Error Page](/components/error-page) is for a wrong address, no access, a mistake on your side, and maintenance.
+- **Put rows in order.** In a [Reorder List](/components/reorder-list) people drag, use the keyboard, or choose from a menu.
+- **Windows that stay open.** `locked` on [Dialog](/components/dialog), [Drawer](/components/drawer), [Bottom Sheet](/components/bottom-sheet) and [Full Screen Task](/components/full-screen-task) keeps them open while work is running.
+- **More from navigation.** [Secondary Navigation](/components/secondary-navigation) holds any content and folds to a rail, [Breadcrumbs](/components/breadcrumbs) take `onClick`, and a [Page](/components/page) with `width="edge"` touches every edge.
+- **More from forms.** [One-Time Code](/components/one-time-code) shows whether a code is checked, accepted or wrong. A [Fieldset](/components/fieldset) can be as small as a field, and [File Upload](/components/file-upload) draws rows of your own.
+- **More from charts.** `max` sets the end of a scale. [Heatmap](/components/heatmap) rows can have a description and words of their own, and people can pick them.
+- [Card](/components/card) takes `imageRatio`, [Avatar](/components/avatar) has the size `3xl`, and [Pagination](/components/pagination) takes `rowsOnPage`.
+
+**Changed**
+
+- The website has no ready-made pages anymore, because apps ended up looking like them. The reasons behind them are in [Patterns](/patterns).
+- On phones, toasts move to the top while a dialog, drawer or sheet is open, so they don't cover its buttons.
+
+**Repaired**
+
+- The focus outline shows on every part again.
+- Thin lines, gray labels and skeletons can be seen on dialogs and menus in dark.
+- Saved navigation, tables and lists no longer cause a hydration error on pages made on a server.
+- Charts keep names in the order of the data, also when some have no value.
+- A file limit of `25 * 1024 * 1024` reads "25 MB".
+- An address with a section, such as `/settings#alerts`, opens there inside an App Shell.
+
 ## 0.2.0
 
 Out on December 27, 2026.
