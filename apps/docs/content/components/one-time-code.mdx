@@ -24,7 +24,7 @@ Use it to check that somebody has the phone or the email they gave you. For a wh
 
 ### Check It by Itself
 
-`onValueComplete` runs with the last digit, so there is no button to look for.
+`onValueComplete` runs with the last digit, so there is no button to look for. `status` tells people how the check goes: `checking` and `accepted` lock the boxes, and `wrong` asks them to try again.
 
 <Demo of="one-time-code/check" />
 
@@ -44,6 +44,8 @@ Use it to check that somebody has the phone or the email they gave you. For a wh
 
 <Keys rows={[["A digit", "Fills the box and goes to the next one."], ["Backspace", "Empties the box, or goes back one."], ["Left or Right", "Moves between the boxes."], ["Ctrl+V or Cmd+V", "Fills all boxes from a copied code, with or without spaces."]]} />
 
+- With `autoFocus` people can type at once. Use it only when the code is all the step asks for.
+- The words of each `status` are read out as they change.
 - Phones offer the code from a new message above the keyboard.
 - Screen readers hear one field with a name, and which digit they are on.
 

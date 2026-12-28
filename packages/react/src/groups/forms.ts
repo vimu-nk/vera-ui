@@ -45,7 +45,7 @@ export type { ErrorSummaryItem, ErrorSummaryProps, FormProps } from "../form/for
 export { ErrorSummary, Form } from "../form/form";
 export type { NumberInputProps } from "../number-input/number-input";
 export { NumberInput } from "../number-input/number-input";
-export type { OneTimeCodeProps } from "../one-time-code/one-time-code";
+export type { OneTimeCodeProps, OneTimeCodeStatus } from "../one-time-code/one-time-code";
 export { OneTimeCode } from "../one-time-code/one-time-code";
 export type {
   PasswordInputProps,
