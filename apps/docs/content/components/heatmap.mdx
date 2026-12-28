@@ -22,6 +22,12 @@ Use it when the question is "when is it busiest?" or "where do these two meet?":
 
 <Demo of="heatmap/diverging" wide />
 
+### Rows to Open
+
+Give rows an `id` and a `description` when two can have the same name. `texts` says in words what a cell stands for, while `values` still color it. `onRowSelect` makes the names buttons, and `selectedRow` marks the one that is open.
+
+<Demo of="heatmap/rows" wide />
+
 ## Do and Don't
 
 **Keep the natural order.** Monday to Sunday, 7:00 AM to 6:00 PM. Sorted by size, the pattern is gone.
@@ -31,6 +37,8 @@ Use it when the question is "when is it busiest?" or "where do these two meet?":
 ## Settings
 
 <Props of="Heatmap" />
+
+<Props of="HeatmapRow" title="Each Row" />
 
 ## Related
 

@@ -79,13 +79,15 @@ export function ModelTable({
             </TableHeaderCell>
             {model.series.map((series) => {
               const value = row.values[series.key];
+              const text = row.texts?.[series.key];
               return (
                 <TableCell key={series.key} align="end" className="tabular-nums">
-                  {value === null || value === undefined ? (
-                    <EmptyValue label={words.noData} />
-                  ) : (
-                    (series.write?.(value) ?? formatValue(value, format, settings))
-                  )}
+                  {text ??
+                    (value === null || value === undefined ? (
+                      <EmptyValue label={words.noData} />
+                    ) : (
+                      (series.write?.(value) ?? formatValue(value, format, settings))
+                    ))}
                 </TableCell>
               );
             })}
@@ -127,9 +129,10 @@ export function SpokenTable({ model }: { model: ChartModel }): ReactElement {
               const value = row.values[series.key];
               return (
                 <td key={series.key}>
-                  {value === null || value === undefined
-                    ? words.noData
-                    : (series.write?.(value) ?? formatValue(value, model.format, settings))}
+                  {row.texts?.[series.key] ??
+                    (value === null || value === undefined
+                      ? words.noData
+                      : (series.write?.(value) ?? formatValue(value, model.format, settings)))}
                 </td>
               );
             })}
