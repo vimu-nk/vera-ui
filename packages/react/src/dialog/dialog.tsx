@@ -20,6 +20,7 @@ import {
   scrim,
   smooth,
   springStyle,
+  firstField,
   useScrollEdges,
 } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";
@@ -156,7 +157,10 @@ export interface DialogContentProps {
   step?: number;
   /** How many steps the flow has. Shows "Step 2 of 4" and a segmented bar in the header. */
   stepCount?: number;
-  /** Where focus starts. By default, the first control in the dialog. */
+  /**
+   * Where focus starts. By default the first field, or the first button when there is none. On
+   * touch screens it starts on the dialog itself, so the keyboard doesn't cover it.
+   */
   initialFocus?: BaseDialog.Popup.Props["initialFocus"];
   className?: string;
 }
@@ -181,6 +185,7 @@ export function DialogContent({
   const styles = dialogStyles({ size });
   const body = useScrollEdges<HTMLDivElement>();
   const steps = step !== undefined && stepCount !== undefined && stepCount > 1;
+  const popup = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
   const last = useRef({ step, open });
   const playStep = useStepMotion("x");
@@ -202,7 +207,11 @@ export function DialogContent({
         className={cn(styles.viewport(), layer.dialog, !modal && "pointer-events-none")}
       >
         <BaseDialog.Popup
-          initialFocus={initialFocus}
+          ref={popup}
+          initialFocus={
+            initialFocus ??
+            ((way) => (way === "touch" ? popup.current : (firstField(body.ref.current) ?? true)))
+          }
           style={springStyle(smooth)}
           className={cn(styles.popup(), modalMotion, "pointer-events-auto", className)}
         >

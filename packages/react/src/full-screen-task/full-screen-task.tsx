@@ -1,10 +1,10 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import type { ReactElement, ReactNode } from "react";
+import { type ReactElement, type ReactNode, useRef } from "react";
 import { DialogClose, DialogContext } from "../dialog/dialog";
 import { CloseButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useGuardedOpen } from "../lib/guarded-open";
-import { layer, smooth, springStyle } from "../lib/overlay";
+import { firstField, layer, smooth, springStyle } from "../lib/overlay";
 import { Page, type PageProps } from "../page/page";
 import { UnsavedChangesDialog } from "../unsaved-changes/unsaved-changes";
 
@@ -63,6 +63,8 @@ export function FullScreenTask({
   closeLabel,
   className,
 }: FullScreenTaskProps): ReactElement {
+  const popup = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const state = useGuardedOpen({ open, defaultOpen, onOpenChange, dirty, locked });
   return (
     <DialogContext.Provider value={{ close: state.close, modal: true, open: state.open, locked }}>
@@ -70,6 +72,10 @@ export function FullScreenTask({
         {trigger && <BaseDialog.Trigger render={trigger} />}
         <BaseDialog.Portal>
           <BaseDialog.Popup
+            ref={popup}
+            initialFocus={(way) =>
+              way === "touch" ? popup.current : (firstField(body.current) ?? true)
+            }
             style={springStyle(smooth)}
             className={cn(
               layer.dialog,
@@ -102,7 +108,10 @@ export function FullScreenTask({
               {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
               <DialogClose render={<CloseButton label={closeLabel} />} />
             </div>
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+            <div
+              ref={body}
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+            >
               <Page width={width} fill={fill} footer={footer} className="flex-[1_0_auto]">
                 {children}
               </Page>

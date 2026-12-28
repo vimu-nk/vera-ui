@@ -137,6 +137,31 @@ export function useShortcut(
   }, [signature, enabled]);
 }
 
+const FIELD = [
+  "input:not([type=hidden])",
+  "textarea",
+  "select",
+  "[contenteditable=true]",
+  ...["combobox", "radio", "checkbox", "switch", "slider"].map((role) => `[role=${role}]`),
+].join(",");
+
+/**
+ * Where people start in a window with a form: its first field that can be used, or the place the
+ * app has focused already. Nothing when there is no field.
+ */
+export function firstField(body: HTMLElement | null): HTMLElement | null {
+  if (!body) return null;
+  const now = document.activeElement;
+  if (now instanceof HTMLElement && body.contains(now)) return now;
+  return (
+    Array.from(body.querySelectorAll<HTMLElement>(FIELD)).find(
+      (field) =>
+        field.getClientRects().length > 0 &&
+        !field.matches(":disabled, [aria-disabled=true], [tabindex='-1'], [aria-hidden=true] *"),
+    ) ?? null
+  );
+}
+
 /** Centers a modal window, with room around it. */
 export const modalViewport = "fixed inset-0 flex items-center justify-center p-4";
 

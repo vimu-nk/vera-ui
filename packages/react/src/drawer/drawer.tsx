@@ -25,6 +25,7 @@ import {
   sheetHandle,
   smooth,
   springStyle,
+  firstField,
   useScrollEdges,
 } from "../lib/overlay";
 import { useStepMotion } from "../lib/step-motion";
@@ -237,6 +238,7 @@ export function DrawerContent({
 
   const words = useWords("drawer", drawerWords);
   const stepping = Boolean(onPrevious || onNext);
+  const popup = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
   const direction = useRef<1 | -1 | null>(null);
   const playStep = useStepMotion("y");
@@ -265,6 +267,11 @@ export function DrawerContent({
         className={cn(styles.viewport(), layer.dialog, !modal && "pointer-events-none")}
       >
         <BaseDrawer.Popup
+          ref={popup}
+          // On the first field of a form. Without one, or on touch, on the drawer itself.
+          initialFocus={(way) =>
+            (way !== "touch" && firstField(body.ref.current)) || popup.current
+          }
           style={{ ...springStyle(smooth), "--drawer-width": `${width}px` } as CSSProperties}
           className={cn(styles.popup(), "pointer-events-auto", className)}
           onKeyDown={(event) => {

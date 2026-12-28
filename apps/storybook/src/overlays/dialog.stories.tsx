@@ -161,6 +161,26 @@ function UploadScan() {
   );
 }
 
+/** People can type at once. The ✕ comes before the body, and is not where they start. */
+export const StartsOnTheFirstField = meta.story({
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Edit Employee</DialogTrigger>
+      <DialogContent title="Edit Employee" footer={<Button>Save Changes</Button>}>
+        <Field label="Name">
+          <TextInput defaultValue="Nicole Parker" />
+        </Field>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole("button", { name: "Edit Employee" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+  },
+});
+
 /** While something runs, no way out works: not Escape, not the ✕, not a click beside it. */
 export const Locked = meta.story({
   name: "Locked while something runs",
