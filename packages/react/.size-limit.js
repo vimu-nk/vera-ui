@@ -1308,6 +1308,13 @@ const all = [
     ignore: ["react", "react-dom"],
   },
   {
+    name: "ReorderList",
+    path: "dist/index.js",
+    import: "{ ReorderList }",
+    limit: "75 kB",
+    ignore: ["react", "react-dom"],
+  },
+  {
     name: "RepeatingRows",
     path: "dist/index.js",
     import: "{ RepeatingRows }",

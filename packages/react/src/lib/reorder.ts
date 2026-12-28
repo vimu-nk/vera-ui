@@ -1,4 +1,10 @@
-import { type PointerEvent as ReactPointerEvent, type RefObject, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useRef,
+  useState,
+} from "react";
 
 export interface Dragging {
   id: string;
@@ -125,4 +131,21 @@ export function useReorder({ axis, container, ids, onMove, scroller }: ReorderOp
   };
 
   return { dragging, start, justDragged: () => Date.now() - ended.current < 80 };
+}
+
+/** While one row is dragged, the others step aside by its height. For `axis="y"`. */
+export function stepAside(
+  list: HTMLElement | null,
+  dragging: Dragging | null,
+  id: string,
+  index: number,
+): CSSProperties | undefined {
+  if (!dragging) return undefined;
+  if (dragging.id === id) return { translate: `0 ${dragging.by}px` };
+  const { from, to } = dragging;
+  const moved = list?.querySelector<HTMLElement>(`[data-reorder="${CSS.escape(dragging.id)}"]`);
+  const height = moved?.offsetHeight ?? 40;
+  if (index > from && index <= to) return { translate: `0 ${-height}px` };
+  if (index < from && index >= to) return { translate: `0 ${height}px` };
+  return undefined;
 }

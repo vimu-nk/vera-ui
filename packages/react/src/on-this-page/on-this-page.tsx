@@ -6,6 +6,7 @@ import { cn } from "../lib/cn";
 import { focusTarget } from "../lib/focus-target";
 import { Marker } from "../lib/marker";
 import { prefersReducedMotion } from "../lib/motion";
+import { scrollParent } from "../lib/scroll-parent";
 import { useWords } from "../lib/use-words";
 import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "../menu/menu";
 import { onThisPageWords } from "./words";
@@ -28,17 +29,6 @@ export interface OnThisPageProps {
   /** auto shows a button on phones and a list from tablets up. @default "auto" */
   display?: "auto" | "list" | "button";
   className?: string;
-}
-
-/** The part of the page that scrolls the sections, or null for the window. */
-function scrollParent(element: HTMLElement | null): HTMLElement | null {
-  for (let el = element?.parentElement ?? null; el; el = el.parentElement) {
-    if (el === document.body || el === document.documentElement) return null;
-    if (/(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight) {
-      return el;
-    }
-  }
-  return null;
 }
 
 /** Follows the scrolling and says which section is being read. */

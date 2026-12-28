@@ -2287,7 +2287,7 @@
     }
   },
   "item": {
-    "$description": "Item List",
+    "$description": "Item List and Reorder List",
     "$type": "color",
     "background-hover": {
       "$value": "{color.layer.01.hover}"
@@ -2297,6 +2297,9 @@
     },
     "background-selected": {
       "$value": "{color.layer.01.selected}"
+    },
+    "background-dragged": {
+      "$value": "{color.layer.raised}"
     },
     "title": {
       "$value": "{color.text.primary}"

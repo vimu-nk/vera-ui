@@ -95,6 +95,7 @@ import { importStepsWords } from "./import-steps/words";
 import { infoTipWords } from "./info-tip/words";
 import { inlineEditWords } from "./inline-edit/words";
 import { inlineMessageWords } from "./inline-message/words";
+import { reorderListWords } from "./item-list/words";
 import { kanbanBoardWords } from "./kanban-board/words";
 import { kbdWords } from "./kbd/words";
 import { keyFigureWords } from "./key-figure/words";
@@ -295,6 +296,7 @@ export const englishWords = {
   recordPresence: recordPresenceWords,
   repeat: repeatWords,
   repeatingRows: repeatingRowsWords,
+  reorderList: reorderListWords,
   repeatPicker: repeatPickerWords,
   repeatScope: repeatScopeWords,
   resizablePanels: resizablePanelsWords,

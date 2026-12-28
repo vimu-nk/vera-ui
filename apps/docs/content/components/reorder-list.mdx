@@ -1,0 +1,52 @@
+---
+title: Reorder List
+description: "Rows that people put in the order they want."
+group: Data Display
+order: 12.5
+package: "@vera-ui/react"
+keywords: [list, rows, order, sort, drag and drop, sortable, move]
+---
+
+<LiveDemo of="reorder-list/live" />
+
+## When to Use It
+
+Use it when the order means something and people decide it: lessons in a course, stops on a route, steps of a checklist. When the order comes from the data, such as the newest first, use an [Item List](/components/item-list). For rows with fields in them, use [Repeating Rows](/components/repeating-rows).
+
+## How It Works
+
+`onReorder` gets the `id` of every row in the new order as soon as one has moved. Put your items in that order and save it. There is no Save button to forget.
+
+## Examples
+
+### Beside the Details
+
+With `selected` and `onSelectedChange` a press on a row opens it, and the grip still moves it.
+
+<Demo of="reorder-list/details" wide />
+
+## Do and Don't
+
+**Do save right away.** People see the row in its new place and believe that it is saved. If saving fails, put it back and say so in a [Toast](/components/toast).
+
+**Don't use it for long lists.** Dragging past fifty rows is work. Let people sort by a column in a [Data Table](/components/data-table).
+
+## Wording
+
+Name the list after what is in it: "Lessons" or "Stops". When a title isn't plain text, give the row a `name`, so the grip can say "Move Albany".
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Alt and Up or Down", "Moves the row one place."], ["Enter or Space on the grip", "Opens a menu: up, down, to the top, to the bottom."], ["Up or Down", "Goes from row to row, when rows can be opened."], ["Escape while dragging", "Puts the row back."]]} />
+
+After a move, screen readers hear the new place: "Albany is now 2 of 3."
+
+## Settings
+
+<Props of="ReorderList" />
+
+<Props of="ReorderListItem" title="Each Row" />
+
+## Related
+
+<Related pages={["item-list", "repeating-rows", "data-table"]} />

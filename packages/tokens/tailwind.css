@@ -988,6 +988,7 @@
   --color-item-background-hover: var(--vera-item-background-hover);
   --color-item-background-active: var(--vera-item-background-active);
   --color-item-background-selected: var(--vera-item-background-selected);
+  --color-item-background-dragged: var(--vera-item-background-dragged);
   --color-item-title: var(--vera-item-title);
   --color-item-description: var(--vera-item-description);
   --color-item-icon: var(--vera-item-icon);
