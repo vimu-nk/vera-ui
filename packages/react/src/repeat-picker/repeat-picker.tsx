@@ -173,7 +173,7 @@ export function RepeatPicker({
             <Select
               aria-label={words.on}
               value={rule.by ?? "date"}
-              onValueChange={(by) => set({ by: by as RepeatRule["by"] })}
+              onValueChange={(by) => by && set({ by })}
               items={(["date", "weekday", "last-day"] as const).map((by) => {
                 const place = describePlace({ unit: rule.unit, by }, start, clock.locale, sentence);
                 return {

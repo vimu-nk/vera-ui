@@ -406,7 +406,7 @@ function RuleEditor({
             label: words[KIND_WORDS[each]],
           }))}
           value={kind}
-          onValueChange={(next) => start(next as RuleKind, id)}
+          onValueChange={(next) => next && start(next, id)}
         />
       </Field>
       {filter && (

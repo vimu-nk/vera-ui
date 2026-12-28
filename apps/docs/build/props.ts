@@ -51,7 +51,7 @@ const tidy = (type: string) =>
       .replace(/React\.|import\("[^"]+"\)\./g, "")
       .replace(/ReactElement<unknown, string \| JSXElementConstructor<any>>/g, "ReactElement")
       .replace(/^\(\(event: .*\) => void\)$/, "(event) => void")
-      .replace(/^\((.*)\)$/, "$1")
+      .replace(/^\((?!.*\) \| \()(.*)\)$/, "$1")
       .replace(/, eventDetails: [\w.]+/, "")
       .replace(/^Align$/, '"start" | "center" | "end"')
       .replace(/^Side$/, '"top" | "bottom" | "left" | "right"'),

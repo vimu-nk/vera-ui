@@ -163,10 +163,7 @@ export function FilterEditor({
         label: words.asQuestion(questionOf(each, words)),
       }))}
       value={operator}
-      onValueChange={(next) => {
-        const to = next as FilterOperator;
-        set({ operator: to, value: carryOver(operator, to, value) });
-      }}
+      onValueChange={(to) => to && set({ operator: to, value: carryOver(operator, to, value) })}
     />
   );
 
@@ -317,7 +314,7 @@ export function FilterEditor({
             label: words.asTitle(words[PERIOD_WORDS[period]]),
           }))}
           value={String(value ?? "")}
-          onValueChange={(next) => set({ value: next as string })}
+          onValueChange={(next) => set({ value: next })}
         />
       ) : shapeOf(operator) === "days" ? (
         <NumberInput
