@@ -121,7 +121,7 @@ export function PhotoEditor({
     if (!file || disabled) return;
     setSaid("");
     if (maxSize !== undefined && file.size > maxSize)
-      return setError(words.tooLarge(formatBytes(maxSize)));
+      return setError(words.tooLarge(formatBytes(maxSize, maxSize)));
     const next = { file, url: URL.createObjectURL(file) };
     const probe = new Image();
     probe.src = next.url;

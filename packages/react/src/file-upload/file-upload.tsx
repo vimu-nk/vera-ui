@@ -66,7 +66,7 @@ export interface FileUploadProps {
   accept?: string;
   /** Whether people can add more than one file. @default true */
   multiple?: boolean;
-  /** Largest file allowed, in bytes. */
+  /** Largest file allowed, in bytes: `25 * 1024 * 1024` or `25_000_000`. Both read "25 MB". */
   maxSize?: number;
   /** Most files allowed. */
   maxFiles?: number;
@@ -206,7 +206,7 @@ export function FileUpload({
       let error: string | undefined;
       if (!matchesAccept(file, accept)) error = words.wrongType;
       else if (maxSize !== undefined && file.size > maxSize)
-        error = words.tooLarge(formatBytes(maxSize));
+        error = words.tooLarge(formatBytes(maxSize, maxSize));
       else if (index >= room) error = words.tooMany(maxFiles ?? 0);
       return {
         id,
@@ -331,7 +331,11 @@ export function FileUpload({
                   "data-[status=error]:border-upload-error-border",
                 )}
               >
-                {renderFile ? renderFile(item, actions) : <FileRow item={item} {...actions} />}
+                {renderFile ? (
+                  renderFile(item, actions)
+                ) : (
+                  <FileRow item={item} limit={maxSize} {...actions} />
+                )}
               </li>
             );
           })}
@@ -357,10 +361,13 @@ export function FileUpload({
 
 function FileRow({
   item,
+  limit,
   remove,
   retry,
 }: UploadFileActions & {
   item: UploadFile;
+  /** The largest size, so that both are counted the same way. */
+  limit?: number;
 }): ReactElement {
   const words = useWords("fileUpload", fileUploadWords);
   const { file, status, progress, error } = item;
@@ -376,7 +383,7 @@ function FileRow({
             {file.name}
           </span>
           <span className="shrink-0 type-helper-01 tabular-nums text-field-description">
-            {formatBytes(file.size)}
+            {formatBytes(file.size, limit)}
           </span>
         </div>
         {status === "uploading" && (

@@ -31,13 +31,17 @@ export function iconFor(file: { name: string; type?: string }): IconComponent {
   return FileIcon;
 }
 
-/** Bytes as people read them: "820 KB", "2.4 MB". */
-export function formatBytes(bytes: number): string {
+/**
+ * Bytes as people read them: "820 KB", "2.4 MB". Give the `limit` they are compared with, if any:
+ * one set as `25 * 1024 * 1024` then reads "25 MB", and sizes beside it are counted the same way.
+ */
+export function formatBytes(bytes: number, limit?: number): string {
   const units = ["bytes", "KB", "MB", "GB"];
+  const step = limit && limit % 1024 === 0 ? 1024 : 1000;
   let size = bytes;
   let unit = 0;
-  while (size >= 1000 && unit < units.length - 1) {
-    size /= 1000;
+  while (size >= step && unit < units.length - 1) {
+    size /= step;
     unit += 1;
   }
   if (unit === 0) return `${size} ${size === 1 ? "byte" : "bytes"}`;
