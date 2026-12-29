@@ -1,5 +1,13 @@
 # @vera-ui/maps
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [e838592]
+- Updated dependencies [8ab095f]
+  - @vera-ui/react@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes
