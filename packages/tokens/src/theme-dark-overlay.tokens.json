@@ -1,10 +1,10 @@
 {
-  "$description": "Dark, on what floats: dialogs, drawers, menus, popovers and toasts. They are as light as a quiet border on the page, so what lies on them is one step lighter.",
+  "$description": "Dark, on what floats: dialogs, drawers, menus, popovers and toasts. They are one step lighter than a card, so what lies on them is one step lighter too.",
   "color": {
     "$type": "color",
     "layer": {
-      "02": { "$value": "{color.gray.800}" },
-      "03": { "$value": "{color.gray.700}" }
+      "02": { "$value": "{color.gray.900}" },
+      "03": { "$value": "{color.gray.800}" }
     },
     "border": {
       "subtle": {
@@ -14,8 +14,8 @@
       "disabled": { "$value": "{color.gray.800}" }
     },
     "skeleton": {
-      "background": { "$value": "{color.gray.800}" },
-      "element": { "$value": "{color.gray.700}" }
+      "background": { "$value": "{color.gray.900}" },
+      "element": { "$value": "{color.gray.800}" }
     },
     "support": {
       "neutral": { "label": { "bg": { "$value": "{color.gray.800}" } } }

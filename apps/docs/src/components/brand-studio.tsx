@@ -8,8 +8,8 @@ import { BrandPicker } from "./look-settings";
 
 const WHITE = "#FFFFFF";
 const INK = "#171C26";
-/** The dark theme's page and card colors. */
-const NIGHT = "#1D222A";
+/** The dark theme's card color. */
+const NIGHT = "#10141C";
 
 /** Pick one color; see the scale, whether text on it can be read, and the CSS to copy. */
 export function BrandStudio(): ReactElement {

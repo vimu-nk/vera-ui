@@ -34,6 +34,10 @@ const TEXT_STYLES = [
   "metric-04",
 ];
 
+/** Sizes and spaces with a name, such as h-control-md, w-layout-nav-width and p-inset-md. */
+const isNamedSpace = (value: string) =>
+  /^(inset|inline|stack|page|section|avatar|control|icon|row|touch|layout)-/.test(value);
+
 /** Teaches the class merger Vera's own utilities, so later classes win cleanly. */
 const twMergeConfig: TWMergeConfig = {
   extend: {
@@ -123,6 +127,7 @@ const twMergeConfig: TWMergeConfig = {
         "presence",
         "queue",
       ],
+      spacing: [isNamedSpace],
       shadow: ["raised", "overlay", "overflow", "dialog", "dragged"],
     },
     classGroups: {

@@ -1,6 +1,7 @@
 import { Folder, Gear, Plus } from "@phosphor-icons/react";
 import {
   AccountMenu,
+  AppHeader,
   AppShell,
   Button,
   Icon,
@@ -147,6 +148,57 @@ export const FoldWithKeyboard = meta.story({
     await userEvent.keyboard("{Control>}b{/Control}");
     await expect(nav()).toHaveAttribute("data-state", "open");
     await waitFor(() => expect(nav().getBoundingClientRect().width).toBe(232));
+  },
+});
+
+/** The button at the top folds it to icons, stays there, and opens it again. */
+export const FoldWithTheButton = meta.story({
+  render: () => <Demo state="open" title="Warehouse" header={undefined} />,
+  play: async () => {
+    const menu = await screen.findByRole("navigation", { name: "Warehouse" });
+    const top = () => within(menu).getByRole("button", { name: /Navigation$/ });
+    await userEvent.click(screen.getByRole("button", { name: "Fold Navigation" }));
+    await waitFor(() => expect(menu.getBoundingClientRect().width).toBe(48));
+    await expect(top()).toHaveFocus();
+    await expect(top().getBoundingClientRect().top).toBeLessThan(
+      within(menu)
+        .getByRole("link", { name: /^Stock/ })
+        .getBoundingClientRect().top,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open Navigation" }));
+    await waitFor(() => expect(menu.getBoundingClientRect().width).toBe(232));
+    await expect(within(menu).getByText("Warehouse")).toBeVisible();
+    await userEvent.unhover(top());
+    top().blur();
+    await settled();
+  },
+});
+
+/**
+ * With `collapse="hidden"` nothing stays on the screen, so the button is in the App Header.
+ */
+export const FoldsAway = meta.story({
+  render: () => (
+    <AppShell
+      navigationOptions={{ collapse: "hidden", defaultState: "open" }}
+      header={<AppHeader product="Warehouse" />}
+      navigation={<SideNavigation sections={sections} current="stock" />}
+    >
+      <h1 className="p-6 type-heading-04">Stock</h1>
+    </AppShell>
+  ),
+  play: async () => {
+    const menu = nav();
+    const button = screen.getByRole("button", { name: "Navigation" });
+    await expect(screen.queryByRole("button", { name: "Fold Navigation" })).toBeNull();
+    await userEvent.click(button);
+    await waitFor(() => expect(menu.getBoundingClientRect().width).toBe(0));
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(button);
+    await waitFor(() => expect(menu.getBoundingClientRect().width).toBe(232));
+    await userEvent.unhover(button);
+    button.blur();
+    await settled();
   },
 });
 

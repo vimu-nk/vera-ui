@@ -76,7 +76,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
   `rounded-control`, `type-body-01`, `duration-fast-02`, `p-inset-md`, `h-control-md`,
   `z-(--vera-z-popover)`. Variants: `dark:`, `compact:`, `reduced-motion:`, `segmented:`.
 - `packages/tokens/tailwind.css` is generated: change the JSON and run the build. A color that differs in
-  dark also goes into `terrazzo.config.ts`. A new radius also goes into the list in `lib/cn.ts`.
+  dark also goes into `terrazzo.config.ts`. A new radius, or a new group of named
+  spaces such as `control-`, also goes into `lib/cn.ts`.
 - `sm` is 20rem here; use `md` for "wider than a phone". `rounded-2xl` doesn't exist. Container
   variants are `@max-2xl:`; `max-@2xl:` silently does nothing.
 - Class names are full literal strings, or Tailwind doesn't find them.

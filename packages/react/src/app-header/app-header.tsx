@@ -109,7 +109,7 @@ export interface AppHeaderProps {
 /**
  * The bar across the top of every page. It looks like the Side Navigation, and holds the product,
  * the search, a few actions and the account. Inside a SideNavigationProvider it also gets the
- * button that opens and folds the Side Navigation.
+ * button that opens the Side Navigation on phones, and wherever folding hides it completely.
  */
 export function AppHeader({
   logo,
@@ -128,6 +128,8 @@ export function AppHeader({
   const nav = useSideNavigation();
   const tone = environment?.tone ?? "warning";
   const folded = nav?.state !== "open";
+  // Otherwise the Side Navigation has the button itself.
+  const hides = nav?.collapse === "hidden" || nav?.state === "hidden";
   return (
     <>
       {skipTo && <SkipLink href={skipTo} />}
@@ -148,22 +150,24 @@ export function AppHeader({
         )}
         {nav && (
           <>
-            <Tooltip
-              content={folded ? words.openNavigation : words.foldNavigation}
-              shortcut={["mod", "b"]}
-              side="bottom"
-            >
-              <button
-                type="button"
-                aria-label={words.navigation}
-                aria-expanded={!folded}
-                onClick={nav.toggle}
-                // The name of the app then stands over the labels of the navigation.
-                className={cn(control, "-me-inline-md max-md:hidden")}
+            {hides && (
+              <Tooltip
+                content={folded ? words.openNavigation : words.foldNavigation}
+                shortcut={nav.shortcut ?? undefined}
+                side="bottom"
               >
-                <Icon icon={SidebarSimple} size="md" />
-              </button>
-            </Tooltip>
+                <button
+                  type="button"
+                  aria-label={words.navigation}
+                  aria-expanded={!folded}
+                  onClick={nav.toggle}
+                  // The name of the app then stands over the labels of the navigation.
+                  className={cn(control, "-me-inline-md max-md:hidden")}
+                >
+                  <Icon icon={SidebarSimple} size="md" />
+                </button>
+              </Tooltip>
+            )}
             <button
               type="button"
               aria-label={words.menu}
@@ -181,7 +185,9 @@ export function AppHeader({
           className={cn(
             "flex min-w-0 items-center gap-2 rounded-control px-0.5 py-1 text-inherit no-underline outline-none",
             "focus-visible:outline-2 focus-visible:outline-app-header-focus",
-            !nav && "ms-2",
+            // Over the icons of the navigation, when no button stands before it.
+            !nav && "ms-1.5",
+            nav && !hides && "md:ms-1.5",
           )}
         >
           {logo}

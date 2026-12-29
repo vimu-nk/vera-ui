@@ -71,7 +71,6 @@ export function Shell({ children }: { children: ReactNode }): ReactElement {
               <AppShell
                 pageKey={path || "/"}
                 storageKey="vera-docs"
-                navigationOptions={{ collapse: "hidden" }}
                 header={
                   <AppHeader
                     logo={<Logo />}
@@ -100,6 +99,7 @@ export function Shell({ children }: { children: ReactNode }): ReactElement {
                 }
                 navigation={
                   <SideNavigation
+                    title="Documentation"
                     sections={navigation}
                     current={going ?? path}
                     goToShortcuts={false}
