@@ -10,6 +10,7 @@
       "!**/storybook-static",
       "!**/routeTree.gen.ts",
       "!packages/react/AGENTS.md",
+      "!packages/react/skills",
       "!.changeset/*.md"
     ]
   },

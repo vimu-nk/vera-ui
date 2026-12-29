@@ -36,6 +36,13 @@ have. Point to them from the `AGENTS.md` of your app:
 Before you build or change a screen, read node_modules/@vera-ui/react/AGENTS.md and follow it.
 ```
 
+Two skills come with it as well: `vera-ui` builds and changes screens, and `vera-review` lists what to
+repair in a finished one. This adds them to Claude Code, Cursor, Copilot and other tools:
+
+```sh
+npx skills sync
+```
+
 ## Your Own Parts
 
 Build your own from Vera's classes, and change Vera's with `className` or `--vera-*` variables. The
