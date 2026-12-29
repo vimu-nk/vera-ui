@@ -1,6 +1,6 @@
 {
   "name": "@vera-ui/shipping",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Shipping line parts for Vera UI: bay plans, vessel profiles, berth and crane plans, vessel schedules, a vessel map, yard maps, reefers, free time and carbon ratings.",
   "license": "MIT",
   "homepage": "https://vera-ui.vimunk.com",
