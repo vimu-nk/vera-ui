@@ -1,5 +1,12 @@
 # @vera-ui/barcodes
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [d0dd500]
+  - @vera-ui/react@0.4.1
+
 ## 0.4.0
 
 ### Patch Changes

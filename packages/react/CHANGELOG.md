@@ -1,5 +1,12 @@
 # @vera-ui/react
 
+## 0.4.1
+
+### Patch Changes
+
+- d0dd500: - Segmented Control, Lozenge, Tag and Badge stay as wide as their content in a column. Before, a column stretched them and left blank space.
+- @vera-ui/tokens@0.4.1
+
 ## 0.4.0
 
 ### Minor Changes
