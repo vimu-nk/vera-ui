@@ -20,6 +20,8 @@ const LADDER = [
 const VERA_STRENGTH = 0.1705;
 
 export type Scale = Record<number, string>;
+/** Lightness, strength and hue, as in the token files. */
+type Tone = readonly [number, number, number];
 
 const toLinear = (u: number) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
 const toGamma = (u: number) => (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
@@ -97,6 +99,22 @@ export function brandScale(hex: string): Scale {
   const strength = Math.min(chroma / VERA_STRENGTH, 1.25);
   return Object.fromEntries(
     LADDER.map(([step, lightness, usual]) => [step, toHex(lightness, usual * strength, hue)]),
+  );
+}
+
+/** Vera's own blue 700, which the dark theme measures its blues from. */
+const VERA_HUE = 265.0854;
+
+/**
+ * What the dark theme makes of a brand color. It has a lightness of its own, and takes hue and
+ * strength from the brand, as `followBrand` in packages/tokens/terrazzo.config.ts does.
+ */
+export function brandInDark(hex: string, [lightness, strength, hue]: Tone): string {
+  const own = toOklch(brandScale(hex)[700] ?? hex);
+  return toHex(
+    lightness,
+    (own.chroma * strength) / VERA_STRENGTH,
+    own.hue + ((hue - VERA_HUE) * Math.PI) / 180,
   );
 }
 

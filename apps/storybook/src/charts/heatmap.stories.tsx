@@ -88,3 +88,24 @@ export const PickARow = meta.story({
     await expect(table.getByRole("cell", { name: "Absent" })).toBeInTheDocument();
   },
 });
+
+/**
+ * On a phone the chart stays inside the page. The table for screen readers beside it has long names,
+ * and takes no room.
+ */
+export const OnAPhone = meta.story({
+  globals: { viewport: { value: "mobile2" } },
+  render: () => (
+    <Heatmap
+      label="Answers by Question"
+      columns={["Question 1", "Question 2", "Question 3", "Question 4", "Question 5", "Question 6"]}
+      rows={[{ label: "Neil Parker", values: [7, 4, 9, 6, 8, 5] }]}
+      valueLabel="Points"
+    />
+  ),
+  play: async ({ canvas }) => {
+    const page = document.documentElement;
+    await expect(canvas.getByRole("table")).toBeInTheDocument();
+    await expect(page.scrollWidth).toBe(page.clientWidth);
+  },
+});

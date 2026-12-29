@@ -462,6 +462,14 @@
   }
 }
 
+/* How strong the areas of an Area Chart are. In dark, such a large area would glare. */
+:where(:root, [data-theme]) {
+  --vera-plot-area: 100%;
+}
+:where([data-theme="dark"]) {
+  --vera-plot-area: 70%;
+}
+
 /*
  * Chips: a bar cut into rounded pieces, lying flat or standing up. They are a mask over one bar,
  * so its fill still moves smoothly underneath, and a whole number of chips always fits the width.

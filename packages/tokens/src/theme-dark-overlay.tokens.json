@@ -3,25 +3,126 @@
   "color": {
     "$type": "color",
     "layer": {
-      "02": { "$value": "{color.gray.900}" },
-      "03": { "$value": "{color.gray.800}" }
+      "01": {
+        "hover": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.25, 0.008, 264]
+          }
+        },
+        "active": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.28, 0.008, 264]
+          }
+        }
+      },
+      "02": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.24, 0.008, 264]
+        }
+      },
+      "03": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.31, 0.012, 264]
+        }
+      },
+      "control": {
+        "$root": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.265, 0.008, 264]
+          }
+        },
+        "hover": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3, 0.008, 264]
+          }
+        },
+        "active": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.33, 0.008, 264]
+          }
+        }
+      }
+    },
+    "interactive": {
+      "ghost": {
+        "hover": {
+          "$value": "{color.layer.01.hover}"
+        },
+        "active": {
+          "$value": "{color.layer.01.active}"
+        }
+      }
     },
     "border": {
       "subtle": {
-        "01": { "$value": "{color.gray.800}" },
-        "02": { "$value": "{color.gray.700}" }
+        "01": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.31, 0.012, 264]
+          }
+        },
+        "02": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.36, 0.012, 264]
+          }
+        }
       },
-      "disabled": { "$value": "{color.gray.800}" }
+      "disabled": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.28, 0.012, 264]
+        }
+      },
+      "control": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.39, 0.012, 264]
+        }
+      }
     },
     "skeleton": {
-      "background": { "$value": "{color.gray.900}" },
-      "element": { "$value": "{color.gray.800}" }
+      "background": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.255, 0.008, 264]
+        }
+      },
+      "element": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.31, 0.012, 264]
+        }
+      }
     },
     "support": {
-      "neutral": { "label": { "bg": { "$value": "{color.gray.800}" } } }
+      "neutral": {
+        "label": {
+          "bg": {
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.31, 0.012, 264]
+            }
+          }
+        }
+      }
     },
     "accent": {
-      "gray": { "subtle": { "$value": "{color.gray.800}" } }
+      "gray": {
+        "subtle": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.3, 0.006, 264]
+          }
+        }
+      }
     }
   }
 }

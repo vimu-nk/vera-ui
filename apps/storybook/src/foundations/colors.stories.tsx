@@ -1,6 +1,8 @@
+import { Button } from "@vera-ui/react";
 import colors from "@vera-ui/tokens/tokens/color.json";
 import light from "@vera-ui/tokens/tokens/theme-light.json";
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { cssVar, flatten, Page, Section, Token } from "./swatch";
 
@@ -130,4 +132,25 @@ export const SemanticColors = meta.story({
       <Semantic />
     </Page>
   ),
+});
+
+/** Dark works its blues out from the brand color, so a new brand reaches them by itself. */
+export const ABrandInDark = meta.story({
+  name: "A brand in dark",
+  render: () => (
+    <div data-theme="dark" className="flex gap-4 bg-background p-6">
+      <Button>Vera Blue</Button>
+      <div data-theme="dark" style={{ "--vera-color-blue-700": "#14694B" } as CSSProperties}>
+        <Button>Pine</Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const colorOf = (name: string) =>
+      getComputedStyle(canvas.getByRole("button", { name })).backgroundColor;
+    // Another hue with the same lightness, so white text stays as easy to read.
+    await expect(colorOf("Vera Blue")).toMatch(/^oklch\(0\.54 /);
+    await expect(colorOf("Pine")).toMatch(/^oklch\(0\.54 /);
+    await expect(colorOf("Pine")).not.toBe(colorOf("Vera Blue"));
+  },
 });

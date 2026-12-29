@@ -98,7 +98,7 @@ export const Dark = meta.story({
   render: () => (
     <>
       <AppHeader product="Vera People" theme="dark" search={{ onOpen: () => {} }} />
-      <div data-testid="ink" className="bg-gray-1000" />
+      <div data-testid="ink" className="bg-black" />
     </>
   ),
   play: async () => {

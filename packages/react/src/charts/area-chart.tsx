@@ -85,7 +85,10 @@ export function AreaChart<Row>({
           y2: "high",
           z: "series",
           key: "id",
-          fill: paint,
+          // Several areas fill the whole chart, so dark makes them softer. One is already pale.
+          fill: many
+            ? `color-mix(in oklab, ${paint} var(--vera-plot-area), var(--vera-plot-surface))`
+            : paint,
           // Solid parts are easier to tell apart than see-through ones that mix.
           fillOpacity: (many ? 0.9 : 0.18) * (part.soft ? 0.45 : 1) * (faded ? 0.3 : 1),
           curve: shape,

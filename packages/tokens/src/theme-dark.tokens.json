@@ -1,10 +1,10 @@
 {
-  "$description": "Vera UI semantic colors and shadows, dark theme. Components use only these. 143 colors, all text and icon pairs checked for WCAG 2.2 AA.",
+  "$description": "Vera UI semantic colors and shadows, dark theme. Components use only these. The larger the area, the softer the color: rich for icons and links, middle for bars and lines, soft for whole blocks and cells. scripts/check-colors.mjs keeps every pair between too faint and too harsh.",
   "color": {
     "$type": "color",
     "background": {
       "$root": {
-        "$value": "{color.gray.1000}"
+        "$value": "{color.black}"
       },
       "inverse": {
         "$value": "{color.gray.50}"
@@ -16,111 +16,199 @@
     "layer": {
       "01": {
         "$root": {
-          "$value": "{color.gray.975}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.155, 0.006, 264]
+          }
         },
         "hover": {
           "$value": {
-            "colorSpace": "srgb",
-            "components": [0.0902, 0.1059, 0.1373],
-            "hex": "#171B23"
+            "colorSpace": "oklch",
+            "components": [0.195, 0.006, 264]
           }
         },
         "active": {
-          "$value": "{color.gray.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.225, 0.006, 264]
+          }
         },
         "selected": {
           "$value": {
-            "colorSpace": "srgb",
-            "components": [0.102, 0.1412, 0.2588],
-            "hex": "#1A2442"
+            "colorSpace": "oklch",
+            "components": [0.27, 0.08, 264]
           }
         },
         "selected-hover": {
           "$value": {
-            "colorSpace": "srgb",
-            "components": [0.1216, 0.1725, 0.3216],
-            "hex": "#1F2C52"
+            "colorSpace": "oklch",
+            "components": [0.31, 0.09, 264]
           }
         }
       },
       "02": {
-        "$value": "{color.gray.950}"
-      },
-      "03": {
-        "$value": "{color.gray.900}"
-      },
-      "sunken": {
         "$value": {
-          "colorSpace": "srgb",
-          "components": [0.0157, 0.0235, 0.0431],
-          "hex": "#04060B"
+          "colorSpace": "oklch",
+          "components": [0.19, 0.006, 264]
         }
       },
+      "03": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.27, 0.012, 264]
+        }
+      },
+      "sunken": {
+        "$value": "{color.black}"
+      },
       "raised": {
-        "$value": "{color.gray.950}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.245, 0.006, 264]
+        }
       },
       "overlay": {
-        "$value": "{color.gray.950}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.205, 0.008, 264]
+        }
+      },
+      "control": {
+        "$description": "A control that is pressed, such as a secondary button. In dark it is lighter than the card it lies on.",
+        "$root": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.23, 0.006, 264]
+          }
+        },
+        "hover": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.265, 0.006, 264]
+          }
+        },
+        "active": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.295, 0.006, 264]
+          }
+        }
       }
     },
     "field": {
       "01": {
         "$root": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.black}"
         },
         "hover": {
-          "$value": "{color.gray.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.175, 0.006, 264]
+          }
         }
       },
       "disabled": {
-        "$value": "{color.gray.975}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.155, 0.006, 264]
+        }
       }
     },
     "border": {
       "subtle": {
         "01": {
-          "$value": "{color.gray.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.27, 0.012, 264]
+          }
         },
         "02": {
-          "$value": "{color.gray.800}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.31, 0.012, 264]
+          }
         }
       },
       "strong": {
         "01": {
-          "$value": "{color.gray.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.37, 0.012, 264]
+          }
         }
       },
       "interactive": {
-        "$value": "{color.blue.400}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.68, 0.16, 262]
+        }
       },
       "selected": {
-        "$value": "{color.blue.400}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.68, 0.16, 262]
+        }
       },
       "inverse": {
         "$value": "{color.gray.100}"
       },
       "disabled": {
-        "$value": "{color.gray.900}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.24, 0.012, 264]
+        }
       },
       "field": {
-        "$value": "{color.gray.500}"
+        "$root": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.51, 0.012, 264]
+          }
+        },
+        "hover": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.62, 0.012, 264]
+          }
+        }
+      },
+      "control": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.35, 0.012, 264]
+        }
       }
     },
     "text": {
       "primary": {
-        "$value": "{color.gray.50}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.89, 0.006, 264]
+        }
       },
       "secondary": {
-        "$value": "{color.gray.200}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.74, 0.01, 264]
+        }
       },
       "helper": {
-        "$value": "{color.gray.200}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.7, 0.011, 264]
+        }
       },
       "placeholder": {
-        "$value": "{color.gray.300}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.64, 0.012, 264]
+        }
       },
       "error": {
-        "$value": "{color.red.300}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.74, 0.14, 25]
+        }
       },
       "on-color": {
         "$value": "{color.white}"
@@ -135,25 +223,43 @@
     "link": {
       "primary": {
         "$root": {
-          "$value": "{color.blue.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.74, 0.13, 262]
+          }
         },
         "hover": {
-          "$value": "{color.blue.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.089, 262]
+          }
         }
       },
       "visited": {
-        "$value": "{color.purple.300}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.76, 0.12, 297]
+        }
       }
     },
     "icon": {
       "primary": {
-        "$value": "{color.gray.50}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.86, 0.006, 264]
+        }
       },
       "secondary": {
-        "$value": "{color.gray.400}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.66, 0.012, 264]
+        }
       },
       "interactive": {
-        "$value": "{color.blue.300}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.74, 0.13, 262]
+        }
       },
       "on-color": {
         "$value": "{color.white}"
@@ -164,27 +270,34 @@
     },
     "interactive": {
       "$root": {
-        "$value": "{color.blue.600}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.54, 0.2, 262]
+        }
       },
       "hover": {
-        "$value": "{color.blue.700}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.48, 0.19, 262]
+        }
       },
       "active": {
-        "$value": "{color.blue.800}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.42, 0.165, 262]
+        }
       },
       "subtle": {
         "$root": {
           "$value": {
-            "colorSpace": "srgb",
-            "components": [0.102, 0.1412, 0.2588],
-            "hex": "#1A2442"
+            "colorSpace": "oklch",
+            "components": [0.27, 0.08, 264]
           }
         },
         "hover": {
           "$value": {
-            "colorSpace": "srgb",
-            "components": [0.1216, 0.1725, 0.3216],
-            "hex": "#1F2C52"
+            "colorSpace": "oklch",
+            "components": [0.31, 0.09, 264]
           }
         }
       },
@@ -200,17 +313,19 @@
     },
     "focus": {
       "$root": {
-        "$value": "{color.blue.300}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.68, 0.16, 262]
+        }
       },
       "inset": {
-        "$value": "{color.gray.1000}"
+        "$value": "{color.black}"
       }
     },
     "highlight": {
       "$value": {
-        "colorSpace": "srgb",
-        "components": [0.2902, 0.2275, 0.0627],
-        "hex": "#4A3A10"
+        "colorSpace": "oklch",
+        "components": [0.32, 0.06, 85]
       }
     },
     "search-match": {
@@ -222,10 +337,16 @@
     },
     "skeleton": {
       "element": {
-        "$value": "{color.gray.900}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.27, 0.012, 264]
+        }
       },
       "background": {
-        "$value": "{color.gray.950}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.205, 0.008, 264]
+        }
       }
     },
     "overlay": {
@@ -245,9 +366,8 @@
       },
       "pressed-hover": {
         "$value": {
-          "colorSpace": "srgb",
-          "components": [0.149, 0.2157, 0.4],
-          "hex": "#263766"
+          "colorSpace": "oklch",
+          "components": [0.35, 0.1, 264]
         }
       }
     },
@@ -271,18 +391,30 @@
           "$value": "{color.red.800}"
         },
         "text": {
-          "$value": "{color.red.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.77, 0.13, 26]
+          }
         },
         "icon": {
-          "$value": "{color.red.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.66, 0.19, 26]
+          }
         },
         "label": {
           "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
           "bg": {
-            "$value": "{color.red.900}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.28, 0.0855, 26]
+            }
           },
           "text": {
-            "$value": "{color.red.200}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.82, 0.1, 26]
+            }
           }
         }
       },
@@ -299,18 +431,30 @@
           "$value": "{color.yellow.800}"
         },
         "text": {
-          "$value": "{color.yellow.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.77, 0.13, 82]
+          }
         },
         "icon": {
-          "$value": "{color.yellow.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.76, 0.13, 82]
+          }
         },
         "label": {
           "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
           "bg": {
-            "$value": "{color.yellow.900}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.28, 0.0575, 82]
+            }
           },
           "text": {
-            "$value": "{color.yellow.200}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.82, 0.11, 82]
+            }
           }
         }
       },
@@ -327,18 +471,30 @@
           "$value": "{color.green.800}"
         },
         "text": {
-          "$value": "{color.green.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.77, 0.13, 150]
+          }
         },
         "icon": {
-          "$value": "{color.green.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.66, 0.14, 150]
+          }
         },
         "label": {
           "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
           "bg": {
-            "$value": "{color.green.900}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.28, 0.063, 150]
+            }
           },
           "text": {
-            "$value": "{color.green.200}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.82, 0.11, 150]
+            }
           }
         }
       },
@@ -355,18 +511,30 @@
           "$value": "{color.blue.800}"
         },
         "text": {
-          "$value": "{color.blue.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.77, 0.116, 262]
+          }
         },
         "icon": {
-          "$value": "{color.blue.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.66, 0.18, 262]
+          }
         },
         "label": {
           "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
           "bg": {
-            "$value": "{color.blue.900}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.28, 0.09, 262]
+            }
           },
           "text": {
-            "$value": "{color.blue.200}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.82, 0.089, 262]
+            }
           }
         }
       },
@@ -383,18 +551,30 @@
           "$value": "{color.purple.800}"
         },
         "text": {
-          "$value": "{color.purple.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.77, 0.13, 297]
+          }
         },
         "icon": {
-          "$value": "{color.purple.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.66, 0.19, 297]
+          }
         },
         "label": {
           "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
           "bg": {
-            "$value": "{color.purple.900}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.28, 0.0855, 297]
+            }
           },
           "text": {
-            "$value": "{color.purple.200}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.82, 0.102, 297]
+            }
           }
         }
       },
@@ -404,25 +584,43 @@
             "$value": "{color.gray.600}"
           },
           "subtle": {
-            "$value": "{color.gray.950}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.205, 0.008, 264]
+            }
           }
         },
         "border": {
-          "$value": "{color.gray.800}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.33, 0.012, 264]
+          }
         },
         "text": {
-          "$value": "{color.gray.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.74, 0.01, 264]
+          }
         },
         "icon": {
-          "$value": "{color.gray.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.66, 0.012, 264]
+          }
         },
         "label": {
           "$description": "A status label such as Overdue. It has to stand out from a plain row and a chosen one.",
           "bg": {
-            "$value": "{color.gray.900}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.27, 0.012, 264]
+            }
           },
           "text": {
-            "$value": "{color.gray.200}"
+            "$value": {
+              "colorSpace": "oklch",
+              "components": [0.8, 0.008, 264]
+            }
           }
         }
       }
@@ -430,292 +628,580 @@
     "accent": {
       "blue": {
         "subtlest": {
-          "$value": "{color.blue.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.05, 262]
+          }
         },
         "subtle": {
-          "$value": "{color.blue.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.072, 262]
+          }
         },
         "bold": {
-          "$value": "{color.blue.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.2, 262]
+          }
         },
         "text": {
-          "$value": "{color.blue.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.089, 262]
+          }
         },
         "border": {
-          "$value": "{color.blue.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.13, 262]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.11, 262]
+          }
         }
       },
       "teal": {
         "subtlest": {
-          "$value": "{color.teal.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.04, 185]
+          }
         },
         "subtle": {
-          "$value": "{color.teal.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.036, 185]
+          }
         },
         "bold": {
-          "$value": "{color.teal.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.1, 185]
+          }
         },
         "text": {
-          "$value": "{color.teal.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.1, 185]
+          }
         },
         "border": {
-          "$value": "{color.teal.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.065, 185]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.055, 185]
+          }
         }
       },
       "green": {
         "subtlest": {
-          "$value": "{color.green.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.056, 150]
+          }
         },
         "subtle": {
-          "$value": "{color.green.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0504, 150]
+          }
         },
         "bold": {
-          "$value": "{color.green.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.14, 150]
+          }
         },
         "text": {
-          "$value": "{color.green.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.11, 150]
+          }
         },
         "border": {
-          "$value": "{color.green.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.091, 150]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.077, 150]
+          }
         }
       },
       "lime": {
         "subtlest": {
-          "$value": "{color.lime.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.056, 122]
+          }
         },
         "subtle": {
-          "$value": "{color.lime.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0504, 122]
+          }
         },
         "bold": {
-          "$value": "{color.lime.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.74, 0.14, 122]
+          }
         },
         "text": {
-          "$value": "{color.lime.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.11, 122]
+          }
         },
         "border": {
-          "$value": "{color.lime.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.091, 122]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.45, 0.077, 122]
+          }
         }
       },
       "yellow": {
         "subtlest": {
-          "$value": "{color.yellow.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.049, 82]
+          }
         },
         "subtle": {
-          "$value": "{color.yellow.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0468, 82]
+          }
         },
         "bold": {
-          "$value": "{color.yellow.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.74, 0.13, 82]
+          }
         },
         "text": {
-          "$value": "{color.yellow.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.11, 82]
+          }
         },
         "border": {
-          "$value": "{color.yellow.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.0845, 82]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.45, 0.0715, 82]
+          }
         }
       },
       "orange": {
         "subtlest": {
-          "$value": "{color.orange.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.06, 50]
+          }
         },
         "subtle": {
-          "$value": "{color.orange.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.054, 50]
+          }
         },
         "bold": {
-          "$value": "{color.orange.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.15, 50]
+          }
         },
         "text": {
-          "$value": "{color.orange.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.11, 50]
+          }
         },
         "border": {
-          "$value": "{color.orange.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.0975, 50]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.0825, 50]
+          }
         }
       },
       "red": {
         "subtlest": {
-          "$value": "{color.red.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.076, 26]
+          }
         },
         "subtle": {
-          "$value": "{color.red.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0684, 26]
+          }
         },
         "bold": {
-          "$value": "{color.red.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.19, 26]
+          }
         },
         "text": {
-          "$value": "{color.red.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.1, 26]
+          }
         },
         "border": {
-          "$value": "{color.red.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.1235, 26]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.1045, 26]
+          }
         }
       },
       "magenta": {
         "subtlest": {
-          "$value": "{color.magenta.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.072, 352]
+          }
         },
         "subtle": {
-          "$value": "{color.magenta.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0648, 352]
+          }
         },
         "bold": {
-          "$value": "{color.magenta.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.18, 352]
+          }
         },
         "text": {
-          "$value": "{color.magenta.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.11, 352]
+          }
         },
         "border": {
-          "$value": "{color.magenta.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.117, 352]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.099, 352]
+          }
         }
       },
       "purple": {
         "subtlest": {
-          "$value": "{color.purple.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.076, 297]
+          }
         },
         "subtle": {
-          "$value": "{color.purple.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0684, 297]
+          }
         },
         "bold": {
-          "$value": "{color.purple.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.19, 297]
+          }
         },
         "text": {
-          "$value": "{color.purple.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.102, 297]
+          }
         },
         "border": {
-          "$value": "{color.purple.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.1235, 297]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.1045, 297]
+          }
         }
       },
       "gray": {
         "subtlest": {
-          "$value": "{color.gray.950}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.0064, 262]
+          }
         },
         "subtle": {
-          "$value": "{color.gray.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.26, 0.0058, 262]
+          }
         },
         "bold": {
-          "$value": "{color.gray.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.016, 262]
+          }
         },
         "text": {
-          "$value": "{color.gray.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.016, 262]
+          }
         },
         "border": {
-          "$value": "{color.gray.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.0104, 262]
+          }
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.0088, 262]
+          }
         }
       }
     },
     "chart": {
       "categorical": {
         "01": {
-          "$value": "{color.blue.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.57, 0.165, 262]
+          }
         },
         "02": {
-          "$value": "{color.orange.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.71, 0.125, 52]
+          }
         },
         "03": {
-          "$value": "{color.cyan.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.54, 0.085, 215]
+          }
         },
         "04": {
-          "$value": "{color.yellow.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.76, 0.115, 85]
+          }
         },
         "05": {
-          "$value": "{color.purple.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.52, 0.155, 298]
+          }
         },
         "06": {
-          "$value": "{color.green.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.69, 0.12, 150]
+          }
         },
         "07": {
-          "$value": "{color.magenta.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.55, 0.145, 352]
+          }
         },
         "08": {
-          "$value": "{color.teal.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.73, 0.09, 185]
+          }
         }
       },
       "gridline": {
-        "$value": "{color.gray.900}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.26, 0.012, 264]
+        }
       },
       "axis": {
-        "$value": "{color.gray.400}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.6, 0.012, 264]
+        }
       },
       "target": {
-        "$value": "{color.gray.50}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.86, 0.006, 264]
+        }
       },
       "muted": {
-        "$value": "{color.gray.700}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.4, 0.012, 264]
+        }
       },
       "other": {
         "$value": "{color.gray.500}"
       },
       "sequential": {
         "01": {
-          "$value": "{color.blue.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.24, 0.045, 264]
+          }
         },
         "02": {
-          "$value": "{color.blue.800}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.295, 0.065, 264]
+          }
         },
         "03": {
-          "$value": "{color.blue.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.35, 0.085, 264]
+          }
         },
         "04": {
-          "$value": "{color.blue.600}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.405, 0.105, 264]
+          }
         },
         "05": {
-          "$value": "{color.blue.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.46, 0.12, 263]
+          }
         },
         "06": {
-          "$value": "{color.blue.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.515, 0.13, 262]
+          }
         },
         "07": {
-          "$value": "{color.blue.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.555, 0.135, 261]
+          }
         }
       },
       "sequential-text": {
         "01": {
-          "$value": "{color.white}"
+          "$value": "{color.text.primary}"
         },
         "02": {
-          "$value": "{color.white}"
+          "$value": "{color.text.primary}"
         },
         "03": {
-          "$value": "{color.white}"
+          "$value": "{color.text.primary}"
         },
         "04": {
-          "$value": "{color.white}"
+          "$value": "{color.text.primary}"
         },
         "05": {
-          "$value": "{color.black}"
+          "$value": "{color.text.primary}"
         },
         "06": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.white}"
         },
         "07": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.white}"
         }
       },
       "diverging": {
         "01": {
-          "$value": "{color.orange.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.575, 0.12, 50]
+          }
         },
         "02": {
-          "$value": "{color.orange.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.46, 0.095, 46]
+          }
         },
         "03": {
-          "$value": "{color.orange.800}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.35, 0.065, 44]
+          }
         },
         "04": {
-          "$value": "{color.gray.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.29, 0.012, 262]
+          }
         },
         "05": {
-          "$value": "{color.blue.800}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.35, 0.085, 264]
+          }
         },
         "06": {
-          "$value": "{color.blue.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.46, 0.12, 263]
+          }
         },
         "07": {
-          "$value": "{color.blue.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.555, 0.135, 261]
+          }
         }
       },
       "diverging-text": {
         "01": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.white}"
         },
         "02": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.white}"
         },
         "03": {
           "$value": "{color.white}"
@@ -727,27 +1213,42 @@
           "$value": "{color.white}"
         },
         "06": {
-          "$value": "{color.black}"
+          "$value": "{color.white}"
         },
         "07": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.white}"
         }
       },
       "age": {
         "01": {
-          "$value": "{color.blue.600}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.52, 0.12, 262]
+          }
         },
         "02": {
-          "$value": "{color.yellow.600}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.6, 0.11, 82]
+          }
         },
         "03": {
-          "$value": "{color.orange.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.63, 0.14, 50]
+          }
         },
         "04": {
-          "$value": "{color.red.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.56, 0.17, 26]
+          }
         },
         "05": {
-          "$value": "{color.red.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.7, 0.15, 22]
+          }
         }
       }
     },
@@ -784,22 +1285,40 @@
         }
       },
       "road": {
-        "$value": "{color.gray.900}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.27, 0.012, 264]
+        }
       },
       "road-edge": {
-        "$value": "{color.gray.975}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.155, 0.006, 264]
+        }
       },
       "motorway": {
-        "$value": "{color.gray.800}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.33, 0.012, 264]
+        }
       },
       "motorway-edge": {
-        "$value": "{color.gray.975}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.155, 0.006, 264]
+        }
       },
       "building": {
-        "$value": "{color.gray.950}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.205, 0.008, 264]
+        }
       },
       "building-edge": {
-        "$value": "{color.gray.800}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.3, 0.012, 264]
+        }
       },
       "rail": {
         "$value": "{color.gray.600}"

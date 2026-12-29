@@ -33,6 +33,8 @@
   /* A place for a container with nothing in it. */
   --vera-shipping-slot: var(--vera-color-layer-01);
   --vera-shipping-slot-line: var(--vera-color-border-subtle-02);
+  /* How much of its color a container in a bay takes. The rest is the card behind it. */
+  --vera-shipping-container: 34%;
   --vera-shipping-water: var(--vera-color-accent-blue-subtlest);
   --vera-shipping-water-line: var(--vera-color-chart-categorical-03);
   /* Enough water for a vessel to pass. */
@@ -46,6 +48,11 @@
   );
   --vera-shipping-place: var(--vera-color-layer-01);
   --vera-shipping-place-line: var(--vera-color-border-subtle-02);
+}
+
+/* On black, a weak mix turns to mud. */
+:where([data-theme="dark"]) {
+  --vera-shipping-container: 46%;
 }
 
 @theme inline {

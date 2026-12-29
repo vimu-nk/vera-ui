@@ -11,7 +11,9 @@ One attribute decides:
 <html data-theme="dark">
 ```
 
-Without it, the page is light. You don't write dark versions of anything, because the names stay and their values change: `bg-layer-01` is white in light and a deep gray in dark.
+Without it, the page is light. You don't write dark versions of anything, because the names stay and their values change: `bg-layer-01` is white in light and nearly black in dark.
+
+In dark the page is true black, a card is one step lighter, and what floats is lighter again. Edges are no brighter than people need to find a field, and large areas have soft colors, because many people look at these screens all day. [Color](/foundations/color) explains how.
 
 ## Follow the Device
 
@@ -54,3 +56,4 @@ Use names from the tokens and you are done. For the rare case, there is a `dark:
 - Pictures with a white background glare in dark. Give them a border, or a version with no background.
 - Shadows are hard to see in dark. Vera makes raised surfaces lighter instead, so use its layers and not your own shadows.
 - Logos in black vanish. Ask for a light one.
+- Large areas of white, pastel or bright color glare in dark. Fill them with `accent-blue-solid`, `accent-blue-subtle` or the steps of `chart-sequential`, and keep `accent-blue-bold` for small marks.

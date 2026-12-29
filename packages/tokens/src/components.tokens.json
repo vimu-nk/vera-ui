@@ -21,19 +21,19 @@
     "secondary": {
       "$type": "color",
       "background": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.layer.control}"
       },
       "background-hover": {
-        "$value": "{color.layer.01.hover}"
+        "$value": "{color.layer.control.hover}"
       },
       "background-active": {
-        "$value": "{color.layer.01.active}"
+        "$value": "{color.layer.control.active}"
       },
       "text": {
         "$value": "{color.text.primary}"
       },
       "border": {
-        "$value": "{color.border.strong.01}"
+        "$value": "{color.border.control}"
       }
     },
     "subtle": {
@@ -332,7 +332,7 @@
       "$value": "{color.border.field}"
     },
     "border-hover": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.border.field.hover}"
     },
     "border-invalid": {
       "$value": "{color.text.error}"
@@ -376,7 +376,7 @@
       "$value": "{color.border.field}"
     },
     "border-hover": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.border.field.hover}"
     },
     "border-invalid": {
       "$value": "{color.text.error}"
@@ -1828,7 +1828,7 @@
       "$value": "{color.border.field}"
     },
     "field-border-hover": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.border.field.hover}"
     },
     "focus": {
       "$value": "{color.focus}"
@@ -4244,10 +4244,10 @@
         "$value": "{color.accent.gray.text}"
       },
       "solid": {
-        "$value": "{color.accent.gray.bold}"
+        "$value": "{color.accent.gray.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "blue": {
@@ -4262,10 +4262,10 @@
         "$value": "{color.accent.blue.text}"
       },
       "solid": {
-        "$value": "{color.accent.blue.bold}"
+        "$value": "{color.accent.blue.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "teal": {
@@ -4280,10 +4280,10 @@
         "$value": "{color.accent.teal.text}"
       },
       "solid": {
-        "$value": "{color.accent.teal.bold}"
+        "$value": "{color.accent.teal.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "green": {
@@ -4298,10 +4298,10 @@
         "$value": "{color.accent.green.text}"
       },
       "solid": {
-        "$value": "{color.accent.green.bold}"
+        "$value": "{color.accent.green.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "lime": {
@@ -4316,10 +4316,10 @@
         "$value": "{color.accent.lime.text}"
       },
       "solid": {
-        "$value": "{color.accent.lime.bold}"
+        "$value": "{color.accent.lime.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "yellow": {
@@ -4334,10 +4334,10 @@
         "$value": "{color.accent.yellow.text}"
       },
       "solid": {
-        "$value": "{color.accent.yellow.bold}"
+        "$value": "{color.accent.yellow.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "orange": {
@@ -4352,10 +4352,10 @@
         "$value": "{color.accent.orange.text}"
       },
       "solid": {
-        "$value": "{color.accent.orange.bold}"
+        "$value": "{color.accent.orange.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "red": {
@@ -4370,10 +4370,10 @@
         "$value": "{color.accent.red.text}"
       },
       "solid": {
-        "$value": "{color.accent.red.bold}"
+        "$value": "{color.accent.red.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "magenta": {
@@ -4388,10 +4388,10 @@
         "$value": "{color.accent.magenta.text}"
       },
       "solid": {
-        "$value": "{color.accent.magenta.bold}"
+        "$value": "{color.accent.magenta.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     },
     "purple": {
@@ -4406,10 +4406,10 @@
         "$value": "{color.accent.purple.text}"
       },
       "solid": {
-        "$value": "{color.accent.purple.bold}"
+        "$value": "{color.accent.purple.solid}"
       },
       "solid-text": {
-        "$value": "{color.layer.01}"
+        "$value": "{color.text.on-color}"
       }
     }
   },
@@ -4423,7 +4423,7 @@
       "$value": "{color.interactive}"
     },
     "full": {
-      "$value": "{color.text.primary}"
+      "$value": "{color.text.secondary}"
     },
     "over": {
       "$value": "{color.support.danger.icon}"

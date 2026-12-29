@@ -1,0 +1,78 @@
+{
+  "$description": "Dark, for people whose device asks for more contrast (prefers-contrast: more). Every edge has at least 3 to 1, not only those of fields, on floating surfaces too. Quiet text is as strong as secondary text.",
+  "color": {
+    "$type": "color",
+    "border": {
+      "subtle": {
+        "01": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.54, 0.012, 264]
+          }
+        },
+        "02": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.54, 0.012, 264]
+          }
+        }
+      },
+      "strong": {
+        "01": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.62, 0.012, 264]
+          }
+        }
+      },
+      "field": {
+        "$root": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.62, 0.012, 264]
+          }
+        },
+        "hover": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8, 0.012, 264]
+          }
+        }
+      },
+      "control": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.62, 0.012, 264]
+        }
+      }
+    },
+    "text": {
+      "secondary": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.84, 0.006, 264]
+        }
+      },
+      "helper": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.84, 0.006, 264]
+        }
+      },
+      "placeholder": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.76, 0.01, 264]
+        }
+      }
+    },
+    "icon": {
+      "secondary": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.84, 0.006, 264]
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "$description": "Vera UI semantic colors and shadows, light theme. Components use only these. 143 colors, all text and icon pairs checked for WCAG 2.2 AA.",
+  "$description": "Vera UI semantic colors and shadows, light theme. Components use only these. The larger the area, the softer the color: rich for icons and links, middle for bars and lines, soft for whole blocks and cells. scripts/check-colors.mjs keeps every pair between too faint and too harsh.",
   "color": {
     "$type": "color",
     "background": {
@@ -49,6 +49,17 @@
       },
       "overlay": {
         "$value": "{color.white}"
+      },
+      "control": {
+        "$root": {
+          "$value": "{color.layer.01}"
+        },
+        "hover": {
+          "$value": "{color.layer.01.hover}"
+        },
+        "active": {
+          "$value": "{color.layer.01.active}"
+        }
       }
     },
     "field": {
@@ -91,7 +102,15 @@
         "$value": "{color.gray.200}"
       },
       "field": {
-        "$value": "{color.gray.500}"
+        "$root": {
+          "$value": "{color.gray.500}"
+        },
+        "hover": {
+          "$value": "{color.gray.700}"
+        }
+      },
+      "control": {
+        "$value": "{color.border.strong.01}"
       }
     },
     "text": {
@@ -102,7 +121,10 @@
         "$value": "{color.gray.700}"
       },
       "helper": {
-        "$value": "{color.gray.700}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.52, 0.016, 262]
+        }
       },
       "placeholder": {
         "$value": "{color.gray.600}"
@@ -425,6 +447,12 @@
         },
         "border": {
           "$value": "{color.blue.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.555, 0.12, 264]
+          }
         }
       },
       "teal": {
@@ -442,6 +470,12 @@
         },
         "border": {
           "$value": "{color.teal.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.55, 0.08, 183]
+          }
         }
       },
       "green": {
@@ -459,6 +493,12 @@
         },
         "border": {
           "$value": "{color.green.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.55, 0.09, 152]
+          }
         }
       },
       "lime": {
@@ -476,6 +516,12 @@
         },
         "border": {
           "$value": "{color.lime.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.55, 0.09, 122]
+          }
         }
       },
       "yellow": {
@@ -493,6 +539,12 @@
         },
         "border": {
           "$value": "{color.yellow.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.56, 0.09, 78]
+          }
         }
       },
       "orange": {
@@ -510,6 +562,12 @@
         },
         "border": {
           "$value": "{color.orange.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.565, 0.1, 46]
+          }
         }
       },
       "red": {
@@ -527,6 +585,12 @@
         },
         "border": {
           "$value": "{color.red.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.565, 0.12, 25]
+          }
         }
       },
       "magenta": {
@@ -544,6 +608,12 @@
         },
         "border": {
           "$value": "{color.magenta.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.56, 0.105, 347]
+          }
         }
       },
       "purple": {
@@ -561,6 +631,12 @@
         },
         "border": {
           "$value": "{color.purple.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.56, 0.11, 295]
+          }
         }
       },
       "gray": {
@@ -578,6 +654,12 @@
         },
         "border": {
           "$value": "{color.gray.300}"
+        },
+        "solid": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.55, 0.016, 262]
+          }
         }
       }
     },
@@ -625,25 +707,46 @@
       },
       "sequential": {
         "01": {
-          "$value": "{color.blue.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.925, 0.035, 264]
+          }
         },
         "02": {
-          "$value": "{color.blue.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.865, 0.06, 264]
+          }
         },
         "03": {
-          "$value": "{color.blue.400}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8, 0.085, 264]
+          }
         },
         "04": {
-          "$value": "{color.blue.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.73, 0.105, 264]
+          }
         },
         "05": {
-          "$value": "{color.blue.600}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.655, 0.12, 264]
+          }
         },
         "06": {
-          "$value": "{color.blue.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.55, 0.125, 264]
+          }
         },
         "07": {
-          "$value": "{color.blue.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.495, 0.13, 264]
+          }
         }
       },
       "sequential-text": {
@@ -657,10 +760,10 @@
           "$value": "{color.gray.950}"
         },
         "04": {
-          "$value": "{color.black}"
+          "$value": "{color.gray.950}"
         },
         "05": {
-          "$value": "{color.white}"
+          "$value": "{color.gray.950}"
         },
         "06": {
           "$value": "{color.white}"
@@ -671,25 +774,46 @@
       },
       "diverging": {
         "01": {
-          "$value": "{color.orange.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.51, 0.115, 45]
+          }
         },
         "02": {
-          "$value": "{color.orange.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.67, 0.12, 47]
+          }
         },
         "03": {
-          "$value": "{color.orange.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.84, 0.07, 45]
+          }
         },
         "04": {
-          "$value": "{color.gray.200}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.915, 0.005, 264]
+          }
         },
         "05": {
-          "$value": "{color.blue.300}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.84, 0.07, 264]
+          }
         },
         "06": {
-          "$value": "{color.blue.500}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.67, 0.115, 264]
+          }
         },
         "07": {
-          "$value": "{color.blue.700}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.5, 0.13, 264]
+          }
         }
       },
       "diverging-text": {
@@ -697,7 +821,7 @@
           "$value": "{color.white}"
         },
         "02": {
-          "$value": "{color.black}"
+          "$value": "{color.gray.950}"
         },
         "03": {
           "$value": "{color.gray.950}"
@@ -709,7 +833,7 @@
           "$value": "{color.gray.950}"
         },
         "06": {
-          "$value": "{color.black}"
+          "$value": "{color.gray.950}"
         },
         "07": {
           "$value": "{color.white}"
@@ -729,7 +853,10 @@
           "$value": "{color.red.600}"
         },
         "05": {
-          "$value": "{color.red.900}"
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.42, 0.13, 25]
+          }
         }
       }
     },
