@@ -162,13 +162,13 @@
         "$root": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.38, 0.012, 264]
+            "components": [0.51, 0.012, 264]
           }
         },
         "hover": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.5, 0.012, 264]
+            "components": [0.62, 0.012, 264]
           }
         }
       },

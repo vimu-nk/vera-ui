@@ -46,7 +46,7 @@ Follow the rules in the file. Build every state together with the full one, not 
 2. If you can open a browser, look at the screen in light, in dark, in compact and at 375 px, and use it
    once with the keyboard alone.
 3. In dark, squint: does one area shine? Large blocks, cells and pictures need the soft colors from "Color by
-   size", and the edges of fields stay quiet. Don't make them brighter.
+   size", and the edges of fields already have the contrast they need. Don't make them brighter.
 4. Go through "Signs That It Was Copied" once more, honestly.
 
 At the end, say what you built, and name everything you did not check.

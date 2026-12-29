@@ -56,7 +56,7 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - The larger the area, the softer the color. Rich for icons, links and the main button (`interactive`, `support-*-icon`),
   middle for bars and lines (`chart-categorical`), soft for blocks and cells (`accent-*-solid`, `accent-*-subtle`,
   `chart-sequential`). In dark no large area comes near white, in light none comes near black.
-- Dark is true black with quiet field edges (about 2 to 1), and `prefers-contrast: more` makes them stronger.
+- Dark is true black. Field edges have 3 to 1 there and hardly more, and `prefers-contrast: more` makes all edges stronger.
   `scripts/check-colors.mjs` keeps every pair between too faint and too harsh. Don't widen its limits to pass.
 - Borders on the page. Shadows only for things that float.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,

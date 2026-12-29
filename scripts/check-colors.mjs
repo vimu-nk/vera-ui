@@ -78,11 +78,12 @@ function check(theme, files) {
   pair("text.helper", "highlight", 4.5);
   const card = floats ? "layer.overlay" : "layer.01";
 
-  // Dark is quiet on purpose. Whoever asks the device for more contrast gets edges of 3 to 1.
-  const [least, most] = theme.includes("contrast") ? [3, 21] : dark ? [1.5, 2.6] : [3, 4.5];
-  pair("border.field", "field.01", least, most);
-  pair("border.field", card, least, most);
-  if (theme.includes("contrast"))
+  // People find a field by its edge, so it needs 3 to 1. Much more strains the eyes, so only those who
+  // ask their device for more contrast get more, and 3 to 1 on every other edge too.
+  const more = theme.includes("contrast");
+  for (const surface of ["field.01", "field.01.hover", card])
+    pair("border.field", surface, 3, more ? 21 : 4.5);
+  if (more)
     for (const edge of ["subtle.01", "subtle.02", "strong.01", "control"])
       pair(`border.${edge}`, card, 3);
 
