@@ -106,39 +106,42 @@ export function SpokenTable({ model }: { model: ChartModel }): ReactElement {
   const settings = useFormat();
   const words = useWords("chart", chartWords);
   return (
-    <table className="sr-only">
-      <caption>{model.label ? words.asTable(model.label) : words.chartData}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{model.xLabel}</th>
-          {model.series.map((series) => (
-            <th key={series.key} scope="col">
-              {series.name}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {model.rows.slice(0, MOST_ROWS).map((row) => (
-          <tr key={row.id}>
-            <th scope="row">
-              {row.label}
-              {row.state && ` (${words[row.state]})`}
-            </th>
-            {model.series.map((series) => {
-              const value = row.values[series.key];
-              return (
-                <td key={series.key}>
-                  {row.texts?.[series.key] ??
-                    (value === null || value === undefined
-                      ? words.noData
-                      : (series.write?.(value) ?? formatValue(value, model.format, settings)))}
-                </td>
-              );
-            })}
+    // A table is never narrower than its content, so what hides it stands around it.
+    <div className="sr-only">
+      <table>
+        <caption>{model.label ? words.asTable(model.label) : words.chartData}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{model.xLabel}</th>
+            {model.series.map((series) => (
+              <th key={series.key} scope="col">
+                {series.name}
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {model.rows.slice(0, MOST_ROWS).map((row) => (
+            <tr key={row.id}>
+              <th scope="row">
+                {row.label}
+                {row.state && ` (${words[row.state]})`}
+              </th>
+              {model.series.map((series) => {
+                const value = row.values[series.key];
+                return (
+                  <td key={series.key}>
+                    {row.texts?.[series.key] ??
+                      (value === null || value === undefined
+                        ? words.noData
+                        : (series.write?.(value) ?? formatValue(value, model.format, settings)))}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
