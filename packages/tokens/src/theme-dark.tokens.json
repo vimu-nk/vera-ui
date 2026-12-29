@@ -4,7 +4,7 @@
     "$type": "color",
     "background": {
       "$root": {
-        "$value": "{color.gray.975}"
+        "$value": "{color.gray.1000}"
       },
       "inverse": {
         "$value": "{color.gray.50}"
@@ -16,17 +16,17 @@
     "layer": {
       "01": {
         "$root": {
-          "$value": "{color.gray.950}"
+          "$value": "{color.gray.975}"
         },
         "hover": {
           "$value": {
             "colorSpace": "srgb",
-            "components": [0.1451, 0.1647, 0.2],
-            "hex": "#252A33"
+            "components": [0.0902, 0.1059, 0.1373],
+            "hex": "#171B23"
           }
         },
         "active": {
-          "$value": "{color.gray.900}"
+          "$value": "{color.gray.950}"
         },
         "selected": {
           "$value": {
@@ -44,36 +44,36 @@
         }
       },
       "02": {
-        "$value": "{color.gray.900}"
+        "$value": "{color.gray.950}"
       },
       "03": {
-        "$value": "{color.gray.800}"
+        "$value": "{color.gray.900}"
       },
       "sunken": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.0431, 0.0549, 0.0784],
-          "hex": "#0B0E14"
+          "components": [0.0157, 0.0235, 0.0431],
+          "hex": "#04060B"
         }
       },
       "raised": {
-        "$value": "{color.gray.900}"
+        "$value": "{color.gray.950}"
       },
       "overlay": {
-        "$value": "{color.gray.900}"
+        "$value": "{color.gray.950}"
       }
     },
     "field": {
       "01": {
         "$root": {
-          "$value": "{color.gray.900}"
+          "$value": "{color.gray.950}"
         },
         "hover": {
-          "$value": "{color.gray.800}"
+          "$value": "{color.gray.900}"
         }
       },
       "disabled": {
-        "$value": "{color.gray.950}"
+        "$value": "{color.gray.975}"
       }
     },
     "border": {
@@ -203,7 +203,7 @@
         "$value": "{color.blue.300}"
       },
       "inset": {
-        "$value": "{color.gray.975}"
+        "$value": "{color.gray.1000}"
       }
     },
     "highlight": {
@@ -222,10 +222,10 @@
     },
     "skeleton": {
       "element": {
-        "$value": "{color.gray.800}"
+        "$value": "{color.gray.900}"
       },
       "background": {
-        "$value": "{color.gray.900}"
+        "$value": "{color.gray.950}"
       }
     },
     "overlay": {
@@ -627,7 +627,7 @@
         }
       },
       "gridline": {
-        "$value": "{color.gray.800}"
+        "$value": "{color.gray.900}"
       },
       "axis": {
         "$value": "{color.gray.400}"
@@ -756,50 +756,50 @@
       "water": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.195, 0.036, 262]
+          "components": [0.145, 0.036, 262]
         }
       },
       "shallow": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.225, 0.045, 262]
+          "components": [0.17, 0.045, 262]
         }
       },
       "shore": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.42, 0.07, 262]
+          "components": [0.38, 0.07, 262]
         }
       },
       "park": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.28, 0.04, 152]
+          "components": [0.23, 0.04, 152]
         }
       },
       "built": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.28, 0.017, 262]
+          "components": [0.225, 0.017, 262]
         }
       },
       "road": {
-        "$value": "{color.gray.800}"
-      },
-      "road-edge": {
-        "$value": "{color.gray.950}"
-      },
-      "motorway": {
-        "$value": "{color.gray.700}"
-      },
-      "motorway-edge": {
-        "$value": "{color.gray.950}"
-      },
-      "building": {
         "$value": "{color.gray.900}"
       },
+      "road-edge": {
+        "$value": "{color.gray.975}"
+      },
+      "motorway": {
+        "$value": "{color.gray.800}"
+      },
+      "motorway-edge": {
+        "$value": "{color.gray.975}"
+      },
+      "building": {
+        "$value": "{color.gray.950}"
+      },
       "building-edge": {
-        "$value": "{color.gray.700}"
+        "$value": "{color.gray.800}"
       },
       "rail": {
         "$value": "{color.gray.600}"

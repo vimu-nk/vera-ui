@@ -1,3 +1,4 @@
+import { SidebarSimple } from "@phosphor-icons/react";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -10,6 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { appHeaderWords } from "../app-header/words";
+import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { useMediaQuery } from "../lib/media";
 import { isTyping } from "../lib/overlay";
@@ -30,9 +33,11 @@ export interface SideNavigationProps {
   sections: readonly NavSection[];
   /** The `id` of the page people are on. */
   current?: string | null;
-  /** Names it for screen readers. @default "Main" */
+  /** Names it for screen readers. Left out, it is the `title`. @default "Main" */
   label?: string;
-  /** Above the list and always in view, such as a Workspace Switcher. */
+  /** At the top, beside the button that folds it, in Title Case: "Documentation". */
+  title?: string;
+  /** Above the list and always in view, such as a Workspace Switcher. Folded, it needs to fit the rail. */
   header?: ReactNode;
   /** Below the list and always in view, such as Help or an Account Menu. */
   footer?: ReactNode;
@@ -49,8 +54,9 @@ export interface SideNavigationProps {
 
 /**
  * The app's main navigation down the side: open with labels, folded to a rail of icons, or
- * hidden. One marker glides to the current page. On phones it is a panel that slides in. Put a
- * SideNavigationProvider around the shell so the App Header can open and fold it.
+ * hidden. The button at its top folds it. One marker glides to the current page. On phones it is
+ * a panel that slides in. Put a SideNavigationProvider around the shell so other parts can open
+ * and fold it too.
  */
 export function SideNavigation(props: SideNavigationProps): ReactElement {
   const shared = useSideNavigation();
@@ -66,6 +72,7 @@ function Inner({
   sections,
   current,
   label: given,
+  title,
   header,
   footer,
   children,
@@ -75,7 +82,9 @@ function Inner({
   className,
 }: SideNavigationProps): ReactElement {
   const words = useWords("sideNavigation", sideNavigationWords);
-  const label = given ?? words.label;
+  // The App Header has the same button while the navigation is hidden, so they share their words.
+  const fold = useWords("appHeader", appHeaderWords);
+  const label = given ?? title ?? words.label;
   const nav = useSideNavigation();
   if (!nav) throw new Error("SideNavigation needs a SideNavigationProvider");
   const phone = useMediaQuery("(width < 42rem)");
@@ -85,6 +94,8 @@ function Inner({
   const [dragging, setDragging] = useState<number | null>(null);
   const rail = nav.state === "rail" && !phone;
   const hidden = nav.state === "hidden";
+  // Hidden, it would take its own button along. The App Header has it then.
+  const foldable = !phone && !hidden && nav.collapse === "rail";
   const waiting = useGoTo(goToShortcuts ? sections : [], root);
 
   const shown = useMemo(() => filterSections(sections, query), [sections, query]);
@@ -98,23 +109,51 @@ function Inner({
     setQuery("");
   }, [current]);
 
+  const box = filter && !rail && (
+    <SearchInput
+      size={phone ? "lg" : "md"}
+      aria-label={words.filter}
+      placeholder={words.filter}
+      value={query}
+      onChange={(event) => setQuery(event.currentTarget.value)}
+      onSearch={() => {
+        if (filtering) list.current?.querySelector<HTMLElement>("a[data-row-link]")?.click();
+      }}
+    />
+  );
+  // On phones the panel has a line with its name already.
+  const named = title && !phone;
   const content = (
     <>
-      {header && <div className="shrink-0 p-2 pb-0">{header}</div>}
-      {filter && !rail && (
-        <div className="shrink-0 px-2 pt-2">
-          <SearchInput
-            size={phone ? "lg" : "md"}
-            aria-label={words.filter}
-            placeholder={words.filter}
-            value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
-            onSearch={() => {
-              if (filtering) list.current?.querySelector<HTMLElement>("a[data-row-link]")?.click();
-            }}
-          />
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-1 px-2 pt-2",
+          // The button stays at the edge that moves, and on top of what is left on the rail.
+          rail && "flex-col-reverse items-end",
+        )}
+      >
+        <div className="min-w-0 flex-1 empty:hidden">
+          {named
+            ? !rail && (
+                <span className="block truncate px-2 type-heading-compact-01 text-side-nav-text">
+                  {title}
+                </span>
+              )
+            : header || box}
         </div>
-      )}
+        {foldable && (
+          <IconButton
+            icon={SidebarSimple}
+            label={rail ? fold.openNavigation : fold.foldNavigation}
+            shortcut={nav.shortcut ?? undefined}
+            tooltipSide={rail ? "right" : "bottom"}
+            className="ms-auto shrink-0"
+            onClick={nav.toggle}
+          />
+        )}
+      </div>
+      {named && header && <div className="shrink-0 px-2 pt-2">{header}</div>}
+      {(named || header) && box && <div className="shrink-0 px-2 pt-2">{box}</div>}
       <div
         ref={list}
         className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin]"

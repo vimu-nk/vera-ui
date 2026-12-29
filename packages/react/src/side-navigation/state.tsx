@@ -19,6 +19,10 @@ export interface SideNavigationControls {
   setState: (state: SideNavigationState) => void;
   /** Opens it, or folds it away again. On phones it opens the menu panel. */
   toggle: () => void;
+  /** What folding does: leaves a rail of icons, or hides it completely. */
+  collapse: "rail" | "hidden";
+  /** The keys that fold and open it, for a tooltip. `null` is none. */
+  shortcut: readonly string[] | null;
   /** Phones: whether the panel is open. */
   phoneOpen: boolean;
   setPhoneOpen: (open: boolean) => void;
@@ -59,6 +63,8 @@ interface Saved {
   width?: number | null;
 }
 
+const FOLD_KEYS = ["mod", "b"] as const;
+
 const isPhone = () => window.matchMedia("(width < 42rem)").matches;
 
 /**
@@ -69,7 +75,7 @@ export function SideNavigationProvider({
   defaultState,
   collapse = "rail",
   storageKey,
-  shortcut = ["mod", "b"],
+  shortcut = FOLD_KEYS,
   children,
 }: SideNavigationProviderProps): ReactElement {
   const [saved, setSaved] = useSavedState<Saved>(
@@ -123,8 +129,19 @@ export function SideNavigationProvider({
 
   const width = saved.width ?? null;
   const value = useMemo(
-    () => ({ state, setState, toggle, phoneOpen, setPhoneOpen, width, setWidth, holdRail }),
-    [state, setState, toggle, phoneOpen, width, setWidth, holdRail],
+    () => ({
+      state,
+      setState,
+      toggle,
+      collapse,
+      shortcut,
+      phoneOpen,
+      setPhoneOpen,
+      width,
+      setWidth,
+      holdRail,
+    }),
+    [state, setState, toggle, collapse, shortcut, phoneOpen, width, setWidth, holdRail],
   );
   return <ControlsContext.Provider value={value}>{children}</ControlsContext.Provider>;
 }
