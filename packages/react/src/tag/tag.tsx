@@ -82,7 +82,7 @@ export function Tag({
   const words = useWords("tag", tagWords);
   const text = typeof children === "string" ? children : "";
   const box = cn(
-    "inline-flex max-w-full shrink-0 items-center gap-1 rounded-chip border align-middle whitespace-nowrap",
+    "inline-flex w-fit max-w-full shrink-0 items-center gap-1 rounded-chip border align-middle whitespace-nowrap",
     "type-label-01 font-medium",
     size === "sm" ? "h-5 px-1.5" : "h-6 px-2",
     COLORS[color],
