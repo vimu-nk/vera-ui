@@ -56,7 +56,8 @@ export function readPages(): (PageInfo & { body: string })[] {
         file,
         title: data.title,
         description: data.description,
-        keywords: data.keywords ?? [],
+        // YAML reads 404 as a number, and the search only knows text.
+        keywords: (data.keywords ?? []).map(String),
         group: data.group,
         overview: data.overview,
         order: data.order ?? 999,

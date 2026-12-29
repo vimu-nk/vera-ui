@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 export function NotFound(): ReactElement {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-8">
+    <div className="flex min-h-[calc(100dvh-var(--vera-layout-header-height))] items-center justify-center p-8">
       <Result
         status="info"
         title="This Page Isn't Here"

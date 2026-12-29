@@ -80,4 +80,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @vera-ui/docs exec playwright install --with-deps chromium
       - run: pnpm build:website
+      # The search, and the page that everybody sees first.
+      - run: node apps/docs/build/check.mjs /

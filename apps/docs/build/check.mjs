@@ -138,6 +138,25 @@ async function visit(path, { theme, width, height }) {
   return links;
 }
 
+/** Typing in the search finds something, and the page stays. */
+async function search() {
+  const page = await browser.newPage();
+  page.on("console", (message) => {
+    if (message.type() === "error") found("search", message.text().slice(0, 300));
+  });
+  await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+  await page.keyboard.press("Control+k");
+  for (const [typed, name] of [
+    ["button", "Button"],
+    ["404", "Error Page"],
+  ]) {
+    await page.getByRole("combobox").fill(typed);
+    await page.getByRole("option", { name }).first().waitFor({ timeout: 10_000 });
+  }
+  await page.close();
+}
+await search().catch((error) => found("search", error.message.slice(0, 300)));
+
 const linked = new Map();
 const views = [
   { theme: "light", width: 1440, height: 900 },
