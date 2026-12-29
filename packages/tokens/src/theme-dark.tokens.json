@@ -324,9 +324,8 @@
     },
     "highlight": {
       "$value": {
-        "colorSpace": "srgb",
-        "components": [0.2902, 0.2275, 0.0627],
-        "hex": "#4A3A10"
+        "colorSpace": "oklch",
+        "components": [0.32, 0.06, 85]
       }
     },
     "search-match": {
@@ -631,7 +630,7 @@
         "subtlest": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.24, 0.08, 262]
+            "components": [0.24, 0.05, 262]
           }
         },
         "subtle": {

@@ -74,6 +74,8 @@ function check(theme, files) {
   for (const text of ["text.primary", "text.secondary", "link.primary"])
     for (const surface of ["layer.01.selected", "layer.01.selected-hover"])
       pair(text, surface, 4.5);
+  pair("text.helper", "layer.01.selected", 4.5);
+  pair("text.helper", "highlight", 4.5);
   const card = floats ? "layer.overlay" : "layer.01";
 
   // Dark is quiet on purpose. Whoever asks the device for more contrast gets edges of 3 to 1.
