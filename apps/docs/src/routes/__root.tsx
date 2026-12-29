@@ -6,6 +6,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { Broken } from "@/components/broken";
 import { Shell } from "@/components/shell";
 import { EARLY_SCRIPT } from "@/lib/look";
 import appCss from "@/styles/app.css?url";
@@ -25,6 +26,7 @@ export const Route = createRootRoute({
   }),
   shellComponent: Document,
   component: Frame,
+  errorComponent: (props) => <Broken {...props} alone />,
 });
 
 /** One frame around every page, so the menu keeps its place. Examples on a phone have none. */
