@@ -6,7 +6,7 @@ import type { Tone } from "../lib/tones";
 
 export const lozengeStyles = tv({
   base: [
-    "inline-flex h-5 max-w-full shrink-0 items-center gap-1 rounded-lozenge px-1.5",
+    "inline-flex h-5 w-fit max-w-full shrink-0 items-center gap-1 rounded-lozenge px-1.5",
     "type-label-01 font-medium whitespace-nowrap align-middle [&_svg]:shrink-0",
   ],
   variants: {

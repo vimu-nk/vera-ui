@@ -1,5 +1,5 @@
 import { CalendarBlank, Lightning } from "@phosphor-icons/react";
-import { Lozenge, type Tone } from "@vera-ui/react";
+import { Badge, Lozenge, Tag, type Tone } from "@vera-ui/react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
 
@@ -93,5 +93,24 @@ export const Truncated = meta.story({
     await userEvent.unhover(canvas.getByText("Awaiting Finance Approval"));
     // It lingers a moment on the way out, and a half-faded tooltip is no fair test of contrast.
     await waitFor(() => expect(document.querySelector("[data-hint-box]")).toBeNull());
+  },
+});
+
+/** A column stretches what is in it. Labels and counts stay as wide as their words. */
+export const InAColumn = meta.story({
+  name: "In a Column",
+  render: () => (
+    <div data-testid="column" className="flex w-96 flex-col gap-3">
+      <Lozenge tone="success">Approved</Lozenge>
+      <Tag color="blue">Payroll</Tag>
+      <Badge count={12} />
+      <Badge count={3}>
+        <Lozenge>Inbox</Lozenge>
+      </Badge>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const label of canvas.getByTestId("column").children)
+      await expect(label.getBoundingClientRect().width).toBeLessThan(100);
   },
 });

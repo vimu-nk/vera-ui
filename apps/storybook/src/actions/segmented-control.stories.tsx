@@ -97,3 +97,19 @@ export const Keyboard = meta.story({
     await expect(canvas.getByRole("radio", { name: "Month" })).toBeChecked();
   },
 });
+
+/** A column stretches what is in it. The control stays as wide as its options. */
+export const InAColumn = meta.story({
+  name: "In a Column",
+  render: (args) => (
+    <div className="flex w-96 flex-col gap-4">
+      <SegmentedControl {...args} />
+      <p className="type-body-01 text-text-secondary">Hours worked this week</p>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole("radiogroup").getBoundingClientRect();
+    const last = canvas.getByRole("radio", { name: "Quarter" }).getBoundingClientRect();
+    await expect(box.right - last.right).toBeLessThan(5);
+  },
+});

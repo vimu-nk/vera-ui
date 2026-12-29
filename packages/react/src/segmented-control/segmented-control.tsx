@@ -16,8 +16,8 @@ import { hint } from "../lib/hint";
 export const segmentedStyles = tv({
   slots: {
     root: [
-      // The gap around the thumb, and the hairline.
-      "relative isolate inline-flex items-stretch rounded-segmented bg-segmented-track p-[calc(--spacing(0.5)+1px)]",
+      // The padding is the gap around the thumb, and the hairline. A column would stretch it without `w-fit`.
+      "relative isolate inline-flex w-fit items-stretch rounded-segmented bg-segmented-track p-[calc(--spacing(0.5)+1px)]",
       // A hairline inside the edge, so the track reads on any surface in both themes.
       "shadow-[inset_0_0_0_1px_var(--vera-segmented-track-border)]",
     ],

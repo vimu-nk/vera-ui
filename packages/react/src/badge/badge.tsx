@@ -47,7 +47,7 @@ export function Badge({
     <span
       data-tone={tone}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-badge align-middle tabular-nums",
+        "inline-flex w-fit shrink-0 items-center justify-center rounded-badge align-middle tabular-nums",
         dot
           ? "size-2 bg-badge-dot"
           : cn("h-4 min-w-4 px-1 type-legal-01 font-semibold", TONES[tone]),
@@ -66,7 +66,7 @@ export function Badge({
   );
   if (!pinned) return badge;
   return (
-    <span className="relative inline-flex">
+    <span className="relative inline-flex w-fit">
       {children}
       {badge}
     </span>
