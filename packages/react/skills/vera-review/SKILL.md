@@ -26,7 +26,9 @@ the user asked for repairs too.
 3. **Is it finished?** Each list, table and page in every state the rules name.
 4. **Is it Vera?** Parts that were rebuilt although Vera has them, settings that don't exist, and money, dates or
    numbers formatted by hand. Look settings up in the `.d.ts` files before you call one wrong.
-5. **Is it calm?** Filled buttons, boxes in boxes, color that says nothing.
+5. **Is it calm?** Filled buttons, boxes in boxes, color that says nothing. In dark, large areas that are white,
+   pastel or bright glare: people look at them all day. In light, large areas that are nearly black weigh
+   the page down. Quiet edges on dark fields are Vera's own choice and no finding.
 6. **Does it speak well?** Titles, buttons, and messages for empty and wrong.
 7. **Every `vera-ok`:** does it have a reason that a developer would give?
 

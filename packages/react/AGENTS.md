@@ -21,6 +21,9 @@ all of it before you build or change a screen.
    - Text: `text-text-primary`, `text-text-secondary`. Styles: `type-heading-03`, `type-body-01`.
    - Space: `gap-section-gap`, `gap-stack-md`, `gap-inline-sm`, `p-inset-lg`. They follow the density.
    - Corners: `rounded-control`, `rounded-container`, `rounded-overlay`.
+   - Color by size: the larger the area, the softer the color. `bg-interactive` and status colors are for
+     small things. Blocks take `bg-accent-blue-solid` or `bg-accent-blue-subtle`, and cells take
+     `bg-chart-sequential-01` to `07`. White, `-bold` and pastel over a large area glare in dark.
 5. **Never:** gradients, glows, blur, glass, a colored stripe on a card, a card in a card, pills
    everywhere, emoji as icons, ALL CAPS, `title=` tooltips.
 6. **One filled button on a page.** Danger actions are red. A bin means delete.

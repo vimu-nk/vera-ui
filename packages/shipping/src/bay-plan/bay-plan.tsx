@@ -603,8 +603,7 @@ export function BayPlan({
                             color: stepText(scale, container.weight as number),
                           }
                         : {
-                            backgroundColor: `color-mix(in oklab, ${paint} ${on ? 52 : 34}%, var(--vera-plot-surface))`,
-                            borderColor: paint,
+                            backgroundColor: `color-mix(in oklab, ${paint} calc(var(--vera-shipping-container) + ${on ? 12 : 0}%), var(--vera-plot-surface))`,
                             ["--vera-rib" as string]: paint,
                           }
                   }
@@ -613,7 +612,7 @@ export function BayPlan({
                     "font-condensed text-[11px] leading-none font-semibold text-plot-series-text tabular-nums",
                     "transition-[opacity,background-color] duration-fast-02 reduced-motion:transition-none",
                     container
-                      ? !steps && (wide >= 18 ? "border container-ribs" : "border")
+                      ? !steps && wide >= 18 && "container-ribs"
                       : "border border-shipping-slot-line bg-shipping-slot",
                     !shown && (container ? "opacity-20" : "opacity-60"),
                     on && "z-1 outline-2 outline-drawing-active",

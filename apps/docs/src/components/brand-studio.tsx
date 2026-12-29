@@ -1,7 +1,7 @@
 import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import { Button, Icon, Link, ProgressBar, SegmentedControl, Switch } from "@vera-ui/react";
 import type { ReactElement } from "react";
-import { brandCss, brandScale, contrast, VERA_BLUE } from "@/lib/brand";
+import { brandCss, brandInDark, brandScale, contrast, VERA_BLUE } from "@/lib/brand";
 import { useLook } from "@/lib/look";
 import { CodeBlock } from "./code";
 import { BrandPicker } from "./look-settings";
@@ -9,7 +9,10 @@ import { BrandPicker } from "./look-settings";
 const WHITE = "#FFFFFF";
 const INK = "#171C26";
 /** The dark theme's card color. */
-const NIGHT = "#10141C";
+const NIGHT = "#0B0C0F";
+/** `interactive` and `link.primary` in theme-dark.tokens.json. */
+const DARK_BUTTON = [0.54, 0.2, 262] as const;
+const DARK_LINK = [0.74, 0.13, 262] as const;
 
 /** Pick one color; see the scale, whether text on it can be read, and the CSS to copy. */
 export function BrandStudio(): ReactElement {
@@ -19,11 +22,15 @@ export function BrandStudio(): ReactElement {
     { what: "White text on a button", ratio: contrast(WHITE, scale[700] ?? WHITE), need: 4.5 },
     {
       what: "White text on a button, dark theme",
-      ratio: contrast(WHITE, scale[600] ?? WHITE),
+      ratio: contrast(WHITE, brandInDark(brand, DARK_BUTTON)),
       need: 4.5,
     },
     { what: "Links on a card", ratio: contrast(scale[700] ?? WHITE, WHITE), need: 4.5 },
-    { what: "Links on a card, dark theme", ratio: contrast(scale[300] ?? WHITE, NIGHT), need: 4.5 },
+    {
+      what: "Links on a card, dark theme",
+      ratio: contrast(brandInDark(brand, DARK_LINK), NIGHT),
+      need: 4.5,
+    },
     {
       what: "The focus ring on the page",
       ratio: contrast(scale[700] ?? WHITE, "#F5F7F9"),

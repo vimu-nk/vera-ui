@@ -53,6 +53,11 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Changed numbers roll and changed words flash (`LiveValue`). Things that leave do it smoothly (`lib/leaving.ts`).
 - Danger actions are always red, also at rest. The bin icon means delete, never archive.
 - Bars in charts are solid, start at zero, and there is no second axis. Meters are solid; segmented is an option.
+- The larger the area, the softer the color. Rich for icons, links and the main button (`interactive`, `support-*-icon`),
+  middle for bars and lines (`chart-categorical`), soft for blocks and cells (`accent-*-solid`, `accent-*-subtle`,
+  `chart-sequential`). In dark no large area comes near white, in light none comes near black.
+- Dark is true black with quiet field edges (about 2 to 1), and `prefers-contrast: more` makes them stronger.
+  `scripts/check-colors.mjs` keeps every pair between too faint and too harsh. Don't widen its limits to pass.
 - Borders on the page. Shadows only for things that float.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
   and explain pages in words (`content/patterns/composing-a-page.mdx`).
@@ -76,7 +81,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
   `rounded-control`, `type-body-01`, `duration-fast-02`, `p-inset-md`, `h-control-md`,
   `z-(--vera-z-popover)`. Variants: `dark:`, `compact:`, `reduced-motion:`, `segmented:`.
 - `packages/tokens/tailwind.css` is generated: change the JSON and run the build. A color that differs in
-  dark also goes into `terrazzo.config.ts`. A new radius, or a new group of named
+  dark also goes into `terrazzo.config.ts`. A blue with a lightness of its own also goes into `BRAND` there, or a
+  new brand color doesn't reach it. A new radius, or a new group of named
   spaces such as `control-`, also goes into `lib/cn.ts`.
 - `sm` is 20rem here; use `md` for "wider than a phone". `rounded-2xl` doesn't exist. Container
   variants are `@max-2xl:`; `max-@2xl:` silently does nothing.

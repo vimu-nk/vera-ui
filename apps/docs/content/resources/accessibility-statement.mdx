@@ -14,7 +14,7 @@ The goal is WCAG 2.2, level AA. That's our own aim and our own check. Nobody fro
 - **Every story runs through an automatic check,** axe, in light and in dark, each time the code changes. It finds about a third of all problems.
 - **Every page of this website** goes through the same check, in light, in dark and at the width of a phone.
 - **Key tests** go through parts with the keyboard only: menus, tables, calendars, boards, dialogs.
-- **The contrast of every color for text** was measured when the colors were chosen, in both themes.
+- **The contrast of the colors** is measured on every change, in light, in dark, on floating surfaces and for people who ask for more contrast.
 
 ## What Doesn't Work Well Yet
 
@@ -24,6 +24,7 @@ We would rather tell you than let you find out.
 | --- | --- | --- |
 | No test with people yet | Nobody who uses a screen reader every day has tried all parts | Test your most important tasks with real people |
 | Not tested on Apple devices | The tests run in Chromium, Firefox and Safari's engine, but on Linux. VoiceOver and a real iPhone aren't part of them | Try your main pages there |
+| Edges of fields in dark | They have about 2 to 1 against the background, less than the 3 to 1 that WCAG asks for where the edge is needed to find a field. We chose this because bright edges on black strain the eyes. The label, the fill and the focus ring show the field too | Ask your device for more contrast, and the edges have more than 3 to 1. An app can also [set this for everybody](/foundations/color) |
 | High contrast in Windows | Nothing is made for it yet. Colors that carry a meaning can get lost | Keep the words beside the color, as Vera does |
 | Maps | The picture of a map says nothing to a screen reader | Use [Map with List](/components/map-with-list), where every place is also in a list |
 | Rive files | Vera can't know what an animation shows | Give it a `label` that says it |

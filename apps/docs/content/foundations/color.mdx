@@ -26,10 +26,34 @@ Color never works alone. About one man in twelve can't tell red from green, so e
 ## Contrast
 
 - Text has at least 4.5 to 1 against its background. That is level AA of WCAG 2.2.
-- Icons, the edge of a field and the focus ring have at least 3 to 1.
-- All pairs that Vera uses have been checked, in both themes, and the tests check them again on every part.
+- Icons and the focus ring have at least 3 to 1.
+- The edge of a field has 3.6 to 1 in light. **In dark it has only about 2 to 1, on purpose.** Bright outlines on black strain the eyes of people who look at a screen all day. The label, the darker fill and the focus ring show where the field is.
+- People who ask their device for more contrast get edges of more than 3 to 1 in dark, and stronger quiet text. Nobody has to set anything in your app (`prefers-contrast: more`).
+- Every change to Vera measures its colors twice: that none is too faint, and that none is too harsh.
+
+If your app must have 3 to 1 around every field in dark for everybody, set it once:
+
+```css title="app.css"
+[data-theme="dark"] {
+  --vera-color-border-field: oklch(54% 0.012 264);
+}
+```
 
 The check covers Vera's own pairs. When you put text on a photo or on a color of your own, check it yourself.
+
+## The Larger the Area, the Softer the Color
+
+The same blue looks right on an icon and far too loud on a wall. So Vera has three strengths:
+
+| How Large | Strength | Names |
+| --- | --- | --- |
+| Icons, links, the main button | Rich | `interactive`, `link-primary`, `support-danger-icon` |
+| Bars and lines in charts | Middle | `chart-categorical-01` to `08` |
+| Blocks in a schedule, cells in a heatmap, vessels, yards | Soft | `accent-blue-solid`, `accent-blue-subtle`, `chart-sequential-01` to `07` |
+
+In dark, a large area never comes close to white. In light, it never comes close to black. Scales for "how much" end in a clear color instead.
+
+This is what experts in color and charts advise. It's advice from experience, not something that a study has proven for business apps.
 
 ## The Palette Underneath
 
@@ -46,3 +70,4 @@ Use the palette for pictures and drawings. For everything else use a role, becau
 | Use blue for what people can click | Paint a title blue because the page looks plain |
 | Keep red for problems and for deleting | Use red to make something look important |
 | Let most of the screen be white and gray | Give every card a color of its own |
+| Fill a large block with `accent-blue-solid` | Fill it with `accent-blue-bold` or white, which glare in dark |
