@@ -1,5 +1,14 @@
 # @vera-ui/shipping
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [1e5bdd8]
+- Updated dependencies [1a190ab]
+  - @vera-ui/react@0.4.0
+  - @vera-ui/maps@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes
