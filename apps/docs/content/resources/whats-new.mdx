@@ -7,6 +7,30 @@ keywords: [changelog, releases, versions, history, roadmap]
 
 The first release is 0.1.0, out on December 25, 2026. It is a beta: names can still change until 1.0. Every release after it gets a part on this page.
 
+## 0.5.0
+
+Out on December 30, 2026. Dark is darker, and the Side Navigation has its own button.
+
+**What to Replace**
+
+- The button that folds the [Side Navigation](/components/side-navigation) is now at the top of the Side Navigation, not in the [App Header](/components/app-header). You only need to act if `SideNavigationProvider` stands around a navigation of your own: add a button that calls `toggle` from `useSideNavigation`.
+
+**New**
+
+- **Two skills for AI tools.** `vera-ui` builds and changes screens, and `vera-review` lists what to repair in a finished one. `npx skills sync` adds them to your app. [Using Vera with AI Tools](/get-started/using-vera-with-ai-tools) shows how.
+- `title` on [Side Navigation](/components/side-navigation) names the area, beside the button that folds it.
+
+**Changed**
+
+- **A darker dark.** The page, cards, fields, menus and [maps](/components/map-view) are each one step darker, and thin lines are easier to see. If you use classes such as `bg-background` or `bg-layer-01`, your own parts change too. Light keeps its colors, and the palette has a new darkest gray, `gray-1000`.
+- The logo in the [App Header](/components/app-header) starts over the icons of the navigation. With `collapse="hidden"` the button stays beside it, because nothing else is left on the screen.
+
+**Repaired**
+
+- A [Side Navigation](/components/side-navigation) with `collapse="hidden"` folds away completely. Before, it kept its full width and stopped answering clicks.
+- Your own `className` wins over Vera's named sizes and spaces too, such as `h-8` over `h-control-md`. If you once gave a part a size that did nothing, it counts now.
+- The header row of a [Scorecard](/components/scorecard) and small buttons in a [Container](/components/container) have the size they were meant to have, a little smaller than before.
+
 ## 0.4.1
 
 Out on December 29, 2026. There is nothing to replace.
