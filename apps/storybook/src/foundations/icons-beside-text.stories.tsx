@@ -1,5 +1,5 @@
 import { Moon, Truck } from "@phosphor-icons/react";
-import { ChoiceTiles, Field, Input, SectionMessage, Steps, Timeline } from "@vera-ui/react";
+import { ChoiceTiles, Field, SectionMessage, Steps, TextInput, Timeline } from "@vera-ui/react";
 import type { ReactNode } from "react";
 import preview from "../../.storybook/preview";
 import { expectBeside } from "../middle";
@@ -19,7 +19,7 @@ const PARTS: [string, ReactNode][] = [
   [
     "Enter a date after today",
     <Field key="3" label="Delivery Date" error="Enter a date after today">
-      <Input />
+      <TextInput />
     </Field>,
   ],
   [
