@@ -60,7 +60,7 @@ function Row({ label, before, after }: Change) {
   const from = <span className="sr-only">{words.from} </span>;
   const to = <span className="sr-only">{words.to} </span>;
   return (
-    <div className="flex flex-col gap-0.5 type-body-compact-01 @xs:col-span-full @xs:grid @xs:grid-cols-subgrid @xs:items-baseline">
+    <div className="flex flex-col gap-y-0.5 type-body-compact-01 @xs:col-span-full @xs:grid @xs:grid-cols-subgrid @xs:items-baseline">
       <span className="type-label-01 text-activity-change-label @xs:pe-3">{label}</span>
       {parts ? (
         // The text once: what went is crossed out, and what came is marked.

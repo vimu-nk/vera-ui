@@ -43,6 +43,9 @@ export const Default = meta.story({
     const starts = column(0);
     for (const place of [starts, column(1), column(2)])
       await expect(new Set(place.map(Math.round)).size).toBe(1);
+    // The longest old value doesn't touch the arrow.
+    const old = canvas.getByText("Payroll Assistant").getBoundingClientRect();
+    await expect((column(1)[0] ?? 0) - old.right).toBeGreaterThan(8);
     const range = document.createRange();
     range.selectNodeContents(canvas.getByText("Work Phone"));
     await expect((starts[0] ?? 0) - range.getBoundingClientRect().right).toBeLessThan(32);

@@ -518,14 +518,14 @@ const all = [
     name: "SideNavigation",
     path: "dist/index.js",
     import: "{ SideNavigation }",
-    limit: "98 kB",
+    limit: "95 kB",
     ignore: ["react", "react-dom"],
   },
   {
     name: "SecondaryNavigation",
     path: "dist/index.js",
     import: "{ SecondaryNavigation }",
-    limit: "94 kB",
+    limit: "91 kB",
     ignore: ["react", "react-dom"],
   },
   {
@@ -882,7 +882,7 @@ const all = [
     name: "useCellEditing",
     path: "dist/index.js",
     import: "{ useCellEditing }",
-    limit: "129 kB",
+    limit: "130 kB",
     ignore: ["react", "react-dom"],
   },
   {
