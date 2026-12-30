@@ -28,7 +28,7 @@ pnpm website          # http://localhost:6010
 | ---------------------------------------------- | -------------------------------------------------- |
 | `<LiveDemo of="button/live" />`                | An example with switches for theme, width, density |
 | `<Demo of="button/sizes" />`                   | An example and its code                            |
-| `<Compare><Do of="…">…</Do><Dont …></Compare>` | Two examples beside each other                     |
+| `<Compare><Do of="…">…</Do><Dont …></Compare>` | Two examples beside each other, equally high       |
 | `<Keys rows={[["Enter", "Presses it."]]} />`   | What keys do                                       |
 | `<Props of="Button" />`                        | The settings table                                 |
 | `<Related pages={["link"]} />`                 | Links to other parts                               |

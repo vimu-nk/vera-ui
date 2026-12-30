@@ -248,13 +248,10 @@
   "kbd": {
     "$type": "color",
     "background": {
-      "$value": "{color.layer.01}"
-    },
-    "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.support.neutral.label.bg}"
     },
     "text": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.text.primary}"
     },
     "radius": {
       "$type": "dimension",

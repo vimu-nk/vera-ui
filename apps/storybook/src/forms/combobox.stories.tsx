@@ -107,3 +107,22 @@ export const Async = meta.story({
     });
   },
 });
+
+export const OneRow = meta.story({
+  name: "Chips in one row",
+  args: {
+    multiple: true,
+    items: [
+      { value: "grace", label: "Grace Oakley" },
+      { value: "tom", label: "Tom Beckett" },
+    ],
+    defaultValue: ["grace", "tom"],
+  },
+  play: async ({ canvas }) => {
+    if (!CSS.supports("field-sizing", "content")) return;
+    // The place to type once took a row of its own, below the chips.
+    const chip = canvas.getByText("Grace Oakley").getBoundingClientRect();
+    const input = canvas.getByRole("combobox", { name: "Assign To" }).getBoundingClientRect();
+    await expect(Math.abs(input.top - chip.top)).toBeLessThan(2);
+  },
+});

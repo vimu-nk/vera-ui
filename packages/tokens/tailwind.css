@@ -396,7 +396,7 @@
   --color-yellow-900: var(--vera-color-yellow-900);
   --color-yellow-950: var(--vera-color-yellow-950);
 
-  /* Component colors: bg-button-primary-background, text-menu-item-shortcut, border-kbd-border */
+  /* Component colors: bg-button-primary-background, text-menu-item-shortcut, border-input-border */
   --color-button-primary-background: var(--vera-button-primary-background);
   --color-button-primary-background-hover: var(--vera-button-primary-background-hover);
   --color-button-primary-background-active: var(--vera-button-primary-background-active);
@@ -459,7 +459,6 @@
   --color-toolbar-border: var(--vera-toolbar-border);
   --color-toolbar-divider: var(--vera-toolbar-divider);
   --color-kbd-background: var(--vera-kbd-background);
-  --color-kbd-border: var(--vera-kbd-border);
   --color-kbd-text: var(--vera-kbd-text);
   --color-fab-background: var(--vera-fab-background);
   --color-fab-background-hover: var(--vera-fab-background-hover);

@@ -171,7 +171,7 @@ export function TimeInput({
   };
 
   return (
-    <div className={cn(box.box(), "w-fit max-w-full pe-1", className)}>
+    <div className={cn(box.box(), "w-fit max-w-full gap-1.5 pe-1", className)}>
       <BaseField.Control
         ref={mergeRefs(inputRef, ref)}
         id={id}
@@ -197,8 +197,13 @@ export function TimeInput({
             if (hourCycle === 12) setPeriod(parsed >= 720 ? "PM" : "AM");
           }
         }}
-        style={{ width: "6ch" }}
-        className={cn(box.input(), "flex-[1_0_auto] tabular-nums")}
+        // As wide as "12:30", whose colon is narrow, and wider while people type "2:30 pm".
+        // Browsers before June 2026 may not know `field-sizing`. They keep six digits.
+        className={cn(
+          box.input(),
+          "w-[6ch] flex-[1_0_auto] tabular-nums",
+          "supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-[4.5ch]",
+        )}
       />
       {hourCycle === 12 && (
         <fieldset

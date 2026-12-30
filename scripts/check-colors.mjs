@@ -97,6 +97,9 @@ function check(theme, files) {
     pair(`support.${tone}.icon`, card, 3);
   }
 
+  // A key in a keyboard shortcut.
+  pair("text.primary", "support.neutral.label.bg", 7);
+
   // Large areas: soft, so never close to white in dark, and never close to black in light.
   const largest = dark ? 5 : 7;
   for (const name of Object.keys(all)) {

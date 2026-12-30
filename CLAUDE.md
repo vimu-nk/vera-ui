@@ -58,6 +58,10 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
   `chart-sequential`). In dark no large area comes near white, in light none comes near black.
 - Dark is true black. Field edges have 3 to 1 there and hardly more, and `prefers-contrast: more` makes all edges stronger.
   `scripts/check-colors.mjs` keeps every pair between too faint and too harsh. Don't widen its limits to pass.
+- Inside a field the space is the same on all sides, and there is no empty line. The place to type is as wide as
+  its text (`field-sizing: content`), never a fixed room. Fields with chips use `chipFieldClass` and its neighbors in
+  `lib/input-styles.ts`.
+- A shortcut is drawn with `Kbd`: signs for Shift, Enter, Tab, Backspace and arrows, words for Ctrl, Alt and Esc.
 - Borders on the page. Shadows only for things that float.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
   and explain pages in words (`content/patterns/composing-a-page.mdx`).

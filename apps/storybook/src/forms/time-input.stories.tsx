@@ -29,7 +29,11 @@ export const TwelveHour = meta.story({
   name: "12-hour",
   args: { hourCycle: 12, defaultValue: "14:30" },
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.getByRole("textbox", { name: "Shift Start" })).toHaveValue("2:30");
+    const input = canvas.getByRole("textbox", { name: "Shift Start" });
+    await expect(input).toHaveValue("2:30");
+    // Room for "12:30" and no more. It once kept 50 px.
+    if (CSS.supports("field-sizing", "content"))
+      await expect(input.getBoundingClientRect().width).toBeLessThan(42);
     await expect(canvas.getByRole("button", { name: "PM" })).toHaveAttribute(
       "aria-pressed",
       "true",

@@ -29,6 +29,7 @@ the user asked for repairs too.
 5. **Is it calm?** Filled buttons, boxes in boxes, color that says nothing. In dark, large areas that are white,
    pastel or bright glare: people look at them all day. In light, large areas that are nearly black weigh
    the page down.
+   In fields: empty lines, uneven space, and text that hides behind an icon or a chip.
 6. **Does it speak well?** Titles, buttons, and messages for empty and wrong.
 7. **Every `vera-ok`:** does it have a reason that a developer would give?
 

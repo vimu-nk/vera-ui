@@ -265,14 +265,15 @@ export function Compare({ children }: { children: ReactNode }): ReactElement {
 
 function Advice({ part: Part, good, children }: FromMdx & { good: boolean; children: ReactNode }) {
   return (
-    <figure className="flex min-w-0 flex-col">
+    // Two rows of the grid around it, so pictures and texts beside each other are equally high.
+    <figure className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 overflow-hidden rounded-container border border-border-subtle-01">
       <div
         data-example=""
-        className="flex min-h-36 flex-1 items-center justify-center overflow-x-auto rounded-container border border-border-subtle-01 bg-background p-4"
+        className="flex min-h-36 min-w-0 items-center justify-center overflow-x-auto bg-background p-4"
       >
         <Stage part={Part} />
       </div>
-      <figcaption className="mt-2 flex gap-2 type-body-01 text-text-secondary">
+      <figcaption className="flex gap-2 border-border-subtle-01 border-t bg-layer-01 px-4 py-3.5 type-body-01 text-text-secondary">
         <Icon
           icon={good ? CheckCircle : XCircle}
           size="md"
