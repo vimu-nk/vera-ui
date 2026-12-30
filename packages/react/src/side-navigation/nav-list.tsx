@@ -184,7 +184,7 @@ export function NavList({
   useEffect(() => {
     if (!current) return;
     const row = root.current?.querySelector(`[data-nav-id="${CSS.escape(current)}"]`);
-    const list = root.current?.parentElement;
+    const list = root.current?.closest("[data-scroller]");
     if (!row || !list) return;
     // A group that has just opened needs its full height first.
     const timer = setTimeout(() => {
@@ -341,7 +341,7 @@ function TopItem({ item, current, rail, icons, hint, open, onToggle, onNavigate 
                     href={child.href}
                     aria-current={child.id === current ? "page" : undefined}
                     onClick={onNavigate}
-                    className="aria-[current=page]:font-medium aria-[current=page]:text-side-nav-text-selected"
+                    className="aria-[current=page]:font-medium aria-[current=page]:text-link-primary"
                   >
                     {child.label}
                   </MenuLinkItem>

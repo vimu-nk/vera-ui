@@ -167,7 +167,7 @@ export function ScheduleTable({
                       button(
                         each,
                         <span className="flex gap-1.5 type-label-01 text-schedule-text">
-                          <Icon icon={Plus} size={14} weight="bold" className="mt-0.5 shrink-0" />
+                          <Icon icon={Plus} size={14} weight="bold" className="h-lh shrink-0" />
                           <span>
                             <span className="block font-semibold">
                               {words.extraCallAt(each.read.call.name ?? each.read.call.code)}

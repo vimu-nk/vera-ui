@@ -80,7 +80,7 @@ export function BackToTop({
         onClick={go}
         inert={!shown}
         className={cn(
-          "right-6 bottom-6 z-(--vera-z-sticky) flex size-10 cursor-pointer items-center justify-center rounded-full bg-back-to-top-background text-back-to-top-icon shadow-overlay",
+          "right-6 bottom-6 z-(--vera-z-sticky) flex size-10 cursor-pointer items-center justify-center rounded-full border border-popover-border bg-back-to-top-background text-back-to-top-icon shadow-overlay",
           "outline-none transition-[opacity,translate,background-color] duration-moderate-01 ease-productive-standard hover:bg-back-to-top-background-hover",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus reduced-motion:transition-[opacity]",
           // Above a Bottom Navigation on phones.

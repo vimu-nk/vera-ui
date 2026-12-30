@@ -15,6 +15,7 @@ import {
   MenuLinkItem,
   MenuTrigger,
 } from "../menu/menu";
+import { ScrollArea } from "../scroll-area/scroll-area";
 import { NavList, type NavSection } from "./nav-list";
 import { PhonePanel } from "./phone-panel";
 import { RailContext, useSideNavigation } from "./state";
@@ -84,7 +85,7 @@ export function SecondaryNavigation({
       className={cn(
         "hidden w-52 shrink-0 flex-col border-side-nav-border border-e bg-side-nav-background md:flex",
         // Beside the page, inside what scrolls, it stays in view. In the frame it fills the height.
-        "sticky top-0 h-(--vera-shell-height,100%)",
+        "sticky top-0 h-(--vera-shell-height,100%) max-h-full",
         "transition-[width] duration-moderate-02 ease-productive-standard reduced-motion:transition-none",
         className,
         folded && "w-layout-nav-width-collapsed",
@@ -113,7 +114,7 @@ export function SecondaryNavigation({
           />
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin]">
+      <ScrollArea className="flex-1">
         {folded && rail && <div className="flex flex-col items-center gap-1 py-1">{rail}</div>}
         {sections
           ? !(folded && rail) && <NavList sections={sections} current={current} />
@@ -123,7 +124,7 @@ export function SecondaryNavigation({
                 {children}
               </div>
             )}
-      </div>
+      </ScrollArea>
     </nav>
   );
 
@@ -184,7 +185,7 @@ export function SecondaryNavigation({
                     href={item.href}
                     icon={item.icon && <Icon icon={item.icon} />}
                     aria-current={item.id === current ? "page" : undefined}
-                    className="aria-[current=page]:font-medium aria-[current=page]:text-side-nav-text-selected"
+                    className="aria-[current=page]:font-medium aria-[current=page]:text-link-primary"
                   >
                     {item.label}
                   </MenuLinkItem>

@@ -61,6 +61,12 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Inside a field the space is the same on all sides, and there is no empty line. The place to type is as wide as
   its text (`field-sizing: content`), never a fixed room. Fields with chips use `chipFieldClass` and its neighbors in
   `lib/input-styles.ts`.
+- An icon beside text that can wrap gets `h-lh shrink-0`: the middle of a box as high as one line. An icon larger than the
+  line goes into a `flex h-lh items-center` span with the text style of the words. Never `mt-px` by eye.
+- In dark, what floats is as dark as a card: one thin edge (`border.subtle.02`), a dimmed page, no lighter surface.
+- A chosen row is the quiet `layer.01.selected` with `text.selected`. The needle and the icon carry the brand.
+- Scrollbars inside the frame show only on hover and while scrolling: `ScrollArea`, or `quietScrollbar` from
+  `lib/scroll-focus.ts` where content of the app needs the full height.
 - A shortcut is drawn with `Kbd`: signs for Shift, Enter, Tab, Backspace and arrows, words for Ctrl, Alt and Esc.
 - Borders on the page. Shadows only for things that float.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,

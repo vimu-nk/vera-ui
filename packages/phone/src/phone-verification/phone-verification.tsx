@@ -212,7 +212,7 @@ export function PhoneVerification({
               <Icon
                 icon={way === "text" ? ChatText : PhoneCall}
                 size="md"
-                className="mt-0.5 shrink-0 text-text-secondary"
+                className="h-lh shrink-0 text-text-secondary"
               />
               <span>{withNode(way === "text" ? words.sentTo : words.calling, shown)}</span>
             </p>

@@ -236,7 +236,7 @@ function TaskTrayPanel({
             const active = task.status === "running" || task.status === "queued";
             return (
               <li key={task.id} className="flex items-start gap-3 px-4 py-3">
-                <span className="mt-0.5 shrink-0">
+                <span className="flex h-lh shrink-0 items-center type-body-compact-01">
                   <TaskIcon task={task} />
                 </span>
                 <div className="min-w-0 flex-1">

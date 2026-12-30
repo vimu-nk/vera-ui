@@ -23,7 +23,7 @@ const tileStyles = tv({
       "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
       "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:hover:bg-tile-background",
     ],
-    icon: "shrink-0 text-tile-icon group-data-[checked]/tile:text-tile-icon-selected",
+    icon: "flex h-lh shrink-0 items-center type-heading-compact-01 text-tile-icon group-data-[checked]/tile:text-tile-icon-selected",
     body: "flex min-w-0 flex-1 flex-col gap-1",
     title: "type-heading-compact-01 text-tile-title",
     description: "type-helper-01 text-tile-description",
@@ -180,7 +180,11 @@ function Tile({
   const descriptionId = useId();
   const inside = (
     <>
-      {option.icon && <Icon icon={option.icon} size="lg" className={styles.icon()} />}
+      {option.icon && (
+        <span className={styles.icon()}>
+          <Icon icon={option.icon} size="lg" />
+        </span>
+      )}
       <span className={styles.body()}>
         <span id={titleId} className={styles.title()}>
           {option.title}

@@ -208,7 +208,7 @@ function Crumb({
                     render={<NavAnchor />}
                     href={sibling.href}
                     aria-current={on ? "true" : undefined}
-                    className={cn(on && "font-medium text-side-nav-text-selected")}
+                    className={cn(on && "font-medium text-link-primary")}
                   >
                     {sibling.label}
                   </MenuLinkItem>

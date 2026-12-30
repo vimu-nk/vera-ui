@@ -235,7 +235,7 @@ export function Timeline({
             <>
               <span
                 className={cn(
-                  "type-body-compact-01 font-medium",
+                  "block type-body-compact-01 font-medium",
                   status === "failed"
                     ? "text-timeline-failed"
                     : planned || status === "skipped"
@@ -284,7 +284,9 @@ export function Timeline({
                     <Node status={status} icon={item.icon} />
                     {line}
                   </span>
-                  <div className={cn("min-w-0 flex-1 ps-3 pt-0.5", after && "pb-5 compact:pb-3.5")}>
+                  <div
+                    className={cn("min-w-0 flex-1 ps-3 pt-0.75", after && "pb-5 compact:pb-3.5")}
+                  >
                     {text}
                     <div className="mt-0.5 flex flex-wrap gap-x-2 type-helper-01 text-timeline-time tabular-nums @lg:hidden">
                       {time}

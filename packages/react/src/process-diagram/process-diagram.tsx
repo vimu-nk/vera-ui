@@ -518,16 +518,16 @@ function Node({
             )}
           >
             {state === "done" ? (
-              <Icon icon={Check} size="sm" weight="bold" className="mt-px shrink-0" />
+              <Icon icon={Check} size="sm" weight="bold" className="h-lh shrink-0" />
             ) : state === "stopped" ? (
               <Icon
                 icon={Prohibit}
                 size="sm"
                 weight="bold"
-                className="mt-px shrink-0 text-process-stopped-text"
+                className="h-lh shrink-0 text-process-stopped-text"
               />
             ) : (
-              step.icon && <Icon icon={step.icon} size="sm" className="mt-px shrink-0" />
+              step.icon && <Icon icon={step.icon} size="sm" className="h-lh shrink-0" />
             )}
             <span className={meta ? "truncate" : "line-clamp-2"}>{step.title}</span>
           </span>

@@ -7,6 +7,7 @@ import {
   Icon,
   IconButton,
   type NavSection,
+  Prose,
   SecondaryNavigation,
   SideNavigation,
   type SideNavigationProps,
@@ -282,6 +283,36 @@ export const WithSecondaryNavigation = meta.story({
     await expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Billing");
     await userEvent.click(within(nav()).getByRole("link", { name: "Payroll" }));
     await expect(nav()).toHaveAttribute("data-state", "open");
+  },
+});
+
+/**
+ * In a smaller box than the page, for example an example in a help text, it is no taller than the
+ * box, and the text around it leaves its rows alone.
+ */
+export const InsideAText = meta.story({
+  render: () => (
+    <AppShell>
+      <Prose className="p-6">
+        <p>The second list of an area looks like this:</p>
+        <div className="flex h-72 border border-border-subtle-01 max-md:block max-md:h-auto">
+          <SecondaryNavigation title="Settings" sections={settings} current="billing" />
+          <section aria-label="Page" className="flex-1" />
+        </div>
+      </Prose>
+    </AppShell>
+  ),
+  play: async () => {
+    const list = screen.getByRole("navigation", { name: "Settings" });
+    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(288);
+    const row = within(list).getByRole("link", { name: "Billing" }).closest("li") as HTMLElement;
+    await expect(getComputedStyle(row).paddingInlineStart).toBe("0px");
+    // The page people are on is in view, although it is the last one of a long list.
+    await waitFor(() =>
+      expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        list.getBoundingClientRect().bottom,
+      ),
+    );
   },
 });
 

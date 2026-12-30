@@ -50,16 +50,6 @@ const uses = (names: string[]) =>
     .filter(([, value]) => names.some((name) => value.includes(`{${name}}`)))
     .map(([name]) => name);
 
-/** What is lighter on floating surfaces in dark, and the component tokens that point at it. */
-const RAISED = list(read("theme-dark-overlay")).map(([name]) => name);
-
-/** The utilities that paint a floating surface: bg-layer-overlay, bg-modal-background, ... */
-const FLOATING = ["layer.overlay", ...uses(["color.layer.overlay"])]
-  .map((name) => `.bg-${name.replaceAll(".", "-")}`)
-  .join(", ");
-
-const ON_FLOATING = `:where([data-theme="dark"] :is(${FLOATING}):not([data-theme="dark"] [data-theme="light"] *))`;
-
 /** What gets stronger when the device asks for more contrast. */
 const CONTRAST = list(read("theme-dark-contrast")).map(([name]) => name);
 
@@ -123,17 +113,10 @@ export default defineConfig({
             `[data-theme="dark"] {\n  color-scheme: dark;\n  ${contents}\n}${followBrand('[data-theme="dark"]', contents)}`,
         },
         {
-          input: { theme: "dark-overlay", density: "default" },
-          include: [...RAISED, ...uses(RAISED)],
-          // A light part of a dark page stays light. `:where` lets an app win with any selector.
-          prepare: (contents) => `${ON_FLOATING} {\n  ${contents}\n}`,
-        },
-        {
           input: { theme: "dark-contrast", density: "default" },
           include: [...CONTRAST, ...uses(CONTRAST)],
-          // After the floating surfaces, which would otherwise keep their quiet edges.
           prepare: (contents) =>
-            `@media (prefers-contrast: more) {\n  [data-theme="dark"], ${ON_FLOATING} {\n    ${contents}\n  }\n}`,
+            `@media (prefers-contrast: more) {\n  [data-theme="dark"] {\n    ${contents}\n  }\n}`,
         },
         {
           input: { theme: "light", density: "compact" },

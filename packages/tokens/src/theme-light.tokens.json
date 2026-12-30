@@ -60,6 +60,9 @@
         "active": {
           "$value": "{color.layer.01.active}"
         }
+      },
+      "current": {
+        "$value": "{color.layer.01.selected}"
       }
     },
     "field": {
@@ -119,6 +122,9 @@
       },
       "secondary": {
         "$value": "{color.gray.700}"
+      },
+      "selected": {
+        "$value": "{color.blue.700}"
       },
       "helper": {
         "$value": {

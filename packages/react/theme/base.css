@@ -344,11 +344,12 @@
     :where(ol:not([class], [role])) {
       list-style: decimal;
     }
-    :where(li:not([class])) {
+    /* Lists in a part have a class, and their rows often have none. Those rows stay as they are. */
+    :where(:is(ul, ol):not([class]) > li:not([class])) {
       margin-block: 0.375em;
       padding-inline-start: 0.25em;
     }
-    :where(li:not([class]))::marker {
+    :where(:is(ul, ol):not([class]) > li:not([class]))::marker {
       color: var(--color-prose-marker);
     }
     :where(li:not([class]) > :is(ul, ol, p):not([class])) {
@@ -458,7 +459,7 @@
   }
   /* As strong as the color.overlay token in each theme. */
   :root[data-theme="dark"] {
-    --vera-scrim-strength: 65%;
+    --vera-scrim-strength: 75%;
   }
 }
 

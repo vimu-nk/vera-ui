@@ -58,10 +58,7 @@ function check(theme, files) {
   };
 
   const dark = theme !== "light";
-  const floats = theme.includes("floating");
-  const surfaces = floats
-    ? ["layer.overlay", "layer.02", "layer.01.hover"]
-    : ["background", "layer.01", "layer.02", "layer.01.hover"];
+  const surfaces = ["background", "layer.01", "layer.02", "layer.01.hover", "layer.overlay"];
   for (const surface of [...surfaces, "field.01"]) {
     // Black and white together shimmer, so the strongest text in dark stops before that.
     pair("text.primary", surface, 7, dark ? 16 : 21);
@@ -71,12 +68,15 @@ function check(theme, files) {
     for (const icon of ["icon.primary", "icon.secondary", "icon.interactive", "focus"])
       pair(icon, surface, 3);
   }
-  for (const text of ["text.primary", "text.secondary", "link.primary"])
+  for (const text of ["text.primary", "text.secondary", "text.selected", "link.primary"])
     for (const surface of ["layer.01.selected", "layer.01.selected-hover"])
       pair(text, surface, 4.5);
   pair("text.helper", "layer.01.selected", 4.5);
   pair("text.helper", "highlight", 4.5);
-  const card = floats ? "layer.overlay" : "layer.01";
+  // The needle, and a chosen row that is there and does not shine.
+  pair("interactive", "layer.01.selected", 3);
+  pair("layer.01.selected", "layer.01", 1.1, 1.25);
+  const card = "layer.01";
 
   // People find a field by its edge, so it needs 3 to 1. Much more strains the eyes, so only those who
   // ask their device for more contrast get more, and 3 to 1 on every other edge too.
@@ -123,12 +123,9 @@ function check(theme, files) {
 }
 
 const DARK = ["color", "theme-dark"];
-const FLOATING = [...DARK, "theme-dark-overlay"];
 check("light", ["color", "theme-light"]);
 check("dark", DARK);
-check("dark, floating", FLOATING);
 check("dark, more contrast", [...DARK, "theme-dark-contrast"]);
-check("dark, floating, more contrast", [...FLOATING, "theme-dark-contrast"]);
 
 for (const problem of problems) console.error(problem);
 if (problems.length) process.exit(1);

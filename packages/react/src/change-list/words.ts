@@ -4,6 +4,8 @@ export const changeListWords = {
   // Read out before the old and the new value.
   from: "From",
   to: "to",
+  /** The old value when there was none. */
+  notSet: "Not Set",
   /** The new value when somebody emptied it. */
   cleared: "Cleared",
 };

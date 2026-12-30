@@ -303,7 +303,7 @@ export function ScheduleRecovery({
       )}
       {option.unavailable && (
         <span className="flex gap-1 text-meter-text-warning">
-          <Icon icon={Warning} size={14} weight="fill" className="mt-px shrink-0" />
+          <Icon icon={Warning} size={14} weight="fill" className="h-lh shrink-0" />
           {option.unavailable}
         </span>
       )}
@@ -502,7 +502,7 @@ function Best({ is, children }: { is: boolean; children: string }): ReactElement
         icon={SealCheck}
         size="sm"
         weight="fill"
-        className="mt-0.5 shrink-0 text-compare-best-icon"
+        className="h-lh shrink-0 text-compare-best-icon"
       />
       <span className="sr-only">{words.best}</span>
     </span>

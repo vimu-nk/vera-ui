@@ -78,12 +78,9 @@ export function SectionMessage({
         className,
       )}
     >
-      <Icon
-        icon={icon ?? toneIcons[tone]}
-        size="md"
-        weight="fill"
-        className={cn("mt-px shrink-0", iconColor)}
-      />
+      <span className={cn("flex h-lh shrink-0 items-center type-body-compact-01", iconColor)}>
+        <Icon icon={icon ?? toneIcons[tone]} size="md" weight="fill" />
+      </span>
       <div className="min-w-0 flex-1">
         {title && (
           <Heading id={id} className="type-heading-compact-01 text-message-title">

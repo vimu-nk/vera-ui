@@ -30,6 +30,7 @@ the user asked for repairs too.
    pastel or bright glare: people look at them all day. In light, large areas that are nearly black weigh
    the page down.
    In fields: empty lines, uneven space, and text that hides behind an icon or a chip.
+   Icons that stand higher or lower than the first line of their text, and chosen rows as strong as a button.
 6. **Does it speak well?** Titles, buttons, and messages for empty and wrong.
 7. **Every `vera-ok`:** does it have a reason that a developer would give?
 

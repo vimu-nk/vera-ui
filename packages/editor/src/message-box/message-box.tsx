@@ -458,7 +458,7 @@ export function MessageBox({
           role="alert"
           className="flex animate-enter items-start gap-1.5 type-helper-01 text-text-error reduced-motion:animate-none"
         >
-          <Icon icon={WarningCircle} size={14} weight="fill" className="mt-px shrink-0" />
+          <Icon icon={WarningCircle} size={14} weight="fill" className="h-lh shrink-0" />
           {state === "failed" ? words.notSent : refused}
         </p>
       )}

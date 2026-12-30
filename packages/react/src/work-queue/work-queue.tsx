@@ -459,7 +459,7 @@ export function WorkQueue<Item>({
                 role="alert"
                 className="m-0 flex items-start gap-1.5 type-body-compact-01 text-field-error"
               >
-                <Icon icon={WarningCircle} size="sm" weight="fill" className="mt-0.5 shrink-0" />
+                <Icon icon={WarningCircle} size="sm" weight="fill" className="h-lh shrink-0" />
                 {failed.words}
               </p>
             )}

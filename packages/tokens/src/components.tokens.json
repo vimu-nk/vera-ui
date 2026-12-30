@@ -135,7 +135,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -464,7 +464,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "item-background-hover": {
       "$value": "{color.layer.01.hover}"
@@ -700,7 +700,7 @@
       "$value": "{color.layer.01.selected}"
     },
     "preset-selected-text": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -1245,7 +1245,7 @@
       "$value": "{color.layer.overlay}"
     },
     "popover-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "radius": {
       "$type": "dimension",
@@ -1456,7 +1456,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "title": {
       "$value": "{color.text.primary}"
@@ -1601,7 +1601,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "header": {
       "$value": "{color.layer.02}"
@@ -1632,7 +1632,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "text": {
       "$value": "{color.text.primary}"
@@ -1652,7 +1652,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "title": {
       "$value": "{color.text.primary}"
@@ -1678,7 +1678,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -1722,7 +1722,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -1862,7 +1862,7 @@
       "$value": "{color.text.primary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "text-muted": {
       "$value": "{color.text.secondary}"
@@ -1903,7 +1903,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "text": {
       "$value": "{color.text.secondary}"
@@ -2082,7 +2082,7 @@
       "$value": "{color.layer.01.selected}"
     },
     "page-text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "marker": {
       "$value": "{color.interactive}"
@@ -2360,7 +2360,7 @@
       "$value": "{color.text.primary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "icon": {
       "$value": "{color.icon.secondary}"
@@ -2483,7 +2483,7 @@
       "$value": "{color.text.primary}"
     },
     "change-after-background": {
-      "$value": "{color.interactive.subtle}"
+      "$value": "{color.layer.01.selected}"
     },
     "change-arrow": {
       "$value": "{color.icon.secondary}"
@@ -2520,7 +2520,7 @@
       "$value": "{color.icon.secondary}"
     },
     "current-background": {
-      "$value": "{color.layer.01.selected}"
+      "$value": "{color.layer.current}"
     },
     "note-background": {
       "$value": "{color.layer.sunken}"
@@ -2654,7 +2654,7 @@
       "$value": "{color.text.secondary}"
     },
     "line-highlight": {
-      "$value": "{color.interactive.subtle}"
+      "$value": "{color.layer.01.selected}"
     },
     "line-marker": {
       "$value": "{color.interactive}"
@@ -3421,7 +3421,7 @@
       "$value": "{color.layer.01}"
     },
     "tip-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "tip-text": {
       "$value": "{color.text.primary}"
@@ -4554,7 +4554,7 @@
       "$value": "{color.text.primary}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "row-title": {
       "$value": "{color.text.primary}"

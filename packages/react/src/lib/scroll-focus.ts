@@ -1,3 +1,7 @@
+/** The browser's own scrollbar, slim, and in view only while people are at the box. */
+export const quietScrollbar =
+  "[scrollbar-color:transparent_transparent] [scrollbar-width:thin] focus-within:[scrollbar-color:var(--vera-scroll-thumb)_transparent] hover:[scrollbar-color:var(--vera-scroll-thumb)_transparent]";
+
 const CONTROLS = "a[href],button,input,select,textarea,summary,[tabindex]";
 
 /**

@@ -40,7 +40,7 @@ export function Plate({
           icon={WarningCircle}
           weight="fill"
           size="sm"
-          className="mt-0.5 shrink-0 text-support-danger-icon"
+          className="h-lh shrink-0 text-support-danger-icon"
         />
         <span>{problem}</span>
       </div>

@@ -218,6 +218,7 @@
   --color-layer-control: var(--vera-color-layer-control);
   --color-layer-control-active: var(--vera-color-layer-control-active);
   --color-layer-control-hover: var(--vera-color-layer-control-hover);
+  --color-layer-current: var(--vera-color-layer-current);
   --color-layer-overlay: var(--vera-color-layer-overlay);
   --color-layer-raised: var(--vera-color-layer-raised);
   --color-layer-sunken: var(--vera-color-layer-sunken);
@@ -380,6 +381,7 @@
   --color-text-placeholder: var(--vera-color-text-placeholder);
   --color-text-primary: var(--vera-color-text-primary);
   --color-text-secondary: var(--vera-color-text-secondary);
+  --color-text-selected: var(--vera-color-text-selected);
   --color-toggle-off: var(--vera-color-toggle-off);
   --color-toggle-pressed: var(--vera-color-toggle-pressed);
   --color-toggle-pressed-hover: var(--vera-color-toggle-pressed-hover);

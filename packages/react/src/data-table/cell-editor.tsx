@@ -103,7 +103,7 @@ function Panel({
 function Problem({ id, children }: { id?: string; children: ReactNode }): ReactElement {
   return (
     <p id={id} role="alert" className="flex max-w-72 items-start gap-1.5 text-cell-error-text">
-      <Icon icon={WarningCircle} size="sm" weight="fill" className="mt-0.5 shrink-0" />
+      <Icon icon={WarningCircle} size="sm" weight="fill" className="h-lh shrink-0" />
       {children}
     </p>
   );

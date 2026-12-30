@@ -67,6 +67,8 @@ all of it before you build or change a screen.
      \`bg-chart-sequential-01\` to \`07\`. White, \`-bold\` and pastel over a large area glare in dark.
    - Fields: the same space on all sides, no empty line, and no room that nothing fills. Your own field starts
      with \`inputBoxStyles\`. A shortcut is drawn with \`Kbd\`, never with letters in a box of your own.
+   - Icons beside text: \`h-lh shrink-0\` on the Icon, never a margin that you tried out. It then stands in the
+     middle of the first line. The row people are on is \`bg-layer-01-selected\` with \`text-text-selected\`.
 5. **Never:** gradients, glows, blur, glass, a colored stripe on a card, a card in a card, pills
    everywhere, emoji as icons, ALL CAPS, \`title=\` tooltips.
 6. **One filled button on a page.** Danger actions are red. A bin means delete.

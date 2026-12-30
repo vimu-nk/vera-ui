@@ -1,5 +1,5 @@
 {
-  "$description": "Dark, for people whose device asks for more contrast (prefers-contrast: more). Every edge has at least 3 to 1, not only those of fields, on floating surfaces too. Quiet text is as strong as secondary text.",
+  "$description": "Dark, for people whose device asks for more contrast (prefers-contrast: more). Every edge has at least 3 to 1, not only those of fields. Quiet text is as strong as secondary text.",
   "color": {
     "$type": "color",
     "border": {

@@ -233,7 +233,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
                         size="sm"
                         weight="fill"
                         className={cn(
-                          "mt-0.5 shrink-0",
+                          "h-lh shrink-0 type-body-01",
                           old
                             ? "text-map-marker-old"
                             : tone === "default"
@@ -277,7 +277,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
                           icon={CaretDown}
                           size="sm"
                           className={cn(
-                            "mt-0.5 shrink-0 text-map-tip-text transition-[rotate] duration-fast-02",
+                            "h-lh shrink-0 type-body-01 text-map-tip-text transition-[rotate] duration-fast-02",
                             open && "rotate-180",
                           )}
                         />

@@ -255,7 +255,7 @@ export function PhoneInput({
                   size="sm"
                   weight="fill"
                   className={cn(
-                    "mt-px shrink-0",
+                    "h-lh shrink-0",
                     reading.unusual ? "text-support-warning-icon" : "text-support-success-icon",
                   )}
                 />

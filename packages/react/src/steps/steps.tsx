@@ -190,7 +190,8 @@ function Line({
 }
 
 function StepIcon({ status, error, number }: { status: Status; error?: boolean; number: number }) {
-  const base = "flex size-5 shrink-0 items-center justify-center";
+  // As high as a line of the name beside it.
+  const base = "flex h-lh w-5 shrink-0 items-center justify-center type-body-compact-01";
   if (error) {
     return (
       <span aria-hidden="true" className={cn(base, "text-steps-error")}>
@@ -211,13 +212,11 @@ function StepIcon({ status, error, number }: { status: Status; error?: boolean; 
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        base,
-        "type-code-01 tabular-nums",
-        status === "current" ? "font-medium text-steps-icon-done" : "text-steps-label",
-      )}
+      className={cn(base, status === "current" ? "text-steps-icon-done" : "text-steps-label")}
     >
-      {number}
+      <span className={cn("type-code-01 tabular-nums", status === "current" && "font-medium")}>
+        {number}
+      </span>
     </span>
   );
 }

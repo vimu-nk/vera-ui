@@ -65,8 +65,8 @@ export function MatchStep({
                   weight={field ? "fill" : "regular"}
                   className={
                     field
-                      ? "mt-0.5 shrink-0 text-import-match"
-                      : "mt-0.5 shrink-0 text-import-arrow"
+                      ? "h-lh shrink-0 type-body-compact-01 text-import-match"
+                      : "h-lh shrink-0 type-body-compact-01 text-import-arrow"
                   }
                 />
                 <div className="min-w-0">

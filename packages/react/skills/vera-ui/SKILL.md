@@ -48,7 +48,8 @@ Follow the rules in the file. Build every state together with the full one, not 
 3. In dark, squint: does one area shine? Large blocks, cells and pictures need the soft colors from "Color by
    size", and the edges of fields already have the contrast they need. Don't make them brighter.
 4. Type a long text into every field, and choose several where that is possible. Nothing may hide behind
-   something else, and no field may have an empty line.
+   something else, and no field may have an empty line. Look at every icon beside a text of two lines: it
+   belongs in the middle of the first one.
 5. Go through "Signs That It Was Copied" once more, honestly.
 
 At the end, say what you built, and name everything you did not check.

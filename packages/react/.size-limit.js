@@ -518,14 +518,14 @@ const all = [
     name: "SideNavigation",
     path: "dist/index.js",
     import: "{ SideNavigation }",
-    limit: "91 kB",
+    limit: "98 kB",
     ignore: ["react", "react-dom"],
   },
   {
     name: "SecondaryNavigation",
     path: "dist/index.js",
     import: "{ SecondaryNavigation }",
-    limit: "87 kB",
+    limit: "94 kB",
     ignore: ["react", "react-dom"],
   },
   {

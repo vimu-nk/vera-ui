@@ -7,6 +7,21 @@ const LEAD = "180ms cubic-bezier(0.2, 0, 0, 1)";
 const TRAIL = "340ms cubic-bezier(0.2, 0, 0, 1)";
 const SETTLE = 400;
 
+/**
+ * How far down in the list an item is. Not from its place on the screen: a row that still slides
+ * in, or a dialog that still grows, would give a wrong one.
+ */
+function topIn(box: HTMLElement, item: HTMLElement): number {
+  let top = item.offsetTop;
+  for (
+    let at = item.offsetParent;
+    at instanceof HTMLElement && at !== box && box.contains(at);
+    at = at.offsetParent
+  )
+    top += at.offsetTop + at.clientTop;
+  return top;
+}
+
 export interface MarkerProps {
   /** Which way the list runs. */
   axis: "x" | "y";
@@ -58,12 +73,10 @@ export function Marker({
       }
       const outer = box.getBoundingClientRect();
       const inner = target.getBoundingClientRect();
+      const top = axis === "y" ? topIn(box, target) : 0;
       const [start, end] =
         axis === "y"
-          ? [
-              inner.top - outer.top + box.scrollTop + inset,
-              box.scrollHeight - (inner.bottom - outer.top + box.scrollTop) + inset,
-            ]
+          ? [top + inset, box.scrollHeight - top - target.offsetHeight + inset]
           : [
               inner.left - outer.left + box.scrollLeft + inset,
               box.scrollWidth - (inner.right - outer.left + box.scrollLeft) + inset,

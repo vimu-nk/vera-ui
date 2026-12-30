@@ -34,19 +34,40 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Not set")).toBeInTheDocument();
-    await expect(canvas.getByText("Cleared")).toBeInTheDocument();
-    // The names take only the room of the longest one, and the values line up.
+    await expect(canvas.getByText("Not Set")).toBeVisible();
+    await expect(canvas.getByText("Cleared")).toBeVisible();
+    // The names take only the room of the longest one. Old values, arrows and new values line up.
     const names = ["Job Title", "Work Phone", "Room"].map((name) => canvas.getByText(name));
-    const starts = names.map((name) => name.nextElementSibling?.getBoundingClientRect().left ?? 0);
-    await expect(new Set(starts.map(Math.round)).size).toBe(1);
+    const column = (at: number) =>
+      names.map((name) => name.nextElementSibling?.children[at]?.getBoundingClientRect().left ?? 0);
+    const starts = column(0);
+    for (const place of [starts, column(1), column(2)])
+      await expect(new Set(place.map(Math.round)).size).toBe(1);
     const range = document.createRange();
     range.selectNodeContents(canvas.getByText("Work Phone"));
     await expect((starts[0] ?? 0) - range.getBoundingClientRect().right).toBeLessThan(32);
   },
 });
 
-/** In long text, only the words that differ are marked. */
+/** In a side panel the values go under their name, closer to it than to the next one. */
+export const Narrow = meta.story({
+  decorators: [
+    (Story) => (
+      <div className="w-72">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const box = (text: string) => canvas.getByText(text).getBoundingClientRect();
+    const inside = box("Payroll Manager").top - box("Job Title").bottom;
+    const between = box("Status").top - box("Payroll Manager").bottom;
+    await expect(inside).toBeGreaterThanOrEqual(0);
+    await expect(between).toBeGreaterThan(inside * 3);
+  },
+});
+
+/** A long text shows once: what went is crossed out, and what came is marked. */
 export const LongText = meta.story({
   args: {
     changes: [
@@ -57,7 +78,20 @@ export const LongText = meta.story({
         after:
           "Leave the parcels at the back gate before 12:00 PM and ask the guard to sign the slip.",
       },
+      {
+        label: "Reason",
+        before: "The customer asked for a later day because their warehouse is closed.",
+        after: "Nobody was there to sign. The driver takes everything back to Albany.",
+      },
     ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText(/ask the guard to sign the slip/)).toHaveLength(1);
+    await expect(canvas.getByText(/front desk/).tagName).toBe("DEL");
+    await expect(canvas.getByText(/back gate/).tagName).toBe("INS");
+    // Nothing stayed the same here, so both show in full and start at the same place.
+    const [old, now] = [canvas.getByText(/asked for a later day/), canvas.getByText(/Nobody was/)];
+    await expect(old.getBoundingClientRect().left).toBe(now.getBoundingClientRect().left);
   },
 });
 

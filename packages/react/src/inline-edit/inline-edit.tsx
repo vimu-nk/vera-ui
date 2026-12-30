@@ -244,7 +244,7 @@ export function InlineEdit<T = string>({
         />
         {problem && (
           <span className="mt-0.5 flex items-start gap-1 type-helper-01 text-inline-edit-error">
-            <Icon icon={WarningCircle} size="sm" weight="fill" className="shrink-0" />
+            <Icon icon={WarningCircle} size="sm" weight="fill" className="h-lh shrink-0" />
             {problem}
           </span>
         )}
@@ -355,7 +355,7 @@ export function InlineEdit<T = string>({
             role="alert"
             className="flex items-start gap-1.5 px-1.5 py-1 type-helper-01 font-normal text-inline-edit-error"
           >
-            <Icon icon={WarningCircle} size="sm" weight="fill" className="mt-px shrink-0" />
+            <Icon icon={WarningCircle} size="sm" weight="fill" className="h-lh shrink-0" />
             {problem}
           </span>
         )}

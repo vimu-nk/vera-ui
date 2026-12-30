@@ -2,6 +2,7 @@ import { type CommentData, CommentThread } from "@vera-ui/react";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { middleOf } from "../middle";
 import { ago, faces } from "./data";
 
 const me = { name: "Nicole Parker", image: faces.nicole };
@@ -109,6 +110,29 @@ export const Default = meta.story({
     await waitFor(() =>
       expect(document.getAnimations().filter((a) => a.playState === "running")).toHaveLength(0),
     );
+  },
+});
+
+/** The line leaves the first picture and bends into the picture of each reply. */
+export const FromPersonToPerson = meta.story({
+  play: async ({ canvas }) => {
+    const [first, reply] = canvas.getAllByRole("article") as [HTMLElement, HTMLElement];
+    await waitFor(() =>
+      expect(document.getAnimations().filter((a) => a.playState === "running")).toHaveLength(0),
+    );
+    const picture = (comment: Element) => comment.firstElementChild as Element;
+    const line = first.nextElementSibling as Element;
+    const bend = reply.previousElementSibling?.firstElementChild as Element;
+    await expect(middleOf(line).x).toBeCloseTo(middleOf(picture(first)).x, 0);
+    const start = line.getBoundingClientRect();
+    const end = bend.getBoundingClientRect();
+    const under = picture(first).getBoundingClientRect().bottom;
+    await expect(start.top - under).toBeGreaterThan(0);
+    await expect(start.top - under).toBeLessThan(10);
+    // No gap between the two, and it arrives at the middle of the reply's picture.
+    await expect(end.top - start.bottom).toBeLessThanOrEqual(0.5);
+    await expect(end.left).toBeCloseTo(start.left, 0);
+    await expect(Math.abs(end.bottom - 1 - middleOf(picture(reply)).y)).toBeLessThanOrEqual(1);
   },
 });
 

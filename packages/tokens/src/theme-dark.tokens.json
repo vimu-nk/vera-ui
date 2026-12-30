@@ -36,13 +36,13 @@
         "selected": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.27, 0.08, 264]
+            "components": [0.23, 0.035, 264]
           }
         },
         "selected-hover": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.31, 0.09, 264]
+            "components": [0.265, 0.04, 264]
           }
         }
       },
@@ -70,7 +70,7 @@
       "overlay": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.205, 0.008, 264]
+          "components": [0.155, 0.006, 264]
         }
       },
       "control": {
@@ -93,6 +93,9 @@
             "components": [0.295, 0.006, 264]
           }
         }
+      },
+      "current": {
+        "$value": "{color.layer.02}"
       }
     },
     "field": {
@@ -191,6 +194,9 @@
           "colorSpace": "oklch",
           "components": [0.74, 0.01, 264]
         }
+      },
+      "selected": {
+        "$value": "{color.text.primary}"
       },
       "helper": {
         "$value": {
@@ -353,7 +359,7 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [0.0, 0.0, 0.0],
-        "alpha": 0.651,
+        "alpha": 0.75,
         "hex": "#000000"
       }
     },
@@ -362,7 +368,7 @@
         "$value": "{color.gray.600}"
       },
       "pressed": {
-        "$value": "{color.layer.01.selected-hover}"
+        "$value": "{color.interactive.subtle.hover}"
       },
       "pressed-hover": {
         "$value": {
@@ -1550,55 +1556,30 @@
       }
     },
     "overlay": {
-      "$value": [
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.1804, 0.2, 0.2353],
-            "hex": "#2E333C"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 1.0,
-            "unit": "px"
-          }
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "alpha": 0.5,
+          "hex": "#000000"
         },
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.0, 0.0, 0.0],
-            "alpha": 0.5,
-            "hex": "#000000"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 8.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 24.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          }
+        "offsetX": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8.0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 24.0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
         }
-      ]
+      }
     },
     "overflow": {
       "$value": {
@@ -1627,55 +1608,30 @@
       }
     },
     "dialog": {
-      "$value": [
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.1804, 0.2, 0.2353],
-            "hex": "#2E333C"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 1.0,
-            "unit": "px"
-          }
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "alpha": 0.6,
+          "hex": "#000000"
         },
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.0, 0.0, 0.0],
-            "alpha": 0.6,
-            "hex": "#000000"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 16.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 48.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          }
+        "offsetX": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 48.0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
         }
-      ]
+      }
     },
     "dragged": {
       "$value": {

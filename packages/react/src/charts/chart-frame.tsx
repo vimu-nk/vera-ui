@@ -308,7 +308,7 @@ function FrameBody({
       {sentence && <p className="type-body-compact-01 text-plot-takeaway">{sentence}</p>}
       {notice && (
         <p className="flex items-start gap-1.5 type-helper-01 text-plot-note">
-          <Icon icon={Info} size="sm" className="mt-px shrink-0" />
+          <Icon icon={Info} size="sm" className="h-lh shrink-0" />
           <span>{notice}</span>
         </p>
       )}
