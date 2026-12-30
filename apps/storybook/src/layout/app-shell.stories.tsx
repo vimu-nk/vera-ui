@@ -96,9 +96,9 @@ export const Default = meta.story({
   play: async ({ canvas }) => {
     if (window.innerWidth < 1056) return;
     const nav = screen.getByRole("navigation", { name: "Main" });
-    const bar = screen.getByRole("banner");
-    await expect(getComputedStyle(nav).backgroundColor).toBe(getComputedStyle(bar).backgroundColor);
     const search = canvas.getByRole("button", { name: /Search or Jump To/ });
+    const bar = search.closest("header") as HTMLElement;
+    await expect(getComputedStyle(nav).backgroundColor).toBe(getComputedStyle(bar).backgroundColor);
     const start = (el: HTMLElement) => el.getBoundingClientRect().left;
     const title = canvas.getByRole("heading", { level: 1 });
     await waitFor(() => expect(Math.abs(start(search) - start(title))).toBeLessThan(1.5));
