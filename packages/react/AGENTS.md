@@ -82,7 +82,7 @@ Most pages have one shape. If yours needs three, it is probably three pages.
 
 ### 3. One Frame for All Pages
 
-The menu and the bar on top are the same everywhere, so they stand once, around all pages: an App Shell with a Side Navigation, and an App Header if you need one. Don't draw your own bar.
+The menu and the bar on top are the same everywhere, so they stand once, around all pages: an App Shell with a Side Navigation, and an App Header if you need one. The bar and the menu are one surface, and the page lies in it with one round corner. Don't draw your own bar, and don't add lines around it.
 
 Inside it, each page is a Page with a Page Header. They bring the margins, so you never set them by hand. Choose the `width` by what is on the page: `reading` for text, `form` for forms and settings, `full` for tables, `edge` for a map.
 

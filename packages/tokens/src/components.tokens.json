@@ -1819,13 +1819,10 @@
       "$value": "{color.layer.01.active}"
     },
     "field-background": {
-      "$value": "{color.field.01}"
+      "$value": "{color.layer.01.hover}"
     },
-    "field-border": {
-      "$value": "{color.border.field}"
-    },
-    "field-border-hover": {
-      "$value": "{color.border.field.hover}"
+    "field-background-hover": {
+      "$value": "{color.layer.01.active}"
     },
     "focus": {
       "$value": "{color.focus}"

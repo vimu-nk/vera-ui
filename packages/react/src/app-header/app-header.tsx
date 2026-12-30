@@ -23,7 +23,7 @@ export interface AppHeaderActionProps extends ComponentProps<"button"> {
   icon: IconComponent;
   /** What it does, in Title Case: "Notifications". Shown as a tooltip. */
   label: string;
-  /** How many are waiting, in red on its corner. */
+  /** How many are waiting. It shows as a red dot, and screen readers hear the number. */
   count?: number;
   /** What the count means, for screen readers: "unread notifications". */
   countLabel?: string;
@@ -46,25 +46,16 @@ export function AppHeaderAction({
 }: AppHeaderActionProps): ReactElement {
   return (
     <Tooltip content={label} shortcut={shortcut} side="bottom">
-      <button
-        type="button"
-        {...rest}
-        className={cn(
-          control,
-          // Room for a longer number, so it stays clear of the next action.
-          count !== undefined && count > 9 && (count > 99 ? "me-4" : "me-2"),
-          className,
-        )}
-      >
+      <button type="button" {...rest} className={cn(control, className)}>
         <Icon icon={icon} size="md" />
         <span className="sr-only">{label}</span>
         {Boolean(count) && (
           <Badge
-            count={count}
-            tone="danger"
-            label={countLabel}
-            // Held by its left edge, so a longer number grows outwards and never covers the icon.
-            className="absolute top-0 left-1/2 ml-0.5 ring-2 ring-app-header-background"
+            // A new number pops again.
+            key={count}
+            dot
+            label={countLabel ? `${count} ${countLabel}` : `${count}`}
+            className="absolute top-1.5 right-1.5 ring-2 ring-app-header-background"
           />
         )}
       </button>
@@ -107,9 +98,10 @@ export interface AppHeaderProps {
 }
 
 /**
- * The bar across the top of every page. It looks like the Side Navigation, and holds the product,
- * the search, a few actions and the account. Inside a SideNavigationProvider it also gets the
- * button that opens the Side Navigation on phones, and wherever folding hides it completely.
+ * The bar across the top of every page. It holds the product, the search, a few actions and the
+ * account. In an App Shell it is one surface with the Side Navigation, and the search starts where
+ * the page starts. Inside a SideNavigationProvider it also gets the button that opens the Side
+ * Navigation on phones, and wherever folding hides it completely.
  */
 export function AppHeader({
   logo,
@@ -148,73 +140,84 @@ export function AppHeader({
             className={cn("absolute inset-x-0 -bottom-px h-0.5", ENVIRONMENT[tone])}
           />
         )}
-        {nav && (
-          <>
-            {hides && (
-              <Tooltip
-                content={folded ? words.openNavigation : words.foldNavigation}
-                shortcut={nav.shortcut ?? undefined}
-                side="bottom"
-              >
-                <button
-                  type="button"
-                  aria-label={words.navigation}
-                  aria-expanded={!folded}
-                  onClick={nav.toggle}
-                  // The name of the app then stands over the labels of the navigation.
-                  className={cn(control, "-me-inline-md max-md:hidden")}
-                >
-                  <Icon icon={SidebarSimple} size="md" />
-                </button>
-              </Tooltip>
-            )}
-            <button
-              type="button"
-              aria-label={words.menu}
-              aria-haspopup="dialog"
-              aria-expanded={nav.phoneOpen}
-              onClick={() => nav.setPhoneOpen(true)}
-              className={cn(control, "md:hidden")}
-            >
-              <Icon icon={List} size="md" />
-            </button>
-          </>
-        )}
-        <NavAnchor
-          href={href}
+        <div
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-control px-0.5 py-1 text-inherit no-underline outline-none",
-            "focus-visible:outline-2 focus-visible:outline-app-header-focus",
-            // Over the icons of the navigation, when no button stands before it.
-            !nav && "ms-1.5",
-            nav && !hides && "md:ms-1.5",
+            "flex min-w-0 items-center gap-inline-md max-md:gap-1",
+            // As wide as the navigation below, so what follows starts in line with the page.
+            "md:min-w-[calc(var(--vera-shell-nav,0px)+var(--vera-space-page-margin)-var(--vera-space-inline-md)-0.5rem+1px)]",
+            "transition-[min-width] duration-moderate-02 ease-productive-standard reduced-motion:transition-none",
           )}
         >
-          {logo}
-          {product && <span className="truncate type-heading-compact-01">{product}</span>}
-          {!product && <span className="sr-only">{words.home}</span>}
-        </NavAnchor>
-        {environment && (
-          <span
+          {nav && (
+            <>
+              {hides && (
+                <Tooltip
+                  content={folded ? words.openNavigation : words.foldNavigation}
+                  shortcut={nav.shortcut ?? undefined}
+                  side="bottom"
+                >
+                  <button
+                    type="button"
+                    aria-label={words.navigation}
+                    aria-expanded={!folded}
+                    onClick={nav.toggle}
+                    // The name of the app then stands over the labels of the navigation.
+                    className={cn(control, "-me-inline-md max-md:hidden")}
+                  >
+                    <Icon icon={SidebarSimple} size="md" />
+                  </button>
+                </Tooltip>
+              )}
+              <button
+                type="button"
+                aria-label={words.menu}
+                aria-haspopup="dialog"
+                aria-expanded={nav.phoneOpen}
+                onClick={() => nav.setPhoneOpen(true)}
+                className={cn(control, "md:hidden")}
+              >
+                <Icon icon={List} size="md" />
+              </button>
+            </>
+          )}
+          <NavAnchor
+            href={href}
             className={cn(
-              "shrink-0 rounded-tag px-1.5 type-label-01 font-semibold text-app-header-environment-text",
-              ENVIRONMENT[tone],
+              "flex min-w-0 items-center gap-2 rounded-control px-0.5 py-1 text-inherit no-underline outline-none",
+              "focus-visible:outline-2 focus-visible:outline-app-header-focus",
+              // Over the icons of the navigation, when no button stands before it.
+              !nav && "ms-1.5",
+              nav && !hides && "md:ms-1.5",
             )}
           >
-            {environment.label}
-          </span>
-        )}
+            {logo}
+            {product && <span className="truncate type-heading-compact-01">{product}</span>}
+            {!product && <span className="sr-only">{words.home}</span>}
+          </NavAnchor>
+          {environment && (
+            <span
+              className={cn(
+                "shrink-0 rounded-tag px-1.5 type-label-01 font-semibold text-app-header-environment-text",
+                ENVIRONMENT[tone],
+              )}
+            >
+              {environment.label}
+            </span>
+          )}
+        </div>
         {children && <div className="flex h-full items-center max-md:hidden">{children}</div>}
-        <div className="flex min-w-0 flex-1 justify-center max-md:justify-end">
+        <div className="flex min-w-0 flex-1 max-md:justify-end">
           {search && (
             <>
               <button
                 type="button"
                 onClick={search.onOpen}
                 className={cn(
-                  "flex h-control-md w-full max-w-[26rem] cursor-pointer items-center gap-2 rounded-input border border-app-header-field-border bg-app-header-field-background px-3",
+                  "flex h-control-md w-full max-w-[24rem] cursor-pointer items-center gap-2 rounded-input border border-transparent bg-app-header-field-background ps-2.5 pe-1.5",
                   "type-body-compact-01 text-app-header-text-muted transition-colors duration-fast-02 outline-none max-md:hidden",
-                  "hover:border-app-header-field-border-hover hover:text-app-header-text",
+                  "hover:bg-app-header-field-background-hover hover:text-app-header-text",
+                  // Its icon and words say what it is. Who asks for more contrast gets the edge.
+                  "contrast-more:border-border-field",
                   "focus-visible:outline-2 focus-visible:outline-app-header-focus",
                 )}
               >
@@ -222,11 +225,7 @@ export function AppHeader({
                 <span className="min-w-0 flex-1 truncate text-start">
                   {search.placeholder ?? words.searchPlaceholder}
                 </span>
-                <Kbd
-                  keys={search.shortcut ?? ["mod", "k"]}
-                  tone="plain"
-                  className="shrink-0 [&_kbd]:text-app-header-text-muted"
-                />
+                <Kbd keys={search.shortcut ?? ["mod", "k"]} className="shrink-0" />
               </button>
               <button
                 type="button"

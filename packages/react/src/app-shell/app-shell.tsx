@@ -47,7 +47,8 @@ export interface AppShellProps {
 }
 
 /**
- * The frame of an app: header, navigation, the page, and panels beside it. On wide screens only
+ * The frame of an app: header, navigation, the page, and panels beside it. The header and the
+ * navigation are one surface, and the page lies in it with one round corner. On wide screens only
  * the page scrolls, so everything around it stays put, and nothing shifts when a dialog opens.
  * On phones the whole window scrolls, the way browsers expect.
  */
@@ -88,6 +89,10 @@ function Frame({
 }: AppShellProps): ReactElement {
   const main = useRef<HTMLElement>(null);
   usePlace(main, pageKey);
+  const nav = useSideNavigation();
+  // The bar and the navigation are one surface, with one line around the page.
+  const framed = Boolean(header && navigation);
+  const beside = framed && nav?.state !== "hidden";
   // How much of the page's width its scrollbar takes, which differs between computers.
   useLayoutEffect(() => {
     const el = main.current;
@@ -114,6 +119,13 @@ function Frame({
           "--shell-foot": bottomNavigation
             ? "calc(3.5rem + 1px + env(safe-area-inset-bottom))"
             : "0px",
+          // How wide the open navigation is, so the search in the header starts where the page starts.
+          "--vera-shell-nav":
+            framed && nav?.state === "open"
+              ? nav.width
+                ? `${nav.width}px`
+                : "var(--vera-layout-nav-width)"
+              : "0px",
         } as CSSProperties
       }
       className={cn(
@@ -127,13 +139,42 @@ function Frame({
     >
       {banner && <div className="shrink-0 print:hidden">{banner}</div>}
       {header && (
-        <div className="z-(--vera-z-nav) shrink-0 max-md:sticky max-md:top-0 print:hidden">
+        <div
+          className={cn(
+            "z-(--vera-z-nav) shrink-0 max-md:sticky max-md:top-0 print:hidden",
+            framed && "md:[&>header]:border-b-transparent",
+          )}
+        >
           {header}
         </div>
       )}
-      <div className="flex min-h-0 min-w-0 flex-1 max-md:flex-col print:block">
-        {navigation && <div className="contents print:hidden">{navigation}</div>}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col print:block">
+      <div
+        className={cn(
+          "flex min-h-0 min-w-0 flex-1 max-md:flex-col print:block",
+          framed && "md:bg-side-nav-background",
+        )}
+      >
+        {navigation && (
+          <div
+            className={cn(
+              "contents print:hidden",
+              // The page has the line. A Secondary Navigation keeps the one before it.
+              framed && "md:[&>nav:not(:has(~nav))]:border-e-transparent",
+            )}
+          >
+            {navigation}
+          </div>
+        )}
+        <div
+          className={cn(
+            "flex min-h-0 min-w-0 flex-1 flex-col print:block",
+            framed &&
+              "md:overflow-clip md:border-side-nav-border md:border-t md:bg-shell-background print:overflow-visible print:border-0",
+            beside && "md:border-s",
+            // Workspace Tabs need the corner themselves.
+            beside && !tabs && "md:rounded-ss-300",
+          )}
+        >
           {tabs && <div className="shrink-0 max-md:hidden print:hidden">{tabs}</div>}
           <main
             ref={main}

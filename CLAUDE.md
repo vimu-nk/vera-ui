@@ -68,6 +68,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Scrollbars inside the frame show only on hover and while scrolling: `ScrollArea`, or `quietScrollbar` from
   `lib/scroll-focus.ts` where content of the app needs the full height.
 - A shortcut is drawn with `Kbd`: signs for Shift, Enter, Tab, Backspace and arrows, words for Ctrl, Alt and Esc.
+- The bar on top and the side bar are one surface. The page lies in it like a sheet with one line and one round corner,
+  drawn by `AppShell`. In the bar, a count is a red dot; the number is read out and stands in the panel.
 - Borders on the page. Shadows only for things that float.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
   and explain pages in words (`content/patterns/composing-a-page.mdx`).

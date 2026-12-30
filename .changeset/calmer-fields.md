@@ -14,6 +14,8 @@
 - `ChangeList` lines up in columns, shows a long text once, and says "Not Set" and "Cleared" in words. New word: `changeList.notSet`.
 - `CommentThread` draws its line from person to person. `ApprovalTrail` has a gray box in dark. `WorkspaceSwitcher` has room for its second line.
 - `Tree`: the needle stands at the edge of the row, and with checkboxes the lines come down from the checkbox.
+- `AppShell` draws one frame: the header and the side navigation are one surface, and the page lies in it with one round corner. Without a `navigation` nothing changes.
+- `AppHeader`: the search is a filled box without an edge, and starts where the page starts. A `count` on `AppHeaderAction` is a red dot; screen readers still hear the number. The colors `app-header-field-border` and `app-header-field-border-hover` are gone, and `app-header-field-background-hover` is new.
 - Repair: the needle was 4 px too high in rows that had just opened.
 - Repair: icons stand in the middle of the first line of their text, in about 30 places.
 - Repair: `SecondaryNavigation` no longer grows out of a box that is smaller than the page.

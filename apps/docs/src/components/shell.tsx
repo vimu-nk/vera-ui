@@ -82,6 +82,14 @@ export function Shell({ children }: { children: ReactNode }): ReactElement {
                     }}
                     actions={
                       <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          href="/resources/whats-new"
+                          className="max-md:hidden"
+                        >
+                          What's New
+                        </Button>
                         <AppHeaderAction
                           icon={dark ? Sun : MoonStars}
                           label={dark ? "Light Theme" : "Dark Theme"}
@@ -91,11 +99,7 @@ export function Shell({ children }: { children: ReactNode }): ReactElement {
                         <LookSettings />
                       </>
                     }
-                  >
-                    <Button size="sm" variant="ghost" href="/resources/whats-new">
-                      What's New
-                    </Button>
-                  </AppHeader>
+                  />
                 }
                 navigation={
                   <SideNavigation

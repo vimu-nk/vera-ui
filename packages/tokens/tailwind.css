@@ -875,8 +875,7 @@
   --color-app-header-item-background-hover: var(--vera-app-header-item-background-hover);
   --color-app-header-item-background-active: var(--vera-app-header-item-background-active);
   --color-app-header-field-background: var(--vera-app-header-field-background);
-  --color-app-header-field-border: var(--vera-app-header-field-border);
-  --color-app-header-field-border-hover: var(--vera-app-header-field-border-hover);
+  --color-app-header-field-background-hover: var(--vera-app-header-field-background-hover);
   --color-app-header-focus: var(--vera-app-header-focus);
   --color-app-header-marker: var(--vera-app-header-marker);
   --color-app-header-environment-warning: var(--vera-app-header-environment-warning);
