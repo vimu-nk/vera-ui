@@ -13,7 +13,7 @@ export function scrollFocus(box: HTMLElement | null): (() => void) | undefined {
   if (!box) return;
   const update = () => {
     const overflows =
-      /(auto|scroll)/.test(getComputedStyle(box).overflowY) &&
+      /(auto|scroll)/.test(getComputedStyle(box).overflow) &&
       (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1);
     if (overflows && !box.querySelector(CONTROLS)) box.tabIndex = 0;
     else box.removeAttribute("tabindex");
