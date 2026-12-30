@@ -127,6 +127,29 @@ export const Month = meta.story({
   render: () => <Calendar />,
 });
 
+/** A week starts on Sunday, Monday or Saturday, whatever the region is used to. */
+export const FirstDayOfTheWeek = meta.story({
+  name: "First Day of the Week",
+  render: () => (
+    <div className="flex flex-col gap-8">
+      {([0, 1, 6] as const).map((first) => (
+        <Calendar key={first} label={`Starts on ${first}`} weekStartsOn={first} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const [first, name] of [
+      [0, "Sunday"],
+      [1, "Monday"],
+      [6, "Saturday"],
+    ]) {
+      const calendar = within(canvas.getByRole("region", { name: `Starts on ${first}` }));
+      const [day] = await calendar.findAllByRole("button", { name: /^Open / });
+      await expect(day).toHaveAccessibleName(expect.stringContaining(`Open ${name}`));
+    }
+  },
+});
+
 /** In a narrow month the times give way, so an event is never cut in half. */
 export const MonthInLessSpace = meta.story({
   name: "Month in Less Space",

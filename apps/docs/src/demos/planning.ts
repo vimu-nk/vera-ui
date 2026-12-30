@@ -121,6 +121,34 @@ export const events: ScheduleItem[] = [
   { id: "e5", title: "Stock Count", start: day(2), end: day(4), color: "orange" },
   { id: "e6", title: "Tom on Leave", start: day(-2), end: day(-1), color: "gray" },
   { id: "e7", title: "Fire Drill", start: at(day(-1), 10), end: at(day(-1), 10.5) },
+  // Weeks before and after, so a month never looks empty, whatever day it is.
+  { id: "e8", title: "Team Meeting", start: at(day(-16), 9), end: at(day(-16), 10) },
+  {
+    id: "e9",
+    title: "Open House",
+    start: at(day(-11), 10),
+    end: at(day(-11), 15),
+    color: "teal",
+  },
+  { id: "e10", title: "Fleet Inspection", start: day(-10), end: day(-8), color: "orange" },
+  { id: "e11", title: "Payroll Review", start: at(day(-7), 14), end: at(day(-7), 15) },
+  { id: "e12", title: "Payroll Review", start: at(day(7), 14), end: at(day(7), 15) },
+  {
+    id: "e13",
+    title: "Interview, Picker",
+    start: at(day(8), 11),
+    end: at(day(8), 12),
+    color: "purple",
+  },
+  { id: "e14", title: "System Update", start: day(10), end: day(12), color: "purple" },
+  { id: "e15", title: "Team Meeting", start: at(day(15), 9), end: at(day(15), 10) },
+  {
+    id: "e16",
+    title: "Safety Training",
+    start: at(day(18), 9),
+    end: at(day(18), 12),
+    color: "teal",
+  },
 ];
 
 const nicole = { name: "Nicole Parker", image: faces.nicole };

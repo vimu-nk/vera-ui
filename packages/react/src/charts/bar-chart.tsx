@@ -129,6 +129,8 @@ export function BarPlot<Row>({
       : undefined;
 
   const chipped = bars === "chips";
+  /** Lines cross these bars, so the bars are softer. */
+  const behind = mixed && !chipped;
   const piles = stacked ? stackedPoints(points, percent) : points;
   const ends = piles.map((point) => point.high ?? point.value ?? 0);
   const goals = percent ? [] : lines.flatMap((line) => line.at ?? line.to ?? []);
@@ -149,16 +151,20 @@ export function BarPlot<Row>({
       const text = time ? model.axis.short(row.x, row === model.rows[0]) : row.label;
       return text.length > cut ? `${text.slice(0, cut - 1).trimEnd()}…` : text;
     };
-    const paint = (point: PlotPoint) => {
+    const paintIn = (point: PlotPoint, soft: boolean) => {
       const series = model.series.find((each) => each.key === point.series);
       const faded = scope.active !== null && scope.active !== point.series;
-      const color =
+      const full =
         highlight && !lit.has(point.row.id)
           ? "var(--vera-color-chart-muted)"
           : chartColor(series?.color ?? 1);
+      const color = soft
+        ? `color-mix(in oklab, ${full} var(--vera-plot-behind), var(--vera-plot-surface))`
+        : full;
       const strength = (point.row.state ? 40 : 100) * (faded ? 0.3 : 1);
       return strength === 100 ? color : `color-mix(in oklab, ${color} ${strength}%, transparent)`;
     };
+    const paint = (point: PlotPoint) => paintIn(point, behind);
     const outline = (point: PlotPoint) =>
       point.row.state
         ? chartColor(model.series.find((each) => each.key === point.series)?.color ?? 1)
@@ -172,7 +178,7 @@ export function BarPlot<Row>({
       stroke: outline,
       strokeWidth: 1,
       strokeDasharray: (point: PlotPoint) => (point.row.state ? "3 3" : "none"),
-      radius: { end: 4 },
+      radius: { end: behind ? 2 : 4 },
       maxThickness: stacked || !many ? 48 : 32,
       layout: stacked
         ? stack({ offset: percent ? "normalize" : "diverging" })
@@ -196,6 +202,19 @@ export function BarPlot<Row>({
         context.phase === "enter" ? { delay: (context.datum?.index ?? 0) * 22 } : {},
     };
     const chips = chipped ? chipsOf(piles, unit, gap) : [];
+    // Soft bars end in an edge of three pixels in their full color: that is the number.
+    const edge = (3 * (top - bottom)) / Math.max(60, height - 48);
+    const edges = behind
+      ? piles.flatMap((point) => {
+          const from = point.low ?? 0;
+          const to = point.high ?? point.value ?? 0;
+          // One that is not over has a dashed outline instead.
+          if (point.row.state || from === to) return [];
+          const foot = to > from ? Math.max(from, to - edge) : Math.min(from, to + edge);
+          const [low, high] = foot < to ? [foot, to] : [to, foot];
+          return [{ ...point, id: `${point.id} edge`, low, high }];
+        })
+      : [];
     const body = chipped ? { ...shared, fill: "transparent", stroke: "none" } : shared;
     const ids = model.rows.map((row) => row.id);
     const names = {
@@ -243,6 +262,24 @@ export function BarPlot<Row>({
                 (rows
                   ? barX(chips, { x1: "low", x2: "high", y: "place", ...pile } as never)
                   : barY(chips, { x: "place", y1: "low", y2: "high", ...pile } as never)) as never,
+              ),
+            ]
+          : []),
+        ...(behind
+          ? [
+              decorative(
+                barY(edges, {
+                  id: "ends",
+                  x: "place",
+                  y1: "low",
+                  y2: "high",
+                  z: "series",
+                  key: "id",
+                  fill: (point: PlotPoint) => paintIn(point, false),
+                  radius: { end: 2 },
+                  maxThickness: shared.maxThickness,
+                  layout: stacked ? undefined : shared.layout,
+                } as never) as never,
               ),
             ]
           : []),

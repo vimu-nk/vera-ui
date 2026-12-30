@@ -463,12 +463,17 @@
   }
 }
 
-/* How strong the areas of an Area Chart are. In dark, such a large area would glare. */
+/*
+ * How strong the areas of an Area Chart are. In dark, such a large area would glare. Bars that a line
+ * crosses are softer still, so the line needs no edge around it.
+ */
 :where(:root, [data-theme]) {
   --vera-plot-area: 100%;
+  --vera-plot-behind: 38%;
 }
 :where([data-theme="dark"]) {
   --vera-plot-area: 70%;
+  --vera-plot-behind: 64%;
 }
 
 /*

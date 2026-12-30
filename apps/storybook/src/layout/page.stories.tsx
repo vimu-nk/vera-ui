@@ -264,6 +264,36 @@ export const Grid = meta.story({
   ),
 });
 
+/** In the middle of a page there are about 42rem. Four small parts still stand in one row. */
+export const GridInLessRoom = meta.story({
+  name: "Layout Grid, Four in a Row",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="w-[43rem]">
+      <LayoutGrid>
+        {["Open", "Late", "Sent", "Returned"].map((name) => (
+          <GridItem key={name} span="quarter" data-testid="quarter">
+            <Block>{name}</Block>
+          </GridItem>
+        ))}
+        <GridItem span="two-thirds" data-testid="row">
+          <Block>Two Thirds</Block>
+        </GridItem>
+        <GridItem span="third" data-testid="row">
+          <Block>Third</Block>
+        </GridItem>
+      </LayoutGrid>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const row of ["quarter", "row"]) {
+      const boxes = canvas.getAllByTestId(row).map((each) => each.getBoundingClientRect());
+      await expect(new Set(boxes.map((box) => Math.round(box.top))).size).toBe(1);
+      await expect(new Set(boxes.map((box) => Math.round(box.bottom))).size).toBe(1);
+    }
+  },
+});
+
 /** A line between two things, with a word when the choice needs one. */
 export const Dividers = meta.story({
   name: "Divider",

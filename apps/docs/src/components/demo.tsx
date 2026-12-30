@@ -1,5 +1,5 @@
 import { CheckCircle, XCircle } from "@phosphor-icons/react";
-import { Icon, SegmentedControl, ToggleButton } from "@vera-ui/react";
+import { ErrorBoundary, Icon, SegmentedControl, ToggleButton } from "@vera-ui/react";
 import {
   type ComponentType,
   type ReactElement,
@@ -26,9 +26,12 @@ interface FromMdx {
 const stage =
   "flex min-h-32 items-center justify-center overflow-x-auto bg-background p-6 text-text-primary max-md:p-4";
 
+/** When an example breaks, only the example is gone and not the page around it. */
 const Stage = ({ part: Part }: { part: ComponentType }): ReactElement => (
   <DemoRouter outside={DocsLink}>
-    <Part />
+    <ErrorBoundary title="This Example Stopped Working" resetKeys={[Part]}>
+      <Part />
+    </ErrorBoundary>
   </DemoRouter>
 );
 

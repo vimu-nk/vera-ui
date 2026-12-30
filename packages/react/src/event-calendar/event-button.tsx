@@ -21,7 +21,7 @@ export function EventButton<Item extends ScheduleItem>({
   item: Item;
   desk: Desk<Item>;
   grab?: Grab;
-  /** Text with a dot, for things with a time in a month. */
+  /** Text with a line in its color, for things with a time in a month. */
   plain?: boolean;
   /** Which edges can be dragged, and how. */
   ends?: "down" | "across";
@@ -58,7 +58,11 @@ export function EventButton<Item extends ScheduleItem>({
           : cn(
               plain
                 ? "rounded-event border border-transparent text-schedule-title hover:bg-schedule-background-hover"
-                : cn(barLook(item), "transition-shadow duration-fast-02 hover:shadow-raised"),
+                : cn(
+                    barLook(item),
+                    // On a calendar the soft color is enough. An edge would make a box of it.
+                    "border-transparent transition-shadow duration-fast-02 hover:shadow-raised",
+                  ),
               movable ? "cursor-grab" : "cursor-pointer",
               selected && "ring-2 ring-event-ring",
             ),

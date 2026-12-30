@@ -61,6 +61,15 @@
           "$value": "{color.layer.01.active}"
         }
       },
+      "group": {
+        "$description": "The line above each group of rows in a table. In dark it is lighter than the header, so groups are easy to find.",
+        "$root": {
+          "$value": "{color.gray.50}"
+        },
+        "hover": {
+          "$value": "{color.gray.100}"
+        }
+      },
       "current": {
         "$value": "{color.layer.01.selected}"
       }
@@ -229,9 +238,8 @@
     },
     "search-match": {
       "$value": {
-        "colorSpace": "srgb",
-        "components": [1, 0.8588, 0.302],
-        "hex": "#FFDB4D"
+        "colorSpace": "oklch",
+        "components": [0.87, 0.075, 190]
       }
     },
     "skeleton": {
@@ -294,6 +302,15 @@
           "text": {
             "$value": "{color.red.900}"
           }
+        },
+        "trend": {
+          "$description": "A number that moved, in Trend.",
+          "bg": {
+            "$value": "{color.support.danger.label.bg}"
+          },
+          "text": {
+            "$value": "{color.support.danger.label.text}"
+          }
         }
       },
       "warning": {
@@ -349,6 +366,15 @@
           },
           "text": {
             "$value": "{color.green.900}"
+          }
+        },
+        "trend": {
+          "$description": "A number that moved, in Trend.",
+          "bg": {
+            "$value": "{color.support.success.label.bg}"
+          },
+          "text": {
+            "$value": "{color.support.success.label.text}"
           }
         }
       },
@@ -433,6 +459,15 @@
           },
           "text": {
             "$value": "{color.gray.900}"
+          }
+        },
+        "trend": {
+          "$description": "A number that moved, in Trend.",
+          "bg": {
+            "$value": "{color.support.neutral.label.bg}"
+          },
+          "text": {
+            "$value": "{color.support.neutral.label.text}"
           }
         }
       }
@@ -710,6 +745,57 @@
       },
       "other": {
         "$value": "{color.gray.500}"
+      },
+      "line": {
+        "$description": "Lines that cross bars, in the order of the categorical colors. Each has 3 to 1 on the soft bars and on the page.",
+        "01": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.36, 0.14, 265]
+          }
+        },
+        "02": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.52, 0.14, 45]
+          }
+        },
+        "03": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.4, 0.08, 220]
+          }
+        },
+        "04": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.49, 0.1, 75]
+          }
+        },
+        "05": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.43, 0.16, 295]
+          }
+        },
+        "06": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.47, 0.11, 152]
+          }
+        },
+        "07": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.43, 0.14, 345]
+          }
+        },
+        "08": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.45, 0.075, 182]
+          }
+        }
       },
       "sequential": {
         "01": {

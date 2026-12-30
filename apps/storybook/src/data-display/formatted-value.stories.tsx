@@ -1,4 +1,10 @@
-import { FormatProvider, FormattedValue, SegmentedControl, type UnitSystem } from "@vera-ui/react";
+import {
+  FormatProvider,
+  FormattedValue,
+  formatValue,
+  SegmentedControl,
+  type UnitSystem,
+} from "@vera-ui/react";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 import preview from "../../.storybook/preview";
@@ -9,7 +15,12 @@ const meta = preview.meta({
   args: { value: 12485, type: "currency", currency: "USD" },
 });
 
-export const Default = meta.story({});
+export const Default = meta.story({
+  play: async () => {
+    // Without a currency the amount is still there. Before, the whole page was gone.
+    await expect(formatValue(1200, { type: "currency", locale: "en-US" })).toBe("1,200");
+  },
+});
 
 export const Kinds = meta.story({
   render: () => (

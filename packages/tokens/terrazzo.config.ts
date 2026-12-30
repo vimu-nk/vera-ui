@@ -55,7 +55,7 @@ const CONTRAST = list(read("theme-dark-contrast")).map(([name]) => name);
 
 /** The colors that belong to the brand. An app changes `--vera-color-blue-*` and they follow. */
 const BRAND =
-  /^--vera-color-(interactive(-hover|-active|-subtle|-subtle-hover)?|link-primary(-hover)?|icon-interactive|focus|border-(interactive|selected)|layer-01-selected(-hover)?|toggle-pressed-hover|support-info-.+|accent-blue-.+|chart-(categorical-01|sequential-0[1-7]|diverging-0[5-7]|age-01))$/;
+  /^--vera-color-(interactive(-hover|-active|-subtle|-subtle-hover)?|link-primary(-hover)?|icon-interactive|focus|border-(interactive|selected)|layer-01-selected(-hover)?|toggle-pressed-hover|support-info-.+|accent-blue-.+|chart-(categorical-01|line-01|sequential-0[1-7]|diverging-0[5-7]|age-01))$/;
 
 const { blue } = JSON.parse(
   readFileSync(new URL("./src/color.tokens.json", import.meta.url), "utf8"),

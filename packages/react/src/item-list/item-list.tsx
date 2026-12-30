@@ -154,7 +154,9 @@ export function ItemList({
           );
         })}
       </ul>
-      {footer && <div className="px-3 py-2">{footer}</div>}
+      {footer && (
+        <div className="px-3 py-2 in-data-[flush]:px-4 compact:in-data-[flush]:px-3">{footer}</div>
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { EmptyState } from "../empty-state/empty-state";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
-import { barLook } from "../schedule/bar";
+import { eventMark } from "../schedule/bar";
 import { eachDay, isAllDay, type ScheduleItem, spanOf } from "../schedule/items";
 import { addDays, atHour } from "../schedule/time-scale";
 import type { Desk } from "./desk";
@@ -75,7 +75,7 @@ export function AgendaRows<Item extends ScheduleItem>({
                   </>
                 )}
               </span>
-              <span aria-hidden className={cn("size-3 shrink-0", barLook(item))} />
+              <span aria-hidden className={cn(eventMark(item), "self-stretch")} />
               <span className="min-w-0 flex-1">
                 <span
                   className={cn(

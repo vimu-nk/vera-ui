@@ -73,10 +73,16 @@ function check(theme, files) {
       pair(text, surface, 4.5);
   pair("text.helper", "layer.01.selected", 4.5);
   pair("text.helper", "highlight", 4.5);
+  // A word that was searched for, also in a chosen row.
+  pair("text.primary", "search-match", 4.5);
+  pair("search-match", "layer.01.selected", 1.15);
   // The needle, and a chosen row that is there and does not shine.
   pair("interactive", "layer.01.selected", 3);
   pair("layer.01.selected", "layer.01", 1.1, 1.25);
   const card = "layer.01";
+  // The line above a group of rows. In light the rule under it does the work.
+  for (const step of ["", ".hover"]) pair("text.secondary", `layer.group${step}`, 4.5);
+  pair("layer.group", card, dark ? 1.15 : 1.05, 1.5);
 
   // People find a field by its edge, so it needs 3 to 1. Much more strains the eyes, so only those who
   // ask their device for more contrast get more, and 3 to 1 on every other edge too.
@@ -96,6 +102,9 @@ function check(theme, files) {
     pair(`support.${tone}.text`, card, 4.5);
     pair(`support.${tone}.icon`, card, 3);
   }
+
+  for (const tone of ["danger", "success", "neutral"])
+    pair(`support.${tone}.trend.text`, `support.${tone}.trend.bg`, 4.5);
 
   // A key in a keyboard shortcut.
   pair("text.primary", "support.neutral.label.bg", 7);
@@ -119,7 +128,12 @@ function check(theme, files) {
       contrast(`chart.sequential.0${step}`, card) <= contrast(`chart.sequential.0${step - 1}`, card)
     )
       problems.push(`${theme}: chart.sequential.0${step} is no stronger than the step before it`);
-  for (let mark = 1; mark <= 8; mark += 1) pair(`chart.categorical.0${mark}`, card, 3, 10);
+  for (let mark = 1; mark <= 8; mark += 1) {
+    pair(`chart.categorical.0${mark}`, card, 3, 10);
+    pair(`chart.line.0${mark}`, card, 3, 13);
+    // Bars behind a line are mixed in CSS, and come out like this color.
+    pair(`chart.line.0${mark}`, "accent.blue.border", 3);
+  }
 }
 
 const DARK = ["color", "theme-dark"];

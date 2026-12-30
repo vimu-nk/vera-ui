@@ -31,8 +31,11 @@ export interface ScheduleToolbarProps {
   view?: string;
   onView?: (view: string) => void;
   clock: Clock;
-  zoneAt: number;
+  /** Writes the time zone beside the title. Leave it out where it stands somewhere else. */
+  zoneAt?: number;
   children?: ReactNode;
+  /** The main button, at the end of the line. */
+  action?: ReactNode;
 }
 
 /** The line above every schedule: which days, which zoom, and whose clock it follows. */
@@ -48,13 +51,13 @@ export function ScheduleToolbar({
   clock,
   zoneAt,
   children,
+  action,
 }: ScheduleToolbarProps): ReactElement {
   const words = useWords("schedule", scheduleWords);
   const [previous, next] =
     typeof step === "number"
       ? [words.previousDays(step), words.nextDays(step)]
       : [words[STEPS[step][0]], words[STEPS[step][1]]];
-  const zone = clock.zone(zoneAt);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-3">
       <div className="flex items-center gap-1 empty:hidden">
@@ -80,19 +83,21 @@ export function ScheduleToolbar({
             </Button>
           </>
         )}
-        {onToday && (
-          <Button variant="secondary" disabled={atToday} onClick={onToday}>
-            {words.today}
-          </Button>
-        )}
       </div>
       <h3 aria-live="polite" className="m-0 type-heading-compact-02 text-schedule-title">
         <LiveValue value={title} />
       </h3>
-      <span className="flex items-center gap-1 type-helper-01 text-schedule-text">
-        <Icon icon={Globe} size="sm" />
-        {zone}
-      </span>
+      {onToday && (
+        <Button variant="secondary" aria-current={atToday ? "date" : undefined} onClick={onToday}>
+          {words.today}
+        </Button>
+      )}
+      {zoneAt !== undefined && (
+        <span className="flex items-center gap-1 type-helper-01 text-schedule-text">
+          <Icon icon={Globe} size="sm" />
+          {clock.zone(zoneAt)}
+        </span>
+      )}
       <div className="ms-auto flex flex-wrap items-center gap-2">
         {children}
         {views && views.length > 1 && (
@@ -103,6 +108,7 @@ export function ScheduleToolbar({
             onValueChange={(next) => onView?.(next)}
           />
         )}
+        {action}
       </div>
     </div>
   );

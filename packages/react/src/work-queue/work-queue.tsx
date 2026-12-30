@@ -1,10 +1,13 @@
 import {
   ArrowBendUpRight,
   ArrowUUpLeft,
+  Check,
   CheckCircle,
   Clock,
   SkipForward,
   WarningCircle,
+  X,
+  XCircle,
 } from "@phosphor-icons/react";
 import {
   type ReactElement,
@@ -22,10 +25,11 @@ import { EmptyState } from "../empty-state/empty-state";
 import { Icon, type IconComponent } from "../icon/icon";
 import { Kbd } from "../kbd/kbd";
 import { cn } from "../lib/cn";
-import { bouncy, prefersReducedMotion } from "../lib/motion";
-import { isTyping, matchesShortcut, smooth } from "../lib/overlay";
+import { prefersReducedMotion } from "../lib/motion";
+import { isTyping, matchesShortcut } from "../lib/overlay";
 import { useWords, withNode } from "../lib/use-words";
 import { announce } from "../live-announcer/live-announcer";
+import { Lozenge } from "../lozenge/lozenge";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../menu/menu";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { workQueueWords } from "./words";
@@ -89,114 +93,35 @@ export interface WorkQueueProps<Item> {
   className?: string;
 }
 
+type OutcomeTone = "success" | "danger" | "neutral";
+
 interface Outcome<Item> {
   item: Item;
   id: string;
   /** "Approved", "Passed on to Roger", "Snoozed". */
   words: string;
+  tone: OutcomeTone;
 }
 
-/** Where a finished card goes: off to a side, or to the back of the pile. */
-type Way = "end" | "start" | "back";
+/** The status stands beside the name this long, and then the content leaves this fast. */
+const SAID = 360;
+const LEAVE = 110;
+const ENTER = 200;
 
-const WIPE = { duration: 340, easing: "cubic-bezier(0.4, 0.14, 0.3, 1)" };
-const HOLD = 150;
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** What is still to see of a card once it has gone a certain way. */
-function wiped(way: Way, box: Element): string {
-  if (way === "back") return "inset(100% 0 0 0)";
-  const right = (way === "end") === (getComputedStyle(box).direction !== "rtl");
-  return right ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
-}
-
-/** Puts a picture of the card where it is now, so the card itself can already show another item. */
-function snapshot(card: HTMLElement, box: HTMLElement): HTMLElement {
-  const layer = document.createElement("div");
-  const picture = card.cloneNode(true) as HTMLElement;
-  for (const el of picture.querySelectorAll("[id], [name]")) {
-    if (!el.closest("svg")) el.removeAttribute("id");
-    el.removeAttribute("name");
-  }
-  layer.inert = true;
-  layer.setAttribute("aria-hidden", "true");
-  const at = card.getBoundingClientRect();
-  const from = box.getBoundingClientRect();
-  Object.assign(layer.style, {
-    position: "absolute",
-    left: `${at.left - from.left}px`,
-    top: `${at.top - from.top}px`,
-    width: `${at.width}px`,
-    height: `${at.height}px`,
-    pointerEvents: "none",
-    zIndex: "0",
+/** Slides the content of the card a little to one side: `1` is toward the end of the line. */
+function slide(el: HTMLElement, way: 1 | -1, leaving: boolean): void {
+  if (!el.animate || prefersReducedMotion(el)) return;
+  const side = way * (getComputedStyle(el).direction === "rtl" ? -1 : 1);
+  const away = { opacity: 0, translate: `${side * (leaving ? 10 : 14)}px 0` };
+  const here = { opacity: 1, translate: "0 0" };
+  el.animate(leaving ? [here, away] : [away, here], {
+    duration: leaving ? LEAVE : ENTER,
+    easing: leaving ? "cubic-bezier(0.2, 0, 1, 0.9)" : "cubic-bezier(0, 0, 0.38, 0.9)",
+    // It stays away until the next one is drawn.
+    fill: leaving ? "forwards" : "none",
   });
-  picture.style.height = "100%";
-  layer.append(picture);
-  box.append(layer);
-  return layer;
-}
-
-/**
- * The finished card says how it ended and is wiped away, with the next one already under it to
- * work on. Nobody waits for it, and the two are never seen through each other.
- */
-function sendOff(card: HTMLElement, box: HTMLElement, way: Way, words?: string): void {
-  if (!card.animate || prefersReducedMotion(card)) return;
-  const layer = snapshot(card, box);
-  layer.style.zIndex = "calc(var(--vera-z-raised) + 1)";
-  const picture = layer.firstElementChild as HTMLElement;
-  const tone =
-    way === "start"
-      ? "bg-lozenge-danger-bold-background text-lozenge-danger-bold-text"
-      : way === "end"
-        ? "bg-lozenge-success-bold-background text-lozenge-success-bold-text"
-        : "bg-queue-border";
-  const timing = { ...WIPE, delay: words ? HOLD : 0, fill: "both" } as const;
-  if (words) {
-    const mark = document.createElement("span");
-    mark.textContent = words;
-    mark.className = cn(
-      "absolute end-4 top-0 z-1 -translate-y-1/2 rounded-tag px-2 py-0.5 type-body-compact-01 font-semibold",
-      tone,
-    );
-    layer.append(mark);
-    mark.animate([{ scale: 0.6 }, {}], { duration: bouncy.ms, easing: bouncy.easing });
-    mark.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 140,
-      delay: HOLD + WIPE.duration - 140,
-      fill: "forwards",
-    });
-  }
-  // A line in the color of the outcome travels with the edge.
-  const end = wiped(way, box);
-  const edge = document.createElement("span");
-  edge.className = cn(
-    "absolute rounded-full",
-    way === "back" ? "inset-x-0 h-0.5" : "inset-y-0 w-0.5",
-    tone,
-  );
-  layer.append(edge);
-  const [side, from, to] =
-    way === "back"
-      ? (["top", "0%", "100%"] as const)
-      : end === "inset(0 0 0 100%)"
-        ? (["left", "0%", "calc(100% - 2px)"] as const)
-        : (["left", "calc(100% - 2px)", "0%"] as const);
-  edge.animate(
-    [
-      { [side]: from, opacity: 1 },
-      { [side]: to, opacity: 1 },
-    ],
-    {
-      ...timing,
-      fill: "forwards",
-    },
-  );
-  edge.style.opacity = "0";
-  const wipe = picture.animate([{ clipPath: "inset(0)" }, { clipPath: end }], timing);
-  const gone = () => layer.remove();
-  wipe.onfinish = gone;
-  wipe.oncancel = gone;
 }
 
 /**
@@ -224,21 +149,25 @@ export function WorkQueue<Item>({
   const [outcomes, setOutcomes] = useState<readonly Outcome<Item>[]>([]);
   const [later, setLater] = useState<readonly string[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
+  /** What was just decided, while its status stands beside the name. */
+  const [answer, setAnswer] = useState<(Outcome<Item> & { waiting: readonly Item[] }) | null>(null);
   const [failed, setFailed] = useState<{ id: string; words: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
   const [endedAt, setEndedAt] = useState<number | null>(null);
   const root = useRef<HTMLElement>(null);
   const card = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
-  const waiting = useMemo(() => {
+  const line = useMemo(() => {
     const handled = new Set(outcomes.map((outcome) => outcome.id));
     const left = items.filter((item) => !handled.has(itemId(item)));
     const place = (item: Item) => later.indexOf(itemId(item));
     // Skipped ones come at the end, in the order they were skipped.
     return [...left].sort((a, b) => place(a) - place(b));
   }, [items, outcomes, later, itemId]);
+  const waiting = answer?.waiting ?? line;
   // The one on screen stays, also when something new arrives in front of it.
   const current = waiting.find((item) => itemId(item) === currentId) ?? waiting[0];
   const id = current === undefined ? null : itemId(current);
@@ -249,6 +178,9 @@ export function WorkQueue<Item>({
   const take = useRef(onTake);
   take.current = onTake;
   const shown = useRef<string | null>(null);
+  /** The next item comes from the end of the line, and one that comes back from its start. */
+  const from = useRef<1 | -1>(1);
+  const height = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once for each item that opens
   useLayoutEffect(() => {
     if (shown.current === id) return;
@@ -257,93 +189,86 @@ export function WorkQueue<Item>({
     if (current !== undefined) take.current?.(current);
     setCurrentId(id);
     if (id === null) setEndedAt(Date.now());
+    const way = from.current;
+    from.current = 1;
     const el = card.current;
-    if (first || !el) return;
+    if (first || !el || !content.current) return;
     heading.current?.focus({ preventScroll: true });
+    for (const each of content.current.getAnimations?.() ?? []) each.cancel();
+    slide(content.current, way, false);
     if (!el.animate || prefersReducedMotion(el)) return;
-    const { way: from, height } = left.current;
-    left.current = { way: "back", height: 0 };
-    const { under } = returning.current;
-    returning.current = {};
-    if (under) {
-      // One that comes back is wiped in again from where it went, over the one that was open.
-      const wipe = el.animate([{ clipPath: wiped(from, el) }, { clipPath: "inset(0)" }], WIPE);
-      const gone = () => under.remove();
-      wipe.onfinish = gone;
-      wipe.oncancel = gone;
-    } else {
-      // Any other comes up from the pile.
-      el.animate([{ translate: "0 8px", scale: "0.97 1" }, {}], {
-        duration: smooth.ms,
-        easing: smooth.easing,
-        delay: from === "back" ? 0 : HOLD,
-        fill: "backwards",
-      });
-    }
-    if (height > 0 && Math.abs(height - el.offsetHeight) > 4)
+    if (height.current > 0 && Math.abs(height.current - el.offsetHeight) > 4)
       el.animate(
         [
-          { height: `${height}px`, overflow: "clip" },
+          { height: `${height.current}px`, overflow: "clip" },
           { height: `${el.offsetHeight}px`, overflow: "clip" },
         ],
-        { duration: 280, easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },
+        { duration: ENTER, easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },
       );
   }, [id]);
-  /** How the card before this one left, and how tall it was. */
-  const left = useRef<{ way: Way; height: number }>({ way: "back", height: 0 });
-  /** The next card to open was finished before. Under it is a picture of the one that was open. */
-  const returning = useRef<{ under?: HTMLElement }>({});
-  const ways = useRef(new Map<string, Way>());
-  const send = (mine: string, way: Way, words?: string) => {
-    if (!card.current || !root.current) return;
-    ways.current.set(mine, way);
-    left.current = { way, height: card.current.offsetHeight };
-    sendOff(card.current, root.current, way, words);
+  /** Remembers how tall the card is, so it can grow or shrink to the next one. */
+  const measure = () => {
+    height.current = card.current?.offsetHeight ?? 0;
   };
-  const comeBack = (mine: string) => {
-    const el = card.current;
-    if (el?.animate && root.current && !prefersReducedMotion(el))
-      returning.current = { under: snapshot(el, root.current) };
-    left.current = {
-      way: ways.current.get(mine) ?? "end",
-      height: card.current?.offsetHeight ?? 0,
-    };
+  /** True while an answer is shown. A second press would decide on something nobody has seen. */
+  const busy = useRef(false);
+  const leave = async () => {
+    measure();
+    if (content.current) slide(content.current, -1, true);
+    await wait(LEAVE);
   };
 
   const finish = async (
     item: Item,
     said: string,
     run: () => void | Promise<void>,
-    way: Way = "end",
+    tone: OutcomeTone = "neutral",
   ) => {
+    if (busy.current) return;
+    busy.current = true;
     const mine = itemId(item);
-    send(mine, way, said);
+    const outcome = { item, id: mine, words: said, tone };
     setFailed(null);
-    setOutcomes((all) => [...all, { item, id: mine, words: said }]);
+    // The app may take the item out of `items` at once, so the line stands still for this moment.
+    setAnswer({ ...outcome, waiting });
     announce(words.done(itemTitle(item), said, Math.max(0, waiting.length - 1)));
-    try {
-      await run();
-    } catch (error) {
-      comeBack(mine);
-      setOutcomes((all) => all.filter((outcome) => outcome.id !== mine));
-      setCurrentId(mine);
-      setFailed({
-        id: mine,
-        words: error instanceof Error && error.message ? error.message : words.failed,
-      });
+    const result = { problem: "" };
+    const saving = (async () => run())().catch((error: unknown) => {
+      result.problem = error instanceof Error && error.message ? error.message : words.failed;
+    });
+    await wait(SAID);
+    const goes = result.problem === "";
+    if (goes) {
+      await leave();
+      setOutcomes((all) => [...all, outcome]);
     }
+    setAnswer(null);
+    busy.current = false;
+    await saving;
+    if (result.problem === "") return;
+    if (goes) {
+      measure();
+      from.current = -1;
+      setOutcomes((all) => all.filter((each) => each.id !== mine));
+      setCurrentId(mine);
+    }
+    setFailed({ id: mine, words: result.problem });
   };
-  const wayOf = (action: QueueAction<Item>): Way => (action.kind === "danger" ? "start" : "end");
-  const skip = () => {
-    if (id === null) return;
-    send(id, "back");
+  const toneOf = (action: QueueAction<Item>): OutcomeTone =>
+    action.kind === "danger" ? "danger" : action.kind === "main" ? "success" : "neutral";
+  const skip = async () => {
+    if (id === null || busy.current) return;
+    busy.current = true;
+    await leave();
+    busy.current = false;
     setFailed(null);
     setLater([...later.filter((each) => each !== id), id]);
     setCurrentId(next === undefined ? id : itemId(next));
   };
   const undo = async () => {
-    if (!last || !onUndo) return;
-    comeBack(last.id);
+    if (!last || !onUndo || busy.current) return;
+    measure();
+    from.current = -1;
     setOutcomes(outcomes.slice(0, -1));
     setCurrentId(last.id);
     setEndedAt(null);
@@ -364,7 +289,7 @@ export function WorkQueue<Item>({
     const action = actions.find((each) => each.shortcut && matchesShortcut(event, [each.shortcut]));
     if (!action) return;
     event.preventDefault();
-    void finish(current, action.done, () => action.onRun(current), wayOf(action));
+    void finish(current, action.done, () => action.onRun(current), toneOf(action));
   };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => runKey.current(event);
@@ -374,7 +299,16 @@ export function WorkQueue<Item>({
 
   const undoLine = last && (
     <p className="m-0 flex min-w-0 items-center gap-1.5 type-body-compact-01 text-queue-text">
-      <Icon icon={CheckCircle} size="sm" weight="fill" className="shrink-0 text-queue-outcome" />
+      <Icon
+        icon={last.tone === "danger" ? XCircle : CheckCircle}
+        size="sm"
+        weight="fill"
+        className={cn(
+          "shrink-0",
+          last.tone === "success" && "text-queue-outcome",
+          last.tone === "danger" && "text-lozenge-danger-text",
+        )}
+      />
       <span className="min-w-0 truncate">
         {itemTitle(last.item)}: {last.words}
       </span>
@@ -445,15 +379,28 @@ export function WorkQueue<Item>({
           ref={card}
           className="relative z-(--vera-z-raised) rounded-queue border border-queue-border bg-queue-background"
         >
-          <div className="flex flex-col gap-4 p-5 max-md:p-4">
-            <h2
-              ref={heading}
-              id={titleId}
-              tabIndex={-1}
-              className="m-0 type-heading-03 text-queue-title outline-none"
-            >
-              {itemTitle(current)}
-            </h2>
+          <div ref={content} className="flex flex-col gap-4 p-5 max-md:p-4">
+            <div className="flex items-start gap-2.5 type-heading-03 text-queue-title">
+              <h2 ref={heading} id={titleId} tabIndex={-1} className="m-0 min-w-0 outline-none">
+                {itemTitle(current)}
+              </h2>
+              {/* Read out by the announcement, so only drawn here. */}
+              {answer && (
+                <span
+                  aria-hidden="true"
+                  className="flex h-lh shrink-0 animate-enter items-center reduced-motion:animate-none"
+                >
+                  <Lozenge
+                    tone={answer.tone}
+                    icon={
+                      answer.tone === "success" ? Check : answer.tone === "danger" ? X : undefined
+                    }
+                  >
+                    {answer.words}
+                  </Lozenge>
+                </span>
+              )}
+            </div>
             {failed?.id === id && (
               <p
                 role="alert"
@@ -468,7 +415,7 @@ export function WorkQueue<Item>({
           <div className="sticky bottom-(--vera-shell-bottom,0px) flex flex-wrap items-center gap-2 rounded-b-queue border-t border-queue-divider bg-queue-background px-4 py-3">
             <Button
               variant="ghost"
-              onClick={skip}
+              onClick={() => void skip()}
               disabled={next === undefined}
               startIcon={<Icon icon={SkipForward} />}
             >
@@ -533,7 +480,7 @@ export function WorkQueue<Item>({
                   startIcon={action.icon && <Icon icon={action.icon} />}
                   aria-keyshortcuts={action.shortcut}
                   onClick={() =>
-                    void finish(current, action.done, () => action.onRun(current), wayOf(action))
+                    void finish(current, action.done, () => action.onRun(current), toneOf(action))
                   }
                 >
                   {action.label}

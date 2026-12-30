@@ -53,6 +53,13 @@ export function firstWeekday(locale?: string): WeekStart {
   return SUNDAY.includes(region) ? 0 : SATURDAY.includes(region) ? 6 : 1;
 }
 
+// shortcut: Afghanistan, Iran and India have a weekend of their own. Add them when somebody asks.
+const OFF_ON_FRIDAY = "BH DZ EG IL IQ JO KW LY OM QA SA SD SY YE".split(" ");
+
+/** The days most people are off in a place, from 0 for Sunday. */
+export const weekendOf = (locale?: string): readonly number[] =>
+  OFF_ON_FRIDAY.includes(regionOf(locale)) ? [5, 6] : [6, 0];
+
 /** Whether a language reads the clock in two halves of 12 hours. */
 export function hourCycleOf(locale?: string): 12 | 24 {
   const options = new Intl.DateTimeFormat(resolveLocale(locale), {

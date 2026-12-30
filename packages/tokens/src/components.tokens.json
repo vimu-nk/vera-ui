@@ -2778,10 +2778,10 @@
       "$value": "{radius.container}"
     },
     "group-background": {
-      "$value": "{color.layer.02}"
+      "$value": "{color.layer.group}"
     },
     "group-background-hover": {
-      "$value": "{color.layer.01.active}"
+      "$value": "{color.layer.group.hover}"
     },
     "group-count": {
       "$value": "{color.text.secondary}"
@@ -3113,22 +3113,22 @@
     "$description": "Trend: an arrow and a change",
     "$type": "color",
     "good-text": {
-      "$value": "{color.support.success.text}"
+      "$value": "{color.support.success.trend.text}"
     },
     "good-background": {
-      "$value": "{color.support.success.bg.subtle}"
+      "$value": "{color.support.success.trend.bg}"
     },
     "bad-text": {
-      "$value": "{color.support.danger.text}"
+      "$value": "{color.support.danger.trend.text}"
     },
     "bad-background": {
-      "$value": "{color.support.danger.bg.subtle}"
+      "$value": "{color.support.danger.trend.bg}"
     },
     "neutral-text": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.support.neutral.trend.text}"
     },
     "neutral-background": {
-      "$value": "{color.support.neutral.bg.subtle}"
+      "$value": "{color.support.neutral.trend.bg}"
     },
     "comparison": {
       "$value": "{color.text.secondary}"

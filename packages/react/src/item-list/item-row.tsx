@@ -10,6 +10,8 @@ const ROW = "[data-item-row]";
 export const itemRow = (divided: boolean, interactive: boolean) =>
   cn(
     "group/item relative flex min-w-0 items-center gap-3 px-3 py-2.5 compact:py-1.5",
+    // In a Container the rows begin right under its title.
+    "in-data-[flush]:px-4 compact:in-data-[flush]:px-3",
     "transition-colors duration-fast-02",
     divided && "border-b border-item-divider last:border-b-0",
     interactive && "hover:bg-item-background-hover active:bg-item-background-active",

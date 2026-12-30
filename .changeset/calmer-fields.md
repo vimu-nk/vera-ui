@@ -22,3 +22,14 @@
 - Repair: `Prose` leaves the rows of lists in Vera's parts alone.
 - `ScrollArea` is in the Tab order only when nothing inside can be reached with the keyboard.
 - Repair: on a phone, the times in Working Hours and in the editor of a shift no longer run out at the side.
+- `DataTable`: group headings stand out in dark, with the new color `layer-group`.
+- `SearchHighlight` is teal in both themes, with the new color `search-match`. Yellow now always means a warning.
+- `Trend` is clearer in light. The new colors `support-success-trend-bg`, `-text` and the same for danger and neutral belong to it.
+- Charts: words have no outline anymore. `CombinedChart` draws soft bars with a strong edge at the end, and clear lines over them. New chart colors: `line-1` to `line-8`.
+- `EventCalendar` has a new month: strong dates, quiet days around the month, weeks as high as what is in them, and soft events without an edge. The line at the foot says how many events there are and in which time zone. `onCreate` draws the main button, at the end of the toolbar. New words: `eventCalendar.count` and `eventCalendar.timesIn`.
+- In every schedule, "Today" stands after the title and can always be pressed.
+- `WorkQueue`: the status stands beside the name for a moment, and the next item slides in. A second press in that time does nothing, so a double click never decides on two items.
+- `LayoutGrid`: from 42rem on, every part has its own share, so four quarters stand in one row and a row is never half empty.
+- `ItemList` in a `Container` without padding begins right under the title.
+- Repair: a currency value without a currency no longer breaks the page. It shows the plain number and says so in the console.
+- Repair: `FlowDiagram`, and the week of `EventCalendar`, show no scrollbar when everything fits.

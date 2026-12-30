@@ -1,4 +1,4 @@
-import { BarChart, ChartTooltip, formatValue } from "@vera-ui/react";
+import { BarChart, ChartTooltip, formatValue, useFormat } from "@vera-ui/react";
 
 const pay = [
   { month: "2026-08", pay: 455_000, people: 231 },
@@ -8,6 +8,8 @@ const pay = [
 ];
 
 export default function Example() {
+  // The language and the currency of your app.
+  const settings = useFormat();
   return (
     <BarChart
       label="Net Pay by Month"
@@ -22,7 +24,7 @@ export default function Example() {
             {
               key: "pay",
               name: "Net Pay",
-              value: formatValue(row.pay, { type: "currency" }),
+              value: formatValue(row.pay, { type: "currency" }, settings),
               color: 1,
             },
           ]}

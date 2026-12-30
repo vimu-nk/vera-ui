@@ -124,6 +124,15 @@ async function visit(path, { theme, width, height }) {
   });
   for (const [id, count, target, why] of violations)
     found(view, `${id}, ${count} times, first at ${target}. ${why}`);
+  // A tooltip is drawn only when people point at a chart, so its mistakes show only then.
+  if (width > 600 && theme === "light")
+    for (const chart of await page.locator("[data-example] svg:has([data-ts-key])").all()) {
+      await chart.scrollIntoViewIfNeeded();
+      const box = await chart.boundingBox();
+      if (!box) continue;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+      await page.waitForTimeout(60);
+    }
   const links =
     width > 600 && theme === "light"
       ? await page.evaluate(() => ({

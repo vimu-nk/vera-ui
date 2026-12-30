@@ -53,6 +53,11 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Changed numbers roll and changed words flash (`LiveValue`). Things that leave do it smoothly (`lib/leaving.ts`).
 - Danger actions are always red, also at rest. The bin icon means delete, never archive.
 - Bars in charts are solid, start at zero, and there is no second axis. Meters are solid; segmented is an option.
+- Words in charts have no outline. What can lie over a bar gets a small plate (`bg-(--vera-plot-surface)`).
+  Lines over bars use `chart.line`, and the bars behind them are soft with a strong edge at their end.
+- A decision is answered calmly: its status stands beside the name for a moment, then the next thing slides in.
+  No throwing, stamping or bouncing. A second press in that time does nothing.
+- In calendars, dates of the month are strong, other months step back, and events have no edge around them.
 - The larger the area, the softer the color. Rich for icons, links and the main button (`interactive`, `support-*-icon`),
   middle for bars and lines (`chart-categorical`), soft for blocks and cells (`accent-*-solid`, `accent-*-subtle`,
   `chart-sequential`). In dark no large area comes near white, in light none comes near black.

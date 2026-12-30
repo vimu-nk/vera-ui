@@ -142,8 +142,8 @@ export function Field({
       {line.label && (
         <span
           className={cn(
-            "absolute type-label-01 whitespace-nowrap text-plot-reference-text",
-            "[-webkit-text-stroke:4px_var(--vera-plot-surface)] [paint-order:stroke_fill]",
+            // A line can end over a bar, so its words lie on a small plate.
+            "absolute rounded-[3px] bg-(--vera-plot-surface) px-1 type-label-01 whitespace-nowrap text-plot-reference-text",
             rows ? "-top-5 -translate-x-1/2" : "start-1 -top-5",
           )}
         >
@@ -441,7 +441,6 @@ export function FieldValue({
       className={cn(
         "pointer-events-none absolute z-1 type-label-01 font-semibold whitespace-nowrap text-plot-series-text tabular-nums",
         "transition-[left,bottom] reduced-motion:transition-none",
-        "[-webkit-text-stroke:4px_var(--vera-plot-surface)] [paint-order:stroke_fill]",
         place.rows
           ? cn("top-1/2 -translate-y-1/2", under ? "-translate-x-full pe-1.5" : "ps-1.5")
           : cn("left-1/2 -translate-x-1/2", under ? "translate-y-full pt-0.5" : "pb-0.5"),

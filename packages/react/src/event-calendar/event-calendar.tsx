@@ -11,7 +11,7 @@ import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { closeHint, hint } from "../lib/hint";
-import { firstWeekday } from "../lib/locale";
+import { firstWeekday, weekendOf } from "../lib/locale";
 import { daysBetween, toDay, useNow } from "../lib/time";
 import { useWidth } from "../lib/use-width";
 import { useWords } from "../lib/use-words";
@@ -37,11 +37,12 @@ import {
   MINUTE,
   monthStart,
   shiftDays,
+  weekdayOf,
   weekStart,
 } from "../schedule/time-scale";
 import { ScheduleToolbar } from "../schedule/toolbar";
 import { scheduleWords } from "../schedule/words";
-import type { WorkingWeek } from "../working-hours/hours";
+import { openOn, type WorkingWeek } from "../working-hours/hours";
 import { Agenda } from "./agenda";
 import { type Desk, type HeldEvent, isLong } from "./desk";
 import { MonthGrid } from "./month-grid";
@@ -68,11 +69,14 @@ export interface EventCalendarProps<Item extends ScheduleItem = ScheduleItem> {
   hours?: readonly [number, number];
   /** The clock of the place this is about. @default the app's, else the person's own */
   timeZone?: string;
-  /** 0 is Sunday, 1 is Monday. @default the FormatProvider's, else the region's */
+  /**
+   * The first day of the week: 0 is Sunday, 1 is Monday, 6 is Saturday.
+   * @default the FormatProvider's, else the region's
+   */
   weekStartsOn?: 0 | 1 | 6;
   /** Minutes that moves jump by. @default 15 */
   snap?: number;
-  /** Closed hours and closed days are shaded. */
+  /** Closed hours and closed days are shaded. Without it, the weekend of the region is. */
   workingHours?: WorkingWeek;
   /** Events may overlap unless you say otherwise. @default "allow" */
   whenBusy?: WhenBusy;
@@ -325,6 +329,10 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
     helpId,
     snap,
     hours: workingHours,
+    dayOff: (day) =>
+      workingHours
+        ? openOn(workingHours, day).times.length === 0
+        : weekendOf(clock.locale).includes(weekdayOf(day)),
     canMove: Boolean(onChange),
     canCreate: Boolean(onCreate),
     take,
@@ -376,30 +384,30 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
         view={view}
         onView={(next) => see(next as CalendarView)}
         clock={clock}
-        zoneAt={now}
+        action={
+          onCreate && (
+            <Button
+              startIcon={<Icon icon={Plus} />}
+              onClick={() => {
+                const from = Math.ceil(now / (60 * MINUTE)) * 60 * MINUTE;
+                // The same hour on the first day in sight, when today is not.
+                const at =
+                  today >= start && today <= end
+                    ? from
+                    : shiftDays(
+                        from,
+                        daysBetween(today, view === "month" ? monthStart(date) : start),
+                        zone,
+                      );
+                onCreate({ start: new Date(at), end: new Date(at + 60 * MINUTE) });
+              }}
+            >
+              {createLabel ?? words.addEvent}
+            </Button>
+          )
+        }
       >
         {toolbar}
-        {onCreate && (
-          <Button
-            variant="secondary"
-            startIcon={<Icon icon={Plus} />}
-            onClick={() => {
-              const from = Math.ceil(now / (60 * MINUTE)) * 60 * MINUTE;
-              // The same hour on the first day in sight, when today is not.
-              const at =
-                today >= start && today <= end
-                  ? from
-                  : shiftDays(
-                      from,
-                      daysBetween(today, view === "month" ? monthStart(date) : start),
-                      zone,
-                    );
-              onCreate({ start: new Date(at), end: new Date(at + 60 * MINUTE) });
-            }}
-          >
-            {createLabel ?? words.addEvent}
-          </Button>
-        )}
       </ScheduleToolbar>
       {pending.failure && (
         <div className="mb-3 flex animate-enter items-center gap-2 reduced-motion:animate-none">
@@ -444,6 +452,12 @@ export function EventCalendar<Item extends ScheduleItem = ScheduleItem>({
             maxHeight={maxHeight}
           />
         ))}
+      <div className="flex flex-wrap justify-between gap-x-4 pt-2.5 type-helper-01 text-schedule-text">
+        {/* The month reads out its own count, together with its name. */}
+        <span aria-hidden={view === "month" || undefined}>{words.count(order.length)}</span>
+        {/* The place without its continent: "New York, UTC-5". */}
+        <span>{words.timesIn(clock.zone(now).replace(/^.*\//, ""))}</span>
+      </div>
       <p id={helpId} hidden>
         {onChange ? shared.help : shared.helpReadOnly}
       </p>

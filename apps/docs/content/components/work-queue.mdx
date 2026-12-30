@@ -20,7 +20,9 @@ If they need to compare the items with each other, use a [Data Table](/component
 
 You bring the items in the order they should be done, and draw one with `children`: everything people need to decide, without opening another page.
 
-The next item opens at once, while the last one is being saved. If saving fails, it comes back with what went wrong. `onUndo` lets people take the last step back.
+After a decision its status stands beside the name for a moment, and then the next item slides in. Nobody waits for the server: the last one is saved in the meantime. If saving fails, it comes back with what went wrong. `onUndo` lets people take the last step back.
+
+A second press within that half second does nothing, so a double click never decides on an item that nobody has seen.
 
 People can also pass an item on to somebody else, or put it off until later.
 

@@ -5,6 +5,11 @@ export const eventCalendarWords = {
   more: (events: number) => `${events} more`,
   moreOn: (events: number, day: string) => `${events} more on ${day}`,
 
+  // The line at the foot.
+  count: (events: number) => `${events} ${events === 1 ? "event" : "events"}`,
+  /** `zone` is "New York, UTC-5". */
+  timesIn: (zone: string) => `Times in ${zone}`,
+
   // The agenda.
   today: (day: string) => `Today, ${day}`,
   tomorrow: (day: string) => `Tomorrow, ${day}`,

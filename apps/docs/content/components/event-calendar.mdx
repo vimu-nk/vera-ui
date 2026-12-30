@@ -22,6 +22,8 @@ People drag an event to move it and drag its end to make it longer. With `onCrea
 
 An event with moments has a time. An event with plain days, such as `"2026-12-27"`, lasts all day and runs as a bar.
 
+In a month, the days of other months step back and the weekend is a little darker. A quiet week is low, and a busy one grows. What still doesn't fit waits behind "2 more".
+
 `timeZone` is the clock of the place it is about. A visit in Boston is at nine in Boston, whoever looks at the calendar. Leave it out and everybody sees their own time.
 
 ## Examples
@@ -31,6 +33,12 @@ An event with moments has a time. An event with plain days, such as `"2026-12-27
 Closed hours are shaded, once you hand over `workingHours`.
 
 <Demo of="event-calendar/week" wide late />
+
+### The First Day of the Week
+
+A week starts on the day the reader's country is used to: Sunday in the United States, Monday in Germany, Saturday in Egypt. `weekStartsOn` sets it for one calendar: `0` for Sunday, `1` for Monday, `6` for Saturday. To set it once for the whole app, give `weekStartsOn` to the [Format Provider](/foundations/regions-and-formats).
+
+<Demo of="event-calendar/first-day" wide late />
 
 ### A List
 
