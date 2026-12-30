@@ -8,3 +8,4 @@
 - Repair: long text in a Tag Input or a Combobox moves to a line of its own. Before, it went out of sight behind the last chip.
 - Chips in a field have the same space on all sides.
 - Repair: a Time Input is only as wide as its time.
+- Repair: on a phone, the times in Working Hours and in the editor of a shift no longer run out at the side.

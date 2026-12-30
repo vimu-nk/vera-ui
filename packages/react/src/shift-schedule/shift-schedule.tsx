@@ -941,7 +941,7 @@ function ShiftDetails({
         value={toLocal(draft.day)}
         onValueChange={(day) => day && setDraft({ ...draft, day: fromLocal(day) })}
       />
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <TimeInput
           aria-label={words.starts}
           value={draft.from}
