@@ -55,7 +55,8 @@ export function AppHeaderAction({
             key={count}
             dot
             label={countLabel ? `${count} ${countLabel}` : `${count}`}
-            className="absolute top-1.5 right-1.5 ring-2 ring-app-header-background"
+            // Measured from the middle, because the button is larger on phones.
+            className="absolute bottom-1/2 left-1/2 mb-0.5 ml-0.5 ring-2 ring-app-header-background"
           />
         )}
       </button>

@@ -93,6 +93,8 @@ function Frame({
   // The bar and the navigation are one surface, with one line around the page.
   const framed = Boolean(header && navigation);
   const beside = framed && nav?.state !== "hidden";
+  const open = framed && nav?.state === "open";
+  const navWidth = nav?.width ? `${nav.width}px` : "var(--vera-layout-nav-width)";
   // How much of the page's width its scrollbar takes, which differs between computers.
   useLayoutEffect(() => {
     const el = main.current;
@@ -119,13 +121,6 @@ function Frame({
           "--shell-foot": bottomNavigation
             ? "calc(3.5rem + 1px + env(safe-area-inset-bottom))"
             : "0px",
-          // How wide the open navigation is, so the search in the header starts where the page starts.
-          "--vera-shell-nav":
-            framed && nav?.state === "open"
-              ? nav.width
-                ? `${nav.width}px`
-                : "var(--vera-layout-nav-width)"
-              : "0px",
         } as CSSProperties
       }
       className={cn(
@@ -140,6 +135,8 @@ function Frame({
       {banner && <div className="shrink-0 print:hidden">{banner}</div>}
       {header && (
         <div
+          // The search in the header starts where the page starts. Not for a header inside the page.
+          style={{ "--vera-shell-nav": open ? navWidth : "0px" } as CSSProperties}
           className={cn(
             "z-(--vera-z-nav) shrink-0 max-md:sticky max-md:top-0 print:hidden",
             framed && "md:[&>header]:border-b-transparent",
