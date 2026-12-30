@@ -7,6 +7,7 @@ import { cn } from "../lib/cn";
 import {
   chipFieldClass,
   chipInputClass,
+  chipRemoveClass,
   fieldChipClass,
   type InputSize,
   inputActionStyles,
@@ -174,9 +175,7 @@ export function Combobox({
       required={required ?? field.required}
       name={name}
     >
-      <BaseCombobox.InputGroup
-        className={cn(box.box(), multiple && chipFieldClass, className)}
-      >
+      <BaseCombobox.InputGroup className={cn(box.box(), multiple && chipFieldClass, className)}>
         {multiple ? (
           <BaseCombobox.Value>
             {(selected: SelectOption[]) => (
@@ -193,10 +192,7 @@ export function Combobox({
                     {option.label}
                     <BaseCombobox.ChipRemove
                       aria-label={words.remove(option.label)}
-                      className={cn(
-                        inputActionStyles({ size: "sm" }),
-                        "hover:bg-chip-remove-hover",
-                      )}
+                      className={cn(inputActionStyles({ size: "sm" }), chipRemoveClass)}
                     >
                       <Icon icon={X} weight="bold" />
                     </BaseCombobox.ChipRemove>
@@ -212,13 +208,13 @@ export function Combobox({
         {loading && <Spinner className="size-icon-sm shrink-0 text-input-icon" />}
         <BaseCombobox.Clear
           aria-label={clearLabel ?? words.clear}
-          className={cn(inputActionStyles({ size }), "-me-1")}
+          className={cn(inputActionStyles({ size }), "-my-0.5 -me-1")}
         >
           <Icon icon={X} weight="bold" />
         </BaseCombobox.Clear>
         <BaseCombobox.Trigger
           aria-label={openLabel ?? words.showOptions}
-          className={cn(inputActionStyles({ size }), "-me-1")}
+          className={cn(inputActionStyles({ size }), "-my-0.5 -me-1")}
         >
           <Icon
             icon={CaretDown}

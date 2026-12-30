@@ -14,6 +14,7 @@ import { cn } from "../lib/cn";
 import {
   chipFieldClass,
   chipInputClass,
+  chipRemoveClass,
   fieldChipClass,
   type InputSize,
   inputActionStyles,
@@ -170,7 +171,7 @@ export function TagInput({
                   disabled={disabled}
                   aria-label={(removeLabel ?? words.remove)(tag)}
                   onClick={() => remove(index)}
-                  className={cn(inputActionStyles({ size: "sm" }), "hover:bg-chip-remove-hover")}
+                  className={cn(inputActionStyles({ size: "sm" }), chipRemoveClass)}
                 >
                   <Icon icon={X} weight="bold" />
                 </button>

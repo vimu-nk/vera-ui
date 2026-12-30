@@ -50,16 +50,20 @@ export const chipFieldClass = "h-auto min-h-control-md py-1.25 ps-1.25";
 export const fieldChipClass =
   "flex h-5 items-center gap-0.5 rounded-chip bg-chip-background ps-1.75 type-label-01 text-chip-text pointer-coarse:h-6";
 
+/** The button in a chip that takes it away. */
+export const chipRemoveClass = "hover:bg-chip-remove-hover pointer-coarse:size-6";
+
 /**
  * The place to type after the chips. It is as wide as its text, so long text moves to a line of its
  * own, and it takes what is left of the line. While nobody types, it needs no room: a full row of
- * chips has no empty line below. The placeholder has to be a space then, not nothing.
+ * chips has no empty line below. The placeholder has to be a space then, not nothing. It keeps 2 px
+ * from the last chip, so that nobody hits it instead of the button there.
  * Browsers before June 2026 may not know `field-sizing`. They keep a fixed room.
  */
 export const chipInputClass = [
   "h-5 min-w-16 max-w-full ps-1.75 pointer-coarse:h-6",
   "supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-w-0 supports-[field-sizing:content]:flex-auto",
-  "supports-[field-sizing:content]:not-focus:placeholder-shown:-ms-1 supports-[field-sizing:content]:not-focus:placeholder-shown:ps-0",
+  "supports-[field-sizing:content]:not-focus:placeholder-shown:-ms-0.5 supports-[field-sizing:content]:not-focus:placeholder-shown:ps-0",
 ].join(" ");
 
 export type InputSize = NonNullable<VariantProps<typeof inputBoxStyles>["size"]>;
