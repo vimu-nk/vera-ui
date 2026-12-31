@@ -1,6 +1,6 @@
 ---
 name: vera-ui
-description: Builds and changes screens with Vera UI, the React design system in the @vera-ui packages. Use it in an app that has @vera-ui/react whenever a page, form, table, chart, dashboard, dialog or any other piece of interface is built, changed or styled, even when nobody names Vera, and when somebody wants to add Vera UI to an app. Not for work on the Vera UI library itself.
+description: Builds and changes screens with Vera UI, the React design system in the @vera-ui packages. Use it in an app that has @vera-ui/react whenever a page, form, table, chart, dashboard, dialog or any other piece of interface is built, changed or styled, even when nobody names Vera, and when somebody wants to add Vera UI to an app or update it. Not for work on the Vera UI library itself.
 ---
 
 # Building with Vera UI
@@ -20,6 +20,15 @@ In a monorepo, `node_modules` can be in the app's folder or higher up.
   the file.
 
 Where it differs from what you remember about Vera, Tailwind or shadcn, the file is right.
+
+**To update Vera,** only when the user asked for it:
+
+1. Note the installed version, then read every part of https://vera-ui.vimunk.com/resources/whats-new.md that is newer.
+2. Bring all `@vera-ui/` packages to the same version, and do what stands under "What to Replace".
+3. Run the app's type check, `npx vera-check` and `npx skills sync`, then read the new `AGENTS.md`.
+4. Look at the most important screens in light and in dark, because colors can change without an error.
+
+Names stay the same within 1.x. An update from 0.x, or to a new main version, can need replacements.
 
 ## 2. Know the Work
 

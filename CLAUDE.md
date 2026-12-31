@@ -29,7 +29,7 @@ pnpm check        # everything, before a pull request
 ```
 
 - The tests need a browser once: `pnpm --filter @vera-ui/storybook exec playwright install chromium`.
-- The full suite is about 1,770 tests and takes many minutes. While you work, run one folder in
+- The full suite is about 1,930 tests and takes many minutes. While you work, run one folder in
   one theme, from `apps/storybook`:
   `pnpm exec vitest run src/feedback --project "stories (light)*"`
 - `VERA_BROWSER=firefox` or `webkit` runs the tests in that engine. `VERA_CHROMIUM` points at a Chromium you have.
@@ -124,6 +124,9 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Dates: use `lib/time.ts` (`toDay`, `daysBetween`, `toInstant`, `formatExact`). Never count days by
   subtracting 24 hours. Zones are place names ("America/New_York"), and exact times show the UTC offset.
 - Pointer capture goes through `lib/hold-pointer.ts`, because Safari and Firefox can throw.
+- Since 1.0, names are a promise: parts, settings, tokens, classes and words. Don't rename or remove one. Add the new name
+  beside it, let the old one work, and mark it `@deprecated` with what to use. If it really has to go, the changeset is
+  `major`, and What's New says what to replace. Something new is `minor`, a repair is `patch`.
 - Each package has a size budget in `.size-limit.js`. Raise one only for a reason you can say.
 
 ## Tests
