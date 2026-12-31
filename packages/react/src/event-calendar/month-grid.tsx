@@ -108,11 +108,7 @@ export function MonthGrid<Item extends ScheduleItem>({
           </div>
         ))}
       </div>
-      <div
-        ref={box}
-        onPointerDown={draw}
-        className={cn("grid", desk.canCreate && "cursor-cell")}
-      >
+      <div ref={box} onPointerDown={draw} className={cn("grid", desk.canCreate && "cursor-cell")}>
         {weeks.map((week) => {
           const start = week[0] as string;
           const end = week[6] as string;
