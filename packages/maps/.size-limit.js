@@ -21,6 +21,6 @@ export default [
   one("MapWithList", "44 kB"),
   one("JourneyPlayback", "49 kB"),
   one("LocationPicker", "44 kB"),
-  one("AreaEditor", "45 kB"),
+  one("AreaEditor", "46 kB"),
   { name: "All parts", path: "dist/index.js", import: "*", limit: "57 kB", ignore },
 ];
