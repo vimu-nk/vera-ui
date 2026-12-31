@@ -50,7 +50,7 @@ import {
   worldSize,
 } from "./camera";
 import { MapControls, TAKEN } from "./controls";
-import { groupPlaces, namesThatFit, nameLine, type PlacedMarker, plateWide } from "./groups";
+import { groupPlaces, nameLine, namesThatFit, type PlacedMarker, plateWide } from "./groups";
 import { GroupList, MapCard } from "./map-card";
 import { MapKey } from "./map-key";
 import { GroupMarker, Marker } from "./marker";
