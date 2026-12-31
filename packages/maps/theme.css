@@ -15,5 +15,6 @@
 @import "@vera-ui/react/theme/feedback.css";
 @import "@vera-ui/react/theme/forms.css";
 @import "@vera-ui/react/theme/kit.css";
+@import "@vera-ui/react/theme/overlays.css";
 
 @source "./dist";

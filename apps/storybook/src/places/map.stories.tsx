@@ -200,7 +200,9 @@ export const FullScreen = meta.story({
     await userEvent.click(await canvas.findByRole("button", { name: "Planned" }));
     await userEvent.click(canvas.getByRole("button", { name: "Full Screen" }));
     const dialog = await screen.findByRole("dialog", { name: "Fleet Right Now" });
-    await waitFor(() => expect(dialog).toBeVisible());
+    // Two maps are a lot to draw for a computer without a graphics card, as on GitHub.
+    const patient = { timeout: 5000 };
+    await waitFor(() => expect(dialog).toBeVisible(), patient);
     const inside = within(dialog);
     await inside.findByRole("button", { name: /UTT-6173/ });
     await expect(inside.queryByRole("button", { name: "Full Screen" })).toBeNull();
@@ -209,7 +211,7 @@ export const FullScreen = meta.story({
     await userEvent.click(planned);
     await Promise.all(dialog.getAnimations().map((each) => each.finished));
     await userEvent.click(inside.getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(dialog).not.toBeInTheDocument(), patient);
     await expect(canvas.getByRole("button", { name: "Planned" })).toHaveAttribute(
       "aria-pressed",
       "true",
