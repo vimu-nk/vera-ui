@@ -21,6 +21,8 @@ export const Route = createRootRoute({
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      // The home screen of a phone needs a filled square, and rounds its corners by itself.
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
     scripts: [{ children: EARLY_SCRIPT }],
   }),
