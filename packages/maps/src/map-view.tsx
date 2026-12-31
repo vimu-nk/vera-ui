@@ -919,7 +919,11 @@ export function MapView<Place extends MapPlace = MapPlace>(
       {wanted === "streets" && streets === "failed" && (
         <div
           role="status"
-          className="absolute end-2 bottom-2 z-40 flex max-w-[calc(100%-9rem)] animate-enter items-center gap-2 rounded-control border border-map-control-border bg-map-control py-1 ps-3 pe-1 shadow-raised"
+          className={cn(
+            "absolute end-2 z-40 flex animate-enter items-center gap-2 whitespace-nowrap rounded-control border border-map-control-border bg-map-control py-1 ps-3 pe-1 shadow-raised",
+            // On a narrow map there is no room beside the scale, so it stands above it.
+            size.width < 420 ? "bottom-12" : "bottom-2",
+          )}
         >
           <span className="type-body-01 text-map-tip-title">{words.noStreets}</span>
           <Button

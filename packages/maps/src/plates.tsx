@@ -64,14 +64,15 @@ export function ShapePlates({
   const edgeAt = (y: number) => (y < TAKEN.high ? size.width - TAKEN.wide : size.width);
 
   const ways = routes.flatMap((route): Plate[] => {
-    const { spots } = alongWay(route.points);
+    // A status stands for the whole trip, so its plate may also lie on another part of it.
+    const others = route.status
+      ? routes.filter((each) => each !== route && tripOf(each) === tripOf(route))
+      : [];
+    const parts = [route, ...others].map((each) => alongWay(each.points));
+    const spots = parts.flatMap((part) => part.spots);
     if (!route.label || spots.length === 0) return [];
-    // How long the whole trip is on the screen. A plate that is nearly as long only hides it.
-    const reach = route.status
-      ? routes
-          .filter((each) => tripOf(each) === tripOf(route))
-          .reduce((sum, each) => sum + alongWay(each.points).reach, 0) * world
-      : 0;
+    // How long the trip is on the screen. A plate that is nearly as long only hides it.
+    const reach = parts.reduce((sum, part) => sum + part.reach, 0) * world;
     const wide = (route.status ?? route.label).length * 6.6 + 34;
     const options = spots
       .map((at) => ({ at, ...toPixels(at) }))
@@ -90,7 +91,7 @@ export function ShapePlates({
         label: route.label,
         status: route.status,
         late: route.tone === "danger",
-        shown: spot !== undefined && reach > wide * 1.2,
+        shown: route.status !== undefined && free !== undefined && reach > wide * 1.2,
         lit: tripOf(route) === lit,
         ...(spot ?? toPixels(at)),
         at,

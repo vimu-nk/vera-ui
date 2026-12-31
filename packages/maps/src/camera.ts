@@ -84,7 +84,10 @@ function areaOf([west, south, east, north]: Bounds) {
   return { left: left.x, top: left.y, right: right.x + (east < west ? 1 : 0), bottom: right.y };
 }
 
-/** Shows all of some spots, with air around them. */
+/** What the buttons of a map take on the right, with half a marker beside them. */
+const BUTTONS = 76;
+
+/** Shows all of some spots, with air around them, and none of them under the buttons. */
 export function fitTo(
   spots: readonly LngLat[],
   size: Size,
@@ -105,13 +108,15 @@ export function fitTo(
     top = Math.min(top, at.y);
     bottom = Math.max(bottom, at.y);
   }
-  const room = { x: Math.max(60, size.width - pad * 2), y: Math.max(60, size.height - pad * 2) };
+  const end = Math.max(pad, BUTTONS);
+  const room = { x: Math.max(60, size.width - pad - end), y: Math.max(60, size.height - pad * 2) };
   const zoom = Math.min(
     Math.log2(room.x / 512 / Math.max(right - left, 1e-9)),
     Math.log2(room.y / 512 / Math.max(bottom - top, 1e-9)),
     most - 2,
   );
-  return keepIn({ x: (left + right) / 2, y: (top + bottom) / 2, zoom }, size, most);
+  const x = (left + right) / 2 + (end - pad) / 2 / worldSize(zoom);
+  return keepIn({ x, y: (top + bottom) / 2, zoom }, size, most);
 }
 
 /**
