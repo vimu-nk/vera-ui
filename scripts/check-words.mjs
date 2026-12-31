@@ -40,6 +40,7 @@ function wordsIn(file, code) {
       KEYS.test(text) ||
       PART.test(text) ||
       /^[A-Z]+$/.test(text) ||
+      FOR_DEVELOPERS.test(text) ||
       CODES.test(text)
     )
       return;

@@ -200,7 +200,16 @@ export const Day = meta.story({
 /** A list, day after day. The line shows where the day is now. */
 export const AgendaView = meta.story({
   name: "Agenda",
-  render: () => <Calendar defaultView="agenda" />,
+  render: () => (
+    <div className="max-w-xs">
+      <Calendar defaultView="agenda" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // A time stays on one line, also "11:00 AM" where there is little room.
+    const [time] = await canvas.findAllByText("11:00 AM");
+    await expect(time?.getBoundingClientRect().height).toBeLessThan(20);
+  },
 });
 
 /** The details hold a small form with the same moves, and your own rules speak up in it. */

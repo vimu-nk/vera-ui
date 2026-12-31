@@ -349,7 +349,7 @@ export function TimeGrid<Item extends ScheduleItem>({
                 className={cn(
                   "absolute inset-y-0 border-schedule-line border-s",
                   day === today
-                    ? "bg-schedule-slot/50"
+                    ? "bg-schedule-slot/25"
                     : !desk.hours && desk.dayOff(day) && "bg-schedule-closed/50",
                 )}
                 style={{ left: i * column, width: column }}

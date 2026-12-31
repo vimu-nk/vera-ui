@@ -84,7 +84,11 @@ export function ScheduleToolbar({
           </>
         )}
       </div>
-      <h3 aria-live="polite" className="m-0 type-heading-compact-02 text-schedule-title">
+      {/* On a phone the title has a line of its own, and all buttons share the next one. */}
+      <h3
+        aria-live="polite"
+        className="m-0 type-heading-compact-02 text-schedule-title max-md:order-first max-md:w-full"
+      >
         <LiveValue value={title} />
       </h3>
       {onToday && (

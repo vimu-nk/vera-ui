@@ -183,9 +183,9 @@ export function MonthGrid<Item extends ScheduleItem>({
                       type="button"
                       onClick={() => onDay(day)}
                       className={cn(
-                        "relative mt-1 ms-1 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full bg-transparent px-1.5 tabular-nums outline-none hover:underline focus-visible:outline-2 focus-visible:outline-focus",
+                        "relative mt-1 ms-1 inline-flex h-6 min-w-6 cursor-pointer items-center rounded-full bg-transparent px-1.5 tabular-nums outline-none hover:underline focus-visible:outline-2 focus-visible:outline-focus",
                         day === today
-                          ? "bg-schedule-today type-body-compact-01 font-semibold text-schedule-today-text"
+                          ? "justify-center bg-schedule-today type-body-compact-01 font-semibold text-schedule-today-text"
                           : inMonth
                             ? "type-body-compact-01 font-semibold text-schedule-title"
                             : "type-label-01 font-normal text-schedule-text",
@@ -235,11 +235,7 @@ export function MonthGrid<Item extends ScheduleItem>({
                     grab={(event, how) => grab(event, item, how)}
                     plain={!filled}
                     ends={filled ? "across" : undefined}
-                    className={cn(
-                      "absolute z-[1]",
-                      // What has started is solid with white words, which would get too faint.
-                      filled && over && item.state !== "actual" && "opacity-80",
-                    )}
+                    className="absolute z-[1]"
                     style={{
                       left: `calc(${(span.from / 7) * 100}% + 3px)`,
                       width: `calc(${((span.to - span.from) / 7) * 100}% - 6px)`,
@@ -248,12 +244,20 @@ export function MonthGrid<Item extends ScheduleItem>({
                     }}
                   >
                     {filled ? (
-                      <BarWords
-                        item={{ ...item, note: undefined }}
-                        span={whole}
-                        clock={clock}
-                        width={200}
-                      />
+                      // What has started is solid with white words, which would get too faint.
+                      <span
+                        className={cn(
+                          "block h-full",
+                          over && item.state !== "actual" && "opacity-80",
+                        )}
+                      >
+                        <BarWords
+                          item={{ ...item, note: undefined }}
+                          span={whole}
+                          clock={clock}
+                          width={200}
+                        />
+                      </span>
                     ) : (
                       <span aria-hidden className="flex items-center gap-1.5 px-1 type-label-01">
                         <span className={cn(eventMark(item), "h-3.5", over && "opacity-50")} />
