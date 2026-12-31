@@ -14,9 +14,9 @@ export const softPaintAt = (index: number): string => {
   return hue ? `var(--vera-color-accent-${hue}-solid)` : "var(--vera-color-accent-gray-solid)";
 };
 
-/** A soft area with a strong edge, for bars that would cover half a card. */
-export const softArea = (paint: string) => ({
-  backgroundColor: `color-mix(in oklab, ${paint} var(--vera-plot-behind), var(--vera-plot-surface))`,
+/** A soft area with a strong edge, for bars that would cover half a card. `strength` in percent. */
+export const softArea = (paint: string, strength = 42) => ({
+  backgroundColor: `color-mix(in oklab, ${paint} ${strength}%, var(--vera-plot-surface))`,
   borderTopColor: paint,
 });
 

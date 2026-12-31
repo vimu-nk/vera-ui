@@ -52,6 +52,8 @@ export function RecoveryChart({
   // The chosen line goes on top of the others.
   const order = [...lines].sort((a, b) => Number(a.id === chosen) - Number(b.id === chosen));
   const shown = lines.find((line) => line.id === chosen);
+  // The grid ends before the names, so that no line runs through a word.
+  const edge = named ? width - right : width;
   const calm = onTimeWithin * HOUR;
   // The chosen one first. A name that would lie on another one is left out.
   const names: { line: RecoveryLine; top: number }[] = [];
@@ -73,7 +75,7 @@ export function RecoveryChart({
           <svg aria-hidden="true" width={width} height={TALL} className="absolute inset-0">
             <rect
               x={LEFT}
-              width={width - LEFT}
+              width={edge - LEFT}
               y={y(calm)}
               height={Math.max(0, y(Math.max(low, -calm)) - y(calm))}
               className="fill-shipping-water"
@@ -82,7 +84,7 @@ export function RecoveryChart({
               <line
                 key={late}
                 x1={LEFT}
-                x2={width}
+                x2={edge}
                 y1={y(late)}
                 y2={y(late)}
                 className={late === 0 ? "stroke-plot-axis" : "stroke-plot-grid"}

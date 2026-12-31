@@ -664,7 +664,10 @@ export function BayPlan({
           </div>
           {over.length > 0 && (
             <section aria-label={words.needsLook} className="min-w-0 flex-1 text-plot-series-text">
-              <h4 className="m-0 pb-1.5 type-body-compact-01 font-semibold">{words.needsLook}</h4>
+              {/* Not a heading: the plan can't know at which level of the page it stands. */}
+              <p aria-hidden="true" className="m-0 pb-1.5 type-body-compact-01 font-semibold">
+                {words.needsLook}
+              </p>
               <ul className="m-0 list-none p-0">
                 {over.map((stack) => (
                   <li key={stack.key} className="border-t border-plot-grid">
