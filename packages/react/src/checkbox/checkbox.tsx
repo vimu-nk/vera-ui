@@ -80,7 +80,9 @@ export function Checkbox({
       {...rest}
       required={required ?? field.required}
       aria-describedby={description ? descriptionId : rest["aria-describedby"]}
-      className={checkboxBoxStyles({ class: label === undefined ? className : "mt-px" })}
+      className={checkboxBoxStyles({
+        class: label === undefined ? className : "mt-[calc((1lh-1rem)/2)]",
+      })}
     >
       <CheckMark />
     </BaseCheckbox.Root>

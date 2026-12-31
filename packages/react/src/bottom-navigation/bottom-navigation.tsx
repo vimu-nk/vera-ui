@@ -90,7 +90,12 @@ export function BottomNavigation({
                   // Starts at the icon's corner and grows outwards, so a long number never covers it.
                   className="-top-1 left-3.5 ml-0 ring-bottom-nav-background"
                 >
-                  <Icon icon={item.icon} size="lg" weight={on ? "fill" : "regular"} />
+                  <Icon
+                    icon={item.icon}
+                    size="lg"
+                    weight={on ? "fill" : "regular"}
+                    className={cn(on && "text-icon-interactive")}
+                  />
                 </Badge>
                 <span className="max-w-full truncate">{item.label}</span>
               </NavAnchor>

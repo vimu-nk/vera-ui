@@ -20,6 +20,7 @@ import { type ReactElement, type ReactNode, useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { ago } from "../data-display/data";
+import { expectInLine } from "../forms/in-line";
 import { people } from "./data";
 import { settled, wait } from "./settled";
 
@@ -383,11 +384,10 @@ export const TwoPeople = meta.story({
     await expect(dialog.getAllByRole("radiogroup")).toHaveLength(2);
     await userEvent.click(dialog.getByRole("button", { name: "Save Changes" }));
     await expect(dialog.getByRole("status")).toHaveTextContent("2 left to choose");
-    await userEvent.click(
-      within(dialog.getByRole("radiogroup", { name: "Job Title" })).getByRole("radio", {
-        name: /Yours/,
-      }),
-    );
+    const title = within(dialog.getByRole("radiogroup", { name: "Job Title" }));
+    const yours = title.getByRole("radio", { name: /Yours/ });
+    await expectInLine(yours, title.getByText("Yours"));
+    await userEvent.click(yours);
     await userEvent.click(
       within(dialog.getByRole("radiogroup", { name: "Base Pay" })).getByRole("radio", {
         name: /Diana/,

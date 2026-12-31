@@ -273,7 +273,7 @@
       "$value": "{color.text.on-color}"
     },
     "action-background": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "action-text": {
       "$value": "{color.text.primary}"
@@ -740,7 +740,7 @@
       "$value": "{color.layer.sunken}"
     },
     "progress-fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "success": {
       "$value": "{color.support.success.icon}"
@@ -1494,7 +1494,7 @@
       "$value": "{color.layer.sunken}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "fill-success": {
       "$value": "{color.support.success.icon}"
@@ -1906,7 +1906,7 @@
       "$value": "{color.text.secondary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "background-active": {
       "$value": "{color.layer.01.active}"
@@ -2098,7 +2098,7 @@
       "$value": "{color.text.primary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "line": {
       "$value": "{color.border.subtle.01}"
@@ -3183,7 +3183,7 @@
       "$value": "{color.chart.gridline}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "fill-success": {
       "$value": "{color.support.success.icon}"
@@ -3236,7 +3236,7 @@
       "$value": "{color.text.secondary}"
     },
     "zone": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "zone-success": {
       "$value": "{color.support.success.icon}"
@@ -3319,7 +3319,7 @@
     "$description": "Sparkline",
     "$type": "color",
     "line": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "muted": {
       "$value": "{color.chart.muted}"
@@ -3614,7 +3614,7 @@
       "$value": "{color.interactive}"
     },
     "progress": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     }
   },
   "shell": {
@@ -4025,7 +4025,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "fill-done": {
       "$value": "{color.support.success.icon}"
@@ -4063,7 +4063,7 @@
       "$value": "{color.interactive}"
     },
     "choice-background-selected": {
-      "$value": "{color.interactive.subtle}"
+      "$value": "{color.layer.01.selected}"
     },
     "choice-background": {
       "$value": "{color.layer.01}"
@@ -4107,7 +4107,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "outcome": {
       "$value": "{color.support.success.icon}"
@@ -4414,7 +4414,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "full": {
       "$value": "{color.text.secondary}"
@@ -4545,7 +4545,7 @@
     "$description": "Draft Plan: the bar with what changed",
     "$type": "color",
     "background": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "text": {
       "$value": "{color.text.primary}"
@@ -4589,7 +4589,7 @@
       "$value": "{color.layer.sunken}"
     },
     "open": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "text": {
       "$value": "{color.text.secondary}"
@@ -4989,13 +4989,13 @@
       "$value": "{color.text.helper}"
     },
     "control": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "control-text": {
       "$value": "{color.text.primary}"
     },
     "control-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "scale": {
       "$value": "{color.text.primary}"
@@ -5040,7 +5040,7 @@
       "$value": "{color.focus}"
     },
     "tip": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "tip-title": {
       "$value": "{color.text.primary}"
@@ -5049,13 +5049,13 @@
       "$value": "{color.text.secondary}"
     },
     "route": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "route-edge": {
       "$value": "{color.layer.01}"
     },
     "route-ahead": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "route-late": {
       "$value": "{color.support.danger.icon}"
@@ -5064,7 +5064,7 @@
       "$value": "{color.icon.secondary}"
     },
     "area": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "area-warning": {
       "$value": "{color.support.warning.icon}"
@@ -5102,10 +5102,10 @@
       "$value": "{color.text.primary}"
     },
     "speed": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "speed-done": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "speed-ahead": {
       "$value": "{color.chart.muted}"

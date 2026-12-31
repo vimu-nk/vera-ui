@@ -186,7 +186,9 @@ export function YardBlock({
                               here
                                 ? cn(
                                     "container-ribs text-white",
-                                    row === r ? "bg-drawing-pin-background" : "bg-interactive",
+                                    row === r
+                                      ? "bg-drawing-pin-background"
+                                      : "bg-chart-categorical-01",
                                   )
                                 : "border border-dashed border-shipping-slot-line",
                             )}

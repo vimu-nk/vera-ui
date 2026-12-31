@@ -209,7 +209,7 @@ function Way({ row, column }: { row: ReadSailing; column: number }): ReactElemen
     >
       {!off && share > 0 && (
         <span
-          className="absolute inset-y-0 left-0 bg-interactive"
+          className="absolute inset-y-0 left-0 bg-chart-categorical-01"
           style={{ width: `${share * 100}%` }}
         />
       )}

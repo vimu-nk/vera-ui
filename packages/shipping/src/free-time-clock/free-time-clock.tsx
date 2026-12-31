@@ -157,7 +157,7 @@ export function FreeTimeClock({
                 ? "bg-drawing-bad"
                 : state === "warn"
                   ? "bg-meter-fill-warning"
-                  : "bg-interactive",
+                  : "bg-chart-categorical-01",
             )}
           />
         </span>

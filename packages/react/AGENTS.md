@@ -22,8 +22,9 @@ all of it before you build or change a screen.
    - Space: `gap-section-gap`, `gap-stack-md`, `gap-inline-sm`, `p-inset-lg`. They follow the density.
    - Corners: `rounded-control`, `rounded-container`, `rounded-overlay`.
    - Color by size: the larger the area, the softer the color. `bg-interactive` and status colors are for
-     small things. Blocks take `bg-accent-blue-solid` or `bg-accent-blue-subtle`, and cells take
-     `bg-chart-sequential-01` to `07`. White, `-bold` and pastel over a large area glare in dark.
+     small things that people press or notice. Bars, lines and meters take `bg-chart-categorical-01`. Blocks
+     take `bg-accent-blue-solid` or `bg-accent-blue-subtle`, and cells take `bg-chart-sequential-01` to `07`.
+     White, `-bold` and pastel over a large area glare in dark.
    - Fields: the same space on all sides, no empty line, and no room that nothing fills. Your own field starts
      with `inputBoxStyles`. A shortcut is drawn with `Kbd`, never with letters in a box of your own.
    - Icons beside text: `h-lh shrink-0` on the Icon, never a margin that you tried out. It then stands in the
@@ -165,7 +166,7 @@ function ClassSeats({ title, taken, seats, className }: ClassSeatsProps) {
             key={seat}
             className={cn(
               "aspect-square rounded-indicator",
-              index < taken ? "bg-interactive" : "border border-border-strong-01",
+              index < taken ? "bg-chart-categorical-01" : "border border-border-strong-01",
             )}
           />
         ))}

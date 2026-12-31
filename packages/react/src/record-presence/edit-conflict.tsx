@@ -225,7 +225,10 @@ function Choice({
         missing && "border-input-border-invalid",
       )}
     >
-      <Radio.Root value={which} className={cn(radioStyles().circle(), "mt-0.5")}>
+      <Radio.Root
+        value={which}
+        className={cn(radioStyles().circle(), "mt-[calc((1lh-1rem)/2)] type-label-01")}
+      >
         <RadioMark />
       </Radio.Root>
       <span className="min-w-0">

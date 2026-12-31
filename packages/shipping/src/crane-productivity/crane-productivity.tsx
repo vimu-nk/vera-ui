@@ -160,7 +160,7 @@ export function CraneProductivity({
               ? "bg-plot-axis"
               : each.behind
                 ? "bg-meter-fill-warning"
-                : "bg-interactive",
+                : "bg-chart-categorical-01",
           )}
         />
         <span
@@ -180,7 +180,7 @@ export function CraneProductivity({
       <span className="relative block h-5">
         <span
           style={{ left: `${x(start)}%`, width: `${x(Math.min(now, end)) - x(start)}%` }}
-          className="absolute inset-y-0 rounded-s-drawing bg-interactive"
+          className="absolute inset-y-0 rounded-s-drawing bg-chart-categorical-01"
         />
         {each.finish !== null && each.left > 0 && (
           <span
@@ -189,7 +189,7 @@ export function CraneProductivity({
               "absolute inset-y-0 rounded-e-drawing border-y border-e",
               end > plan
                 ? "border-drawing-bad bg-drawing-bad/25"
-                : "border-interactive bg-interactive/25",
+                : "border-chart-categorical-01 bg-chart-categorical-01/25",
             )}
           />
         )}
@@ -256,7 +256,7 @@ export function CraneProductivity({
           key={ms}
           style={{ left: `${x(ms)}%` }}
           className={cn(
-            "absolute top-1",
+            "absolute top-1 whitespace-nowrap",
             x(ms) < 3 ? "" : x(ms) > 97 ? "-translate-x-full" : "-translate-x-1/2",
           )}
         >

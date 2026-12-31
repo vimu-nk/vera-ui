@@ -27,7 +27,7 @@ export const fabStyles = tv({
       "rounded-control bg-fab-label-background px-2 py-1 type-label-02 text-fab-label-text shadow-raised",
     ],
     actionIcon: [
-      "inline-flex size-10 items-center justify-center rounded-fab bg-fab-action-background text-fab-action-text shadow-overlay",
+      "inline-flex size-10 items-center justify-center rounded-fab border border-popover-border bg-fab-action-background text-fab-action-text shadow-overlay",
       "transition-colors duration-fast-02 hover:bg-layer-01-hover",
       "[&_svg]:size-icon-md",
     ],

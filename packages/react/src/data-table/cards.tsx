@@ -339,7 +339,7 @@ function Card<Row>({
           some={selection.some(id)}
           disabled={!selection.can(base)}
           onChange={(on) => selection.toggle(id, on)}
-          className="mt-0.5"
+          className="mt-[calc((1lh-1rem)/2)]"
         />
       )}
       {branch && (

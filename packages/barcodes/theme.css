@@ -22,7 +22,7 @@
 :where(:root, [data-theme]) {
   --vera-scanner-stage: #0b0f17;
   --vera-scanner-shade: rgb(11 15 23 / 0.55);
-  --vera-scanner-chip: rgb(11 15 23 / 0.78);
+  --vera-scanner-chip: rgb(11 15 23 / 0.92);
   --vera-scanner-text: #ffffff;
   --vera-scanner-muted: #c3cad5;
   --vera-scanner-frame: #ffffff;

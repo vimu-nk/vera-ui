@@ -60,7 +60,12 @@ export function Switch({
       aria-describedby={description ? descriptionId : rest["aria-describedby"]}
       className={styles.track({
         // In the middle of the first line of the label.
-        class: label === undefined ? className : size === "sm" ? "mt-px" : "-mt-px",
+        class:
+          label === undefined
+            ? className
+            : size === "sm"
+              ? "mt-[calc((1lh-1rem)/2)]"
+              : "mt-[calc((1lh-1.25rem)/2)]",
       })}
     >
       <BaseSwitch.Thumb

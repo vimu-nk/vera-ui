@@ -266,7 +266,7 @@ export function SpeedFuelCurve({
                   fill="none"
                   strokeWidth={2.5}
                   strokeLinecap="round"
-                  className="stroke-interactive"
+                  className="stroke-chart-categorical-01"
                 />
               </svg>
               <Mark x={px(speed)} y={py(now)} tall={tall} strong={!other}>
@@ -341,7 +341,9 @@ function Mark({
         style={{ left: x, top: y }}
         className={cn(
           "absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-(--vera-plot-surface) outline-2",
-          strong ? "bg-interactive outline-interactive" : "bg-plot-axis outline-plot-axis",
+          strong
+            ? "bg-chart-categorical-01 outline-chart-categorical-01"
+            : "bg-plot-axis outline-plot-axis",
         )}
       />
       <span

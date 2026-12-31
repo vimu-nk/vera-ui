@@ -3,6 +3,7 @@
 "@vera-ui/react": minor
 "@vera-ui/maps": minor
 "@vera-ui/shipping": patch
+"@vera-ui/barcodes": patch
 ---
 
 - `Kbd` draws soft keys without a border, with signs for Shift, Enter, Tab, Backspace and the arrows. Ctrl, Alt and Esc stay words. The color `kbd-border` is gone.
@@ -41,3 +42,9 @@
 - `MapView`: moving places glide to their next position. A group says how many there are and how many need attention. Names stand on small plates, are not cut at the edge and don't lie under the buttons.
 - Street maps are gray and clearer, with road numbers, one-way streets, tunnels, stations, ferries, airports and useful places. Their names give way to markers, plates and buttons. `hide` also takes `"ferries"`, `"airports"` and `"places"`.
 - Repair: the times in `JourneyPlayback` stay on one line, and long times on the ruler of a schedule don't touch each other.
+- In dark, the buttons, plates and cards of a map, the bar of `DraftPlanBar` and the actions of `FloatingActionButton` are as dark as a card, with one thin edge.
+- In dark, meters, gauges, progress bars, sparklines, routes and the bars and lines of the shipping parts have the calmer blue of charts (`chart-categorical-01`). It is also easier to see on the empty part of a meter.
+- In dark, the current place in `OnThisPage` and `BottomNavigation` has white words, and the chosen answer in `EditConflict` is a quiet blue.
+- `CodeScanner` has no blur behind its buttons and words, but a darker plate.
+- Repair: the last time under `CraneProductivity` stays on one line.
+- Repair: checkboxes, circles and switches stay in the middle of the first line of their label when the text grows. Before, some stood too low.

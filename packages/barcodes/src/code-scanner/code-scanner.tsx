@@ -564,7 +564,7 @@ function Answer({
   return (
     <p
       aria-hidden="true"
-      className="m-0 flex max-w-full animate-pop items-center gap-2 rounded-[1.125rem] bg-scanner-chip px-3 py-1.5 type-body-compact-01 backdrop-blur-sm reduced-motion:animate-none"
+      className="m-0 flex max-w-full animate-pop items-center gap-2 rounded-[1.125rem] bg-scanner-chip px-3 py-1.5 type-body-compact-01 reduced-motion:animate-none"
     >
       {tone && (
         <Icon icon={tone.icon} weight="fill" size="md" className={cn("shrink-0", tone.color)} />
@@ -598,7 +598,7 @@ function RoundButton({
       onClick={onClick}
       {...hint(label)}
       className={cn(
-        "grid size-10 cursor-pointer place-items-center rounded-full bg-scanner-chip text-scanner-text backdrop-blur-sm transition-colors duration-fast-02",
+        "grid size-10 cursor-pointer place-items-center rounded-full bg-scanner-chip text-scanner-text transition-colors duration-fast-02",
         "hover:bg-scanner-stage aria-pressed:bg-scanner-text aria-pressed:text-scanner-stage",
         "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-scanner-text",
       )}

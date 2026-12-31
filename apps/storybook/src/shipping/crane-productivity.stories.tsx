@@ -1,5 +1,6 @@
 import { ChartFrame } from "@vera-ui/react";
 import { CraneProductivity } from "@vera-ui/shipping";
+import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { cranes, NOW } from "./data";
 
@@ -23,6 +24,14 @@ export const Default = meta.story({
       <CraneProductivity {...work} />
     </ChartFrame>
   ),
+  // The last time was cut into two lines at the end of the scale.
+  play: async ({ canvas }) => {
+    for (const time of canvas.getAllByText(/^\d+:00\s[AP]M$/)) {
+      const range = document.createRange();
+      range.selectNodeContents(time);
+      await expect(range.getClientRects()).toHaveLength(1);
+    }
+  },
 });
 
 export const OnPlan = meta.story({

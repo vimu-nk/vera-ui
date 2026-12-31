@@ -60,7 +60,7 @@ function Vessel({
                   aria-hidden
                   className={cn(
                     "pointer-events-none absolute top-5 left-[11px] h-full w-0.5",
-                    !off && read.state === "done" ? "bg-interactive" : "bg-meter-track",
+                    !off && read.state === "done" ? "bg-chart-categorical-01" : "bg-meter-track",
                   )}
                 />
               )}
