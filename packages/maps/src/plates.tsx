@@ -16,6 +16,8 @@ interface Plate {
   late: boolean;
   /** Always there, or only while people look at its line. */
   shown: boolean;
+  /** It covers no marker. */
+  free: boolean;
   lit: boolean;
   x: number;
   y: number;
@@ -92,6 +94,7 @@ export function ShapePlates({
         status: route.status,
         late: route.tone === "danger",
         shown: route.status !== undefined && free !== undefined && reach > wide * 1.2,
+        free: free !== undefined,
         lit: tripOf(route) === lit,
         ...(spot ?? toPixels(at)),
         at,
@@ -115,6 +118,7 @@ export function ShapePlates({
         label: area.label,
         late: false,
         shown: right - left >= area.label.length * 6 && x > -100 && x < size.width + 100,
+        free: true,
         lit: lit === `area ${area.id}`,
         x,
         y: top,
@@ -140,7 +144,7 @@ export function ShapePlates({
     <ul aria-label={words.routesAndAreas} className="m-0 list-none p-0">
       {plates.map((plate, i) => {
         const half = (plate.status ?? plate.label).length * 3.4 + 16;
-        const shown = plate.shown || (plate.lit && !plate.status) || plate.key === open;
+        const shown = plate.shown || (plate.lit && plate.free && !plate.status) || plate.key === open;
         const edge = edgeAt(plate.y);
         // A plate that stands on the map goes with it. One that waits stays inside, or the browser
         // would scroll the map to it when the keyboard gets there.

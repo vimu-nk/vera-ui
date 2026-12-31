@@ -1,4 +1,4 @@
-import type { GeoJSONSource, Map as Engine } from "maplibre-gl";
+import type { Map as Engine, GeoJSONSource } from "maplibre-gl";
 import { type ReactElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Camera, type Size, toLngLat, worldSize } from "../camera";
 import type { StreetDetail, StreetSource } from "../settings";

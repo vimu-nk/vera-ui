@@ -422,7 +422,7 @@ export function streetStyle(
             "line-color": color.waterLabel,
             "line-width": 1,
             "line-dasharray": [5, 4],
-            "line-opacity": 0.65,
+            "line-opacity": 0.4,
           },
         },
       ] as unknown as Layers),
@@ -555,6 +555,8 @@ export function streetStyle(
               filter: [
                 "all",
                 ["has", "ref"],
+                // The points are the exits of a motorway, and their numbers look like roads.
+                ["!=", ["geometry-type"], "Point"],
                 oneOf("class", ["motorway", "trunk", "primary"]),
                 ["<=", ["get", "ref_length"], 6],
               ],
