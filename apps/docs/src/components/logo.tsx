@@ -1,12 +1,14 @@
 import type { ReactElement } from "react";
 
-/** Three rising bars: Vera's mark, in the reader's own brand color. */
+/**
+ * Vera's mark: three parts that fit into one square, and the gaps between them draw a V.
+ * The middle has the reader's own brand color.
+ */
 export function Logo(): ReactElement {
   return (
-    <span aria-hidden="true" className="flex h-4 items-end gap-0.5">
-      <span className="h-2 w-[3px] bg-icon-interactive" />
-      <span className="h-3 w-[3px] bg-icon-interactive" />
-      <span className="h-4 w-[3px] bg-icon-interactive" />
-    </span>
+    <svg aria-hidden="true" viewBox="0 0 28 28" className="size-5 shrink-0">
+      <path className="fill-current" d="M0 0h3.4l9.2 28H0zM28 0h-3.4l-9.2 28H28z" />
+      <path className="fill-icon-interactive" d="M6.6 0h14.8L14 22.5z" />
+    </svg>
   );
 }

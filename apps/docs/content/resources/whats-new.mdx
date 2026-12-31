@@ -5,7 +5,48 @@ order: 1
 keywords: [changelog, releases, versions, history, roadmap]
 ---
 
-The first release is 0.1.0, out on December 25, 2026. It is a beta: names can still change until 1.0. Every release after it gets a part on this page.
+The first release was 0.1.0, out on December 25, 2026. Since 1.0, names of parts, settings, tokens and words stay the same until 2.0. Every release gets a part on this page.
+
+## 1.0.0
+
+Out on December 31, 2026. Vera is no longer a beta: from now on you can update within 1.x without replacing a name. All colors are calmer, dark is quieter, and the parts for shipping are much clearer. Open your most important screens once in both themes.
+
+**What to Replace**
+
+- [Leg Utilization](/components/leg-utilization) always lies in rows, so `direction` is gone.
+- These words of your own have no place anymore: `legUtilization.canRunOut`, `reeferMonitor.noAlarms` and `portRotation.barsNote`. Port Rotation has `planBar`, `realBar` and `wayLine` instead.
+- The colors `kbd-border`, `app-header-field-border` and `app-header-field-border-hover` are gone, and so is the class `container-ribs`.
+- A press on a route or an area in a [Map View](/components/map-view) opens a card. If nothing should happen, set `card={false}` on the map.
+- In the [Event Calendar](/components/event-calendar), `onCreate` now draws the main button at the end of the toolbar. Take away a button of your own beside it.
+
+**New**
+
+- **A logo.** Three parts that fit into one square, and the gaps between them draw a V.
+- **Two parts for shipping.** [Container Tracking](/components/container-tracking) shows one container step by step: planned, expected and really happened. [Space by Sailing](/components/space-by-sailing) shows what is still free on the next sailings.
+- **Draw an area on a map.** [Area Editor](/components/area-editor) takes a shape or a circle, with the mouse, a finger or the keyboard.
+- **Maps that answer.** In a [Map View](/components/map-view), routes and areas can be pressed, a key hides and shows kinds of places, moving places glide, and a button opens the map on the whole screen. Street maps are gray, with road numbers, tunnels, stations and ferries.
+- **More scenes.** [Animated Scene](/components/animated-scene) has six more, and an [Error Page](/components/error-page) takes one as its `illustration`.
+
+**Changed**
+
+- **Calmer colors.** All colors lost a fifth of their strength in dark and a tenth in light, with the same contrast. Vera blue is now #2E52AE. The ring around what has focus is a soft blue. Your own brand color stays as it is in light, and gets a calmer version in dark.
+- **What floats is as dark as a card.** Dialogs, menus and popovers have one thin edge, and the page behind a dialog is dimmer. Chosen rows are a quiet blue.
+- **One frame around the page.** In an [App Shell](/components/app-shell), the bar on top and the side navigation are one surface, and the page lies in it like a sheet.
+- **Yellow only warns.** Search results are teal, and ports and kinds of containers are never yellow.
+- **Charts without outlines around words.** A [Combined Chart](/components/combined-chart) has soft bars and clear lines over them.
+- The month of the [Event Calendar](/components/event-calendar) has strong dates and soft events. In a [Work Queue](/components/work-queue), the next item slides in calmly, and a second press does nothing.
+- [Rich Text Editor](/components/rich-text-editor) shows what people use most, and the rest is in three menus. `/` on an empty line opens the same list as Insert.
+- [Phone Input](/components/phone-input) is one box for the country, the number and the extension. A note in a [Message Box](/components/message-box) has a gray bar and says that only your team sees it.
+- Shipping begins with what needs somebody: [Reefer Monitor](/components/reefer-monitor) and [Bay Plan](/components/bay-plan) list it first, [Schedule Recovery](/components/schedule-recovery) compares cost, fuel and bookings before the dates, and [Leg Utilization](/components/leg-utilization) names what runs out first.
+- The keys of a [Keyboard Shortcut](/components/keyboard-shortcut) are soft, with signs for Shift, Enter, Tab and Backspace.
+
+**Repaired**
+
+- Long text in a [Tag Input](/components/tag-input) or a [Combobox](/components/combobox) moves to a line of its own, and the empty line below the choices is gone.
+- Icons, checkboxes and switches stand in the middle of the first line of their text, also when the text grows.
+- A currency value without a currency no longer breaks the page.
+- Times stay on one line in [Working Hours](/components/working-hours), [Crane Plan](/components/crane-plan) and [Journey Playback](/components/journey-playback) on a phone.
+- The meters beside the quay in a [Berth Plan](/components/berth-plan) show all their digits.
 
 ## 0.6.0
 

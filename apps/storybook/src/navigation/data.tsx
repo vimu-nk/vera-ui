@@ -18,14 +18,13 @@ import {
 } from "@phosphor-icons/react";
 import type { NavSection, PinnedRecord, Workspace } from "@vera-ui/react";
 
-/** Vera's three rising bars, for the stories. */
+/** Vera's mark, for the stories. */
 export function VeraMark() {
   return (
-    <span aria-hidden="true" className="flex h-4 items-end gap-0.5">
-      <span className="h-2 w-[3px] bg-icon-interactive" />
-      <span className="h-3 w-[3px] bg-icon-interactive" />
-      <span className="h-4 w-[3px] bg-icon-interactive" />
-    </span>
+    <svg aria-hidden="true" viewBox="0 0 28 28" className="size-5 shrink-0">
+      <path className="fill-current" d="M0 0h3.4l9.2 28H0zM28 0h-3.4l-9.2 28H28z" />
+      <path className="fill-icon-interactive" d="M6.6 0h14.8L14 22.5z" />
+    </svg>
   );
 }
 

@@ -88,6 +88,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - The bar on top and the side bar are one surface. The page lies in it like a sheet with one line and one round corner,
   drawn by `AppShell`. In the bar, a count is a red dot; the number is read out and stands in the panel.
 - Borders on the page. Shadows only for things that float.
+- The logo is three parts that fit into one square, and the gaps draw a V: the sides in the color of the text, the middle in
+  the brand color (`apps/docs/src/components/logo.tsx`, and as files in `apps/docs/public`). Never redraw or tilt it.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
   and explain pages in words (`content/patterns/composing-a-page.mdx`).
 - Row actions show on hover, on keyboard focus and always on touch.

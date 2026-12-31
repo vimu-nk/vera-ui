@@ -4,7 +4,7 @@ An open source design system for business apps, made with React, [Base UI](https
 Tailwind CSS v4. Buttons and forms, a full data table, charts, schedules, page layouts, light and
 dark. Works with a keyboard, a screen reader and a thumb.
 
-> Early 0.x: names can still change between versions. The changelog says what did.
+> Names of parts and settings stay the same within 1.x. The changelog says what is new.
 
 ## Install
 

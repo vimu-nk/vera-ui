@@ -1,5 +1,14 @@
 # @vera-ui/signature
 
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies [44e4d2a]
+- Updated dependencies [9f3639c]
+- Updated dependencies
+  - @vera-ui/react@1.0.0
+
 ## 0.6.0
 
 ### Patch Changes
