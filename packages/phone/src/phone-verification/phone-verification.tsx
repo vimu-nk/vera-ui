@@ -214,7 +214,18 @@ export function PhoneVerification({
                 size="md"
                 className="h-lh shrink-0 text-text-secondary"
               />
-              <span>{withNode(way === "text" ? words.sentTo : words.calling, shown)}</span>
+              <span>
+                {withNode(way === "text" ? words.sentTo : words.calling, shown)}{" "}
+                <button
+                  type="button"
+                  aria-label={words.changeNumber}
+                  disabled={busy !== null}
+                  onClick={() => go("number")}
+                  className="cursor-pointer rounded-[2px] font-medium text-link-text underline-offset-[0.2em] outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {words.change}
+                </button>
+              </span>
             </p>
             <Field label={words.code} error={problem}>
               <OneTimeCode
@@ -249,11 +260,6 @@ export function PhoneVerification({
                     {each === "text" ? words.sendAgain : words.callMe}
                   </Button>
                 ))
-              )}
-              {busy !== "check" && (
-                <Button size="sm" variant="ghost" onClick={() => go("number")}>
-                  {words.changeNumber}
-                </Button>
               )}
             </div>
           </>

@@ -39,6 +39,18 @@ export const WaitingForTheCode = meta.story({
   },
 });
 
+/** Change stands right after the number and leads back to it. */
+export const WrongNumber = meta.story({
+  play: async () => {
+    await type();
+    await userEvent.click(screen.getByRole("button", { name: "Change Number" }));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Mobile Number" })).toHaveFocus(),
+    );
+    await settled();
+  },
+});
+
 /** A wrong code empties the boxes and says what to do. */
 export const WrongCode = meta.story({
   play: async () => {

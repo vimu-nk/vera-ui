@@ -70,3 +70,4 @@ export type { ScheduleToolbarProps } from "./schedule/toolbar";
 export { ScheduleToolbar } from "./schedule/toolbar";
 export { clockWords, scheduleWords } from "./schedule/words";
 export { listboxStyles, pickerTriggerClass } from "./select/select";
+export { ToggleIcon } from "./toggle-button/toggle-button";

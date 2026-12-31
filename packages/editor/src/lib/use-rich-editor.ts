@@ -9,7 +9,7 @@ import { type Live, type RichTool, richExtensions } from "./extensions";
 import { emptyText, type RichNode, type RichText } from "./rich-text";
 import { type MentionSource, matching } from "./sources";
 import { Store } from "./store";
-import type { OpenList, SuggestSetup } from "./suggest";
+import type { Insert, OpenList, SuggestSetup } from "./suggest";
 import type { TemplateField } from "./template";
 import { type PictureUpload, Uploads } from "./uploads";
 import { useFieldWords } from "./use-field-words";
@@ -45,6 +45,8 @@ export interface RichEditorOptions {
   tools: readonly RichTool[];
   mentions?: readonly MentionSource[];
   fields?: readonly TemplateField[];
+  /** What / offers on an empty line. */
+  inserts?: () => readonly Insert[];
   onUpload?: PictureUpload;
   disabled?: boolean;
   invalid?: boolean;
@@ -184,6 +186,30 @@ export function useRichEditor(options: RichEditorOptions): RichEditorState {
             .insertContentAt(range, { type: "templateField", attrs: { id, label } })
             .run(),
       });
+    if (options.inserts) {
+      const ready = () => latest.current.inserts?.().filter(({ disabled }) => !disabled) ?? [];
+      suggests.push({
+        trigger: "/",
+        emptyLine: true,
+        source: () =>
+          ready().length === 0
+            ? null
+            : {
+                label: said.current.insert,
+                kind: "thing",
+                find: (query) =>
+                  matching(ready(), query, 20).map((item) => ({
+                    ...item,
+                    group: said.current.insert,
+                  })),
+              },
+        insert: (editor, range, { id }) => {
+          const chosen = ready().find((each) => each.id === id);
+          editor.chain().focus().deleteRange(range).run();
+          chosen?.choose();
+        },
+      });
+    }
     return { live, suggests };
   });
 

@@ -4,6 +4,9 @@
 "@vera-ui/maps": minor
 "@vera-ui/shipping": patch
 "@vera-ui/barcodes": patch
+"@vera-ui/editor": minor
+"@vera-ui/phone": minor
+"@vera-ui/rive": minor
 ---
 
 - `Kbd` draws soft keys without a border, with signs for Shift, Enter, Tab, Backspace and the arrows. Ctrl, Alt and Esc stay words. The color `kbd-border` is gone.
@@ -48,3 +51,16 @@
 - `CodeScanner` has no blur behind its buttons and words, but a darker plate.
 - Repair: the last time under `CraneProductivity` stays on one line.
 - Repair: checkboxes, circles and switches stay in the middle of the first line of their label when the text grows. Before, some stood too low.
+- `RichTextEditor` has a short bar: bold, italic and links stay in sight, and the rest is in three menus, Formatting, Lists and Insert. With little room, bold, italic and link join the first menu, and nothing hides behind dots.
+- `RichTextEditor`: `/` on an empty line opens the same list as Insert, and a new table gets the size that people point at. New words: `richTextEditor.insert`, `formatting`, `lists`, `divider`, `tableSize` and `helpInsert`.
+- Tables in a text have the gray head of `DataTable`, so it also shows in dark.
+- `Toolbar`: an action with `tone: "danger"` is red in the bar too, not only in the More menu.
+- `TemplateEditor`: blanks are teal, and Insert Field is a quiet button after the lists.
+- `MessageBox`: a `note` is purple and says "Only your team sees this". The key for Send is drawn in Vera's own tooltip. New word: `messageBox.onlyYourTeam`.
+- `PhoneInput` is one box as wide as a number, with the country, the extension and a check mark inside. The line below shows only when the first digits are unusual. Screen readers still hear how the number was understood.
+- `CountryPicker`: the letters have no box, and the list is as wide as its field.
+- `PhoneNumber`: all rows are equally high, and Copy shows on hover, with Tab and always on touch screens.
+- `PhoneVerification`: Change stands right after the number.
+- `AnimatedScene` has six more scenes: `no-access`, `went-wrong`, `maintenance`, `first-one`, `sent` and `waiting`. In dark, the lines of all scenes are clearer.
+- `ErrorPage` takes an `illustration` in place of its icon.
+- The buttons to pause and play in `RivePlayer` have a thin edge.

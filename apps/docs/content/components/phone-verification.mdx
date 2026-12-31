@@ -20,7 +20,7 @@ If people already have the code from somewhere else, a [One-Time Code](/componen
 
 Type a number, get a code, type the code. In the example the code is 482 913.
 
-Your app does two things. `onSend` sends the code, and `onCheck` says if it's right. The rest is here: the wait before a new code, the way back to change the number, and the words when something fails.
+Your app does two things. `onSend` sends the code, and `onCheck` says if it's right. The rest is here: the wait before a new code, the word Change right after the number, and the words when something fails.
 
 A wrong code empties the boxes and says what to do. Throw an `Error` with a sentence of your own when there is more to say, such as "This number has had too many codes today."
 

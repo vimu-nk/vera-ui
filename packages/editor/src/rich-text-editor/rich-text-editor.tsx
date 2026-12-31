@@ -1,19 +1,21 @@
 import { EditorContent } from "@tiptap/react";
-import { Toolbar } from "@vera-ui/react";
+import { Menu } from "@vera-ui/react";
 import { cn, useCount, useFieldContext, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { ALL_TOOLS, type RichTool } from "../lib/extensions";
 import type { RichText } from "../lib/rich-text";
 import type { MentionSource } from "../lib/sources";
+import type { Insert } from "../lib/suggest";
 import type { TemplateField } from "../lib/template";
 import type { PictureUpload } from "../lib/uploads";
 import { intoText, useLive } from "../lib/use-live";
 import { savedText, useRichEditor } from "../lib/use-rich-editor";
 import { RichTextView } from "../rich-text-view/rich-text-view";
 import { richTextEditorWords } from "../words";
-import { Strip } from "./strips";
+import { type BarLook, EditorBar, useInserts } from "./editor-bar";
+import { run, Strip } from "./strips";
 import { SuggestList } from "./suggest-list";
-import { BLOCK_TOOLS, BlockMenu, useTools } from "./tools";
+import { TableSize } from "./table-size";
 
 export interface RichTextEditorProps {
   value?: RichText | null;
@@ -51,14 +53,14 @@ export interface RichTextEditorProps {
 export interface InnerEditorProps extends RichTextEditorProps {
   /** The blanks of a template. */
   fields?: readonly TemplateField[];
-  /** A control of its own at the start of the toolbar. */
-  start?: (insert: (field: TemplateField) => void) => ReactNode;
+  /** A control of its own in the toolbar, after the things to insert. */
+  end?: (insert: (field: TemplateField) => void, look: BarLook) => ReactNode;
 }
 
 /**
- * Writes longer texts: notices, job descriptions, meeting notes. The toolbar folds into More on
- * small screens. Tools for a link, a picture or a table fold out at the bottom of the box while
- * the cursor is in one.
+ * Writes longer texts: notices, job descriptions, meeting notes. Typing / on an empty line opens the
+ * same list as the Insert button. Tools for a link, a picture or a table fold out at the bottom of
+ * the box while the cursor is in one.
  */
 export function RichTextEditor(props: RichTextEditorProps): ReactElement {
   return <InnerEditor {...props} />;
@@ -83,12 +85,16 @@ export function InnerEditor({
   required,
   autoFocus,
   fields,
-  start,
+  end,
   className,
 }: InnerEditorProps): ReactElement {
   const words = useWords("richTextEditor", richTextEditorWords);
   const field = useFieldContext();
   const [linking, setLinking] = useState(false);
+  /** Where the cursor was when / asked for a table. */
+  const [spot, setSpot] = useState<{ getBoundingClientRect: () => DOMRect }>();
+  const [sizing, setSizing] = useState(false);
+  const offered = useRef<readonly Insert[]>([]);
   const picker = useRef<HTMLInputElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const tools = onUpload ? allowed : allowed.filter((tool) => tool !== "picture");
@@ -102,6 +108,7 @@ export function InnerEditor({
     tools,
     mentions,
     fields,
+    inserts: () => offered.current,
     onUpload,
     disabled,
     invalid: wrong,
@@ -127,13 +134,22 @@ export function InnerEditor({
       return false;
     },
   });
-  const actions = useTools({
+  const inserts = useInserts({
     editor,
     tools,
-    disabled,
-    onLink: () => setLinking(true),
-    onPicture: onUpload && (() => picker.current?.click()),
+    onTable: () => {
+      if (!editor) return;
+      const { left, top, bottom } = editor.view.coordsAtPos(editor.state.selection.from);
+      const at = DOMRect.fromRect({ x: left, y: top, height: bottom - top });
+      setSpot({ getBoundingClientRect: () => at });
+      setSizing(true);
+    },
+    onPicture: () => picker.current?.click(),
   });
+  offered.current = inserts;
+  const insertTable = (cols: number, rows: number) =>
+    editor &&
+    run(editor, () => intoText(editor).insertTable({ rows, cols, withHeaderRow: true }).run());
   const over = useOver(editor, maxCount);
   // Before the editor is there, the saved text already stands in its place.
   const first = value ?? defaultValue;
@@ -156,25 +172,23 @@ export function InnerEditor({
             className="sticky top-(--vera-page-top,0px) z-1 rounded-t-[inherit] border-b border-toolbar-divider bg-toolbar-background px-1.5 py-1"
           >
             {editor && (
-              <Toolbar
-                aria-label={words.tools}
-                size="sm"
-                start={
-                  start || tools.some((tool) => BLOCK_TOOLS.includes(tool)) ? (
-                    <>
-                      {start?.((each) =>
+              <EditorBar
+                editor={editor}
+                tools={tools}
+                inserts={inserts}
+                onLink={() => setLinking(true)}
+                onTable={insertTable}
+                end={
+                  end &&
+                  ((look) =>
+                    end(
+                      ({ id, label: name }) =>
                         intoText(editor)
-                          .insertContent({
-                            type: "templateField",
-                            attrs: { id: each.id, label: each.label },
-                          })
+                          .insertContent({ type: "templateField", attrs: { id, label: name } })
                           .run(),
-                      )}
-                      <BlockMenu editor={editor} tools={tools} disabled={disabled} />
-                    </>
-                  ) : undefined
+                      look,
+                    ))
                 }
-                actions={actions}
               />
             )}
             {!editor && <div className="h-control-sm" />}
@@ -201,7 +215,11 @@ export function InnerEditor({
           <Strip editor={editor} linking={linking} onLinking={setLinking} disabled={disabled} />
         )}
         <SuggestList list={list} id={listId} textbox={textbox} />
+        <Menu open={sizing} onOpenChange={setSizing}>
+          <TableSize anchor={spot} finalFocus={() => editor?.view.dom} onChoose={insertTable} />
+        </Menu>
         <span id={`${listId}-help`} className="sr-only">
+          {inserts.length > 0 && `${words.helpInsert} `}
           {words.help}
         </span>
         {onUpload && (

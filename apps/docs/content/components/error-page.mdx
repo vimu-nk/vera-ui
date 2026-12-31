@@ -35,6 +35,14 @@ The clock says how long it still takes. `onReady` runs when the time is over, so
 
 <Demo of="error-page/maintenance" wide late />
 
+### With a Drawing
+
+A small scene can take the place of the icon. [Animated Scene](/components/animated-scene) has one for each kind of page.
+
+```tsx
+<ErrorPage kind="maintenance" illustration={<AnimatedScene name="maintenance" />} />
+```
+
 ### When a Page Crashes
 
 Put one [Error Boundary](/components/error-boundary) around each page, with this part as its answer.

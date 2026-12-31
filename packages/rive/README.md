@@ -1,7 +1,7 @@
 # Vera UI Rive
 
 Plays [Rive](https://rive.app) files in your app's colors, with a still picture for people who want less
-motion, and brings six animated scenes drawn in code.
+motion, and brings twelve animated scenes drawn in code.
 
 ## Install
 

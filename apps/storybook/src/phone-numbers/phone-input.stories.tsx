@@ -15,7 +15,11 @@ const meta = preview.meta({
 const box = (name: string | RegExp = "Mobile Number") =>
   screen.getByRole<HTMLInputElement>("textbox", { name });
 
-/** The text stays as typed. The line below says how it was understood. */
+/** How the number was understood. People see a check mark, and screen readers hear the number. */
+const understood = (words: string) =>
+  waitFor(() => expect(screen.getByRole("textbox")).toHaveAccessibleDescription(new RegExp(words)));
+
+/** The text stays as typed. A check mark says that it was understood. */
 export const Default = meta.story({
   render: (args) => (
     <Field
@@ -33,12 +37,12 @@ export const Default = meta.story({
       "+12125550123",
       expect.objectContaining({ country: "US", problem: null }),
     );
-    await waitFor(() => expect(screen.getByText("+1 212 555 0123")).toBeVisible());
+    await understood("\\+1 212 555 0123, United States");
     await settled();
   },
 });
 
-/** A pasted number brings its own country, so the plate changes with it. */
+/** A pasted number brings its own country, so the letters change with it. */
 export const PastedFromAbroad = meta.story({
   render: (args) => (
     <Field label="Mobile Number" className="max-w-sm">
@@ -52,7 +56,7 @@ export const PastedFromAbroad = meta.story({
     await expect(
       screen.getByRole("combobox", { name: "Country: United Kingdom, +44" }),
     ).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("+44 7400 123456")).toBeVisible());
+    await understood("\\+44 7400 123456, United Kingdom");
     await settled();
   },
 });
@@ -92,12 +96,12 @@ export const ChangeTheCountry = meta.story({
       expect(args.onValueChange).toHaveBeenLastCalledWith("+61491570156", expect.anything()),
     );
     await waitFor(() => expect(box()).toHaveFocus());
-    await waitFor(() => expect(screen.getByText("+61 491 570 156")).toBeVisible());
+    await understood("\\+61 491 570 156, Australia");
     await settled();
   },
 });
 
-/** Office numbers often have an extension. It is stored with the number. */
+/** Office numbers often have an extension. It stands in the same box and is stored with it. */
 export const WithExtension = meta.story({
   args: { withExtension: true, defaultValue: "+13125550123;ext=204" },
   render: (args) => (

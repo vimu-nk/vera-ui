@@ -1,6 +1,7 @@
 import {
   At,
   Hash,
+  LockSimple,
   Paperclip,
   PaperPlaneRight,
   TextAa,
@@ -12,11 +13,11 @@ import {
   announce,
   Button,
   formatBytes,
-  formatShortcut,
   Icon,
   IconButton,
   ToggleButton,
   Toolbar,
+  Tooltip,
   TruncatedText,
 } from "@vera-ui/react";
 import { cn, iconFor, isImage, readStored, useWords, writeStored } from "@vera-ui/react/kit";
@@ -100,7 +101,7 @@ export interface MessageBoxProps {
   draftKey?: string;
   /** Enter sends, and Shift with Enter starts a new line, as in a chat. @default false */
   sendOnEnter?: boolean;
-  /** `note` has a warm color, for notes that only your own team can see. @default "default" */
+  /** `note` is purple and says that only your own team sees it. @default "default" */
   tone?: "default" | "note";
   /** At the end of the bottom row, before Send. */
   end?: ReactNode;
@@ -326,14 +327,19 @@ export function MessageBox({
       <div
         className={cn(
           "relative flex min-w-0 flex-col rounded-container border bg-input-background transition-[border-color,background-color] duration-moderate-01",
-          tone === "note"
-            ? "border-support-warning-border bg-support-warning-bg-subtle"
-            : "border-input-border hover:border-input-border-hover",
+          "border-input-border hover:border-input-border-hover",
+          tone === "note" && "bg-accent-purple-subtle",
           "has-[.vera-rich:focus]:outline-2 has-[.vera-rich:focus]:-outline-offset-1 has-[.vera-rich:focus]:outline-focus",
           state === "failed" && "border-input-border-invalid",
           disabled && "opacity-60",
         )}
       >
+        {tone === "note" && (
+          <p className="flex items-start gap-1.5 px-3 pt-2 type-label-01 font-medium text-accent-purple-text">
+            <Icon icon={LockSimple} size={14} weight="fill" className="h-lh shrink-0" />
+            {words.onlyYourTeam}
+          </p>
+        )}
         <div
           className={cn(
             "max-h-80 min-h-15 min-w-0 cursor-text overflow-y-auto overscroll-contain",
@@ -421,20 +427,25 @@ export function MessageBox({
                 {words.cancel}
               </Button>
             )}
-            <Button
-              size="sm"
-              disabled={!ready && !sending}
-              loading={sending}
-              startIcon={<Icon icon={PaperPlaneRight} />}
-              onClick={send}
-              title={sendOnEnter ? "Enter" : formatShortcut(["mod", "Enter"])}
+            <Tooltip
+              content={submitLabel ?? words.send}
+              shortcut={sendOnEnter ? ["enter"] : ["mod", "enter"]}
             >
-              {submitLabel ?? words.send}
-            </Button>
+              <Button
+                size="sm"
+                disabled={!ready && !sending}
+                loading={sending}
+                startIcon={<Icon icon={PaperPlaneRight} />}
+                onClick={send}
+              >
+                {submitLabel ?? words.send}
+              </Button>
+            </Tooltip>
           </span>
         </div>
         <SuggestList list={list} id={listId} textbox={textbox} />
         <span id={`${listId}-help`} className="sr-only">
+          {tone === "note" && `${words.onlyYourTeam}. `}
           {sendOnEnter ? words.helpEnter : words.help}
         </span>
         {withFiles && (

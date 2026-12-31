@@ -16,6 +16,12 @@ const meta = preview.meta({
 const text = (name = "Text") => screen.findByRole("textbox", { name });
 const last = (fake: unknown) => (fake as { mock: { lastCall: [RichText] } }).mock.lastCall[0];
 
+/** Opens the menu of things to put in, and presses one. */
+const insert = async (what: string) => {
+  await userEvent.click(screen.getByRole("button", { name: "Insert" }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: what }));
+};
+
 /** Draws a picture, as if somebody picked a photo. */
 const picture = async (name = "shelf.png") => {
   const canvas = document.createElement("canvas");
@@ -135,17 +141,79 @@ export const TableTools = meta.story({
   play: async () => {
     const box = await text("Price List");
     await userEvent.click(box);
-    const insert = screen.queryByRole("button", { name: "Insert Table" });
-    if (insert) await userEvent.click(insert);
-    else {
-      await userEvent.click(screen.getByRole("button", { name: "More Actions" }));
-      await userEvent.click(await screen.findByRole("menuitem", { name: "Insert Table" }));
-    }
+    await insert("Table");
+    await userEvent.click(await screen.findByRole("menuitem", { name: "3 Columns, 3 Rows" }));
     await waitFor(() => expect(box.querySelectorAll("tr")).toHaveLength(3));
+    await waitFor(() => expect(box).toHaveFocus());
     await userEvent.keyboard("Service{Tab}Price{Tab}Days{Tab}Oil change");
     await waitFor(() => expect(screen.getByRole("group", { name: "Table Tools" })).toBeVisible());
     await userEvent.click(screen.getByRole("button", { name: "Add Row Below" }));
     await expect(box.querySelectorAll("tr")).toHaveLength(4);
+    await settled();
+  },
+});
+
+/** A new table gets the size that people point at. */
+export const TableSize = meta.story({
+  args: { label: "Price List", rows: 4 },
+  play: async () => {
+    const box = await text("Price List");
+    await userEvent.click(box);
+    await insert("Table");
+    await screen.findByRole("menuitem", { name: "3 Columns, 3 Rows" });
+    // The fourth square in the second row.
+    await userEvent.hover(document.querySelector("[data-cell='9']") as HTMLElement);
+    await waitFor(() =>
+      expect(screen.getByRole("menuitem", { name: "4 Columns, 2 Rows" })).toBeVisible(),
+    );
+    await userEvent.click(document.querySelector("[data-cell='9']") as HTMLElement);
+    await waitFor(() => expect(box.querySelectorAll("tr")).toHaveLength(2));
+    await expect(box.querySelectorAll("th")).toHaveLength(4);
+    await settled();
+  },
+});
+
+/**
+ * On an empty line, / opens the same list as the Insert button. In the middle of a sentence it is
+ * only a slash.
+ */
+export const InsertWithASlash = meta.story({
+  args: { label: "Price List", rows: 6 },
+  play: async () => {
+    const box = await text("Price List");
+    await userEvent.click(box);
+    await userEvent.keyboard("Tires and/or oil");
+    await expect(screen.queryByRole("listbox")).toBeNull();
+    await userEvent.keyboard("{Enter}/");
+    await waitFor(() => expect(screen.getByRole("listbox", { name: "Insert" })).toBeVisible());
+    await userEvent.keyboard("tab");
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("menuitem", { name: "3 Columns, 3 Rows" });
+    await waitFor(() => expect(document.activeElement?.closest("[role=menu]")).not.toBeNull());
+    await userEvent.keyboard("{ArrowRight}{ArrowUp}");
+    await screen.findByRole("menuitem", { name: "4 Columns, 2 Rows" });
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(box.querySelectorAll("th")).toHaveLength(4));
+    await expect(box.querySelectorAll("tr")).toHaveLength(2);
+    await expect(box).not.toHaveTextContent("/tab");
+    await waitFor(() => expect(box).toHaveFocus());
+    await settled();
+  },
+});
+
+/** With little room, bold, italic and link join the menu of looks. Nothing hides behind dots. */
+export const LittleRoom = meta.story({
+  args: { label: "Notes", rows: 3, className: "max-w-78", defaultValue: doc(p("Call back.")) },
+  play: async ({ args }) => {
+    await userEvent.click(await text("Notes"));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Bold" })).toBeNull());
+    const bar = screen.getByRole("toolbar", { name: "Text Tools" });
+    await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth + 1);
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await userEvent.click(screen.getByRole("button", { name: "Formatting" }));
+    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Bold" }));
+    await waitFor(() => expect(JSON.stringify(last(args.onValueChange))).toContain('"bold"'));
     await settled();
   },
 });

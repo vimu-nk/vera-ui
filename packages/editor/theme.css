@@ -133,7 +133,7 @@
       vertical-align: top;
     }
     .tableWrapper th {
-      background-color: var(--color-layer-sunken);
+      background-color: var(--vera-color-layer-group);
       font-weight: 600;
       color: var(--color-prose-heading);
     }
@@ -171,16 +171,15 @@
       width: 100%;
     }
 
-    /* A blank in a letter: a plate with a dashed edge, waiting for its words. */
+    /* A blank in a letter: words that the app fills in. Names of people are blue, these are teal. */
     .vera-rich-field {
       display: inline;
-      border: 1px dashed var(--color-border-strong-01);
       border-radius: 4px;
-      background-color: var(--color-layer-sunken);
+      background-color: var(--vera-color-accent-teal-subtle);
       padding: 0.05em 0.35em;
       font-size: 0.9em;
       font-weight: 500;
-      color: var(--color-text-primary);
+      color: var(--vera-color-accent-teal-text);
     }
   }
 

@@ -35,9 +35,12 @@ export interface PhoneInputProps {
   suggested?: readonly string[];
   /** How countries are marked: with "letters", with a "flag", or with "both". @default "letters" */
   mark?: CountryMarkLook;
-  /** Adds a small box for an extension, for office numbers. */
+  /** Adds a place for an extension at the end of the box, for office numbers. */
   withExtension?: boolean;
-  /** Shows below the box how the number was understood. @default true */
+  /**
+   * Shows a check mark once the number can be called, and a line below when its digits are unusual.
+   * Screen readers hear how it was understood. @default true
+   */
   showReading?: boolean;
   /** 24, 32 or 40px tall. @default "md" */
   size?: InputSize;
@@ -59,9 +62,9 @@ export interface PhoneInputProps {
 }
 
 /**
- * One box for a country and a number. People type or paste it in any style, and Vera never
- * changes what they typed: the line below shows how it was understood. Put it in a Field, which
- * then also says what is wrong when people leave the box.
+ * One box for a country and a number, as wide as a number. People type or paste it in any style,
+ * and Vera never changes what they typed: a check mark says that it was understood. Put it in a
+ * Field, which then also says what is wrong when people leave the box.
  */
 export function PhoneInput({
   value,
@@ -99,6 +102,7 @@ export function PhoneInput({
   const input = useRef<HTMLInputElement>(null);
   const given = useRef(value ?? defaultValue);
   const readingId = useId();
+  const extensionId = useId();
   const styles = inputBoxStyles({ size });
 
   const reading = readPhone(text, country, withExtension ? extension : undefined);
@@ -150,92 +154,116 @@ export function PhoneInput({
 
   const from = findCountry(country, locale);
   const done = Boolean(reading?.value) && !problem;
+  const unusual = done && reading?.unusual;
+  const understood = [
+    [reading?.international, reading?.extension && words.withExtension(reading.extension)]
+      .filter(Boolean)
+      .join(" "),
+    place?.name,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
     <div className={cn("flex w-full min-w-0 flex-col", className)}>
       {name && <input type="hidden" name={name} value={done ? reading?.value : ""} />}
-      <div className="flex min-w-0 gap-2">
-        <div className={cn(styles.box(), "flex-1 ps-0")}>
-          {/* The country is its own control, so it does not take the label of the number. */}
-          <BaseField.Root className="contents">
-            <CountryList
-              value={country}
-              onValueChange={choose}
-              countries={countries}
-              suggested={suggested}
-              dial
-              mark={mark}
-              open={open}
-              onOpenChange={setOpen}
-              disabled={disabled}
-              readOnly={readOnly}
-            >
-              <Base.Trigger
-                aria-label={words.country(from?.name ?? "", from?.dial ?? "")}
-                className={cn(
-                  "flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-s-[calc(var(--vera-input-radius)-1px)] border-e border-input-border bg-transparent ps-2 pe-1.5",
-                  "text-input-affix-text tabular-nums transition-colors duration-fast-02",
-                  "outline-none hover:bg-input-background-hover hover:text-input-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-                  "data-[disabled]:cursor-not-allowed",
-                )}
-              >
-                <span key={country} className="animate-pop reduced-motion:animate-none">
-                  <CountryMark
-                    code={country}
-                    mark={mark}
-                    className={mark === "letters" ? "block text-center leading-4" : "flex"}
-                  />
-                </span>
-                +{from?.dial}
-                {!readOnly && (
-                  <Icon
-                    icon={CaretDown}
-                    size={12}
-                    weight="bold"
-                    className="text-input-icon transition-transform duration-fast-02 in-data-[popup-open]:rotate-180"
-                  />
-                )}
-              </Base.Trigger>
-            </CountryList>
-          </BaseField.Root>
-          <BaseInput
-            ref={mergeRefs(input, ref)}
-            id={id}
-            type="tel"
-            inputMode="tel"
-            autoComplete={autoComplete}
-            autoFocus={autoFocus}
-            aria-label={ariaLabel}
-            aria-describedby={showReading ? readingId : undefined}
-            placeholder={placeholder}
-            value={text}
-            onValueChange={(next) => type(next)}
+      <div className={cn(styles.box(), "w-fit max-w-full ps-0")}>
+        {/* The country is its own control, so it does not take the label of the number. */}
+        <BaseField.Root className="contents">
+          <CountryList
+            value={country}
+            onValueChange={choose}
+            countries={countries}
+            suggested={suggested}
+            dial
+            mark={mark}
+            open={open}
+            onOpenChange={setOpen}
             disabled={disabled}
             readOnly={readOnly}
-            required={required ?? field.required}
-            className={cn(styles.input(), "tabular-nums")}
-          />
-        </div>
+          >
+            <Base.Trigger
+              aria-label={words.country(from?.name ?? "", from?.dial ?? "")}
+              className={cn(
+                "-me-2 flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-s-[calc(var(--vera-input-radius)-1px)] bg-transparent pe-2",
+                size === "sm" ? "ps-2" : "ps-3",
+                "text-input-affix-text tabular-nums transition-colors duration-fast-02",
+                "outline-none hover:bg-input-background-hover hover:text-input-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                "data-[disabled]:cursor-not-allowed",
+              )}
+            >
+              <span key={country} className="block animate-pop reduced-motion:animate-none">
+                <CountryMark
+                  code={country}
+                  mark={mark}
+                  className={mark === "letters" ? "block w-auto text-input-text" : "flex"}
+                />
+              </span>
+              +{from?.dial}
+              {!readOnly && (
+                <Icon
+                  icon={CaretDown}
+                  size={12}
+                  weight="bold"
+                  className="text-input-icon transition-transform duration-fast-02 in-data-[popup-open]:rotate-180"
+                />
+              )}
+            </Base.Trigger>
+          </CountryList>
+        </BaseField.Root>
+        <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border-subtle-02" />
+        <BaseInput
+          ref={mergeRefs(input, ref)}
+          id={id}
+          type="tel"
+          inputMode="tel"
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
+          aria-label={ariaLabel}
+          aria-describedby={showReading ? readingId : undefined}
+          placeholder={placeholder}
+          value={text}
+          onValueChange={(next) => type(next)}
+          disabled={disabled}
+          readOnly={readOnly}
+          required={required ?? field.required}
+          className={cn(styles.input(), "flex-initial tabular-nums")}
+          // As wide as a phone number, and wider for a long one.
+          style={{ width: `${Math.max(15, text.length + 1)}ch` }}
+        />
         {withExtension && (
           <BaseField.Root className="contents">
-            <div className={cn(styles.box(), "w-24 shrink-0")}>
-              <span aria-hidden="true" className={styles.affix()}>
-                {words.extensionShort}
-              </span>
-              <BaseInput
-                aria-label={words.extension}
-                inputMode="numeric"
-                autoComplete="tel-extension"
-                value={extension}
-                onValueChange={(next) => {
-                  setExtension(next);
-                  give(text, country, next);
-                }}
-                disabled={disabled}
-                readOnly={readOnly}
-                className={cn(styles.input(), "tabular-nums")}
-              />
-            </div>
+            <label htmlFor={extensionId} aria-hidden="true" className={styles.affix()}>
+              {words.extensionShort}
+            </label>
+            <BaseInput
+              id={extensionId}
+              aria-label={words.extension}
+              inputMode="numeric"
+              autoComplete="tel-extension"
+              value={extension}
+              onValueChange={(next) => {
+                setExtension(next);
+                give(text, country, next);
+              }}
+              disabled={disabled}
+              readOnly={readOnly}
+              className={cn(styles.input(), "flex-none tabular-nums")}
+              style={{ width: `${Math.max(3, extension.length) + 1}ch` }}
+            />
           </BaseField.Root>
+        )}
+        {/* Its place is always there, so the box keeps its width when the number is complete. */}
+        {showReading && (
+          <Icon
+            icon={unusual ? Info : CheckCircle}
+            size="sm"
+            weight="fill"
+            className={cn(
+              "shrink-0 transition-[opacity,scale] duration-fast-02 reduced-motion:transition-none",
+              unusual ? "text-support-warning-icon" : "text-support-success-icon",
+              !done && "scale-75 opacity-0",
+            )}
+          />
         )}
       </div>
       {showReading && (
@@ -244,30 +272,13 @@ export function PhoneInput({
           aria-live="polite"
           className={cn(
             "grid transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-standard reduced-motion:transition-none",
-            done ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+            unusual ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >
-          <div className="overflow-hidden">
-            {done && reading && (
-              <p className="flex min-w-0 items-start gap-1.5 pt-1.5 type-helper-01 text-text-secondary">
-                <Icon
-                  icon={reading.unusual ? Info : CheckCircle}
-                  size="sm"
-                  weight="fill"
-                  className={cn(
-                    "h-lh shrink-0",
-                    reading.unusual ? "text-support-warning-icon" : "text-support-success-icon",
-                  )}
-                />
-                <span className="min-w-0">
-                  <span className="font-medium whitespace-nowrap text-text-primary tabular-nums">
-                    {reading.international}
-                  </span>
-                  {reading.extension && ` ${words.withExtension(reading.extension)}`}
-                  {place && ` · ${place.name}`}
-                  {reading.unusual && `. ${words.unusual}`}
-                </span>
-              </p>
+          <div className="relative overflow-hidden">
+            {done && <p className="sr-only">{understood}</p>}
+            {unusual && (
+              <p className="pt-1.5 type-helper-01 text-text-secondary">{words.unusual}</p>
             )}
           </div>
         </div>

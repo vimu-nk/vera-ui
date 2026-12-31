@@ -5,7 +5,7 @@ export default function Example() {
   return (
     <MessageBox
       label="Internal Note"
-      placeholder="Only your team can see this"
+      placeholder="Write a note"
       submitLabel="Save Note"
       tone="note"
       mentions={sources}

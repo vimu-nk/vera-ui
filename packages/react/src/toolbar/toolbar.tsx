@@ -36,7 +36,7 @@ export interface ToolbarAction {
   showLabel?: boolean;
   /** For an action that stays on or off, such as Bold. Leave it out for one that just happens. */
   pressed?: boolean;
-  /** Red in the More menu, for delete and other actions that cannot be undone. */
+  /** Red, for delete and other actions that cannot be undone. */
   tone?: "default" | "danger";
   /** Actions with the same group sit together, with a separator between groups. */
   group?: string;
@@ -242,6 +242,7 @@ function AutoActions({
             </Button>
           ) : (
             <ToolbarButton
+              variant={action.tone === "danger" ? "danger-quiet" : "ghost"}
               size={size}
               iconOnly={iconOnly}
               tooltip={iconOnly ? action.label : undefined}

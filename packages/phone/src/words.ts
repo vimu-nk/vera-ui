@@ -31,8 +31,8 @@ export const phoneWords = {
 
   // Showing a number.
   extension: "Extension",
-  /** In front of the box for an extension. */
-  extensionShort: "Ext.",
+  /** In front of the place for an extension. */
+  extensionShort: "ext.",
   /** After a number: "ext. 204". */
   withExtension: (digits: string) => `ext. ${digits}`,
   call: (number: string) => `Call ${number}`,
@@ -51,6 +51,7 @@ export const phoneWords = {
   checking: "Checking the code…",
   /** The time is a countdown: "0:24". */
   askAgainIn: (time: string) => `Nothing yet? You can ask again in ${time}.`,
+  /** Read out for the word Change behind the number. */
   changeNumber: "Change Number",
   change: "Change",
   verified: (label: string) => `${label}, verified`,

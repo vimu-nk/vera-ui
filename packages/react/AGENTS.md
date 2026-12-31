@@ -27,6 +27,10 @@ all of it before you build or change a screen.
      White, `-bold` and pastel over a large area glare in dark.
    - Fields: the same space on all sides, no empty line, and no room that nothing fills. Your own field starts
      with `inputBoxStyles`. A shortcut is drawn with `Kbd`, never with letters in a box of your own.
+   - Colors with one meaning: yellow only warns. A note for the own team is purple (`bg-accent-purple-subtle` with
+     `text-accent-purple-text`), and a blank that the app fills in is teal.
+   - A bar of tools shows what people use most. The rest goes into a few menus with a clear name, not into a long
+     row of equal icons and not behind three dots.
    - Icons beside text: `h-lh shrink-0` on the Icon, never a margin that you tried out. It then stands in the
      middle of the first line. The row people are on is `bg-layer-01-selected` with `text-text-selected`.
    - Charts: words in a chart have no outline. A line over bars takes `line-1` to `line-8` as its color, and
@@ -547,7 +551,7 @@ Each heading is the entry to import from. Everything under `@vera-ui/react/` als
 
 ### `@vera-ui/rive/scenes`
 
-- `AnimatedScene`: Six small scenes for empty pages, finished tasks and first steps.
+- `AnimatedScene`: Twelve small scenes for empty pages, finished tasks, errors and first steps.
 
 ### `@vera-ui/shipping`
 

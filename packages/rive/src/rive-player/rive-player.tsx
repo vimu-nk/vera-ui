@@ -302,7 +302,7 @@ export function RivePlayer({
         </p>
       )}
       {button && (
-        <span className="absolute end-2 bottom-2 animate-enter rounded-control bg-layer-overlay shadow-raised reduced-motion:animate-none">
+        <span className="absolute end-2 bottom-2 animate-enter rounded-control border border-popover-border bg-layer-overlay shadow-raised reduced-motion:animate-none">
           <IconButton
             size="sm"
             icon={playing ? Pause : Play}
