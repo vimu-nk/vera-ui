@@ -8,7 +8,7 @@ const packages = fileURLToPath(new URL("../packages", import.meta.url));
 
 /** Names that a browser, a library or a developer reads, never the people who use the app. */
 const KEYS =
-  /^(?:Enter|Esc|Escape|Tab|Space|Home|End|Delete|Backspace|Shift|Control|Alt|Meta|Insert|Process|Unidentified|Page(?:Up|Down)|Arrow(?:Up|Down|Left|Right)|Files|Map|Set|Date|Error|AbortError|File|Ctrl|polite|assertive)$/;
+  /^(?:Enter|Esc|Escape|Tab|Space|Home|End|Delete|Backspace|Shift|Control|Alt|Meta|Insert|Process|Unidentified|Page(?:Up|Down)|Arrow(?:Up|Down|Left|Right)|Files|Feature|Map|Set|Date|Error|AbortError|File|Ctrl|polite|assertive)$/;
 /** "BulkActionBar": the name of a part, for a message to the developer. */
 const PART = /^(?:\p{Lu}\p{Ll}+){2,}$/u;
 /** Settings whose value people see or hear. */
