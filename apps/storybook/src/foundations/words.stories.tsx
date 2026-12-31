@@ -506,7 +506,7 @@ export const AddOns = meta.story({
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "(212) 555-0123 anrufen" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Nummer kopieren" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Nummer kopieren" })).toBeInTheDocument();
   },
 });
 

@@ -64,3 +64,4 @@
 - `AnimatedScene` has six more scenes: `no-access`, `went-wrong`, `maintenance`, `first-one`, `sent` and `waiting`. In dark, the lines of all scenes are clearer.
 - `ErrorPage` takes an `illustration` in place of its icon.
 - The buttons to pause and play in `RivePlayer` have a thin edge.
+- Repair: after Change in `PhoneVerification`, the cursor is in the number again.

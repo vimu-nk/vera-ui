@@ -169,6 +169,8 @@ export const TableSize = meta.story({
     await userEvent.click(document.querySelector("[data-cell='9']") as HTMLElement);
     await waitFor(() => expect(box.querySelectorAll("tr")).toHaveLength(2));
     await expect(box.querySelectorAll("th")).toHaveLength(4);
+    await waitFor(() => expect(box).toHaveFocus());
+    await userEvent.keyboard("Service{Tab}Price{Tab}Days{Tab}Branch");
     await settled();
   },
 });
@@ -198,6 +200,7 @@ export const InsertWithASlash = meta.story({
     await expect(box.querySelectorAll("tr")).toHaveLength(2);
     await expect(box).not.toHaveTextContent("/tab");
     await waitFor(() => expect(box).toHaveFocus());
+    await userEvent.keyboard("Service{Tab}Price{Tab}Days{Tab}Branch");
     await settled();
   },
 });
@@ -212,7 +215,7 @@ export const LittleRoom = meta.story({
     await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth + 1);
     await userEvent.keyboard("{Control>}a{/Control}");
     await userEvent.click(screen.getByRole("button", { name: "Formatting" }));
-    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Bold" }));
+    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: /^Bold/ }));
     await waitFor(() => expect(JSON.stringify(last(args.onValueChange))).toContain('"bold"'));
     await settled();
   },
