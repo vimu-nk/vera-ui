@@ -192,6 +192,7 @@ export const Marker = memo(function Marker({
           // As high as the marker, so the plate stands beside its middle.
           <span
             aria-hidden
+            data-map-over=""
             className={cn("flex h-7 items-center", left ? "absolute end-full me-1" : "ms-1")}
           >
             <span className={cn(PLATE, "flex flex-col text-start")}>

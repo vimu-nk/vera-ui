@@ -39,5 +39,5 @@
 - `MapView`: routes and areas can be pressed, light up and open a card. `status` on a route puts "48 min Late" on its line, `trip` joins the parts of one trip, and `renderRouteDetails` and `renderAreaDetails` fill the card. If a press on them should do nothing, set `card={false}`.
 - `MapView`: `kinds` shows a key under the map that also hides and shows. A new button opens the map on the whole screen; `fullScreen={false}` takes it away.
 - `MapView`: moving places glide to their next position. A group says how many there are and how many need attention. Names stand on small plates, are not cut at the edge and don't lie under the buttons.
-- Street maps are gray and clearer, with road numbers, one-way streets, tunnels, stations, ferries, airports and useful places. `hide` also takes `"ferries"`, `"airports"` and `"places"`.
+- Street maps are gray and clearer, with road numbers, one-way streets, tunnels, stations, ferries, airports and useful places. Their names give way to markers, plates and buttons. `hide` also takes `"ferries"`, `"airports"` and `"places"`.
 - Repair: the times in `JourneyPlayback` stay on one line, and long times on the ruler of a schedule don't touch each other.

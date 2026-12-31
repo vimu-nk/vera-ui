@@ -49,6 +49,9 @@ const GROWS: Partial<StyleImageMetadata> = {
 export const signName = (kind: string, ink: string, paper: string): string =>
   `${kind}|${ink}|${paper}`;
 
+/** The picture that keeps a spot free of names. */
+export const COVERED = "covered";
+
 /** Draws what `signName` names: a sign of a place, the box of a road number or a one-way arrow. */
 export function drawSign(name: string): [ImageData, Partial<StyleImageMetadata>] | null {
   const [kind = "", ink = "", paper = ""] = name.split("|");
@@ -57,6 +60,8 @@ export function drawSign(name: string): [ImageData, Partial<StyleImageMetadata>]
   if (!pen) return null;
   pen.canvas.width = width * 2;
   pen.canvas.height = height * 2;
+  // Nothing to see: it only keeps the names of the map away from what lies there.
+  if (kind === COVERED) return [pen.getImageData(0, 0, width * 2, height * 2), { pixelRatio: 2 }];
   pen.scale(2, 2);
   pen.strokeStyle = ink;
   pen.fillStyle = paper;

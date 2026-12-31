@@ -51,6 +51,7 @@ function Screen({
   density,
   title,
   bare = false,
+  wide = false,
   className,
 }: {
   of: string;
@@ -59,6 +60,8 @@ function Screen({
   title: string;
   /** Without space around it, for a whole app. */
   bare?: boolean;
+  /** As wide as the page, for a part that takes the width it gets. */
+  wide?: boolean;
   className: string;
 }): ReactElement {
   const query = new URLSearchParams({
@@ -66,6 +69,7 @@ function Screen({
     theme,
     density,
     ...(bare ? { bare: "1" } : {}),
+    ...(wide ? { wide: "1" } : {}),
   });
   // Light or dark is known only in the browser, and a frame that starts wrong loads twice.
   const [ready, setReady] = useState(false);
@@ -236,6 +240,7 @@ export function LiveDemo({
             <Screen
               of={of}
               bare={Boolean(screen)}
+              wide={wide}
               theme={shownTheme}
               density={shownDensity}
               title="The example at the width of a phone"

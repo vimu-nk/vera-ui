@@ -1,6 +1,6 @@
-import type { StyleSpecification } from "maplibre-gl";
+import type { GeoJSONSource, StyleSpecification } from "maplibre-gl";
 import type { StreetDetail, StreetSource } from "../settings";
-import { signName } from "./signs";
+import { COVERED, signName } from "./signs";
 
 export interface StreetColors {
   land: string;
@@ -140,6 +140,10 @@ const TOO_SMALL = [
   "language_school",
 ];
 
+/** The spots where something of the app lies, so no name of the map starts there. */
+export type Taken = Parameters<GeoJSONSource["setData"]>[0];
+export const NOTHING: Taken = { type: "FeatureCollection", features: [] };
+
 /**
  * A street map in grays: clear roads and few words. Color belongs to what an app puts on it, so
  * nothing here is blue but the water.
@@ -149,6 +153,7 @@ export function streetStyle(
   color: StreetColors,
   own: Fonts,
   { hide = [], language = "latin" }: { hide?: readonly StreetDetail[]; language?: string } = {},
+  taken: Taken = NOTHING,
 ): StyleSpecification {
   const seen = (layer: StreetDetail, layers: Layers): Layers =>
     hide.includes(layer) ? [] : layers;
@@ -313,7 +318,10 @@ export function streetStyle(
   return {
     version: 8,
     ...(glyphs ? { glyphs } : {}),
-    sources: { streets: { type: "vector", url: tiles } },
+    sources: {
+      streets: { type: "vector", url: tiles },
+      [COVERED]: { type: "geojson", data: taken },
+    },
     layers: [
       { id: "ground", type: "background", paint: { "background-color": color.land } },
       ...area(
@@ -610,7 +618,7 @@ export function streetStyle(
       ),
       ...seen("names", [
         ...place("towns", ["town", "village"], 8, 15, [8, 12, 14, 13], false),
-        ...place("cities", ["city"], 4, 14, [4, 12, 12, 14], true),
+        ...place("cities", ["city"], 3, 14, [4, 12, 12, 14], true),
         ...place("countries", ["country"], 1, 7, [1, 12, 6, 14], true),
       ]),
       ...(hide.includes("names")
@@ -632,6 +640,13 @@ export function streetStyle(
               paint: { "text-color": color.label, ...halo },
             },
           ] as unknown as Layers)),
+      // The last layer gets its room first, so the names go where nothing of the app lies.
+      {
+        id: COVERED,
+        type: "symbol",
+        source: COVERED,
+        layout: { "icon-image": COVERED, "icon-allow-overlap": true, "icon-padding": 0 },
+      },
     ],
   };
 }

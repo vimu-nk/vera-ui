@@ -10,11 +10,13 @@ const demos = import.meta.glob<{ default: ComponentType }>("../demos/**/*.tsx");
 export function FrameContent(): ReactElement {
   const [Part, setPart] = useState<ComponentType | null>(null);
   const [bare, setBare] = useState(false);
+  const [wide, setWide] = useState(false);
   const { region, units } = useLook();
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const root = document.documentElement;
     setBare(query.has("bare"));
+    setWide(query.has("wide"));
     // After the look of the whole website, which this page reads as well.
     const settle = setTimeout(() => {
       root.dataset.theme = query.get("theme") === "dark" ? "dark" : "light";
@@ -36,7 +38,7 @@ export function FrameContent(): ReactElement {
             )
           ) : (
             <main className="flex min-h-dvh items-center justify-center bg-background p-4 text-text-primary">
-              <div className="max-w-full">
+              <div className={wide ? "w-full" : "max-w-full"}>
                 {Part && (
                   <DemoRouter>
                     <Part />

@@ -893,7 +893,10 @@ export function MapView<Place extends MapPlace = MapPlace>(
         furthest={!moving && camera.zoom <= least + 0.01}
       />
       {size.width > 0 && (
-        <div className="pointer-events-none absolute start-3 bottom-2.5 z-[8] flex items-end gap-4">
+        <div
+          data-map-over=""
+          className="pointer-events-none absolute start-3 bottom-2.5 z-[8] flex items-end gap-4"
+        >
           <ScaleBar
             zoom={Math.round(camera.zoom * 20) / 20}
             lat={Math.round(bounds[1] + bounds[3]) / 2}
@@ -902,7 +905,10 @@ export function MapView<Place extends MapPlace = MapPlace>(
         </div>
       )}
       {wanted === "streets" && streets === "ready" && (
-        <p className="absolute end-0 bottom-0 z-[8] flex max-w-[70%] flex-wrap justify-end gap-x-2 rounded-tl-[4px] bg-map-control px-2 py-0.5 type-legal-01 text-map-tip-text">
+        <p
+          data-map-over=""
+          className="absolute end-0 bottom-0 z-[8] flex max-w-[70%] flex-wrap justify-end gap-x-2 rounded-tl-[4px] bg-map-control px-2 py-0.5 type-legal-01 text-map-tip-text"
+        >
           {settings.source.credit.map((each) => (
             <a
               key={each.href}
