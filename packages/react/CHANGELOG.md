@@ -1,5 +1,13 @@
 # @vera-ui/react
 
+## 1.0.1
+
+### Patch Changes
+
+- f084869: - The instructions for AI tools say how things move, and what a floating surface looks like.
+  - The skill `vera-ui` knows how to update an app to a newer version.
+- @vera-ui/tokens@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
