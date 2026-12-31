@@ -109,7 +109,7 @@ export const Palette = meta.story({
   render: () => (
     <Page
       title="Color"
-      lead="Version 3, confirmed on December 21, 2026: eleven hues on one OKLCH lightness ladder, so the same step looks equally light in every hue. Step 600 and darker pass WCAG AA for text on white. Vera blue is blue 700, #294FB7."
+      lead="Version 4, confirmed on December 31, 2026: eleven hues on one OKLCH lightness ladder, so the same step looks equally light in every hue. Step 600 and darker pass WCAG AA for text on white. Vera blue is blue 700, #2E52AE."
     >
       <Section title="Primitives" note="Raw colors. Components never use them directly.">
         <div className="flex flex-col gap-2">

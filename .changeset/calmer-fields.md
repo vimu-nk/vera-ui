@@ -56,7 +56,7 @@
 - Tables in a text have the gray head of `DataTable`, so it also shows in dark.
 - `Toolbar`: an action with `tone: "danger"` is red in the bar too, not only in the More menu.
 - `TemplateEditor`: blanks are teal, and Insert Field is a quiet button after the lists.
-- `MessageBox`: a `note` is purple and says "Only your team sees this". The key for Send is drawn in Vera's own tooltip. New word: `messageBox.onlyYourTeam`.
+- `MessageBox`: a `note` has a gray bar with a purple lock that says "Only your team sees this". The box no longer has a color of its own. The key for Send is drawn in Vera's own tooltip. New word: `messageBox.onlyYourTeam`.
 - `PhoneInput` is one box as wide as a number, with the country, the extension and a check mark inside. The line below shows only when the first digits are unusual. Screen readers still hear how the number was understood.
 - `CountryPicker`: the letters have no box, and the list is as wide as its field.
 - `PhoneNumber`: all rows are equally high, and Copy shows on hover, with Tab and always on touch screens.
@@ -65,3 +65,5 @@
 - `ErrorPage` takes an `illustration` in place of its icon.
 - The buttons to pause and play in `RivePlayer` have a thin edge.
 - Repair: after Change in `PhoneVerification`, the cursor is in the number again.
+- All colors are calmer: a fifth less color in dark and a tenth less in light. Red loses only half as much. Vera blue is now #2E52AE, before it was #294FB7. The lightness and with it the contrast stay the same. An app with its own brand color keeps that color in light, and gets a calmer one in dark.
+- The ring around the control that has focus is a soft blue. It is as wide as before and has about 5 to 1.

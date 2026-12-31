@@ -78,7 +78,7 @@ export const DidNotSend = meta.story({
   },
 });
 
-/** A note for your own team is purple and says who sees it, so it is never mistaken for a reply. */
+/** A note for your own team has a bar with a purple lock that says who sees it. */
 export const InternalNote = meta.story({
   args: {
     label: "Internal Note",

@@ -1,6 +1,6 @@
 /** A made-up logo: the Vera mark on its own ground. */
 export const mark = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#294FB7"/><path d="M8 9h5l3.6 10L20 9h4.6L18.4 24h-4z" fill="#fff"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#2E52AE"/><path d="M8 9h5l3.6 10L20 9h4.6L18.4 24h-4z" fill="#fff"/></svg>',
 )}`;
 
 export const parcel = {
