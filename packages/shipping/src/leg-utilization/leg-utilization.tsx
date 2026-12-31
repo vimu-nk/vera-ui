@@ -1,21 +1,16 @@
 import { cn } from "@vera-ui/react";
 import {
   type ChartColor,
-  ChartField,
-  chartColor,
   Drawing,
   type DrawnChartProps,
   drawnModel,
-  type FieldDirection,
-  FieldHit,
-  FieldValue,
-  useDirection,
+  drawnMotion,
   useDrawn,
+  useWidth,
   writers,
 } from "@vera-ui/react/chart-kit";
 import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
-import { SpotKey, useSpot } from "../lib/spot-key";
 import { legUtilizationWords } from "../words";
 
 /** What can run out on a vessel. */
@@ -44,8 +39,6 @@ export interface LegUtilizationProps extends Omit<DrawnChartProps, "format"> {
   legs: readonly VesselLeg[];
   /** What the vessel can take. */
   capacity: LegAmounts;
-  /** Legs in rows or in columns. By default, whichever fits their names. */
-  direction?: FieldDirection;
   onSelect?: (leg: VesselLeg) => void;
 }
 
@@ -54,21 +47,22 @@ const MEASURES: { key: keyof LegAmounts; color: ChartColor }[] = [
   { key: "weight", color: 2 },
   { key: "plugs", color: 3 },
 ];
+/** From here on there is hardly anything left to sell. */
+const NEARLY = 0.95;
 
 /**
- * How full the vessel is between ports. Slots, weight and reefer plugs stand side by side, because
- * any one of them can run out first; the one closest to its limit carries the number.
+ * How full the vessel is between ports. Slots, weight and reefer plugs can each run out first, so
+ * every leg has one bar for the one closest to its limit, with its name, and the others in words.
  */
 export function LegUtilization({
   label,
   legs,
   capacity,
-  direction = "auto",
   onSelect,
   className,
 }: LegUtilizationProps): ReactElement {
   const words = useWords("legUtilization", legUtilizationWords);
-  const lit = useSpot();
+  const [box, measured] = useWidth<HTMLDivElement>();
   const measures = MEASURES.filter((each) => capacity[each.key] !== undefined);
   const read = legs.map((leg, i) => {
     const parts = measures.flatMap((measure) => {
@@ -119,13 +113,15 @@ export function LegUtilization({
     );
   });
   const { full, share } = writers({}, settings);
-  const { box, rows } = useDirection(
-    direction,
-    read.map((row) => ({ label: row.name })),
-  );
-  const top = Math.max(1, ...read.flatMap((row) => row.parts.map((part) => part.share)));
-  // Past the line there is room for its number.
-  const domain = [0, top + 0.14] as const;
+  const narrow = (measured || 800) < 560;
+  const told = ({ key, share: filled }: { key: keyof LegAmounts; share: number }) =>
+    filled > 1
+      ? words.over(words[key], share(filled - 1))
+      : filled === 1
+        ? words.isFull(words[key])
+        : filled >= NEARLY
+          ? words.nearlyFull(words[key])
+          : words[key];
 
   return (
     <Drawing
@@ -134,17 +130,6 @@ export function LegUtilization({
       scope={scope}
       className={className}
       onSelect={onSelect && ((id) => onSelect(legs[Number(id)] as VesselLeg))}
-      header={
-        <SpotKey
-          label={words.canRunOut}
-          state={lit}
-          items={measures.map((measure) => ({
-            key: measure.key,
-            name: words[measure.key],
-            color: chartColor(measure.color),
-          }))}
-        />
-      }
       marks={read.map((row) => ({
         id: row.id,
         title: row.name,
@@ -157,7 +142,6 @@ export function LegUtilization({
             full(part.room),
             words[`${part.key}Unit`],
           ),
-          color: part.color,
         })),
         footer:
           row.tight &&
@@ -169,70 +153,72 @@ export function LegUtilization({
       }))}
     >
       {(active) => (
-        <div ref={box}>
-          <ChartField
-            rows={rows}
-            slots={read.map((row) => ({ id: row.id, label: row.name }))}
-            slotSize={measures.length * 11 + 18}
-            height={scope.height ?? 260}
-            domain={domain}
-            ticks={[0, 0.25, 0.5, 0.75, 1]}
-            tick={(value) => share(value)}
-            lines={[{ at: 1, label: words.full, tone: "danger" }]}
-          >
-            {(slot, place, i) => {
-              const row = read[i] as (typeof read)[number];
-              const many = row.parts.length;
-              const step = rows ? 11 : 20;
-              // The number stands at the end of the bar it belongs to.
-              const off = row.tight
-                ? (row.parts.indexOf(row.tight) - (many - 1) / 2) * step - 1
-                : 0;
-              return (
-                <>
-                  <FieldHit id={slot.id} active={active} />
-                  {row.parts.map((part, n) => {
-                    const first = part === row.tight;
-                    const quiet = lit.spot ? lit.spot !== part.key : !first;
-                    const color = chartColor(part.color);
-                    const across = (n - many / 2) * step;
-                    return (
-                      <span
-                        key={part.key}
-                        style={{
-                          ...place.span(0, part.share),
-                          backgroundColor: quiet
-                            ? `color-mix(in oklab, ${color} 42%, var(--vera-plot-surface))`
-                            : color,
-                          ...(rows
-                            ? { top: `calc(50% + ${across}px)`, height: 9 }
-                            : { left: `calc(50% + ${across}px)`, width: 18 }),
-                        }}
-                        className={cn(
-                          "pointer-events-none absolute rounded-drawing",
-                          "transition-[left,bottom,width,height,background-color] reduced-motion:transition-none",
-                        )}
-                      />
-                    );
-                  })}
-                  {row.tight && (
-                    <FieldValue
-                      place={{
-                        ...place,
-                        point: (at) => ({
-                          ...place.point(at),
-                          ...(rows ? { marginTop: off } : { marginLeft: off }),
-                        }),
-                      }}
-                      at={row.tight.share}
-                    >
-                      {share(row.tight.share)}
-                    </FieldValue>
-                  )}
-                </>
-              );
-            }}
-          </ChartField>
+        <div
+          ref={box}
+          aria-hidden="true"
+          className={cn(
+            "grid gap-x-5",
+            narrow
+              ? "grid-cols-[minmax(0,1fr)_auto]"
+              : "grid-cols-[fit-content(34%)_minmax(0,1fr)_auto]",
+          )}
+        >
+          {read.map(({ id, name, parts, tight }) => (
+            <div
+              key={id}
+              data-mark={id}
+              className={cn(
+                "col-span-full grid grid-cols-subgrid gap-y-1.5 border-t border-plot-grid py-3 transition-colors duration-fast-02 first:border-t-0",
+                active === id && "bg-plot-band",
+              )}
+            >
+              <span
+                className={cn(
+                  "type-body-compact-01 text-plot-series-text",
+                  narrow && "col-span-full",
+                )}
+              >
+                {name}
+              </span>
+              <span className="flex min-w-0 flex-col gap-1.5">
+                <span className="flex h-lh items-center type-body-compact-01">
+                  <span className="h-3 w-full overflow-hidden rounded-drawing bg-meter-track">
+                    <span
+                      style={{ width: `${Math.min(1, tight?.share ?? 0) * 100}%`, ...drawnMotion }}
+                      className={cn(
+                        "block h-full transition-[width] reduced-motion:transition-none",
+                        tight && tight.share > 1
+                          ? "bg-meter-fill-danger"
+                          : "bg-chart-categorical-01",
+                      )}
+                    />
+                  </span>
+                </span>
+                <span className="flex flex-wrap gap-x-4 type-helper-01 text-plot-note tabular-nums">
+                  {parts
+                    .filter((part) => part !== tight)
+                    .map((part) => (
+                      <span key={part.key}>{words.part(words[part.key], share(part.share))}</span>
+                    ))}
+                </span>
+              </span>
+              {tight && (
+                <span className="flex flex-col gap-1.5">
+                  <span className="type-body-compact-01 font-semibold text-plot-series-text tabular-nums">
+                    {share(tight.share)}
+                  </span>
+                  <span
+                    className={cn(
+                      "type-helper-01",
+                      tight.share > 1 ? "font-semibold text-meter-text-danger" : "text-plot-note",
+                    )}
+                  >
+                    {told(tight)}
+                  </span>
+                </span>
+              )}
+            </div>
+          ))}
         </div>
       )}
     </Drawing>

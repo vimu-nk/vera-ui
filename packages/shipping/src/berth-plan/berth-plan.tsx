@@ -119,7 +119,7 @@ const GONE =
   "rounded-event border border-event-gray-solid bg-event-gray-solid text-event-gray-solid-text";
 const LINE = 16;
 /** Room for the meters beside the quay. */
-const METERS = 42;
+const METERS = 56;
 
 /** Light while she is expected, solid while she is alongside, gray once she has left. */
 const lookOf = (vessel: BerthVessel, now: number) =>
@@ -715,9 +715,11 @@ function VesselWords({
   const day = (at: number) => clock.weekday(toDay(at, clock.timeZone));
   const from = day(spot.from);
   const to = day(spot.to);
+  // A line without room is left out, because half a time says nothing. The problem may be cut.
+  const fits = (line: string) => line.length * 6.4 <= width - 16;
+  const voyage = [vessel.voyage, vessel.service].filter(Boolean).join(", ");
   const more = [
-    problem,
-    [vessel.voyage, vessel.service].filter(Boolean).join(", "),
+    fits(voyage) ? voyage : (vessel.voyage ?? ""),
     from === to
       ? clock.times(spot.from, spot.to)
       : times.to(`${from} ${clock.time(spot.from)}`, `${to} ${clock.time(spot.to)}`),
@@ -727,8 +729,11 @@ function VesselWords({
     ]
       .filter(Boolean)
       .join(", "),
-  ].filter(Boolean);
-  const lines = more.slice(0, Math.max(0, Math.floor((height - 6 - LINE) / LINE)));
+  ].filter((line) => line && fits(line));
+  const lines = [...(problem ? [problem] : []), ...more].slice(
+    0,
+    Math.max(0, Math.floor((height - 6 - LINE) / LINE)),
+  );
   return (
     <span
       aria-hidden

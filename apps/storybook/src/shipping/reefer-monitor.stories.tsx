@@ -2,7 +2,7 @@ import { ChartFrame, FormatProvider } from "@vera-ui/react";
 import { ReeferMonitor } from "@vera-ui/shipping";
 import { expect } from "storybook/test";
 import preview from "../../.storybook/preview";
-import { reeferList, reefers } from "./data";
+import { NOW, reeferList, reefers } from "./data";
 
 const meta = preview.meta({
   title: "Shipping/Reefer Monitor",
@@ -14,11 +14,14 @@ const meta = preview.meta({
 export const Default = meta.story({
   render: () => (
     <ChartFrame title="Reefers on Board" footer="Read a minute ago">
-      <ReeferMonitor containers={reefers} />
+      <ReeferMonitor containers={reefers} now={NOW} />
     </ChartFrame>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(/4 of 15 reefers need someone now/)).toBeVisible();
+    await expect(canvas.getByText(/5 of 15 reefers need a look/)).toBeVisible();
+    // The reason, and how long it has lasted.
+    await expect(canvas.getByText("4.7° Too Warm")).toBeVisible();
+    await expect(canvas.getByText("for 6 h 20 min")).toBeVisible();
   },
 });
 
@@ -35,8 +38,19 @@ export const Fahrenheit = meta.story({
   render: () => (
     <FormatProvider units="imperial">
       <ChartFrame title="Reefers on Board">
-        <ReeferMonitor containers={reefers.slice(0, 8)} />
+        <ReeferMonitor containers={reefers.slice(0, 8)} now={NOW} />
       </ChartFrame>
     </FormatProvider>
+  ),
+});
+
+export const OnPhone = meta.story({
+  name: "On a Phone",
+  render: () => (
+    <div className="max-w-[360px]">
+      <ChartFrame title="Reefers on Board">
+        <ReeferMonitor containers={reefers} now={NOW} />
+      </ChartFrame>
+    </div>
   ),
 });

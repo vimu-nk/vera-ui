@@ -11,6 +11,7 @@ import {
 } from "@vera-ui/react/chart-kit";
 import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { softArea } from "../lib/paint";
 import { containerJourneyWords, shippingWords } from "../words";
 
 export interface JourneyStep {
@@ -158,11 +159,17 @@ export function ContainerJourney({
                         style={{ height: `${share * 0.86}%`, ...drawnMotion }}
                         className="flex w-full overflow-hidden rounded-t-drawing transition-[height] reduced-motion:transition-none"
                       >
-                        <span className="h-full flex-1 bg-chart-categorical-01" />
+                        <span
+                          style={softArea("var(--vera-color-chart-categorical-01)")}
+                          className="h-full flex-1 border-t-2"
+                        />
                         {over > 0 && (
                           <span
-                            style={{ width: `${(over / step.days) * 100}%` }}
-                            className="h-full border-s border-(--vera-plot-surface) bg-meter-fill-warning"
+                            style={{
+                              width: `${(over / step.days) * 100}%`,
+                              ...softArea("var(--vera-meter-fill-warning)"),
+                            }}
+                            className="ms-px h-full border-t-2"
                           />
                         )}
                       </span>

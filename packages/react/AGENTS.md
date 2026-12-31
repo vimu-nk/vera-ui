@@ -33,6 +33,8 @@ all of it before you build or change a screen.
      focus ring as it is.
    - A bar of tools shows what people use most. The rest goes into a few menus with a clear name, not into a long
      row of equal icons and not behind three dots.
+   - What needs somebody comes first, with the reason and since when. What is fine stays small, below it.
+     Each row says one thing: the value that decides, with its name, and the rest in quiet words.
    - Icons beside text: `h-lh shrink-0` on the Icon, never a margin that you tried out. It then stands in the
      middle of the first line. The row people are on is `bg-layer-01-selected` with `text-text-selected`.
    - Charts: words in a chart have no outline. A line over bars takes `line-1` to `line-8` as its color, and
@@ -574,6 +576,8 @@ Each heading is the entry to import from. Everything under `@vera-ui/react/` als
 - `EquipmentBalance`: Which depot has too many empty containers, and which one too few.
 - `FreeTimeClock`: How many free days are left, and what it costs after them.
 - `CarbonRating`, `carbonLetter`: The rating of a vessel from A to E, and where the year will end.
+- `ContainerTracking`: One container step by step, with what is planned, expected and really happened.
+- `SpaceBySailing`: What is still free on the next sailings, for contracts, spot and feeders.
 
 ### `@vera-ui/shipping/map`
 

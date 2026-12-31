@@ -5,18 +5,24 @@ import {
   Warning,
   WarningOctagon,
 } from "@phosphor-icons/react";
-import { cn, formatValue, Icon, type IconComponent } from "@vera-ui/react";
+import { cn, type DateValue, formatValue, Icon, type IconComponent } from "@vera-ui/react";
 import {
   Drawing,
   type DrawnChartProps,
   drawnModel,
   minus,
+  readDate,
+  resolveLocale,
   useDrawn,
+  useNow,
+  useWidth,
 } from "@vera-ui/react/chart-kit";
 import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { momentOf } from "../lib/calls";
 import { SpotKey, useSpot } from "../lib/spot-key";
-import { reeferMonitorWords } from "../words";
+import { lasting } from "../lib/write";
+import { reeferMonitorWords, shippingWords } from "../words";
 
 export interface ReeferReading {
   /** "VERU 482910 6" */
@@ -29,6 +35,8 @@ export interface ReeferReading {
   power?: boolean;
   /** An alarm from the unit itself: "Compressor fault". */
   alarm?: string;
+  /** Since when something is wrong. It then says for how long. */
+  since?: DateValue;
   /** Earlier readings, oldest first, evenly spaced. */
   history?: readonly number[];
   /** "Bay 14, Row 08" or "Block R2" */
@@ -46,10 +54,12 @@ export interface ReeferMonitorProps extends Omit<DrawnChartProps, "format"> {
   tolerance?: number;
   /** From how many degrees it is an alarm. @default 3 */
   alarmFrom?: number;
-  /** `sm` fits hundreds on one screen. @default "md" */
+  /** `sm` draws one small tile for each, so hundreds fit on one screen. @default "md" */
   size?: "sm" | "md";
-  /** Puts the ones that need someone first. @default true */
+  /** Puts the worst first. @default true */
   worstFirst?: boolean;
+  /** The moment shown as now. @default the current time */
+  now?: DateValue;
   onSelect?: (container: ReeferReading) => void;
 }
 
@@ -90,7 +100,10 @@ const ORDER: readonly State[] = ["alarm", "off", "silent", "drifting", "ok"];
 /** At −10 °C and below the cargo is frozen, and colder than set does it no harm. */
 const FROZEN = -10;
 
-/** Many reefers on one screen: set temperature against actual, with the ones in trouble first. */
+/**
+ * Many reefers on one screen. The ones that need a look come first, with the reason and how long it
+ * has lasted. All the others are small.
+ */
 export function ReeferMonitor({
   label,
   containers,
@@ -98,10 +111,16 @@ export function ReeferMonitor({
   alarmFrom = 3,
   size = "md",
   worstFirst = true,
+  now: given,
   onSelect,
   className,
 }: ReeferMonitorProps): ReactElement {
   const words = useWords("reeferMonitor", reeferMonitorWords);
+  const common = useWords("shipping", shippingWords);
+  const clock = useNow();
+  const now = given === undefined ? clock : readDate(given).getTime();
+  const [box, measured] = useWidth<HTMLDivElement>();
+  const narrow = (measured || 800) < 620;
   const lit = useSpot();
   const read = containers.map((reefer) => {
     const off = reefer.actual === null ? null : reefer.actual - reefer.set;
@@ -121,13 +140,14 @@ export function ReeferMonitor({
   const sorted = worstFirst
     ? [...read].sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || b.drift - a.drift)
     : read;
+  const needy = sorted.filter((each) => each.state !== "ok");
+  const calm = sorted.filter((each) => each.state === "ok");
   const count = (state: State) => read.filter((each) => each.state === state).length;
 
   const { model, scope, settings } = useDrawn((s) => {
     const degrees = (value: number) =>
       minus(formatValue(value, { type: "unit", unit: "celsius", decimals: 1 }, s));
-    const bad = sorted.filter((each) => each.state === "alarm" || each.state === "off");
-    const worst = bad[0];
+    const worst = needy.find((each) => each.state === "alarm" || each.state === "off");
     const all = writeCount(read.length, s.locale);
     return drawnModel(
       {
@@ -149,7 +169,7 @@ export function ReeferMonitor({
           values: { set: reefer.set, actual: reefer.actual, state: ORDER.indexOf(state) },
         })),
         takeaway: worst
-          ? `${words.needHelp(bad.length, read.length, all)} ${
+          ? `${words.needHelp(needy.length, read.length, all)} ${
               worst.state === "off"
                 ? words.hasNoPower(worst.reefer.number)
                 : worst.reefer.alarm
@@ -160,7 +180,9 @@ export function ReeferMonitor({
                       degrees(worst.reefer.set),
                     )
             }`
-          : (count("drifting") ? words.noAlarms : words.allInRange)(read.length, all),
+          : needy.length > 0
+            ? words.needHelp(needy.length, read.length, all)
+            : words.allInRange(read.length, all),
       },
       s,
     );
@@ -168,10 +190,17 @@ export function ReeferMonitor({
   const degrees = (value: number, decimals = 1) =>
     minus(formatValue(value, { type: "unit", unit: "celsius", decimals }, settings));
   // A difference has no zero point to move, only a size.
-  const apart = (value: number) => {
-    const shown = settings.units === "imperial" ? value * 1.8 : value;
-    return `${shown > 0 ? "+" : shown < 0 ? "−" : ""}${Math.abs(shown).toFixed(1)}`;
-  };
+  const far = (value: number) =>
+    (Math.abs(value) * (settings.units === "imperial" ? 1.8 : 1)).toLocaleString(
+      resolveLocale(settings.locale),
+      { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+    );
+  const apart = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${far(value)}`;
+  const reasonOf = ({ reefer, off, state }: (typeof read)[number]) =>
+    reefer.alarm ??
+    (off === null || state === "off"
+      ? words[state]
+      : (off > 0 ? words.tooWarm : words.tooCold)(far(off)));
 
   return (
     <Drawing
@@ -187,23 +216,25 @@ export function ReeferMonitor({
         })
       }
       header={
-        <SpotKey
-          label={words.states}
-          state={lit}
-          items={ORDER.filter((state) => count(state) > 0).map((state) => ({
-            key: state,
-            name: words[state],
-            mark: (
-              <Icon
-                icon={STATES[state].icon}
-                size={14}
-                weight="fill"
-                className={STATES[state].text}
-              />
-            ),
-            value: count(state),
-          }))}
-        />
+        size === "sm" && (
+          <SpotKey
+            label={words.states}
+            state={lit}
+            items={ORDER.filter((state) => count(state) > 0).map((state) => ({
+              key: state,
+              name: words[state],
+              mark: (
+                <Icon
+                  icon={STATES[state].icon}
+                  size={14}
+                  weight="fill"
+                  className={STATES[state].text}
+                />
+              ),
+              value: count(state),
+            }))}
+          />
+        )
       }
       marks={sorted.map(({ reefer, off, state }) => ({
         id: reefer.number,
@@ -223,31 +254,24 @@ export function ReeferMonitor({
         footer: reefer.alarm ?? words[state],
       }))}
     >
-      {(active) => (
-        <div
-          aria-hidden="true"
-          className={cn("grid", size === "sm" ? "gap-1" : "gap-2")}
-          style={{
-            gridTemplateColumns: `repeat(auto-fill, minmax(${size === "sm" ? 46 : 148}px, 1fr))`,
-          }}
-        >
-          {sorted.map(({ reefer, off, state }) => {
-            const look = STATES[state];
-            const box = cn(
-              "min-w-0 rounded-plot border transition-opacity duration-fast-02",
-              look.box,
-              lit.spot && lit.spot !== state && "opacity-25",
-              active === reefer.number && "outline-2 outline-drawing-active",
-            );
-            if (size === "sm")
+      {(active) =>
+        size === "sm" ? (
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-[repeat(auto-fill,minmax(46px,1fr))] gap-1"
+          >
+            {sorted.map(({ reefer, off, state }) => {
+              const look = STATES[state];
               return (
                 <span
                   key={reefer.number}
                   data-mark={reefer.number}
                   className={cn(
-                    box,
-                    "flex h-8 items-center justify-center font-condensed text-[13px] leading-none tabular-nums",
+                    "flex h-8 min-w-0 items-center justify-center rounded-plot border font-condensed text-[13px] leading-none tabular-nums transition-opacity duration-fast-02",
+                    look.box,
                     state === "ok" ? "text-plot-series-text" : cn("font-semibold", look.text),
+                    lit.spot && lit.spot !== state && "opacity-25",
+                    active === reefer.number && "outline-2 outline-drawing-active",
                   )}
                 >
                   {state === "off" || state === "silent" || off === null ? (
@@ -257,46 +281,120 @@ export function ReeferMonitor({
                   )}
                 </span>
               );
-            return (
-              <span
-                key={reefer.number}
-                data-mark={reefer.number}
-                className={cn(box, "flex flex-col gap-1.5 px-2.5 py-2")}
-              >
-                <span className="flex items-center justify-between gap-1">
-                  <span className="truncate font-condensed text-[13px] leading-4 text-plot-series-text">
-                    {reefer.number}
-                  </span>
-                  <Icon
-                    icon={look.icon}
-                    size={16}
-                    weight="fill"
-                    className={cn("shrink-0", look.text)}
-                  />
-                </span>
-                <span className="type-heading-03 whitespace-nowrap text-plot-series-text tabular-nums">
-                  {reefer.actual === null ? "–" : degrees(reefer.actual)}
-                </span>
-                <Trace reefer={reefer} tolerance={reefer.tolerance ?? tolerance} line={look.line} />
-                <span className="flex justify-between gap-2 type-helper-01 whitespace-nowrap text-plot-note tabular-nums">
-                  {!reefer.alarm && (
-                    <span>
-                      {words.setTo(degrees(reefer.set, Number.isInteger(reefer.set) ? 0 : 1))}
-                    </span>
+            })}
+          </div>
+        ) : (
+          <div ref={box} aria-hidden="true" className="flex flex-col gap-4">
+            {needy.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <GroupName count={needy.length}>{words.needsLook}</GroupName>
+                <div
+                  className={cn(
+                    "grid gap-x-5",
+                    narrow
+                      ? "grid-cols-[minmax(0,1fr)_auto]"
+                      : "grid-cols-[auto_auto_minmax(0,1fr)_6rem_auto]",
                   )}
-                  {/* What is wrong: the unit's own words, or how far off it is. */}
-                  <span
-                    className={cn("truncate", state !== "ok" && cn("font-semibold", look.text))}
-                  >
-                    {reefer.alarm ?? (state === "off" || off === null ? words[state] : apart(off))}
-                  </span>
-                </span>
-              </span>
-            );
-          })}
-        </div>
-      )}
+                >
+                  {needy.map((each) => {
+                    const { reefer, state } = each;
+                    const look = STATES[state];
+                    const why = (
+                      <span
+                        className={cn(
+                          "flex items-start gap-1.5 type-body-compact-01 font-semibold",
+                          look.text,
+                        )}
+                      >
+                        <Icon icon={look.icon} size={16} weight="fill" className="h-lh shrink-0" />
+                        {reasonOf(each)}
+                      </span>
+                    );
+                    const since = reefer.since !== undefined && (
+                      <span className="type-body-compact-01 text-plot-note tabular-nums">
+                        {words.lasts(lasting(now - momentOf(reefer.since), common))}
+                      </span>
+                    );
+                    return (
+                      <div
+                        key={reefer.number}
+                        data-mark={reefer.number}
+                        className={cn(
+                          "col-span-full grid grid-cols-subgrid items-center gap-y-1 border-t border-plot-grid py-2.5 transition-colors duration-fast-02",
+                          active === reefer.number && "bg-plot-band",
+                        )}
+                      >
+                        <span className="flex min-w-0 flex-col">
+                          <span className="type-body-compact-01 whitespace-nowrap text-plot-series-text tabular-nums">
+                            {reefer.number}
+                          </span>
+                          {reefer.place && (
+                            <span className="type-helper-01 text-plot-note">{reefer.place}</span>
+                          )}
+                        </span>
+                        {!narrow && why}
+                        {!narrow && <span>{since}</span>}
+                        {!narrow && (
+                          <Trace
+                            reefer={reefer}
+                            tolerance={reefer.tolerance ?? tolerance}
+                            line={look.line}
+                          />
+                        )}
+                        <span className="flex items-baseline justify-end gap-3 whitespace-nowrap tabular-nums">
+                          <span className="type-heading-compact-02 text-plot-series-text">
+                            {reefer.actual === null ? "–" : degrees(reefer.actual)}
+                          </span>
+                          <span className="type-helper-01 text-plot-note">
+                            {words.setTo(degrees(reefer.set, Number.isInteger(reefer.set) ? 0 : 1))}
+                          </span>
+                        </span>
+                        {narrow && (
+                          <span className="col-span-full flex flex-wrap gap-x-3">
+                            {why}
+                            {since}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {calm.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <GroupName count={calm.length}>{words.ok}</GroupName>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-1.5">
+                  {calm.map(({ reefer }) => (
+                    <span
+                      key={reefer.number}
+                      data-mark={reefer.number}
+                      className={cn(
+                        "flex justify-between gap-2 rounded-plot border border-plot-tip-border px-2.5 py-1.5 type-label-01 whitespace-nowrap text-plot-note tabular-nums",
+                        active === reefer.number && "outline-2 outline-drawing-active",
+                      )}
+                    >
+                      {reefer.number}
+                      <span className="font-semibold text-plot-series-text">
+                        {degrees(reefer.actual as number)}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      }
     </Drawing>
+  );
+}
+
+function GroupName({ count, children }: { count: number; children: string }): ReactElement {
+  return (
+    <span className="type-body-compact-01 font-semibold text-plot-series-text">
+      {children} <span className="font-normal text-plot-note tabular-nums">{count}</span>
+    </span>
   );
 }
 

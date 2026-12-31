@@ -1,0 +1,43 @@
+---
+title: Space by Sailing
+description: "What is still free on the next sailings, for contracts, spot and feeders."
+group: Shipping
+order: 20
+package: "@vera-ui/shipping"
+parts: [SpaceBySailing]
+keywords: [allotment, allocation, booking, sold out, capacity, teu]
+---
+
+<LiveDemo of="space-by-sailing/live" wide />
+
+## When to Use It
+
+Use it where people take bookings and ask what they can still sell.
+
+To see where the vessel itself is full, by slots, weight or plugs, use a [Leg Utilization](/components/leg-utilization).
+
+## How It Works
+
+The space of a sailing is split into shares that are sold on their own, such as contracts, the spot market and feeders. Each share says how much is sold, and what is free.
+
+A full share says Sold Out, which is good news and stays calm. Only a share that sold more than it may is red.
+
+`onSelect` opens the bookings of a share.
+
+## Do and Don't
+
+**Put the next sailing first.** Its space is gone soonest.
+
+**Don't hide a share that is sold out.** People look for it, and then ask by phone.
+
+## Settings
+
+<Props of="SpaceBySailing" />
+
+<Props of="SailingSpace" title="Each Sailing" />
+
+<Props of="SpaceShare" title="Each Share" />
+
+## Related
+
+<Related pages={["leg-utilization", "cut-off-times", "vessel-schedule", "capacity-row"]} />

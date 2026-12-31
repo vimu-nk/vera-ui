@@ -29,4 +29,7 @@ export const PlanAgainstActual = meta.story({
       <PortRotation calls={rotation} now={NOW} view="time" />
     </ChartFrame>
   ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("At Sea")).toBeVisible();
+  },
 });

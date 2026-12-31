@@ -59,6 +59,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
   small plate, never with an outline, and nothing lies under the buttons of the map. What moves glides there, it never jumps.
 - Yellow only means a warning. A note for the own team has a gray bar with a purple
   lock and never a purple ground, a blank that the app fills in is teal, and a name is blue.
+- What needs somebody comes first, with its reason and since when. What is fine stays small, below it. Each row says one
+  thing: the value that decides, with its name, and the rest in quiet words (`ReeferMonitor`, `LegUtilization`).
 - A bar of tools shows what people use most. The rest goes into a few menus with a clear name (`EditorBar`), never into
   a long row of equal icons or behind three dots. What a menu inserts, `/` on an empty line offers too.
 - A field for one thing is one box: country, number, extension and check mark of a phone number stand in one, as wide as a

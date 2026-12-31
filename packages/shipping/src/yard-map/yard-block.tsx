@@ -13,6 +13,7 @@ import {
 } from "@vera-ui/react/chart-kit";
 import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { soften } from "../lib/paint";
 import { shippingWords, yardBlockWords } from "../words";
 
 export interface YardBlockProps extends Omit<DrawnChartProps, "format"> {
@@ -68,7 +69,7 @@ export function YardBlock({
   const cut = Math.min(26, 150 / rows);
   const cell = Math.min(34, ((side ? width - cut * rows - 74 : width) - 26) / stacks.length);
   const deep = Math.max(16, Math.min(28, cell));
-  const scale = stepScale([0, tiers]);
+  const scale = soften(stepScale([0, tiers]));
   const every = Math.max(1, Math.ceil(18 / cell));
 
   return (
@@ -184,12 +185,9 @@ export function YardBlock({
                             className={cn(
                               "flex-1 rounded-drawing transition-colors duration-fast-02",
                               here
-                                ? cn(
-                                    "container-ribs text-white",
-                                    row === r
-                                      ? "bg-drawing-pin-background"
-                                      : "bg-chart-categorical-01",
-                                  )
+                                ? row === r
+                                  ? "bg-drawing-pin-background"
+                                  : "bg-accent-blue-solid"
                                 : "border border-dashed border-shipping-slot-line",
                             )}
                           />

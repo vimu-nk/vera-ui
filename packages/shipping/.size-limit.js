@@ -18,6 +18,8 @@ const one = (name, limit) => ({
 export default [
   one("BayPlan", "9 kB"),
   one("VesselProfile", "9 kB"),
+  one("ContainerTracking", "9 kB"),
+  one("SpaceBySailing", "9 kB"),
   one("YardMap", "9 kB"),
   one("FreeTimeClock", "9 kB"),
   one("BerthPlan", "14 kB"),
@@ -26,5 +28,5 @@ export default [
   one("ScheduleRecovery", "11 kB"),
   one("CutOffTimes", "11 kB"),
   { name: "VesselMap", path: "dist/map.js", import: "{ VesselMap }", limit: "6 kB", ignore },
-  { name: "All parts", path: "dist/index.js", import: "*", limit: "70 kB", ignore },
+  { name: "All parts", path: "dist/index.js", import: "*", limit: "74 kB", ignore },
 ];

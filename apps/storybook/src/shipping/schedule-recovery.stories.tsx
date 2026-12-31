@@ -43,6 +43,10 @@ export const Overview = meta.story({
     await expectInLine(faster, canvas.getByText("Sail Faster"));
     await userEvent.click(faster);
     await waitFor(() => expect(canvas.getByText("She is back on time from Norfolk")).toBeVisible());
+    // All dates open on demand.
+    await userEvent.click(canvas.getByRole("button", { name: "Show All Dates" }));
+    await expect(canvas.getByRole("table", { name: "Vera Horizon, 612W, Dates" })).toBeVisible();
+    await expect(canvas.getByText("Skipped")).toBeVisible();
     await settled();
   },
 });
@@ -66,7 +70,7 @@ export const NotPossible = meta.story({
           id: "carbon",
           name: "Carbon",
           value: (option) => Math.round((option.fuel ?? 0) * 3.114),
-          write: (n) => (n === 0 ? "No change" : `${n > 0 ? "+" : "−"}${Math.abs(n)} t CO₂`),
+          write: (n) => (n === 0 ? "No Change" : `${n > 0 ? "+" : "−"}${Math.abs(n)} t CO₂`),
           better: "lower",
         },
       ]}

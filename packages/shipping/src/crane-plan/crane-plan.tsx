@@ -788,7 +788,7 @@ function CraneList({
                     onClick={() => onOpen(item.id)}
                     className="flex w-full cursor-pointer items-center gap-3 bg-transparent px-3 py-2.5 text-start outline-none hover:bg-schedule-background-hover focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2"
                   >
-                    <span className="w-12 shrink-0 type-label-01 text-schedule-text tabular-nums">
+                    <span className="w-16 shrink-0 whitespace-nowrap type-label-01 text-schedule-text tabular-nums">
                       <span className="block font-medium text-schedule-title">
                         {clock.time(spot.from)}
                       </span>

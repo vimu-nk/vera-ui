@@ -64,6 +64,13 @@ export const Overview = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: /^Vera Pearl.*750 m to 972 m/ })).toBeVisible(),
     );
+    // The meters beside the quay have all their digits.
+    for (const each of canvas.getAllByText(/^[\d,]+ m$/, { selector: "text" })) {
+      const quay = each.closest("svg") as SVGSVGElement;
+      await expect(each.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        quay.getBoundingClientRect().left,
+      );
+    }
     await settled();
   },
 });

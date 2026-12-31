@@ -30,6 +30,11 @@ export {
 } from "./carbon-rating/cii";
 export type { ContainerJourneyProps, JourneyStep } from "./container-journey/container-journey";
 export { ContainerJourney } from "./container-journey/container-journey";
+export type {
+  ContainerTrackingProps,
+  TrackingStep,
+} from "./container-tracking/container-tracking";
+export { ContainerTracking } from "./container-tracking/container-tracking";
 export type { CraneChange, CranePlanProps } from "./crane-plan/crane-plan";
 export { CranePlan } from "./crane-plan/crane-plan";
 export type { CraneColor, CraneJob, CraneRules, PlannedCrane } from "./crane-plan/cranes";
@@ -68,6 +73,12 @@ export type {
   ScheduleRecoveryProps,
 } from "./schedule-recovery/schedule-recovery";
 export { ScheduleRecovery } from "./schedule-recovery/schedule-recovery";
+export type {
+  SailingSpace,
+  SpaceBySailingProps,
+  SpaceShare,
+} from "./space-by-sailing/space-by-sailing";
+export { SpaceBySailing } from "./space-by-sailing/space-by-sailing";
 export type { FuelPoint, SpeedFuelCurveProps } from "./speed-fuel-curve/speed-fuel-curve";
 export { fuelCurve, SpeedFuelCurve } from "./speed-fuel-curve/speed-fuel-curve";
 export type {

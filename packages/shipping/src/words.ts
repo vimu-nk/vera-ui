@@ -90,6 +90,12 @@ export const bayPlanWords = {
   stack: (weight: string) => `Stack: ${weight}`,
   stackOf: (weight: string, limit: string) => `Stack: ${weight} of ${limit}`,
 
+  // The stacks over the weight limit, beside the drawing.
+  needsLook: "Needs a Look",
+  stackOnDeck: (row: string) => `Stack ${row}, Deck`,
+  stackInHold: (row: string) => `Stack ${row}, Hold`,
+  pressToSee: "Press one to see the stack in the plan.",
+
   // The sentences over the drawing.
   full: (share: string, count: number, written: string) =>
     `${share} full, with ${written} ${container(count)}.`,
@@ -253,6 +259,18 @@ export const containerJourneyWords = {
     `${step} takes ${written} ${day(days)} longer than planned.`,
 };
 
+/** One container on its way, step by step. */
+export const containerTrackingWords = {
+  /** The steps, for screen readers. */
+  steps: (container: string) => `${container}, Steps`,
+  // What the time of a step is.
+  actual: "Actual",
+  expected: "Expected",
+  planned: "Planned",
+  noTime: "No Time Yet",
+  localTimes: "Times are local to each place.",
+};
+
 /** The last moments for documents and containers. */
 export const cutOffTimesWords = {
   documents: "Documents",
@@ -350,7 +368,6 @@ export const legUtilizationWords = {
   name: "Leg Utilization",
   leg: "Leg",
   fromTo: (from: string, to: string) => `${from} to ${to}`,
-  canRunOut: "What Can Run Out",
   slots: "Slots",
   weight: "Weight",
   plugs: "Reefer Plugs",
@@ -359,7 +376,12 @@ export const legUtilizationWords = {
   plugsUnit: "plugs",
   used: (share: string, used: string, room: string, unit: string) =>
     `${share}, ${used} of ${room} ${unit}`,
-  full: "Full",
+  /** Under the bar: "Weight 72%". */
+  part: (name: string, share: string) => `${name} ${share}`,
+  // What the bar stands for, beside it.
+  nearlyFull: (name: string) => `${name}, Nearly Full`,
+  isFull: (name: string) => `${name}, Full`,
+  over: (name: string, share: string) => `${name}, ${share} Over`,
   slotsRunOut: "Slots run out first",
   weightRunsOut: "Weight runs out first",
   plugsRunOut: "Reefer Plugs run out first",
@@ -380,7 +402,10 @@ export const portRotationWords = {
   arrival: "Arrival",
   departure: "Departure",
   againstThePlan: "Against the Plan",
-  barsNote: "The thin bar is the plan, the thick one is what happened or is expected.",
+  // What the bars and lines on the clock are.
+  planBar: "Plan",
+  realBar: "Happened or Expected",
+  wayLine: "At Sea",
   localTimes: "Times are local to each port.",
   // The sentences over the drawing. `late` is one of the three below.
   inPort: (port: string, late: string) => `In ${port} now, arrived ${late}.`,
@@ -406,14 +431,18 @@ export const reeferMonitorWords = {
   silent: "No Signal",
   drifting: "Drifting",
   ok: "In Range",
+  needsLook: "Needs a Look",
+  // How far it is off, in the degrees of the reader.
+  tooWarm: (degrees: string) => `${degrees}° Too Warm`,
+  tooCold: (degrees: string) => `${degrees}° Too Cold`,
+  lasts: (time: string) => `for ${time}`,
   // The sentences over the drawing.
   needHelp: (count: number, all: number, written: string) =>
-    `${count} of ${written} ${reefer(all)} ${count === 1 ? "needs" : "need"} someone now.`,
+    `${count} of ${written} ${reefer(all)} ${count === 1 ? "needs" : "need"} a look.`,
   hasNoPower: (container: string) => `${container} has no power.`,
   reports: (container: string, alarm: string) => `${container} reports: ${alarm.toLowerCase()}.`,
   isAt: (container: string, actual: string, set: string) =>
     `${container} is at ${actual}, set to ${set}.`,
-  noAlarms: (all: number, written: string) => `All ${written} ${reefer(all)} are free of alarms.`,
   allInRange: (all: number, written: string) => `All ${written} ${reefer(all)} are in range.`,
 };
 
@@ -423,17 +452,21 @@ export const scheduleRecoveryWords = {
   options: "Options",
   optionsFor: (voyage: string) => `${voyage}, Options`,
   recommended: "Recommended",
-  /** Read out. */
-  best: "(best)",
+  /** Beside the best value in a row. */
+  best: "Best",
+  howLate: "How Late at Each Port",
+  datesFor: (voyage: string) => `${voyage}, Dates`,
+  showDates: "Show All Dates",
+  hideDates: "Hide Dates",
   backOnTime: "Back on Time",
   from: (port: string) => `From ${port}`,
-  notOnThisVoyage: "Not on this voyage",
+  notOnThisVoyage: "Not on This Voyage",
   fuel: "Fuel",
   cost: "Cost",
   bookings: "Bookings Affected",
-  noChange: "No change",
+  noChange: "No Change",
   none: "None",
-  notKnown: "Not known",
+  notKnown: "Not Known",
   // What the chosen one does. `leftOut` names the ports she doesn't call at.
   isBack: (port: string, leftOut?: string) =>
     `She is back on time from ${port}${leftOut ? `, with ${leftOut} left out` : ""}`,
@@ -599,6 +632,26 @@ export const yardMapWords = {
   manyOver: (count: number, limit: string) => `${count} blocks are over ${limit}.`,
 };
 
+/** What is sold and what is free on the next sailings. */
+export const spaceBySailingWords = {
+  name: "Space by Sailing",
+  sailing: "Sailing",
+  sold: "Sold",
+  room: "Room",
+  leaves: (date: string) => `Leaves ${date}`,
+  free: (amount: string) => `${amount} Free`,
+  soldOut: "Sold Out",
+  over: (amount: string) => `${amount} Over`,
+  // The sentences over the drawing. `share` is "Spot", `sailing` is "Vera Horizon, 612W".
+  isOver: (share: string, sailing: string, amount: string) =>
+    `${share} on ${sailing} is ${amount} TEU over its share.`,
+  manyOver: (count: number, written: string) => `${written} shares are over.`,
+  isSoldOut: (share: string, sailing: string) => `${share} on ${sailing} is sold out.`,
+  manySoldOut: (count: number, written: string) => `${written} shares are sold out.`,
+  mostRoom: (share: string, sailing: string, amount: string) =>
+    `The most room is ${share} on ${sailing}, with ${amount} TEU free.`,
+};
+
 /** Every word in the shipping parts, in English, by part: the starting point for a translation. */
 export const englishShippingWords = {
   shipping: shippingWords,
@@ -610,6 +663,7 @@ export const englishShippingWords = {
   craneProductivity: craneProductivityWords,
   carbonRating: carbonRatingWords,
   containerJourney: containerJourneyWords,
+  containerTracking: containerTrackingWords,
   cutOffTimes: cutOffTimesWords,
   equipmentBalance: equipmentBalanceWords,
   freeTimeClock: freeTimeClockWords,
@@ -617,6 +671,7 @@ export const englishShippingWords = {
   portRotation: portRotationWords,
   reeferMonitor: reeferMonitorWords,
   scheduleRecovery: scheduleRecoveryWords,
+  spaceBySailing: spaceBySailingWords,
   speedFuelCurve: speedFuelCurveWords,
   vesselMap: vesselMapWords,
   vesselProfile: vesselProfileWords,

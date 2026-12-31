@@ -15,7 +15,7 @@ export const Default = meta.story({
   render: () => (
     <ChartFrame
       title="How Full Between Ports"
-      help="The strong bar is what runs out first on that leg."
+      help="The bar is what runs out first on that leg. The others stand under it."
       footer="Voyage 612W, 8,200 TEU"
     >
       <LegUtilization legs={legs} capacity={capacity} />
@@ -23,14 +23,29 @@ export const Default = meta.story({
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText(/Los Angeles to Savannah/)[0]).toBeInTheDocument();
+    await expect(canvas.getByText("Weight, Nearly Full")).toBeVisible();
   },
 });
 
-export const InRows = meta.story({
-  name: "In Rows",
+export const OverTheLimit = meta.story({
+  name: "Over the Limit",
   render: () => (
     <ChartFrame title="How Full Between Ports">
-      <LegUtilization legs={legs} capacity={capacity} direction="rows" />
+      <LegUtilization legs={legs} capacity={{ ...capacity, weight: 90_000 }} />
     </ChartFrame>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Weight, 6% Over")).toBeVisible();
+  },
+});
+
+export const OnPhone = meta.story({
+  name: "On a Phone",
+  render: () => (
+    <div className="max-w-[360px]">
+      <ChartFrame title="How Full Between Ports">
+        <LegUtilization legs={legs} capacity={capacity} />
+      </ChartFrame>
+    </div>
   ),
 });

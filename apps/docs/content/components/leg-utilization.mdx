@@ -18,17 +18,15 @@ For one number against its limit, use a [Capacity Row](/components/capacity-row)
 
 ## How It Works
 
-A vessel can be full in three ways: no slots, too heavy, or no plugs for reefers. The strong bar is the one that runs out first on that leg.
+A vessel can be full in three ways: no slots, too heavy, or no plugs for reefers. The bar is the one that runs out first on that leg, with its name beside it. The others stand under it in words. From 95 percent on it says Nearly Full, and over the limit it is red.
 
 If a port is shallow, less fits on the way there. Give that leg a `capacity` of its own.
 
-## Examples
+## Do and Don't
 
-### In Rows
+**Read the name, not only the percent.** A leg with free slots can be full by weight, and then a light box still fits.
 
-Rows give long port names more room, and suit a phone.
-
-<Demo of="leg-utilization/rows" wide />
+**Don't add up the legs.** An average hides the one leg that is full.
 
 ## Settings
 
@@ -40,4 +38,4 @@ Rows give long port names more room, and suit a phone.
 
 ## Related
 
-<Related pages={["vessel-profile", "capacity-row", "bar-chart"]} />
+<Related pages={["vessel-profile", "space-by-sailing", "capacity-row"]} />
