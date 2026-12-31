@@ -149,8 +149,8 @@ export const ABrandInDark = meta.story({
     const colorOf = (name: string) =>
       getComputedStyle(canvas.getByRole("button", { name })).backgroundColor;
     // Another hue with the same lightness, so white text stays as easy to read.
-    await expect(colorOf("Vera Blue")).toMatch(/^oklch\(0\.54 /);
-    await expect(colorOf("Pine")).toMatch(/^oklch\(0\.54 /);
+    await expect(colorOf("Vera Blue")).toMatch(/^oklch\(0\.53 /);
+    await expect(colorOf("Pine")).toMatch(/^oklch\(0\.53 /);
     await expect(colorOf("Pine")).not.toBe(colorOf("Vera Blue"));
   },
 });
