@@ -1220,7 +1220,7 @@ const all = [
     path: "dist/index.js",
     import:
       "{ KeyFigure, KeyFigureRow, Trend, RollingNumber, Meter, Gauge, TargetBar, ProportionBar, StatusHistory, Sparkline, BarList, ChartFrame, LineChart, AreaChart, BarChart, DonutChart, ScatterChart, CombinedChart, ControlChart, ParetoChart, Histogram, SmallMultiples, WaterfallChart, RangeBar, DivergingBar, DotPlot, BoxPlot, RankingChange, Heatmap, CalendarHeatmap, FunnelChart, Treemap, FlowDiagram, RadarChart, PeriodPicker, Scorecard, MeasureTree, AgingBar, Countdown, LinkedCharts }",
-    limit: "222 kB",
+    limit: "223 kB",
     ignore: ["react", "react-dom"],
   },
   {

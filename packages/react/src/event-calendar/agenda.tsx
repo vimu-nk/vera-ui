@@ -35,9 +35,9 @@ export function AgendaRows<Item extends ScheduleItem>({
     ? rows.findIndex((item) => !isAllDay(item) && spanOf(item, clock.timeZone).from > now)
     : -2;
   const line = (
-    <li key="now" aria-hidden className="relative flex h-0 items-center">
+    <li key="now" aria-hidden className="relative flex h-7 items-center">
       <span className="h-px w-full bg-schedule-now" />
-      <span className="absolute left-2 flex h-5 items-center rounded-[3px] border border-schedule-now bg-schedule-background px-1 type-label-01 font-medium text-schedule-title tabular-nums">
+      <span className="absolute left-2 flex h-5 items-center rounded-[3px] bg-schedule-now px-1 type-label-01 font-semibold whitespace-nowrap text-schedule-background tabular-nums">
         {clock.time(now)}
       </span>
     </li>
