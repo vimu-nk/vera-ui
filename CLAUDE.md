@@ -29,7 +29,7 @@ pnpm check        # everything, before a pull request
 ```
 
 - The tests need a browser once: `pnpm --filter @vera-ui/storybook exec playwright install chromium`.
-- The full suite is about 1,770 tests and takes many minutes. While you work, run one folder in
+- The full suite is about 1,930 tests and takes many minutes. While you work, run one folder in
   one theme, from `apps/storybook`:
   `pnpm exec vitest run src/feedback --project "stories (light)*"`
 - `VERA_BROWSER=firefox` or `webkit` runs the tests in that engine. `VERA_CHROMIUM` points at a Chromium you have.
@@ -88,8 +88,9 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - The bar on top and the side bar are one surface. The page lies in it like a sheet with one line and one round corner,
   drawn by `AppShell`. In the bar, a count is a red dot; the number is read out and stands in the panel.
 - Borders on the page. Shadows only for things that float.
-- The logo is three parts that fit into one square, and the gaps draw a V: the sides in the color of the text, the middle in
-  the brand color (`apps/docs/src/components/logo.tsx`, and as files in `apps/docs/public`). Never redraw or tilt it.
+- The logo is a V from two strokes with soft corners: the left one in the color of the text, the right one, a part of its own,
+  in the brand color (`apps/docs/src/components/logo.tsx`, and as files in `apps/docs/public`). It has no box around it. Only
+  the home screen of a phone gets the blue tile with white strokes (`apple-touch-icon.png`). Never redraw or tilt it.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
   and explain pages in words (`content/patterns/composing-a-page.mdx`).
 - Row actions show on hover, on keyboard focus and always on touch.
@@ -124,6 +125,9 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Dates: use `lib/time.ts` (`toDay`, `daysBetween`, `toInstant`, `formatExact`). Never count days by
   subtracting 24 hours. Zones are place names ("America/New_York"), and exact times show the UTC offset.
 - Pointer capture goes through `lib/hold-pointer.ts`, because Safari and Firefox can throw.
+- Since 1.0, names are a promise: parts, settings, tokens, classes and words. Don't rename or remove one. Add the new name
+  beside it, let the old one work, and mark it `@deprecated` with what to use. If it really has to go, the changeset is
+  `major`, and What's New says what to replace. Something new is `minor`, a repair is `patch`.
 - Each package has a size budget in `.size-limit.js`. Raise one only for a reason you can say.
 
 ## Tests

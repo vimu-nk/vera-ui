@@ -21,9 +21,18 @@ import type { NavSection, PinnedRecord, Workspace } from "@vera-ui/react";
 /** Vera's mark, for the stories. */
 export function VeraMark() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 28 28" className="size-5 shrink-0">
-      <path className="fill-current" d="M0 0h3.4l9.2 28H0zM28 0h-3.4l-9.2 28H28z" />
-      <path className="fill-icon-interactive" d="M6.6 0h14.8L14 22.5z" />
+    <svg
+      aria-hidden="true"
+      viewBox="2 2 28 28"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+      className="size-5 shrink-0"
+    >
+      <path className="fill-current stroke-current" d="M3.2 4h6.6l7.9 17.2-3.1 6.8h-1.2z" />
+      <path
+        className="fill-icon-interactive stroke-icon-interactive"
+        d="M28.8 4h-6.1l-3.5 8 3.3 7.2z"
+      />
     </svg>
   );
 }

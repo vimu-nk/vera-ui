@@ -39,6 +39,11 @@ all of it before you build or change a screen.
      middle of the first line. The row people are on is `bg-layer-01-selected` with `text-text-selected`.
    - Charts: words in a chart have no outline. A line over bars takes `line-1` to `line-8` as its color, and
      `CombinedChart` does that by itself. A color can look right on a card and get lost on a bar.
+   - What floats over the page, such as a menu of your own: `bg-popover-background` with one thin
+     `border-popover-border` and `shadow-overlay`. In dark it is as dark as a card, never lighter.
+   - Motion explains and never makes people wait. Move only `transform` and `opacity`, with `duration-fast-02` or
+     `duration-moderate-01` and `ease-productive-standard`, and add `reduced-motion:transition-none`. After a
+     decision, say what happened and let the next thing slide in. Nothing bounces, stamps or flies.
 5. **Never:** gradients, glows, blur, glass, a colored stripe on a card, a card in a card, pills
    everywhere, emoji as icons, ALL CAPS, `title=` tooltips.
 6. **One filled button on a page.** Danger actions are red. A bin means delete.

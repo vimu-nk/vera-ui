@@ -1,5 +1,12 @@
 # @vera-ui/editor
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [f084869]
+  - @vera-ui/react@1.0.1
+
 ## 1.0.0
 
 ### Minor Changes
