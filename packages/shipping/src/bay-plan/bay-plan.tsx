@@ -640,9 +640,7 @@ export function BayPlan({
                           roomy && text ? "absolute end-0.5 top-0.5" : "flex",
                           mark === "dangerous" && "text-drawing-bad",
                           // Red has too little contrast on the blue of the weights.
-                          mark === "dangerous" &&
-                            steps &&
-                            "rounded-[2px] bg-(--vera-plot-surface)",
+                          mark === "dangerous" && steps && "rounded-[2px] bg-(--vera-plot-surface)",
                         )}
                       >
                         <Icon

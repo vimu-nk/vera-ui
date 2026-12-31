@@ -645,9 +645,9 @@ export const spaceBySailingWords = {
   // The sentences over the drawing. `share` is "Spot", `sailing` is "Vera Horizon, 612W".
   isOver: (share: string, sailing: string, amount: string) =>
     `${share} on ${sailing} is ${amount} TEU over its share.`,
-  manyOver: (count: number, written: string) => `${written} shares are over.`,
+  manyOver: (_count: number, written: string) => `${written} shares are over.`,
   isSoldOut: (share: string, sailing: string) => `${share} on ${sailing} is sold out.`,
-  manySoldOut: (count: number, written: string) => `${written} shares are sold out.`,
+  manySoldOut: (_count: number, written: string) => `${written} shares are sold out.`,
   mostRoom: (share: string, sailing: string, amount: string) =>
     `The most room is ${share} on ${sailing}, with ${amount} TEU free.`,
 };

@@ -345,7 +345,7 @@ export function ReeferMonitor({
                           <span className="type-heading-compact-02 text-plot-series-text">
                             {reefer.actual === null ? "–" : degrees(reefer.actual)}
                           </span>
-                          <span className="type-helper-01 text-plot-note">
+                          <span className="min-w-20 text-end type-helper-01 text-plot-note">
                             {words.setTo(degrees(reefer.set, Number.isInteger(reefer.set) ? 0 : 1))}
                           </span>
                         </span>

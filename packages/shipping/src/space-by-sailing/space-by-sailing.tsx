@@ -172,9 +172,7 @@ export function SpaceBySailing({
                   .filter((each) => each.sailing === sailing)
                   .map(({ id, share, free }) => {
                     const meter = (
-                      <span
-                        className={cn("flex h-lh items-center", narrow && "col-span-full h-3")}
-                      >
+                      <span className={cn("flex h-lh items-center", narrow && "col-span-full h-3")}>
                         <span className="h-2 w-full overflow-hidden rounded-drawing bg-meter-track">
                           <span
                             style={{

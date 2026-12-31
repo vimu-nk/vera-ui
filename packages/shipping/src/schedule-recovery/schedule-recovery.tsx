@@ -425,59 +425,64 @@ export function ScheduleRecovery({
         />
       </div>
       {dates &&
-        (narrow
-          ? now && (
-              <dl
-                className={cn(
-                  line,
-                  "m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-3 type-body-compact-01",
-                )}
-              >
-                {ports.map((port, i) => (
-                  <Fact key={port.code} name={nameOf(port)}>
-                    {callCell(now, i)}
-                  </Fact>
+        (narrow ? (
+          now && (
+            <dl
+              className={cn(
+                line,
+                "m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-3 type-body-compact-01",
+              )}
+            >
+              {ports.map((port, i) => (
+                <Fact key={port.code} name={nameOf(port)}>
+                  {callCell(now, i)}
+                </Fact>
+              ))}
+            </dl>
+          )
+        ) : (
+          <table className="w-full table-fixed border-separate border-spacing-0 type-body-compact-01">
+            <caption className="sr-only">{words.datesFor(label)}</caption>
+            <thead>
+              <tr>
+                <td className={cn(cell, "w-44")} />
+                {read.map((row) => (
+                  <th
+                    key={row.option.id}
+                    scope="col"
+                    className={cn(cell, under, "text-start font-semibold", tint(row))}
+                  >
+                    {row.option.title}
+                  </th>
                 ))}
-              </dl>
-            )
-          : (
-              <table className="w-full table-fixed border-separate border-spacing-0 type-body-compact-01">
-                <caption className="sr-only">{words.datesFor(label)}</caption>
-                <thead>
-                  <tr>
-                    <td className={cn(cell, "w-44")} />
-                    {read.map((row) => (
-                      <th
-                        key={row.option.id}
-                        scope="col"
-                        className={cn(cell, under, "text-start font-semibold", tint(row))}
-                      >
-                        {row.option.title}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {ports.map((port, i) => (
-                    <tr key={port.code}>
-                      <th scope="row" className={cn(cell, side)}>
-                        <span className="block text-schedule-title">{nameOf(port)}</span>
-                        <span className="block type-label-01">
-                          {common.plan(written(port, momentOf(port.planned)))}
-                        </span>
-                      </th>
-                      {read.map((row) => (
-                        <td key={row.option.id} className={cn(cell, under, tint(row))}>
-                          {callCell(row, i)}
-                        </td>
-                      ))}
-                    </tr>
+              </tr>
+            </thead>
+            <tbody>
+              {ports.map((port, i) => (
+                <tr key={port.code}>
+                  <th scope="row" className={cn(cell, side)}>
+                    <span className="block text-schedule-title">{nameOf(port)}</span>
+                    <span className="block type-label-01">
+                      {common.plan(written(port, momentOf(port.planned)))}
+                    </span>
+                  </th>
+                  {read.map((row) => (
+                    <td key={row.option.id} className={cn(cell, under, tint(row))}>
+                      {callCell(row, i)}
+                    </td>
                   ))}
-                </tbody>
-              </table>
-            ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
       <div className={cn(line, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3")}>
-        <Button variant="ghost" aria-expanded={dates} onClick={() => setDates(!dates)}>
+        <Button
+          variant="ghost"
+          aria-expanded={dates}
+          onClick={() => setDates(!dates)}
+          className="-ms-3"
+        >
           {dates ? words.hideDates : words.showDates}
         </Button>
         {onChoose && chosen && (

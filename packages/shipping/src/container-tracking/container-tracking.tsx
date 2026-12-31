@@ -86,7 +86,7 @@ export function ContainerTracking({
     <section
       aria-labelledby={title}
       className={cn(
-        "@container min-w-0 rounded-schedule border border-schedule-border bg-schedule-background p-inset-md text-schedule-title",
+        "@container min-w-0 rounded-schedule border border-schedule-border bg-schedule-background p-inset-lg text-schedule-title",
         className,
       )}
     >
@@ -94,7 +94,10 @@ export function ContainerTracking({
         {label}
       </h3>
       {description && <p className="m-0 pt-1.5 type-body-compact-01">{description}</p>}
-      <ol aria-label={words.steps(label)} className="m-0 list-none p-0 pt-4 type-body-compact-01">
+      <ol
+        aria-label={words.steps(label)}
+        className="m-0 grid list-none grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 p-0 pt-4 type-body-compact-01 @lg:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)_auto]"
+      >
         {steps.map((step, i) => {
           const time = step.actual ?? step.expected ?? step.planned;
           const at = time === undefined ? null : momentOf(time);
@@ -111,9 +114,10 @@ export function ContainerTracking({
           const state = i <= done ? "done" : i === done + 1 ? "next" : "later";
           return (
             <li
+              // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place, and names repeat
               key={`${i}-${step.title}`}
               aria-current={state === "next" ? "step" : undefined}
-              className="relative flex gap-3 pb-4 last:pb-0"
+              className="relative col-span-full grid grid-cols-subgrid pb-4 last:pb-0"
             >
               {i < steps.length - 1 && (
                 <span
@@ -127,13 +131,18 @@ export function ContainerTracking({
               <span aria-hidden="true" className="flex">
                 <CallNode state={state} />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-x-4 pt-0.5 @lg:grid @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <span className={state === "later" ? "text-schedule-text" : "font-semibold"}>
+              <span className="flex min-w-0 flex-col @lg:contents">
+                <span
+                  className={cn(
+                    "pt-0.5 @lg:pe-6",
+                    state === "later" ? "text-schedule-text" : "font-semibold",
+                  )}
+                >
                   {step.title}
                 </span>
-                {step.place && <span className="text-schedule-text">{step.place}</span>}
+                <span className="text-schedule-text @lg:pt-0.5">{step.place}</span>
               </span>
-              <span className="flex shrink-0 flex-col items-end pt-0.5 text-end tabular-nums">
+              <span className="flex flex-col items-end pt-0.5 text-end tabular-nums">
                 {at === null ? (
                   <span className="text-schedule-text">{words.noTime}</span>
                 ) : (

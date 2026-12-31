@@ -119,7 +119,7 @@ const GONE =
   "rounded-event border border-event-gray-solid bg-event-gray-solid text-event-gray-solid-text";
 const LINE = 16;
 /** Room for the meters beside the quay. */
-const METERS = 56;
+const METERS = 60;
 
 /** Light while she is expected, solid while she is alongside, gray once she has left. */
 const lookOf = (vessel: BerthVessel, now: number) =>
