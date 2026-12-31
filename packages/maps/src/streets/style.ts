@@ -113,11 +113,7 @@ const NOTO = {
 };
 
 const TUNNEL = ["==", ["get", "brunnel"], "tunnel"];
-const oneOf = (key: string, values: readonly string[]) => [
-  "in",
-  ["get", key],
-  ["literal", values],
-];
+const oneOf = (key: string, values: readonly string[]) => ["in", ["get", key], ["literal", values]];
 
 /** What people look for near a place. No shops or restaurants: those are mostly brand names. */
 const USEFUL = [

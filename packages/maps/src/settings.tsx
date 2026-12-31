@@ -8,14 +8,7 @@ export type MapBase = "plain" | "streets";
  * libraries, town halls and museums. Without roads, their names and numbers are gone too.
  */
 export type StreetDetail =
-  | "roads"
-  | "buildings"
-  | "parks"
-  | "railways"
-  | "ferries"
-  | "airports"
-  | "places"
-  | "names";
+  "roads" | "buildings" | "parks" | "railways" | "ferries" | "airports" | "places" | "names";
 
 /** Where the streets come from. Any service with OpenMapTiles vector tiles fits. */
 export interface StreetSource {

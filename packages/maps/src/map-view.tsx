@@ -54,8 +54,8 @@ import { groupPlaces, namesThatFit, nameLine, type PlacedMarker, plateWide } fro
 import { GroupList, MapCard } from "./map-card";
 import { MapKey } from "./map-key";
 import { GroupMarker, Marker } from "./marker";
-import { ShapePlates } from "./plates";
 import { PlainBase } from "./plain/plain-base";
+import { ShapePlates } from "./plates";
 import { type MapBase, type StreetDetail, useMapSettings } from "./settings";
 import { MapShapes, ScaleBar, tripOf } from "./shapes";
 import { StreetBase } from "./streets/street-base";
