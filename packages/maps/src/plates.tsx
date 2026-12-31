@@ -144,7 +144,8 @@ export function ShapePlates({
     <ul aria-label={words.routesAndAreas} className="m-0 list-none p-0">
       {plates.map((plate, i) => {
         const half = (plate.status ?? plate.label).length * 3.4 + 16;
-        const shown = plate.shown || (plate.lit && plate.free && !plate.status) || plate.key === open;
+        const shown =
+          plate.shown || (plate.lit && plate.free && !plate.status) || plate.key === open;
         const edge = edgeAt(plate.y);
         // A plate that stands on the map goes with it. One that waits stays inside, or the browser
         // would scroll the map to it when the keyboard gets there.
