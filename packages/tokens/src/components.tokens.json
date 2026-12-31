@@ -135,7 +135,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -248,13 +248,10 @@
   "kbd": {
     "$type": "color",
     "background": {
-      "$value": "{color.layer.01}"
-    },
-    "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.support.neutral.label.bg}"
     },
     "text": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.text.primary}"
     },
     "radius": {
       "$type": "dimension",
@@ -276,7 +273,7 @@
       "$value": "{color.text.on-color}"
     },
     "action-background": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "action-text": {
       "$value": "{color.text.primary}"
@@ -467,7 +464,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "item-background-hover": {
       "$value": "{color.layer.01.hover}"
@@ -703,7 +700,7 @@
       "$value": "{color.layer.01.selected}"
     },
     "preset-selected-text": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -743,7 +740,7 @@
       "$value": "{color.layer.sunken}"
     },
     "progress-fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "success": {
       "$value": "{color.support.success.icon}"
@@ -1248,7 +1245,7 @@
       "$value": "{color.layer.overlay}"
     },
     "popover-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "radius": {
       "$type": "dimension",
@@ -1459,7 +1456,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "title": {
       "$value": "{color.text.primary}"
@@ -1497,7 +1494,7 @@
       "$value": "{color.layer.sunken}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "fill-success": {
       "$value": "{color.support.success.icon}"
@@ -1604,7 +1601,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "header": {
       "$value": "{color.layer.02}"
@@ -1635,7 +1632,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "text": {
       "$value": "{color.text.primary}"
@@ -1655,7 +1652,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "title": {
       "$value": "{color.text.primary}"
@@ -1681,7 +1678,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -1725,7 +1722,7 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "divider": {
       "$value": "{color.border.subtle.01}"
@@ -1822,13 +1819,10 @@
       "$value": "{color.layer.01.active}"
     },
     "field-background": {
-      "$value": "{color.field.01}"
+      "$value": "{color.layer.01.hover}"
     },
-    "field-border": {
-      "$value": "{color.border.field}"
-    },
-    "field-border-hover": {
-      "$value": "{color.border.field.hover}"
+    "field-background-hover": {
+      "$value": "{color.layer.01.active}"
     },
     "focus": {
       "$value": "{color.focus}"
@@ -1865,7 +1859,7 @@
       "$value": "{color.text.primary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "text-muted": {
       "$value": "{color.text.secondary}"
@@ -1906,13 +1900,13 @@
       "$value": "{color.layer.overlay}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "text": {
       "$value": "{color.text.secondary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "background-active": {
       "$value": "{color.layer.01.active}"
@@ -2085,7 +2079,7 @@
       "$value": "{color.layer.01.selected}"
     },
     "page-text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "marker": {
       "$value": "{color.interactive}"
@@ -2104,7 +2098,7 @@
       "$value": "{color.text.primary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "line": {
       "$value": "{color.border.subtle.01}"
@@ -2363,7 +2357,7 @@
       "$value": "{color.text.primary}"
     },
     "text-selected": {
-      "$value": "{color.link.primary}"
+      "$value": "{color.text.selected}"
     },
     "icon": {
       "$value": "{color.icon.secondary}"
@@ -2486,7 +2480,7 @@
       "$value": "{color.text.primary}"
     },
     "change-after-background": {
-      "$value": "{color.interactive.subtle}"
+      "$value": "{color.layer.01.selected}"
     },
     "change-arrow": {
       "$value": "{color.icon.secondary}"
@@ -2523,7 +2517,7 @@
       "$value": "{color.icon.secondary}"
     },
     "current-background": {
-      "$value": "{color.layer.01.selected}"
+      "$value": "{color.layer.current}"
     },
     "note-background": {
       "$value": "{color.layer.sunken}"
@@ -2657,7 +2651,7 @@
       "$value": "{color.text.secondary}"
     },
     "line-highlight": {
-      "$value": "{color.interactive.subtle}"
+      "$value": "{color.layer.01.selected}"
     },
     "line-marker": {
       "$value": "{color.interactive}"
@@ -2784,10 +2778,10 @@
       "$value": "{radius.container}"
     },
     "group-background": {
-      "$value": "{color.layer.02}"
+      "$value": "{color.layer.group}"
     },
     "group-background-hover": {
-      "$value": "{color.layer.01.active}"
+      "$value": "{color.layer.group.hover}"
     },
     "group-count": {
       "$value": "{color.text.secondary}"
@@ -3119,22 +3113,22 @@
     "$description": "Trend: an arrow and a change",
     "$type": "color",
     "good-text": {
-      "$value": "{color.support.success.text}"
+      "$value": "{color.support.success.trend.text}"
     },
     "good-background": {
-      "$value": "{color.support.success.bg.subtle}"
+      "$value": "{color.support.success.trend.bg}"
     },
     "bad-text": {
-      "$value": "{color.support.danger.text}"
+      "$value": "{color.support.danger.trend.text}"
     },
     "bad-background": {
-      "$value": "{color.support.danger.bg.subtle}"
+      "$value": "{color.support.danger.trend.bg}"
     },
     "neutral-text": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.support.neutral.trend.text}"
     },
     "neutral-background": {
-      "$value": "{color.support.neutral.bg.subtle}"
+      "$value": "{color.support.neutral.trend.bg}"
     },
     "comparison": {
       "$value": "{color.text.secondary}"
@@ -3189,7 +3183,7 @@
       "$value": "{color.chart.gridline}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "fill-success": {
       "$value": "{color.support.success.icon}"
@@ -3242,7 +3236,7 @@
       "$value": "{color.text.secondary}"
     },
     "zone": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "zone-success": {
       "$value": "{color.support.success.icon}"
@@ -3325,7 +3319,7 @@
     "$description": "Sparkline",
     "$type": "color",
     "line": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "muted": {
       "$value": "{color.chart.muted}"
@@ -3424,7 +3418,7 @@
       "$value": "{color.layer.01}"
     },
     "tip-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "tip-text": {
       "$value": "{color.text.primary}"
@@ -3620,7 +3614,7 @@
       "$value": "{color.interactive}"
     },
     "progress": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     }
   },
   "shell": {
@@ -4031,7 +4025,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "fill-done": {
       "$value": "{color.support.success.icon}"
@@ -4069,7 +4063,7 @@
       "$value": "{color.interactive}"
     },
     "choice-background-selected": {
-      "$value": "{color.interactive.subtle}"
+      "$value": "{color.layer.01.selected}"
     },
     "choice-background": {
       "$value": "{color.layer.01}"
@@ -4113,7 +4107,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "outcome": {
       "$value": "{color.support.success.icon}"
@@ -4420,7 +4414,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "fill": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "full": {
       "$value": "{color.text.secondary}"
@@ -4551,13 +4545,13 @@
     "$description": "Draft Plan: the bar with what changed",
     "$type": "color",
     "background": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "text": {
       "$value": "{color.text.primary}"
     },
     "border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "row-title": {
       "$value": "{color.text.primary}"
@@ -4595,7 +4589,7 @@
       "$value": "{color.layer.sunken}"
     },
     "open": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "text": {
       "$value": "{color.text.secondary}"
@@ -4961,6 +4955,27 @@
     "rail": {
       "$value": "{color.geo.rail}"
     },
+    "campus": {
+      "$value": "{color.geo.campus}"
+    },
+    "pitch": {
+      "$value": "{color.geo.pitch}"
+    },
+    "runway": {
+      "$value": "{color.geo.runway}"
+    },
+    "transit": {
+      "$value": "{color.geo.transit}"
+    },
+    "road-number": {
+      "$value": "{color.geo.road-number}"
+    },
+    "road-number-edge": {
+      "$value": "{color.geo.road-number-edge}"
+    },
+    "sign": {
+      "$value": "{color.text.secondary}"
+    },
     "water-label": {
       "$value": "{color.geo.water-label}"
     },
@@ -4971,16 +4986,16 @@
       "$value": "{color.border.subtle.01}"
     },
     "label": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.text.helper}"
     },
     "control": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "control-text": {
       "$value": "{color.text.primary}"
     },
     "control-border": {
-      "$value": "{color.border.subtle.01}"
+      "$value": "{color.border.subtle.02}"
     },
     "scale": {
       "$value": "{color.text.primary}"
@@ -5025,7 +5040,7 @@
       "$value": "{color.focus}"
     },
     "tip": {
-      "$value": "{color.layer.raised}"
+      "$value": "{color.layer.overlay}"
     },
     "tip-title": {
       "$value": "{color.text.primary}"
@@ -5034,13 +5049,13 @@
       "$value": "{color.text.secondary}"
     },
     "route": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "route-edge": {
       "$value": "{color.layer.01}"
     },
     "route-ahead": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "route-late": {
       "$value": "{color.support.danger.icon}"
@@ -5049,7 +5064,7 @@
       "$value": "{color.icon.secondary}"
     },
     "area": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "area-warning": {
       "$value": "{color.support.warning.icon}"
@@ -5087,10 +5102,10 @@
       "$value": "{color.text.primary}"
     },
     "speed": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "speed-done": {
-      "$value": "{color.interactive}"
+      "$value": "{color.chart.categorical.01}"
     },
     "speed-ahead": {
       "$value": "{color.chart.muted}"

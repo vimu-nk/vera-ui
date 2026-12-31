@@ -3,10 +3,10 @@ import { type LngLat, type MapPlace, MapSettings, MapView, type StreetDetail } f
 import { Button, KeyValueList } from "@vera-ui/react";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useState } from "react";
-import { expect, fireEvent, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, screen, spyOn, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
-import { settled } from "../layout/settled";
-import { fleet, sites, towns, trips, zones } from "./data-maps";
+import { settled, wait } from "../layout/settled";
+import { fleet, kinds, north, sites, towns, trips, zones } from "./data-maps";
 import { northeast } from "./data-northeast";
 
 const meta = preview.meta({
@@ -94,6 +94,176 @@ export const VehiclesAndRoutes = meta.story({
   },
 });
 
+/**
+ * Press a route or an area to read about it. The parts of one trip light up together and the others
+ * step back. A late trip says so on its line, as long as the line is long enough for the words.
+ */
+export const RoutesToPress = meta.story({
+  name: "Routes to Press",
+  render: () => (
+    <MapView
+      label="Trips Today"
+      routes={trips}
+      areas={zones.slice(0, 1)}
+      names={towns}
+      land={northeast}
+      height={560}
+      renderRouteDetails={(route) => (
+        <KeyValueList
+          layout="beside"
+          items={[{ label: "Way", value: route.state === "planned" ? "Planned" : "Driven" }]}
+        />
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = "Trenton to Wilmington, driven, 48 min Late";
+    const late = await canvas.findByRole("button", { name });
+    await waitFor(() => expect(late).toBeVisible());
+    await userEvent.click(late);
+    const card = await canvas.findByRole("region", { name: "Trenton to Wilmington, driven" });
+    await expect(within(card).getByText("48 min Late")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(late).toHaveFocus());
+
+    // The arrow keys go from one line to the next, also to those whose words are not on the map.
+    await userEvent.keyboard("{ArrowRight}");
+    const next = canvas.getByRole("button", { name: "To Richmond, planned" });
+    await expect(next).toHaveFocus();
+    next.blur();
+
+    // The line itself. The other half of the trip says how late it is, too.
+    const line = canvasElement.querySelector('[data-shape="route south-ahead"]') as Element;
+    const box = line.getBoundingClientRect();
+    await fireEvent.click(line, { clientX: box.left + 10, clientY: box.top + 10 });
+    const other = await canvas.findByRole("region", { name: "To Richmond, planned" });
+    await expect(within(other).getByText("48 min Late")).toBeInTheDocument();
+    await userEvent.click(within(other).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(canvas.queryByRole("region", { name: /planned/ })).toBeNull());
+    await settled();
+  },
+});
+
+/**
+ * `kinds` puts a key under the map. It says what each mark means, and a press on a row hides
+ * everything of that kind.
+ */
+export const Key = meta.story({
+  render: () => (
+    <MapView
+      label="Fleet Right Now"
+      places={fleet}
+      routes={trips}
+      kinds={kinds}
+      names={towns}
+      land={northeast}
+      height={480}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = (name: string) => canvas.getByRole("button", { name });
+    await canvas.findByRole("button", { name: /UTT-6173/ });
+    await userEvent.click(row("Vans"));
+    await expect(row("Vans")).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => expect(canvas.queryByRole("button", { name: /UTT-6173/ })).toBeNull());
+    await userEvent.click(row("Driven"));
+    // An empty map would only look broken, so the last one stays.
+    await expect(row("Planned")).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(row("Planned"));
+    await expect(row("Planned")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(row("Vans"));
+    await userEvent.click(row("Driven"));
+    await canvas.findByRole("button", { name: /UTT-6173/ });
+    await userEvent.unhover(row("Driven"));
+    await settled();
+  },
+});
+
+/** The same map on the whole screen, where people left it. The key lies on the map and counts. */
+export const FullScreen = meta.story({
+  name: "Full Screen",
+  render: () => (
+    <MapView
+      label="Fleet Right Now"
+      places={fleet}
+      routes={trips}
+      kinds={kinds}
+      names={towns}
+      land={northeast}
+      height={420}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Planned" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Full Screen" }));
+    const dialog = await screen.findByRole("dialog", { name: "Fleet Right Now" });
+    // Two maps are a lot to draw for a computer without a graphics card, as on GitHub.
+    const patient = { timeout: 5000 };
+    await waitFor(() => expect(dialog).toBeVisible(), patient);
+    const inside = within(dialog);
+    await inside.findByRole("button", { name: /UTT-6173/ });
+    await expect(inside.queryByRole("button", { name: "Full Screen" })).toBeNull();
+    const planned = inside.getByRole("button", { name: /^Planned/ });
+    await expect(planned).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(planned);
+    await Promise.all(dialog.getAnimations().map((each) => each.finished));
+    await userEvent.click(inside.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument(), patient);
+    await expect(canvas.getByRole("button", { name: "Planned" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await settled();
+  },
+});
+
+function Driving() {
+  const [at, setAt] = useState(9);
+  const next = (at + 1) % north.length;
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Button onClick={() => setAt(next)}>Next Position</Button>
+      <MapView
+        label="On the Way to Portland"
+        places={[
+          {
+            ...(fleet[0] as (typeof fleet)[number]),
+            seen: undefined,
+            at: north[at] as LngLat,
+            heading: 45,
+          },
+        ]}
+        routes={trips.slice(0, 2)}
+        names={towns}
+        land={northeast}
+        height={420}
+        className="w-full"
+      />
+    </div>
+  );
+}
+
+/**
+ * A vehicle glides to its next position, for as long as the last two were apart. So it moves
+ * evenly, however often positions come. After a long silence, or with less motion, it jumps.
+ */
+export const Moving = meta.story({
+  render: () => <Driving />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const van = (await canvas.findByRole("button", { name: /UTT-6173/ })).closest("li") as Element;
+    await wait(400);
+    await userEvent.click(canvas.getByRole("button", { name: "Next Position" }));
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      await expect(van.getAnimations().length).toBeGreaterThan(0);
+    await settled();
+    await expect(van.getAnimations()).toHaveLength(0);
+  },
+});
+
 /** Zones, sites and places to stay away from, as circles or with a border of their own. */
 export const Areas = meta.story({
   render: () => (
@@ -141,8 +311,8 @@ const customers: MapPlace[] = Array.from({ length: 640 }, (_, i) => {
 });
 
 /**
- * 640 customers. Those that would cover each other join into a group with their number, and with
- * the most serious sign among them. Press a group to look closer.
+ * 640 customers. Those that would cover each other join into a group with two numbers: all of
+ * them, and in red those that need attention. Press a group to look closer.
  */
 export const ManyPlaces = meta.story({
   render: () => (
@@ -152,6 +322,9 @@ export const ManyPlaces = meta.story({
     const canvas = within(canvasElement);
     const groups = await canvas.findAllByRole("button", { name: /places close together/ });
     await expect(groups.length).toBeGreaterThan(3);
+    const late = groups.find((group) => /\d+ need attention/.test(group.textContent ?? ""));
+    const [, number = "none"] = late?.textContent?.match(/(\d+) need attention/) ?? [];
+    await expect(late?.lastElementChild?.lastElementChild).toHaveTextContent(number);
     await settled();
   },
 });
@@ -198,8 +371,8 @@ export const Streets = meta.story({
 });
 
 /**
- * What a street map shows is up to the app: leave out buildings, railways, parks, roads or names,
- * and choose the language of the names. Try both under Controls.
+ * What a street map shows is up to the app: leave out buildings, railways, stations or places such
+ * as schools, and choose the language of the names. Try both under Controls.
  */
 export const WhatStreetsShow = meta.story({
   args: {
@@ -214,7 +387,16 @@ export const WhatStreetsShow = meta.story({
   argTypes: {
     hide: {
       control: "inline-check",
-      options: ["roads", "buildings", "parks", "railways", "names"],
+      options: [
+        "roads",
+        "buildings",
+        "parks",
+        "railways",
+        "ferries",
+        "airports",
+        "places",
+        "names",
+      ],
     },
     language: { control: "select", options: ["latin", "local", "de", "fr", "es"] },
   },
@@ -230,7 +412,16 @@ const emptyService = () => {
   const address = (parts: BlobPart[]) => URL.createObjectURL(new Blob(parts));
   return address([JSON.stringify({ tilejson: "3.0.0", tiles: [address([])], maxzoom: 14 })]);
 };
-const details: StreetDetail[] = ["roads", "buildings", "parks", "railways", "names"];
+const details: StreetDetail[] = [
+  "roads",
+  "buildings",
+  "parks",
+  "railways",
+  "ferries",
+  "airports",
+  "places",
+  "names",
+];
 const languages = ["latin", "local", "de"];
 
 function Choosing() {
@@ -287,11 +478,32 @@ export const StreetChoices = meta.story({
       return style;
     };
     const without: Record<StreetDetail, string[]> = {
-      roads: ["paths", "streets", "roads", "motorways", "road-names"],
+      roads: [
+        "paths",
+        "streets",
+        "roads",
+        "motorways",
+        "tunnels",
+        "one-ways",
+        "road-names",
+        "road-numbers",
+      ],
       buildings: ["buildings"],
-      parks: ["green", "parks"],
-      railways: ["rails"],
-      names: ["road-names", "water-names", "suburbs", "towns", "cities", "countries"],
+      parks: ["green", "parks", "pitches"],
+      railways: ["rails", "subways", "stations"],
+      ferries: ["ferries", "ferry-terminals"],
+      airports: ["runways", "airport-names"],
+      places: ["campuses", "places"],
+      names: [
+        "road-names",
+        "road-numbers",
+        "water-names",
+        "suburbs",
+        "towns",
+        "cities",
+        "countries",
+        "airport-names",
+      ],
     };
     for (const detail of details) {
       const left = (await press(`Without ${detail}`)).layers.map(({ id }) => id);
@@ -378,6 +590,52 @@ export const NoStreets = meta.story({
       timeout: 12_000,
     });
     await settled();
+  },
+});
+
+/** Only a test: no name is cut by the edge of the map or lies under its buttons. */
+export const NamesStayClear = meta.story({
+  tags: ["!dev", "!autodocs"],
+  render: () => (
+    <MapView
+      label="Corner"
+      center={[-74, 41.9]}
+      zoom={6}
+      places={sites}
+      names={towns}
+      land={northeast}
+      height={420}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const map = await canvas.findByRole("group", { name: "Map" });
+    const buttons = ["Zoom In", "Zoom Out", "Show Everything", "Move With Arrows", "Full Screen"];
+    await canvas.findByRole("button", { name: /Head Office/ });
+    for (let i = 0; i < 6; i += 1) {
+      const edge = map.getBoundingClientRect();
+      for (const name of canvasElement.querySelectorAll("[data-marker] .bg-map-tip")) {
+        const box = name.getBoundingClientRect();
+        // What is outside of the map belongs to a marker that is outside, too.
+        if (box.right < edge.left || box.left > edge.right || box.bottom < edge.top) continue;
+        if (box.top > edge.bottom || !name.closest("li")) continue;
+        const marker = name.closest("button")?.getBoundingClientRect() ?? box;
+        if (marker.left < edge.left || marker.right > edge.right + box.width) continue;
+        await expect(box.right).toBeLessThanOrEqual(edge.right + 1);
+        for (const label of buttons) {
+          const key = canvas.getByRole("button", { name: label }).getBoundingClientRect();
+          const apart =
+            box.right <= key.left ||
+            box.left >= key.right ||
+            box.bottom <= key.top ||
+            box.top >= key.bottom;
+          await expect(apart).toBe(true);
+        }
+      }
+      await fireEvent.keyDown(map, { key: "ArrowLeft" });
+      await settled();
+      await wait(350);
+    }
   },
 });
 

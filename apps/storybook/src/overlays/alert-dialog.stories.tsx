@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectBeside } from "../middle";
 
 const meta = preview.meta({
   title: "Overlays/Alert Dialog",
@@ -32,6 +33,7 @@ export const Danger = meta.story({
     const ask = await screen.findByRole("alertdialog", { name: "Delete 12 Pay Stubs?" });
     await waitFor(() => expect(ask).toBeVisible());
     await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus());
+    await expectBeside(ask.querySelector("svg") as Element, ask, "Delete 12 Pay Stubs?");
   },
 });
 

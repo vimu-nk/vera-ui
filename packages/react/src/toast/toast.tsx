@@ -221,7 +221,7 @@ function ToastList(): ReactElement[] {
         <BaseToast.Content className="flex items-start gap-3 overflow-hidden p-inset-md pr-2 transition-opacity duration-moderate-01 data-behind:opacity-0 data-expanded:opacity-100">
           <span
             key={tone}
-            className="mt-0.5 inline-flex shrink-0 animate-pop reduced-motion:animate-none"
+            className="mt-0.5 flex h-lh shrink-0 animate-pop items-center type-heading-compact-01 reduced-motion:animate-none"
           >
             {tone === "loading" ? (
               <Spinner className="size-icon-md text-loading-spinner" />

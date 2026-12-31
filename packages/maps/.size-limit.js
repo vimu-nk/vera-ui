@@ -17,9 +17,10 @@ const one = (name, limit) => ({
 
 /** The finer coast lines and the street engine load later, and only where they are needed. */
 export default [
-  one("MapView", "35 kB"),
-  one("MapWithList", "37 kB"),
-  one("JourneyPlayback", "42 kB"),
-  one("LocationPicker", "37 kB"),
-  { name: "All parts", path: "dist/index.js", import: "*", limit: "46 kB", ignore },
+  one("MapView", "42 kB"),
+  one("MapWithList", "44 kB"),
+  one("JourneyPlayback", "49 kB"),
+  one("LocationPicker", "44 kB"),
+  one("AreaEditor", "46 kB"),
+  { name: "All parts", path: "dist/index.js", import: "*", limit: "57 kB", ignore },
 ];

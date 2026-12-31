@@ -17,6 +17,7 @@ import { cn } from "../lib/cn";
 import { useMediaQuery } from "../lib/media";
 import { isTyping } from "../lib/overlay";
 import { useWords } from "../lib/use-words";
+import { ScrollArea } from "../scroll-area/scroll-area";
 import { SearchInput } from "../search-input/search-input";
 import { filterSections, NavList, type NavSection } from "./nav-list";
 import { PhonePanel } from "./phone-panel";
@@ -154,10 +155,7 @@ function Inner({
       </div>
       {named && header && <div className="shrink-0 px-2 pt-2">{header}</div>}
       {(named || header) && box && <div className="shrink-0 px-2 pt-2">{box}</div>}
-      <div
-        ref={list}
-        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin]"
-      >
+      <ScrollArea ref={list} className="flex-1">
         <NavList
           sections={shown}
           current={current}
@@ -172,7 +170,7 @@ function Inner({
             {words.noMatch(query.trim())}
           </p>
         )}
-      </div>
+      </ScrollArea>
       {footer && (
         <div className="shrink-0 border-side-nav-divider border-t p-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           {footer}

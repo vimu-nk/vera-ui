@@ -33,5 +33,28 @@ export const Default = meta.story({
     await expect(plan).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(plan);
     await userEvent.unhover(plan);
+    // The key has the color of the line, which is clearer than the same color on a bar.
+    const mark = plan.querySelector<HTMLElement>("[aria-hidden]");
+    await expect(mark?.style.backgroundColor).toBe("var(--vera-color-chart-line-02)");
   },
+});
+
+/** Bars on top of each other keep their strong edge each. */
+export const Stacked = meta.story({
+  render: () => (
+    <ChartFrame title="Sales in Two Regions Against the Plan">
+      <CombinedChart
+        data={sales.map((row) => ({ ...row, west: row.sales * 0.4, east: row.sales * 0.6 }))}
+        x="month"
+        layout="stacked"
+        series={[
+          { key: "east", name: "East" },
+          { key: "west", name: "West" },
+        ]}
+        lines={[{ key: "plan", name: "Plan" }]}
+        format={USD}
+        unfinished
+      />
+    </ChartFrame>
+  ),
 });

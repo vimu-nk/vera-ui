@@ -3,6 +3,7 @@ import { Lozenge, SearchInput, Tree, type TreeItem } from "@vera-ui/react";
 import { useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { middleOf } from "../middle";
 
 const departments: TreeItem[] = [
   {
@@ -69,6 +70,11 @@ function Selecting() {
 export const Default = meta.story({
   render: () => <Selecting />,
   play: async ({ canvas }) => {
+    // The needle is right at once, also while the rows still slide in, and at the row's edge.
+    const row = canvas.getByRole("treeitem", { name: /Payroll/ });
+    const needle = canvas.getByRole("tree").querySelector("[data-nav-marker]") as HTMLElement;
+    await expect(needle.offsetTop).toBe(row.offsetTop + 6);
+    await expect(needle.offsetLeft).toBe(0);
     await userEvent.click(canvas.getByRole("treeitem", { name: /Tax/ }));
     await userEvent.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}{ArrowLeft}");
     await expect(canvas.getByRole("treeitem", { name: /Finance/ })).toHaveAttribute(
@@ -99,6 +105,13 @@ export const Checkboxes = meta.story({
   play: async ({ canvas }) => {
     const finance = canvas.getByRole("treeitem", { name: /Finance/ });
     await expect(finance).toHaveAttribute("aria-checked", "mixed");
+    // The line comes down from the checkbox that controls the ones under it.
+    const box = finance.querySelector(":scope > .rounded-choice") as Element;
+    const lines = canvas
+      .getByRole("treeitem", { name: /Payroll/ })
+      .querySelectorAll(":scope > .bg-tree-guide");
+    await expect(lines).toHaveLength(2);
+    await expect(Math.abs(middleOf(lines[1] as Element).x - middleOf(box).x)).toBeLessThan(1);
     await userEvent.click(canvas.getByText("Finance"));
     await expect(finance).toHaveAttribute("aria-checked", "true");
     await userEvent.click(canvas.getByText("Albany Branch"));

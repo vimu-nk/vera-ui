@@ -305,7 +305,7 @@ export function ComparisonTable<Item>({
                                   icon={SealCheck}
                                   size="sm"
                                   weight="fill"
-                                  className="mt-0.5 shrink-0 text-compare-best-icon"
+                                  className="h-lh shrink-0 text-compare-best-icon"
                                 />
                                 <span className="sr-only">{words.best}</span>
                               </>

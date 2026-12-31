@@ -324,7 +324,14 @@ const requests: Leave[] = [
   },
 ];
 
-function Requests({ start = requests }: { start?: Leave[] }): ReactElement {
+function Requests({
+  start = requests,
+  answersAfter = 200,
+}: {
+  start?: Leave[];
+  /** How long the server needs to say no, in milliseconds. */
+  answersAfter?: number;
+}): ReactElement {
   return (
     <div className="mx-auto max-w-2xl">
       <WorkQueue
@@ -350,7 +357,7 @@ function Requests({ start = requests }: { start?: Leave[] }): ReactElement {
             kind: "danger",
             shortcut: "d",
             onRun: async () => {
-              await wait(200);
+              await wait(answersAfter);
               throw new Error("Your connection dropped, so this was not declined.");
             },
           },
@@ -399,19 +406,37 @@ function Requests({ start = requests }: { start?: Leave[] }): ReactElement {
   );
 }
 
-/** Decide, and the next one comes up. Press A to approve once you are in the queue. */
+/** The status stands beside the name, and the next one slides in. In the queue, A approves. */
 export const OneByOne = meta.story({
   name: "Work Queue",
   render: () => <Requests />,
   play: async () => {
-    await userEvent.click(screen.getByRole("button", { name: /Approve/ }));
+    // The second press comes before anybody has seen the next one, so it decides nothing.
+    await userEvent.dblClick(screen.getByRole("button", { name: /Approve/ }));
+    await expect(screen.getByText("Approved")).toBeInTheDocument();
     const title = await screen.findByRole("heading", { name: /Roger Bennett/ });
     await expect(title).toHaveFocus();
-    // It did not go through, so it comes back and says why.
+    await wait(700);
+    await expect(screen.getByRole("heading", { name: /Roger Bennett/ })).toBeInTheDocument();
+    // The server says no while the status is still shown, so it stays and says why.
     await userEvent.click(screen.getByRole("button", { name: /Decline/ }));
-    await screen.findByRole("heading", { name: /Diana Foster/ });
     await expect(await screen.findByRole("alert")).toHaveTextContent("connection dropped");
     await expect(screen.getByRole("heading", { name: /Roger Bennett/ })).toBeInTheDocument();
+    await settled();
+  },
+});
+
+/** The server says no when the next one is open already, so the first one comes back. */
+export const ComesBack = meta.story({
+  name: "Work Queue, Not Saved",
+  render: () => <Requests answersAfter={1200} />,
+  play: async () => {
+    await userEvent.click(screen.getByRole("button", { name: /Decline/ }));
+    await screen.findByRole("heading", { name: /Roger Bennett/ });
+    await expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent(
+      "connection dropped",
+    );
+    await expect(screen.getByRole("heading", { name: /Nicole Parker/ })).toHaveFocus();
     await settled();
   },
 });

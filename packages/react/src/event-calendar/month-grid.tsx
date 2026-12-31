@@ -3,19 +3,20 @@ import { cn } from "../lib/cn";
 import { daysBetween, toDay } from "../lib/time";
 import { useWords } from "../lib/use-words";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
-import { BarWords, barLook } from "../schedule/bar";
+import { BarWords, barLook, eventMark } from "../schedule/bar";
 import { type Point, trackDrag } from "../schedule/drag";
 import { eachDay, type ScheduleItem, spanOf, toLanes } from "../schedule/items";
 import { PlaceProblem } from "../schedule/problem";
-import { addDays, atHour, shiftDays } from "../schedule/time-scale";
-import { openOn } from "../working-hours/hours";
+import { addDays, atHour, shiftDays, weekdayOf } from "../schedule/time-scale";
 import { AgendaRows } from "./agenda";
 import { type Desk, isLong } from "./desk";
 import { EventButton } from "./event-button";
 import { eventCalendarWords } from "./words";
 
-const HEAD = 28;
+const HEAD = 32;
 const LINE = 22;
+/** A quiet week is this high, and a busy one grows. */
+const QUIET = 76;
 
 /** A month of weeks. What does not fit in a day waits behind a button that says how much. */
 export function MonthGrid<Item extends ScheduleItem>({
@@ -46,11 +47,11 @@ export function MonthGrid<Item extends ScheduleItem>({
     const area = box.current?.getBoundingClientRect();
     if (!area) return 0;
     const col = Math.max(0, Math.min(6, Math.floor(((at.x - area.left) / area.width) * 7)));
-    const row = Math.max(
-      0,
-      Math.min(weeks.length - 1, Math.floor(((at.y - area.top) / area.height) * weeks.length)),
+    // Weeks are as high as what is in them.
+    const row = [...(box.current?.children ?? [])].findIndex(
+      (week) => at.y < week.getBoundingClientRect().bottom,
     );
-    return row * 7 + col;
+    return (row < 0 ? weeks.length - 1 : row) * 7 + col;
   };
   const grab = (event: PointerEvent, item: Item, how: "move" | "start" | "end") => {
     const span = spanOf(item, zone);
@@ -92,19 +93,22 @@ export function MonthGrid<Item extends ScheduleItem>({
 
   return (
     <div className="@container overflow-hidden rounded-schedule border border-schedule-border bg-schedule-background">
-      <div className="grid grid-cols-7 border-schedule-line-strong border-b">
+      <div className="grid grid-cols-7 border-schedule-line border-b">
         {weeks[0]?.map((day) => (
-          <div key={day} className="px-2 py-1.5 type-label-01 font-medium text-schedule-text">
+          <div
+            key={day}
+            className={cn(
+              "px-2.5 py-2 type-label-01",
+              today >= first && today <= last && weekdayOf(day) === weekdayOf(today)
+                ? "font-semibold text-schedule-title"
+                : "font-medium text-schedule-text",
+            )}
+          >
             {clock.weekday(day)}
           </div>
         ))}
       </div>
-      <div
-        ref={box}
-        onPointerDown={draw}
-        className={cn("grid", desk.canCreate && "cursor-cell")}
-        style={{ gridTemplateRows: `repeat(${weeks.length}, 1fr)` }}
-      >
+      <div ref={box} onPointerDown={draw} className={cn("grid", desk.canCreate && "cursor-cell")}>
         {weeks.map((week) => {
           const start = week[0] as string;
           const end = week[6] as string;
@@ -146,14 +150,15 @@ export function MonthGrid<Item extends ScheduleItem>({
           /** A day that is too full gives its last line to the button. */
           const room = (col: number) =>
             Math.max(-1, ...(taken[col] ?? [])) >= lines ? lines - 1 : lines;
+          const deepest = Math.max(-1, ...taken.flatMap((lanes) => [...lanes]));
           return (
             <div
               key={start}
               className="relative grid grid-cols-7 border-schedule-line border-b last:border-b-0"
-              style={{ minHeight: HEAD + lines * LINE + 6 }}
+              style={{ height: Math.max(QUIET, HEAD + Math.min(lines, deepest + 1) * LINE + 6) }}
             >
               {week.map((day, col) => {
-                const closed = desk.hours && openOn(desk.hours, day).times.length === 0;
+                const inMonth = day.startsWith(month);
                 const within =
                   heldFirst && heldLast && day >= heldFirst && day <= heldLast && Boolean(held);
                 const all = mine.filter((item) => {
@@ -166,7 +171,11 @@ export function MonthGrid<Item extends ScheduleItem>({
                     key={day}
                     className={cn(
                       "relative border-schedule-line border-s first:border-s-0",
-                      closed && "bg-schedule-closed",
+                      !inMonth
+                        ? "bg-schedule-closed"
+                        : day === today
+                          ? "bg-schedule-slot/50"
+                          : desk.dayOff(day) && "bg-schedule-closed/50",
                       within && "bg-schedule-slot",
                     )}
                   >
@@ -174,18 +183,17 @@ export function MonthGrid<Item extends ScheduleItem>({
                       type="button"
                       onClick={() => onDay(day)}
                       className={cn(
-                        "relative mt-1 ms-1 inline-flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-full bg-transparent px-1.5 type-label-01 tabular-nums outline-none hover:underline focus-visible:outline-2 focus-visible:outline-focus",
+                        "relative mt-1 ms-1 inline-flex h-6 min-w-6 cursor-pointer items-center rounded-full bg-transparent px-1.5 tabular-nums outline-none hover:underline focus-visible:outline-2 focus-visible:outline-focus",
                         day === today
-                          ? "bg-schedule-today font-semibold text-schedule-today-text"
-                          : day.startsWith(month)
-                            ? "font-medium text-schedule-title"
-                            : "text-schedule-text",
+                          ? "justify-center bg-schedule-today type-body-compact-01 font-semibold text-schedule-today-text"
+                          : inMonth
+                            ? "type-body-compact-01 font-semibold text-schedule-title"
+                            : "type-label-01 font-normal text-schedule-text",
                       )}
                     >
                       <span className="sr-only">{words.openDay(clock.longDay(day))}</span>
                       <span aria-hidden>
-                        {Number(day.slice(8))}
-                        {day.endsWith("-01") && ` ${clock.shortDay(day).replace(/[\d\s]+/g, "")}`}
+                        {day.endsWith("-01") ? clock.shortDay(day) : Number(day.slice(8))}
                       </span>
                     </button>
                     {hidden.length > 0 && (
@@ -218,6 +226,7 @@ export function MonthGrid<Item extends ScheduleItem>({
                 if (!shown) return null;
                 const filled = isLong(item, clock);
                 const whole = spanOf(item, zone);
+                const over = whole.to <= desk.now;
                 return (
                   <EventButton
                     key={item.id}
@@ -235,21 +244,29 @@ export function MonthGrid<Item extends ScheduleItem>({
                     }}
                   >
                     {filled ? (
-                      <BarWords
-                        item={{ ...item, note: undefined }}
-                        span={whole}
-                        clock={clock}
-                        width={200}
-                      />
-                    ) : (
-                      <span aria-hidden className="flex items-center gap-1 px-1 type-label-01">
-                        <span
-                          className={cn("size-2.5 shrink-0", barLook({ ...item }), "rounded-[3px]")}
+                      // What has started is solid with white words, which would get too faint.
+                      <span
+                        className={cn(
+                          "block h-full",
+                          over && item.state !== "actual" && "opacity-80",
+                        )}
+                      >
+                        <BarWords
+                          item={{ ...item, note: undefined }}
+                          span={whole}
+                          clock={clock}
+                          width={200}
                         />
+                      </span>
+                    ) : (
+                      <span aria-hidden className="flex items-center gap-1.5 px-1 type-label-01">
+                        <span className={cn(eventMark(item), "h-3.5", over && "opacity-50")} />
                         <span className="shrink-0 whitespace-nowrap text-schedule-text tabular-nums @max-5xl:hidden">
-                          {clock.time(whole.from)}
+                          {clock.mark(whole.from)}
                         </span>
-                        <span className="truncate font-medium">{item.title}</span>
+                        <span className={cn("truncate font-medium", over && "text-schedule-text")}>
+                          {item.title}
+                        </span>
                       </span>
                     )}
                   </EventButton>

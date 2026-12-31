@@ -6,7 +6,7 @@ import { type ChartX, readAxis } from "./axis";
 import { type BarChartProps, BarPlot } from "./bar-chart";
 import { curveFor } from "./cartesian";
 import { combinedChartWords } from "./chart.words";
-import { colorAt } from "./colors";
+import { colorAt, overBars } from "./colors";
 import { dotStyle } from "./line-chart";
 import type { ChartSeries } from "./model";
 import { drawnIn } from "./plot";
@@ -45,7 +45,7 @@ export function CombinedChart<Row>({
     })),
     ...lines.map((each, i) => ({
       ...each,
-      color: each.color ?? colorAt(series.length + i),
+      color: overBars(each.color ?? colorAt(series.length + i)),
       mark: "line" as const,
     })),
   ];
@@ -63,15 +63,6 @@ export function CombinedChart<Row>({
           const own = points.filter((point) => point.series === key);
           const line = { x: "place", y: "value", z: "series", key: "id" } as const;
           return [
-            // A thin edge in the color of the page keeps the line clear of the bars it crosses.
-            lineY(own, {
-              ...line,
-              id: `${key} edge`,
-              stroke: "var(--vera-plot-surface)",
-              strokeWidth: 5,
-              curve: curveFor(curve),
-              ...drawnIn,
-            }),
             lineY(own, {
               ...line,
               id: key,

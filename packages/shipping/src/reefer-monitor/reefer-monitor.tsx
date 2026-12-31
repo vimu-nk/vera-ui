@@ -83,7 +83,7 @@ const STATES: Record<State, { icon: IconComponent; text: string; box: string; li
     icon: CheckCircle,
     text: "text-meter-text-success",
     box: "border-plot-tip-border bg-(--vera-plot-surface)",
-    line: "stroke-interactive",
+    line: "stroke-chart-categorical-01",
   },
 };
 const ORDER: readonly State[] = ["alarm", "off", "silent", "drifting", "ok"];

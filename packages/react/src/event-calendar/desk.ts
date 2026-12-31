@@ -26,6 +26,8 @@ export interface Desk<Item extends ScheduleItem> {
   helpId: string;
   snap: number;
   hours: WorkingWeek | undefined;
+  /** Nobody works that day: closed in the working hours, or the weekend of the place. */
+  dayOff: (day: string) => boolean;
   canMove: boolean;
   canCreate: boolean;
   take: (next: Omit<HeldEvent<Item>, "verdict"> | null) => void;

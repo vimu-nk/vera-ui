@@ -301,9 +301,8 @@ export function Tree({
         <Marker
           axis="y"
           watch={selected}
-          hug
           inset={6}
-          className="z-1 rounded-full bg-tree-marker"
+          className="start-0 z-1 rounded-full bg-tree-marker"
         />
       )}
       {rows.map((row, index) => {
@@ -317,6 +316,7 @@ export function Tree({
             key={item.id}
             role="treeitem"
             data-id={item.id}
+            data-nav-current={chosen || undefined}
             aria-level={level}
             aria-posinset={row.position}
             aria-setsize={row.size}
@@ -346,19 +346,18 @@ export function Tree({
                 // biome-ignore lint/suspicious/noArrayIndexKey: guides are positional
                 key={depth}
                 aria-hidden="true"
-                className="absolute inset-y-0 w-px bg-tree-guide"
-                style={{ left: depth * INDENT + 15 }}
+                className={cn(
+                  "absolute inset-y-0 w-px bg-tree-guide",
+                  // Leaves room for this row's own arrow, which stands on the line.
+                  checkable &&
+                    branch &&
+                    depth === level - 2 &&
+                    "[mask-image:linear-gradient(black_calc(50%-9px),transparent_0,transparent_calc(50%+9px),black_0)]",
+                )}
+                // Under the checkbox that controls these, or under the arrow that opens them.
+                style={{ left: depth * INDENT + (checkable ? 39.5 : 15) }}
               />
             ))}
-            {/* The needle hugs the row's own start, past the guides. */}
-            {chosen && (
-              <span
-                data-nav-current="true"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 end-0"
-                style={{ left: pad }}
-              />
-            )}
             <span
               aria-hidden="true"
               onClick={(event) => {

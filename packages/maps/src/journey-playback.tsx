@@ -228,6 +228,11 @@ export function JourneyPlayback({
     { id: "tip", points: [track.spots[now.index] ?? now.at, now.at], label: "" },
   ];
 
+  // Every time takes the room of the longest one, so the names of the stops line up.
+  const longest = Math.max(
+    0,
+    ...stops.map((stop) => clock.time(readDate(stop.arrived).getTime()).length),
+  );
   const ended = at >= track.to;
   return (
     <section
@@ -247,6 +252,7 @@ export function JourneyPlayback({
         base={base}
         group={false}
         card={false}
+        fullScreen={false}
         selected={null}
         onSelect={(id) => {
           const stop = stops.find((each) => each.id === id);
@@ -326,7 +332,10 @@ export function JourneyPlayback({
                     here && "bg-layer-01-selected",
                   )}
                 >
-                  <span className="w-11 shrink-0 type-body-01 font-medium text-journey-title tabular-nums">
+                  <span
+                    className="shrink-0 whitespace-nowrap type-body-01 font-medium text-journey-title tabular-nums"
+                    style={{ minWidth: `${longest}ch` }}
+                  >
                     {clock.time(arrived)}
                   </span>
                   <span className="flex min-w-0 grow flex-col">

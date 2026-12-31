@@ -24,7 +24,7 @@ Use one in every app, on every page. It holds what is true everywhere: which app
 
 ### A Black Bar
 
-The bar looks like the navigation below it and follows the theme. With `theme="dark"` it stays black in light too. Your logo then needs its version for a dark background.
+The bar is one surface with the navigation below it and follows the theme. With `theme="dark"` it stays black in light too. Your logo then needs its version for a dark background.
 
 <Demo of="app-header/dark" wide />
 
@@ -38,12 +38,14 @@ The bar looks like the navigation below it and follows the theme. With `theme="d
 
 - `product` is the short name of the app, the one that people use when they talk about it.
 - Each action has a `label` that shows as a tooltip: "Notifications".
+- `count` shows as a red dot, because the bar is in sight all day. The number belongs in the panel that the action opens. Say what it counts in `countLabel`.
 
 ## Keyboard and Screen Readers
 
 <Keys rows={[["Tab", "Goes to Skip to Content first, then through the bar."], ["Ctrl+K or Cmd+K", "Opens the search, if you set that shortcut."]]} />
 
 - The bar brings its own [Skip Link](/components/skip-link). Give your content the id `main`.
+- Screen readers hear the number behind the dot: "Notifications, 12 unread".
 - On phones the search folds to an icon, and the links move into the panel of the navigation.
 
 ## Settings

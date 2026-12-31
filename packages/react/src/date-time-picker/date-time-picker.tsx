@@ -223,7 +223,7 @@ export function DateTimePicker({
           role="status"
           className="m-0 mt-2 flex animate-enter items-start gap-1.5 type-helper-01 text-field-description reduced-motion:animate-none"
         >
-          <Icon icon={Info} size="sm" className="mt-px shrink-0" />
+          <Icon icon={Info} size="sm" className="h-lh shrink-0" />
           {words.skipped(say(skipped.from), say(skipped.to))}
         </p>
       )}

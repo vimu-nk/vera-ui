@@ -69,14 +69,27 @@ export interface FormatValueOptions {
   locale?: string;
 }
 
+let told = false;
+/** Tells the developer once. A chart with a missing setting asks hundreds of times. */
+function tellCurrencyIsMissing(): void {
+  if (told) return;
+  told = true;
+  console.error("Vera UI: a currency value needs `currency`, or a FormatProvider with one.");
+}
+
 /** The language, Intl options and converted number that show a value the way its reader expects. */
 export function resolveFormat(
   value: number,
   options: FormatValueOptions,
   settings: FormatSettings,
 ): { locale: string; format: Intl.NumberFormatOptions; shown: number } {
-  const type = options.type ?? "number";
   const currency = options.currency ?? settings.currency;
+  let type = options.type ?? "number";
+  if (type === "currency" && !currency) {
+    // The amount without its sign is still worth more to people than an error page.
+    tellCurrencyIsMissing();
+    type = "number";
+  }
   const units = options.units ?? settings.units ?? "metric";
   let unit: string | undefined = options.unit;
   let shown = value;
@@ -84,9 +97,6 @@ export function resolveFormat(
   if (type === "unit" && units === "imperial" && imperial) {
     unit = imperial[0];
     shown = imperial[1](value);
-  }
-  if (type === "currency" && !currency) {
-    throw new Error("Vera UI: a currency value needs `currency`, or a FormatProvider with one.");
   }
   const { decimals, compact } = options;
   const converted = shown !== value;

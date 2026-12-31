@@ -2,6 +2,7 @@ import { ScheduleRecovery, type ScheduleRecoveryProps } from "@vera-ui/shipping"
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectInLine } from "../forms/in-line";
 import { settled } from "../layout/settled";
 import { wait } from "../planning/data";
 import { recoveryOptions, recoveryPorts } from "./data-recovery";
@@ -38,7 +39,9 @@ function Recovery({
 export const Overview = meta.story({
   render: () => <Recovery />,
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("radio", { name: "Sail Faster" }));
+    const faster = canvas.getByRole("radio", { name: "Sail Faster" });
+    await expectInLine(faster, canvas.getByText("Sail Faster"));
+    await userEvent.click(faster);
     await waitFor(() => expect(canvas.getByText("She is back on time from Norfolk")).toBeVisible());
     await settled();
   },

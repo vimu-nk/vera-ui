@@ -148,9 +148,15 @@ export function ApprovalTrail({
       {!hideSummary && (
         <p
           role="status"
-          className="mb-4 flex items-center gap-2 type-heading-compact-01 text-approval-stage"
+          className="mb-4 flex items-center gap-3 type-heading-compact-01 text-approval-stage"
         >
-          <span key={state} className={cn("flex animate-pop reduced-motion:animate-none", color)}>
+          <span
+            key={state}
+            className={cn(
+              "flex w-6 shrink-0 animate-pop justify-center reduced-motion:animate-none",
+              color,
+            )}
+          >
             <Icon icon={SummaryIcon} weight="fill" />
           </span>
           {summary}
@@ -169,6 +175,8 @@ export function ApprovalTrail({
           const [StageIcon, stageColor] = LOOK[own];
           const last = index === stages.length - 1;
           const live = own === "waiting";
+          // The waiting step has a box, and its icon stands lower by the space inside.
+          const beforeLive = index + 1 === current && state === "waiting";
           const count = stage.people.length;
           const need = needed(stage);
           const rule =
@@ -190,7 +198,8 @@ export function ApprovalTrail({
                 <span
                   key={own}
                   className={cn(
-                    "mt-1 flex h-5",
+                    "flex h-7 items-center",
+                    live && "mt-3",
                     stageColor,
                     own === "approved" && "animate-pop reduced-motion:animate-none",
                   )}
@@ -201,7 +210,13 @@ export function ApprovalTrail({
                   />
                 </span>
                 {!last && (
-                  <span className="absolute top-7 bottom-0 w-0.5 overflow-hidden rounded-full bg-approval-line">
+                  <span
+                    className={cn(
+                      "absolute top-7 bottom-0 w-0.5 overflow-hidden rounded-full bg-approval-line",
+                      live && "top-10",
+                      beforeLive && "-bottom-3",
+                    )}
+                  >
                     <span
                       className="absolute inset-0 origin-top bg-approval-line-done transition-[scale] duration-slow-01 ease-productive-standard reduced-motion:transition-none"
                       style={{ scale: own === "approved" ? "1 1" : "1 0" }}
@@ -213,7 +228,7 @@ export function ApprovalTrail({
                 className={cn(
                   "min-w-0 flex-1",
                   !last && "mb-4 compact:mb-3",
-                  live && "-mt-1.5 rounded-approval bg-approval-current-background px-3 py-2",
+                  live && "rounded-approval bg-approval-current-background px-3.5 py-3",
                 )}
               >
                 <div className="flex min-h-7 flex-wrap items-center gap-x-2">

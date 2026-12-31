@@ -189,7 +189,11 @@ export function FlowDiagram({
               ? // Something that scrolls must be reachable by keyboard.
                 { role: "group", "aria-label": words.scrollable, tabIndex: 0 }
               : {})}
-            className="min-w-0 overflow-x-auto rounded-plot outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            // Words can stand out a little above and below: they get room, and no scrollbar.
+            className={cn(
+              "-my-1 min-w-0 overflow-y-hidden rounded-plot py-1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+              measured > 0 && width > measured ? "overflow-x-auto" : "overflow-x-hidden",
+            )}
           >
             <div style={{ width: measured ? width : undefined }} className="flex flex-col gap-2">
               {stageNames && (
@@ -258,7 +262,6 @@ export function FlowDiagram({
                         style={{ maxWidth: Math.max(60, step - THICK - 24) }}
                         className={cn(
                           "absolute top-1/2 flex -translate-y-1/2 type-label-01 leading-tight whitespace-nowrap",
-                          "[-webkit-text-stroke:4px_var(--vera-plot-surface)] [paint-order:stroke_fill]",
                           node.size > 22 ? "flex-col" : "gap-1.5",
                           end ? "end-full pe-2" : "start-full ps-2",
                           end && node.size > 22 && "items-end",

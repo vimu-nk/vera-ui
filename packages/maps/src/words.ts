@@ -9,7 +9,12 @@ export const mapWords = {
   moveLeft: "Move Left",
   moveRight: "Move Right",
   moveDown: "Move Down",
+  fullScreen: "Full Screen",
   close: "Close",
+
+  // The key: what is on the map, and a way to hide it.
+  key: "On the Map",
+  lastKind: "At least one of them stays on the map.",
 
   // Shown for a moment when somebody scrolls over the map.
   twoFingers: "Use two fingers to move the map.",
@@ -144,12 +149,45 @@ export const locationPickerWords = {
   west: "W",
 };
 
+/** Drawing an area on the map. */
+export const areaEditorWords = {
+  // On the map.
+  tools: "Tools",
+  shape: "Shape",
+  circle: "Circle",
+  undo: "Undo",
+
+  // Under the map.
+  name: "Name",
+  save: "Save Area",
+  /** The number is written, in the units of the app: "Size 42.5 km²". */
+  size: (size: string) => `Size ${size}`,
+  squareKilometers: (amount: string) => `${amount} km²`,
+  squareMiles: (amount: string) => `${amount} mi²`,
+  startShape: "Press the map to set the corners, at least three.",
+  startCircle: "Press the map to set the middle of the circle.",
+
+  // What is still missing.
+  noName: "Give the area a name.",
+  crosses: "The border crosses itself. Move a corner so that it goes around once.",
+
+  // The handles.
+  corner: (number: number, count: number) => `Corner ${number} of ${count}`,
+  cornerHelp: "Move it with the arrow keys. Delete removes it.",
+  addAfter: (number: number) => `Add a Corner After Corner ${number}`,
+  middle: "Middle of the Circle",
+  edge: "Edge of the Circle",
+  edgeHelp: "The arrow keys make the circle larger or smaller.",
+  middleHelp: "Move it with the arrow keys.",
+};
+
 /** Every word in the maps, in English, by part: the starting point for a translation. */
 export const englishMapWords = {
   map: mapWords,
   mapWithList: mapWithListWords,
   journeyPlayback: journeyPlaybackWords,
   locationPicker: locationPickerWords,
+  areaEditor: areaEditorWords,
 };
 
 type MapPartWords = typeof englishMapWords;

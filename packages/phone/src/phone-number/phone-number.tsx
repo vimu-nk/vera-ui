@@ -31,7 +31,8 @@ export interface PhoneNumberProps {
 
 /**
  * A phone number in groups that are easy to read out, which starts a call when people press it.
- * The line with the label and the number never breaks inside the number.
+ * Copy shows when people point at it or reach it with Tab, and always on touch screens. The
+ * line with the label and the number never breaks inside the number.
  */
 export function PhoneNumber({
   value,
@@ -68,8 +69,13 @@ export function PhoneNumber({
   );
   const more = known ? hint(`${formatPhone(value, { words })}${place ? `, ${place}` : ""}`) : {};
   return (
-    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-2", className)}>
-      {icon && <Icon icon={Phone} size="sm" className="shrink-0 text-text-secondary" />}
+    <span
+      className={cn(
+        "group/phone inline-flex min-h-control-sm min-w-0 max-w-full items-center gap-1",
+        className,
+      )}
+    >
+      {icon && <Icon icon={Phone} size="sm" className="me-1 shrink-0 text-text-secondary" />}
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 type-body-compact-01">
         {label && <span className="text-text-secondary">{label}</span>}
         {known && onCall ? (
@@ -103,6 +109,7 @@ export function PhoneNumber({
           size="sm"
           label={words.copy(label)}
           value={formatPhone(value, { words })}
+          className="opacity-0 transition-opacity duration-fast-02 focus-visible:opacity-100 group-hover/phone:opacity-100 pointer-coarse:opacity-100"
         />
       )}
     </span>

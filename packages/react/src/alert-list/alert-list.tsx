@@ -656,12 +656,15 @@ function AlertRow<Item extends Alert>({
     >
       <div className={cn("flex gap-x-3 gap-y-2", narrow ? "flex-col" : "items-center")}>
         <div className="flex min-w-0 flex-1 gap-3">
-          <Icon
-            icon={look.icon}
-            size="md"
-            weight="fill"
-            className={cn("mt-0.5 shrink-0", look.mark, quiet && "opacity-50")}
-          />
+          <span
+            className={cn(
+              "flex h-lh shrink-0 items-center type-body-compact-01",
+              look.mark,
+              quiet && "opacity-50",
+            )}
+          >
+            <Icon icon={look.icon} size="md" weight="fill" />
+          </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2">
               <Heading className="m-0 min-w-0">
@@ -738,7 +741,7 @@ function AlertRow<Item extends Alert>({
                   icon={LOOK[alert.severity].icon}
                   size="sm"
                   weight="fill"
-                  className={cn("mt-0.5 shrink-0", LOOK[alert.severity].mark)}
+                  className={cn("h-lh shrink-0", LOOK[alert.severity].mark)}
                 />
                 <span className="min-w-0">
                   <span className="sr-only">{words[alert.severity]}: </span>

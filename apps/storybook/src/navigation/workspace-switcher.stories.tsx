@@ -30,6 +30,11 @@ export const Default = meta.story({
   ),
   play: async () => {
     const trigger = screen.getByRole("button", { name: /Company: Lansdowne Traders/ });
+    // Two lines of text have the same space above them as the logo has beside it.
+    const box = trigger.getBoundingClientRect();
+    const logo = trigger.querySelector("[aria-hidden]")?.getBoundingClientRect() as DOMRect;
+    await expect(box.height).toBe(52);
+    await expect(logo.top - box.top).toBeCloseTo(logo.left - box.left, 0);
     await userEvent.click(trigger);
     await userEvent.click(await screen.findByRole("menuitem", { name: /Southern Motors/ }));
     await expect(trigger).toHaveAccessibleName(/Southern Motors/);

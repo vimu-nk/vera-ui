@@ -376,6 +376,19 @@ export interface CommentThreadProps {
   className?: string;
 }
 
+/** The line from the first picture turns to the picture of a reply, and goes on to the next one. */
+function Bend({ last }: { last: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute -start-[29px] top-0 -bottom-4 w-[22px]"
+    >
+      <span className="absolute inset-x-0 top-0 h-[13px] rounded-es-overlay border-comment-line border-s-2 border-b-2" />
+      {!last && <span className="absolute inset-y-0 start-0 w-0.5 bg-comment-line" />}
+    </span>
+  );
+}
+
 /**
  * A conversation about a record: comments, one level of replies and a place to write. Replies
  * stay one level deep, so nothing gets squeezed on a phone.
@@ -427,16 +440,32 @@ export function CommentThread({
         <ol className="mb-5 flex flex-col gap-5 compact:gap-4">
           {comments.map((comment) => (
             <li key={comment.id} className="animate-enter reduced-motion:animate-none">
-              {render(comment, comment.id, "md")}
+              <div className="relative">
+                {render(comment, comment.id, "md")}
+                {(Boolean(comment.replies?.length) || replying === comment.id) && (
+                  // From under the picture to the replies, which bend it to their own.
+                  <span
+                    aria-hidden="true"
+                    className="absolute start-[15px] top-[38px] -bottom-3 w-0.5 bg-comment-line"
+                  />
+                )}
+              </div>
               {(Boolean(comment.replies?.length) || replying === comment.id) && (
-                <ol className="ms-[15px] mt-3 flex flex-col gap-4 border-s-2 border-comment-line ps-[27px]">
-                  {comment.replies?.map((reply) => (
-                    <li key={reply.id} className="animate-enter reduced-motion:animate-none">
+                <ol className="mt-3 flex flex-col gap-4 ps-11">
+                  {comment.replies?.map((reply, index) => (
+                    <li
+                      key={reply.id}
+                      className="relative animate-enter reduced-motion:animate-none"
+                    >
+                      <Bend
+                        last={index + 1 === comment.replies?.length && replying !== comment.id}
+                      />
                       {render(reply, comment.id, "sm")}
                     </li>
                   ))}
                   {replying === comment.id && (
-                    <li>
+                    <li className="relative">
+                      <Bend last />
                       {composer ? (
                         composer({
                           kind: "reply",

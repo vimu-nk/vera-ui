@@ -1,5 +1,6 @@
-import { type PointerEvent, type ReactElement, useLayoutEffect, useRef } from "react";
+import { type PointerEvent, type ReactElement, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn";
+import { quietScrollbar } from "../lib/scroll-focus";
 import { toDay } from "../lib/time";
 import { useWords } from "../lib/use-words";
 import { BarWords, barLook } from "../schedule/bar";
@@ -12,7 +13,7 @@ import { type Desk, isLong } from "./desk";
 import { EventButton } from "./event-button";
 import { eventCalendarWords } from "./words";
 
-const GUTTER = 60;
+const GUTTER = 68;
 const HOUR = 48;
 const LINE = 24;
 
@@ -35,7 +36,12 @@ export function TimeGrid<Item extends ScheduleItem>({
   const zone = clock.timeZone;
   const box = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const column = Math.max((width - GUTTER - 2) / days.length, days.length > 1 ? 92 : 0);
+  /** The room that a scrollbar takes, or the days would need one to the side as well. */
+  const [bar, setBar] = useState(0);
+  useLayoutEffect(() => {
+    if (box.current) setBar(box.current.offsetWidth - box.current.clientWidth - 2);
+  });
+  const column = Math.max((width - GUTTER - 2 - bar) / days.length, days.length > 1 ? 92 : 0);
   const wide = column * days.length;
   const [first, last] = hours;
   const tall = (last - first) * HOUR;
@@ -173,7 +179,10 @@ export function TimeGrid<Item extends ScheduleItem>({
   return (
     <div
       ref={box}
-      className="relative isolate overflow-auto rounded-schedule border border-schedule-border bg-schedule-background"
+      className={cn(
+        "relative isolate overflow-auto rounded-schedule border border-schedule-border bg-schedule-background",
+        quietScrollbar,
+      )}
       style={{ maxHeight }}
     >
       <div
@@ -189,7 +198,7 @@ export function TimeGrid<Item extends ScheduleItem>({
             <div
               key={day}
               className={cn(
-                "flex h-9 items-center gap-1.5 border-schedule-line-strong border-s px-2 type-body-compact-01",
+                "flex h-9 items-center gap-1.5 border-schedule-line border-s px-2 type-body-compact-01",
                 day === today ? "font-semibold text-schedule-title" : "text-schedule-text",
               )}
               style={{ width: column }}
@@ -222,7 +231,7 @@ export function TimeGrid<Item extends ScheduleItem>({
               {words.allDay}
             </div>
             <div
-              className="relative border-schedule-line-strong border-s"
+              className="relative border-schedule-line border-s"
               style={{ width: wide, height: longHeight || LINE + 8 }}
             >
               {longLanes.placed.map(({ item, lane, span }) => (
@@ -293,7 +302,7 @@ export function TimeGrid<Item extends ScheduleItem>({
           {nowSeen && (
             <span
               aria-hidden
-              className="absolute right-1 flex h-5 -translate-y-1/2 items-center rounded-[3px] border border-schedule-now bg-schedule-background px-1 type-label-01 font-medium text-schedule-title tabular-nums"
+              className="absolute right-1 flex h-5 -translate-y-1/2 items-center rounded-[3px] bg-schedule-now px-1 type-label-01 font-semibold whitespace-nowrap text-schedule-background tabular-nums"
               style={{ top: y(nowAt ?? 0) }}
             >
               {clock.time(now)}
@@ -337,7 +346,12 @@ export function TimeGrid<Item extends ScheduleItem>({
             return (
               <div
                 key={day}
-                className="absolute inset-y-0 border-schedule-line-strong border-s"
+                className={cn(
+                  "absolute inset-y-0 border-schedule-line border-s",
+                  day === today
+                    ? "bg-schedule-slot/25"
+                    : !desk.hours && desk.dayOff(day) && "bg-schedule-closed/50",
+                )}
                 style={{ left: i * column, width: column }}
               >
                 {shut.map(([from, to]) => (
@@ -360,10 +374,7 @@ export function TimeGrid<Item extends ScheduleItem>({
                 {nowSeen && (
                   <span
                     aria-hidden
-                    className={cn(
-                      "pointer-events-none absolute inset-x-0 h-px bg-schedule-now",
-                      day !== today && "opacity-25",
-                    )}
+                    className="pointer-events-none absolute inset-x-0 z-[1] h-0.5 -translate-y-1/2 bg-schedule-now"
                     style={{ top: y(nowAt ?? 0) }}
                   />
                 )}
@@ -386,14 +397,22 @@ export function TimeGrid<Item extends ScheduleItem>({
                         width: share - 2,
                       }}
                     >
-                      <BarWords
-                        item={item}
-                        span={spanOf(item, zone)}
-                        clock={clock}
-                        width={share + 24}
-                        tall={at.height >= 38}
-                        stacked
-                      />
+                      {item.state !== "actual" && (
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-1 start-1 w-[3px] rounded-full bg-current opacity-70"
+                        />
+                      )}
+                      <span className="block h-full ps-1.5">
+                        <BarWords
+                          item={item}
+                          span={spanOf(item, zone)}
+                          clock={clock}
+                          width={share + 18}
+                          tall={at.height >= 38}
+                          stacked
+                        />
+                      </span>
                     </EventButton>
                   );
                 })}

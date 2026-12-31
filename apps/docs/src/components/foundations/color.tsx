@@ -91,7 +91,8 @@ const ROLES = {
   ],
   Actions: [
     ["interactive", "The main button, and what is chosen"],
-    ["interactive-subtle", "The row or page people are on"],
+    ["layer-01-selected", "The row or page people are on"],
+    ["interactive-subtle", "Where something can be dropped"],
     ["toggle-off", "A switch that is off"],
   ],
 } as const;

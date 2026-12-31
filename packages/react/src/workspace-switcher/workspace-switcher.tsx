@@ -69,11 +69,14 @@ const initials = (label: string) =>
     .map((word) => word[0]?.toUpperCase() ?? "")
     .join("");
 
-function Logo({ workspace }: { workspace: Workspace }) {
+function Logo({ workspace, large }: { workspace: Workspace; large?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-control bg-switcher-logo-background text-[0.6875rem] font-semibold text-switcher-logo-text"
+      className={cn(
+        "flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-control bg-switcher-logo-background text-[0.6875rem] font-semibold text-switcher-logo-text",
+        large && "size-8 text-[0.8125rem]",
+      )}
     >
       {workspace.logo ?? initials(workspace.label)}
     </span>
@@ -130,12 +133,15 @@ export function WorkspaceSwitcher({
   const groups = useMemo(() => toGroups(workspaces), [workspaces]);
   const current = workspaces.find((workspace) => workspace.id === value) ?? workspaces[0];
   if (!current) return null;
+  // Two lines of text need more room than one.
+  const tall = Boolean(current.description) && !small;
 
   const triggerProps: ComponentProps<"button"> = {
     className: cn(
       "flex h-10 w-full cursor-pointer select-none items-center gap-2 rounded-switcher border border-switcher-border px-1.5 outline-none",
       "transition-colors duration-fast-02 hover:bg-switcher-background-hover data-[popup-open]:bg-switcher-background-hover",
       "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
+      tall && "h-13 gap-2.5 px-2.25",
       small && "w-8 justify-center border-transparent px-0",
       className,
     ),
@@ -143,7 +149,7 @@ export function WorkspaceSwitcher({
   const inside = (
     <>
       <span className="sr-only">{label}: </span>
-      <Logo workspace={current} />
+      <Logo workspace={current} large={tall} />
       {small ? (
         <span className="sr-only">{current.label}</span>
       ) : (

@@ -68,6 +68,8 @@ function Demo({ environment }: { environment?: { label: string; tone?: "warning"
 export const Default = meta.story({
   render: () => <Demo />,
   play: async () => {
+    // A dot for the eyes, the number for the ears.
+    await expect(screen.getByRole("button", { name: /12 unread/ })).toBeVisible();
     await userEvent.tab();
     const skip = screen.getByRole("link", { name: "Skip to Content" });
     await expect(skip).toHaveFocus();

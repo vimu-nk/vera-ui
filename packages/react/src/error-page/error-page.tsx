@@ -49,6 +49,8 @@ export interface ErrorPageProps {
   from?: DateValue;
   /** Called once when the time is over, for example to load the app again. */
   onReady?: () => void;
+  /** A drawing in place of the icon, such as an `<AnimatedScene name="maintenance" />`. */
+  illustration?: ReactNode;
   /** More buttons after the built-in ones, such as Search. */
   actions?: ReactNode;
   /**
@@ -76,6 +78,7 @@ export function ErrorPage({
   until,
   from,
   onReady,
+  illustration,
   actions,
   brand,
   headingLevel = 1,
@@ -134,11 +137,13 @@ export function ErrorPage({
         className,
       )}
     >
-      <Plate
-        icon={look.icon}
-        color={kind === "error" ? "text-empty-state-danger" : undefined}
-        size="lg"
-      />
+      {illustration ?? (
+        <Plate
+          icon={look.icon}
+          color={kind === "error" ? "text-empty-state-danger" : undefined}
+          size="lg"
+        />
+      )}
       <div className="flex flex-col gap-stack-xs">
         <Heading
           ref={heading}

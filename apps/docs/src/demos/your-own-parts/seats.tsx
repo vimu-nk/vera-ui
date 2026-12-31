@@ -27,7 +27,7 @@ function ClassSeats({ title, taken, seats, className }: ClassSeatsProps) {
             key={seat}
             className={cn(
               "aspect-square rounded-indicator",
-              index < taken ? "bg-interactive" : "border border-border-strong-01",
+              index < taken ? "bg-chart-categorical-01" : "border border-border-strong-01",
             )}
           />
         ))}

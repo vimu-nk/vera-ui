@@ -20,7 +20,7 @@ Tailwind CSS v4 and the Vera design tokens. MIT licensed.
 | `@vera-ui/signature` | An add-on for signing: draw or type, sign-off steps and signed records.          |
 | `@vera-ui/phone`     | An add-on for phone numbers: type, show, choose a country, verify.               |
 | `@vera-ui/editor`    | An add-on for writing: rich text, messages, mentions and letter templates.       |
-| `@vera-ui/rive`      | An add-on for motion: Rive files in your colors, and six animated scenes.        |
+| `@vera-ui/rive`      | An add-on for motion: Rive files in your colors, and twelve animated scenes.     |
 | `apps/docs`          | The documentation website: guides, examples and settings (not published).        |
 | `apps/storybook`     | The workshop: every component and foundation, plus tests (not published).        |
 

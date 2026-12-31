@@ -58,3 +58,24 @@ export const Emails = meta.story({
 });
 
 export const Limit = meta.story({ args: { max: 3 } });
+
+export const LongText = meta.story({
+  name: "Text longer than the row",
+  args: { defaultValue: ["diana@vera-works.example", "simon@vera-works.example"] },
+  render: (args) => (
+    <div className="w-80">
+      <Field label="Send Report To">
+        <TagInput {...args} />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Send Report To" });
+    await userEvent.type(input, "invoices.northeast@vera-works.example");
+    if (!CSS.supports("field-sizing", "content")) return;
+    // It goes on in a row of its own, and all of it can be read.
+    const chip = canvas.getByText("simon@vera-works.example").getBoundingClientRect();
+    await expect(input.getBoundingClientRect().top).toBeGreaterThanOrEqual(chip.bottom);
+    await expect(input.scrollWidth).toBeLessThanOrEqual(input.clientWidth);
+  },
+});

@@ -161,6 +161,7 @@ export function Container({
   const content = (
     <>
       <div
+        data-flush={(flush && !nested) || undefined}
         className={cn(
           "type-body-01",
           !flush && inset,

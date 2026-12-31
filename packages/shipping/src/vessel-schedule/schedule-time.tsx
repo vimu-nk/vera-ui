@@ -201,7 +201,7 @@ function Sea({
             style={{ left, width: Math.max(0, x(to.arrive) - left) }}
           >
             <span
-              className="absolute inset-y-0 left-0 bg-interactive"
+              className="absolute inset-y-0 left-0 bg-chart-categorical-01"
               style={{
                 width:
                   (to.state === "done" || to.state === "here" ? x(to.arrive) : x(sailed)) - left,

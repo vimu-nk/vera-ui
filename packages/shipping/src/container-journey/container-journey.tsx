@@ -158,7 +158,7 @@ export function ContainerJourney({
                         style={{ height: `${share * 0.86}%`, ...drawnMotion }}
                         className="flex w-full overflow-hidden rounded-t-drawing transition-[height] reduced-motion:transition-none"
                       >
-                        <span className="h-full flex-1 bg-interactive" />
+                        <span className="h-full flex-1 bg-chart-categorical-01" />
                         {over > 0 && (
                           <span
                             style={{ width: `${(over / step.days) * 100}%` }}
@@ -214,7 +214,7 @@ export function ContainerJourney({
                       }}
                       className="flex h-3 min-w-1 overflow-hidden rounded-drawing"
                     >
-                      <span className="h-full flex-1 bg-interactive" />
+                      <span className="h-full flex-1 bg-chart-categorical-01" />
                       {over > 0 && (
                         <span
                           style={{ width: `${(over / step.days) * 100}%` }}

@@ -4,7 +4,7 @@ import { usePathname } from "your-router";
 export default function Example() {
   const path = usePathname("/settings/company");
   return (
-    <div className="flex h-72 w-[32rem] max-w-full border border-border-subtle-01">
+    <div className="flex h-72 w-[32rem] max-w-full border border-border-subtle-01 max-md:block">
       <SecondaryNavigation
         title="Settings"
         current={path}

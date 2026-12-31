@@ -26,7 +26,10 @@ import type { MapPlace, MapTone } from "./types";
 import { mapWithListWords, mapWords } from "./words";
 
 export interface MapWithListProps<Place extends MapPlace = MapPlace>
-  extends Omit<MapViewProps<Place>, "card" | "highlighted" | "onHighlight" | "className" | "ref"> {
+  extends Omit<
+    MapViewProps<Place>,
+    "card" | "kinds" | "highlighted" | "onHighlight" | "className" | "ref"
+  > {
   /** What is on the map and in the list, in the order of the list. */
   places: readonly Place[];
   /** What the places are called, for the count and the search: "Sites". @default "Places" */
@@ -233,7 +236,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
                         size="sm"
                         weight="fill"
                         className={cn(
-                          "mt-0.5 shrink-0",
+                          "h-lh shrink-0 type-body-01",
                           old
                             ? "text-map-marker-old"
                             : tone === "default"
@@ -277,7 +280,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
                           icon={CaretDown}
                           size="sm"
                           className={cn(
-                            "mt-0.5 shrink-0 text-map-tip-text transition-[rotate] duration-fast-02",
+                            "h-lh shrink-0 type-body-01 text-map-tip-text transition-[rotate] duration-fast-02",
                             open && "rotate-180",
                           )}
                         />
@@ -308,6 +311,7 @@ export function MapWithList<Place extends MapPlace = MapPlace>({
             areas={areas}
             staleAfter={staleAfter}
             card={false}
+            renderDetails={renderDetails}
             selected={selected}
             onSelect={select}
             highlighted={over}

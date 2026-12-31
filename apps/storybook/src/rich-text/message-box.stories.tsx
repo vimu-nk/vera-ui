@@ -78,14 +78,20 @@ export const DidNotSend = meta.story({
   },
 });
 
-/** A note for your own team has a warm color, so it is never mistaken for a reply. */
+/** A note for your own team is purple and says who sees it, so it is never mistaken for a reply. */
 export const InternalNote = meta.story({
   args: {
     label: "Internal Note",
-    placeholder: "Only your team can see this",
+    placeholder: "Write a note",
     submitLabel: "Save Note",
     tone: "note",
     mentions: sources,
+  },
+  play: async () => {
+    await expect(screen.getByText("Only your team sees this")).toBeVisible();
+    await expect(await box("Internal Note")).toHaveAccessibleDescription(
+      /^Only your team sees this\./,
+    );
   },
 });
 

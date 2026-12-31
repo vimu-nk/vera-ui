@@ -1,3 +1,5 @@
+export type { AreaEditorProps, DrawnArea } from "./area-editor";
+export { AreaEditor } from "./area-editor";
 export type { Bounds, LngLat } from "./camera";
 export { kmBetween } from "./camera";
 export type { JourneyPoint, JourneyStop } from "./journey";
@@ -11,5 +13,5 @@ export type { MapWithListProps } from "./map-with-list";
 export { MapWithList } from "./map-with-list";
 export type { MapBase, MapSettingsProps, StreetDetail, StreetSource } from "./settings";
 export { MapSettings, openFreeMap } from "./settings";
-export type { MapArea, MapContext, MapPlace, MapRoute, MapTone } from "./types";
+export type { MapArea, MapContext, MapKind, MapPlace, MapRoute, MapTone } from "./types";
 export { englishMapWords } from "./words";

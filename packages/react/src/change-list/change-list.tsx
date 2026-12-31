@@ -1,6 +1,5 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import type { ReactElement, ReactNode } from "react";
-import { EmptyValue } from "../formatted-value/formatted-value";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
@@ -10,9 +9,9 @@ import { changeListWords } from "./words";
 export interface Change {
   /** What changed, in Title Case: "Job Title". */
   label: string;
-  /** The value before. Nothing means it was not set. */
+  /** The value before. Nothing reads "Not Set". */
   before: ReactNode;
-  /** The value now. Nothing means it was cleared. */
+  /** The value now. Nothing reads "Cleared". */
   after: ReactNode;
 }
 
@@ -58,74 +57,84 @@ function Row({ label, before, after }: Change) {
     typeof before === "string" && typeof after === "string" ? changedWords(before, after) : null;
   const long =
     typeof before === "string" && typeof after === "string" && before.length + after.length > 90;
-  const old = nothing(before) ? (
-    <EmptyValue />
-  ) : parts ? (
-    <>
-      {parts.start}
-      {parts.before && <del className="decoration-1">{parts.before}</del>}
-      {parts.end}
-    </>
-  ) : (
-    before
-  );
-  const fresh = nothing(after) ? (
-    <EmptyValue label={words.cleared} />
-  ) : parts ? (
-    <>
-      {parts.start}
-      {parts.after && (
-        <ins className="rounded-[2px] bg-activity-change-after-background no-underline">
-          {parts.after}
-        </ins>
-      )}
-      {parts.end}
-    </>
-  ) : (
-    after
-  );
+  const from = <span className="sr-only">{words.from} </span>;
+  const to = <span className="sr-only">{words.to} </span>;
   return (
-    <div className="grid grid-cols-1 py-1 type-body-compact-01 @md:col-span-full @md:grid-cols-subgrid">
-      <span className="text-activity-change-label">{label}</span>
-      <span
-        className={cn(
-          "min-w-0",
-          long ? "flex flex-col gap-1" : "flex flex-wrap items-center gap-x-2",
-        )}
-      >
-        <span className="min-w-0 break-words text-activity-change-before">
-          <span className="sr-only">{words.from} </span>
-          {old}
+    <div className="flex flex-col gap-y-0.5 type-body-compact-01 @xs:col-span-full @xs:grid @xs:grid-cols-subgrid @xs:items-baseline">
+      <span className="type-label-01 text-activity-change-label @xs:pe-3">{label}</span>
+      {parts ? (
+        // The text once: what went is crossed out, and what came is marked.
+        <span className="min-w-0 break-words text-activity-change-after @xs:col-span-3">
+          {parts.start}
+          {parts.before && (
+            <>
+              {from}
+              <del className="text-activity-change-before decoration-1">{parts.before}</del>{" "}
+            </>
+          )}
+          {parts.after && (
+            <>
+              {to}
+              <ins className="rounded-[2px] bg-activity-change-after-background font-medium decoration-1 underline-offset-2">
+                {parts.after}
+              </ins>
+            </>
+          )}
+          {parts.end}
         </span>
-        <span className={cn("min-w-0", long ? "flex items-start gap-1.5" : "contents")}>
-          <Icon
-            icon={ArrowRight}
-            size={12}
-            weight="bold"
-            className={cn("shrink-0 text-activity-change-arrow", long && "mt-1")}
-          />
-          <span className="min-w-0 break-words font-medium text-activity-change-after">
-            <span className="sr-only">{words.to} </span>
-            {fresh}
+      ) : (
+        <span
+          className={cn(
+            "flex min-w-0",
+            // Two long texts are easier to compare one under the other.
+            long
+              ? "flex-col gap-1 @xs:col-span-3"
+              : "flex-wrap items-baseline gap-x-2.5 @xs:contents",
+          )}
+        >
+          <span
+            className={cn(
+              "min-w-0 break-words text-activity-change-before",
+              long && "line-through decoration-1",
+            )}
+          >
+            {from}
+            {nothing(before) ? words.notSet : before}
+          </span>
+          {!long && (
+            <span className="flex shrink-0 items-center text-activity-change-arrow">
+              {/* No width, but a baseline, so the arrow stands on the same line as the values. */}
+              {"\u200b"}
+              <Icon icon={ArrowRight} size={12} weight="bold" />
+            </span>
+          )}
+          <span
+            className={cn(
+              "min-w-0 break-words font-medium text-activity-change-after",
+              nothing(after) && "text-activity-change-before",
+            )}
+          >
+            {to}
+            {nothing(after) ? words.cleared : after}
           </span>
         </span>
-      </span>
+      )}
     </div>
   );
 }
 
 /**
- * One grid for every row, so the names take only the room of the longest one and the values
- * still line up. Names past 10rem wrap.
+ * One grid for every row: the name, the old value, the arrow and the new value line up, and each
+ * column takes only the room it needs. With less room, the values go under their name.
  */
 const GRID = [
-  "@md:grid @md:grid-cols-[fit-content(10rem)_minmax(0,1fr)] @md:gap-x-6",
-  "@md:*:col-span-full @md:*:grid @md:*:grid-cols-subgrid",
+  "gap-3.5 @xs:grid @xs:grid-cols-[fit-content(min(30%,10rem))_fit-content(34%)_auto_minmax(0,1fr)]",
+  "@xs:gap-x-2.5 @xs:gap-y-2.5 @xs:*:col-span-full @xs:*:grid @xs:*:grid-cols-subgrid",
 ].join(" ");
 
 /**
- * What changed in one save: each field with its value before and after. In long text only the
- * words that differ are marked.
+ * What changed in one save: each field with its value before and after. A long text shows once,
+ * with only the words that differ marked.
  */
 export function ChangeList({ changes, initial = 5, className }: ChangeListProps): ReactElement {
   const words = useWords("changeList", changeListWords);

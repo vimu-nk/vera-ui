@@ -19,6 +19,7 @@ import { IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { resolveLocale } from "../lib/locale";
 import { NavAnchor } from "../lib/nav-link";
+import { quietScrollbar } from "../lib/scroll-focus";
 import { daysBetween, toDay, useNow } from "../lib/time";
 import { type Tone, toneIcons, toneNames } from "../lib/tones";
 import { useWords } from "../lib/use-words";
@@ -255,7 +256,7 @@ export function NotificationPanel({
           </Menu>
         </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+      <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", quietScrollbar)}>
         {list.length === 0 ? (
           <EmptyState
             size="sm"

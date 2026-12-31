@@ -1,4 +1,5 @@
 import { nearX, toWorld, worldSize } from "./camera";
+import { isMoving } from "./marker";
 import type { MapPlace } from "./types";
 
 export interface PlacedMarker<Place extends MapPlace> {
@@ -93,13 +94,19 @@ export function groupPlaces<Place extends MapPlace>(
   return out;
 }
 
+/** How wide the plate with a name is, roughly. */
+export const plateWide = (name: string): number => name.length * 6.6 + 16;
+
+/** How high the middle of the name of a marker is: beside its disc, or beside its flag. */
+export const nameLine = ({ y, places }: PlacedMarker<MapPlace>): number =>
+  places[0] && isMoving(places[0]) ? y : y - 22;
+
 /** Which names fit beside their markers without covering another marker or name. */
 export function namesThatFit<Place extends MapPlace>(
   markers: readonly PlacedMarker<Place>[],
 ): Set<string> {
   type Box = { l: number; r: number; t: number; b: number };
-  const round = (place?: MapPlace) =>
-    place?.moving || place?.heading !== undefined || place?.shape === "vessel";
+  const round = (place?: MapPlace) => Boolean(place && isMoving(place));
   const taken: Box[] = markers.map(({ x, y, places }) =>
     places.length > 1 || round(places[0])
       ? { l: x - 17, r: x + 17, t: y - 17, b: y + 17 }
@@ -110,10 +117,10 @@ export function namesThatFit<Place extends MapPlace>(
   markers.forEach((marker, i) => {
     const place = marker.places[0];
     if (marker.places.length > 1 || !place || place.unnamed) return;
-    const top = round(place) ? marker.y - 10 : marker.y - 32;
+    const top = nameLine(marker) - 10;
     const box = {
       l: marker.x + 16,
-      r: marker.x + 24 + place.title.length * 6.2,
+      r: marker.x + 18 + plateWide(place.title),
       t: top,
       b: top + 20,
     };

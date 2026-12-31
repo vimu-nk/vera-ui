@@ -87,11 +87,24 @@ Outside the country the map is empty, so give each map a [`within`](/components/
 
 ## Choose What Streets Show
 
-A street map has roads, buildings, parks, railways and names. Leave out what your readers don't need:
+Vera's streets are gray, so the color belongs to your data. They show what helps people find their way: road numbers, one-way streets, tunnels, stations, ferries and airports, and close up also hospitals, schools, fuel, police, post offices, pharmacies, libraries, museums and parks. There are no shops, no restaurants and no house numbers.
+
+Leave out what your readers don't need:
 
 ```tsx title="app.tsx"
 <MapSettings base="streets" source={{ worker }} hide={["buildings", "railways"]}>
 ```
+
+| `hide` | Takes Away |
+| --- | --- |
+| `"roads"` | Every road and path, with its name and number |
+| `"buildings"` | Buildings |
+| `"parks"` | Parks, forests and sports grounds |
+| `"railways"` | Rails, subways and stations |
+| `"ferries"` | Ferry lines and where they land |
+| `"airports"` | Runways and the names of airports |
+| `"places"` | Hospitals, schools and the other useful places |
+| `"names"` | Every name and road number |
 
 Names come in Latin letters, so everybody can read them. Where nobody has written a Latin name yet, the map leaves the name out. `language` changes that:
 
@@ -112,7 +125,7 @@ The colors come from Vera's tokens, so light, dark and your own brand work witho
 }
 ```
 
-The names are `water`, `water-label`, `coast`, `land`, `built`, `park`, `road`, `road-edge`, `motorway`, `motorway-edge`, `building`, `building-edge`, `rail`, `country` and `street-label`.
+The names are `water`, `water-label`, `coast`, `land`, `built`, `park`, `campus`, `pitch`, `road`, `road-edge`, `motorway`, `motorway-edge`, `road-number`, `road-number-edge`, `building`, `building-edge`, `rail`, `transit`, `runway`, `country`, `sign` and `street-label`.
 
 Names are written in the font of your app, IBM Plex unless you changed `--vera-font-family-sans`. No font comes from the map service.
 
@@ -138,4 +151,4 @@ Names are written in the font of your app, IBM Plex unless you changed `--vera-f
 
 ## Related
 
-<Related pages={["map-view", "map-with-list", "location-picker"]} />
+<Related pages={["map-view", "map-with-list", "location-picker", "area-editor"]} />

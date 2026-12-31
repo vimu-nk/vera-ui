@@ -8,8 +8,8 @@ import { richTextEditorWords } from "../words";
 const EDGE = 8;
 
 /**
- * The list beside the text cursor. It lives inside the editor and is lifted above the page by the
- * browser, so it also works in a dialog, and the cursor never leaves the text.
+ * The list beside the text cursor: people, blanks, or things to insert. It lives inside the editor
+ * and is lifted above the page by the browser, so it also works in a dialog, and the cursor never leaves the text.
  */
 export function SuggestList({
   list,
@@ -88,7 +88,8 @@ export function SuggestList({
       className={cn(
         styles.popup(),
         popupMotion,
-        "pointer-events-auto fixed inset-auto top-0 left-0 m-0 max-h-72 w-72 max-w-[calc(100vw-1rem)] min-w-0 animate-enter reduced-motion:animate-none",
+        "pointer-events-auto fixed inset-auto top-0 left-0 m-0 max-h-72 max-w-[calc(100vw-1rem)] min-w-0 animate-enter reduced-motion:animate-none",
+        open.trigger === "/" ? "w-52" : "w-72",
       )}
     >
       <div id={id} role="listbox" aria-label={open.label}>

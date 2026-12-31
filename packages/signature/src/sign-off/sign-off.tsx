@@ -314,7 +314,7 @@ function Wrong({ id, children }: { id?: string; children: ReactNode }): ReactEle
         icon={WarningCircle}
         size="sm"
         weight="fill"
-        className="mt-px shrink-0 text-field-error-icon"
+        className="h-lh shrink-0 text-field-error-icon"
       />
       <span>{children}</span>
     </p>

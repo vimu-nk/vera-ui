@@ -52,15 +52,15 @@ export function LayoutGrid({
 }
 
 /*
- * Below 32rem everything takes the whole row. Up to 56rem, quarters and thirds pair up and the
- * larger parts take a row each.
+ * Below 28rem everything takes the whole row. Up to 42rem quarters pair up, and the larger parts take
+ * a row each. From there on every part has its own share, so a row is never half empty.
  */
 const SPAN: Record<GridSpan, string> = {
-  quarter: "col-span-12 @lg/grid:col-span-6 @4xl/grid:col-span-3",
-  third: "col-span-12 @lg/grid:col-span-6 @4xl/grid:col-span-4",
+  quarter: "col-span-12 @md/grid:col-span-6 @2xl/grid:col-span-3",
+  third: "col-span-12 @2xl/grid:col-span-4",
   half: "col-span-12 @2xl/grid:col-span-6",
-  "two-thirds": "col-span-12 @4xl/grid:col-span-8",
-  "three-quarters": "col-span-12 @4xl/grid:col-span-9",
+  "two-thirds": "col-span-12 @2xl/grid:col-span-8",
+  "three-quarters": "col-span-12 @2xl/grid:col-span-9",
   full: "col-span-12",
 };
 

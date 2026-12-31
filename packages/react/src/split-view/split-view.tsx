@@ -11,7 +11,7 @@ import {
 import { CloseButton, IconButton } from "../icon-button/icon-button";
 import { cn } from "../lib/cn";
 import { focusTarget } from "../lib/focus-target";
-import { scrollFocus } from "../lib/scroll-focus";
+import { quietScrollbar, scrollFocus } from "../lib/scroll-focus";
 import { scrollerOf } from "../lib/scroller";
 import { Splitter } from "../lib/splitter";
 import { useStepMotion } from "../lib/step-motion";
@@ -235,7 +235,8 @@ export function SplitView({
                 data-column-body=""
                 ref={scrollFocus}
                 className={cn(
-                  "min-h-0 flex-1 md:overflow-y-auto md:overscroll-contain md:[scrollbar-width:thin]",
+                  "min-h-0 flex-1 md:overflow-y-auto md:overscroll-contain",
+                  quietScrollbar,
                   "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
                   each.padding === "md" && "p-4",
                 )}

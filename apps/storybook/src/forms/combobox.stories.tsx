@@ -107,3 +107,21 @@ export const Async = meta.story({
     });
   },
 });
+
+export const OneRow = meta.story({
+  name: "Chips in one row",
+  args: {
+    multiple: true,
+    items: [
+      { value: "grace", label: "Grace Oakley" },
+      { value: "tom", label: "Tom Beckett" },
+    ],
+    defaultValue: ["grace", "tom"],
+  },
+  play: async ({ canvas }) => {
+    if (!CSS.supports("field-sizing", "content")) return;
+    // The place to type once took a row of its own, below the chips. One row is as high as any field.
+    const box = canvas.getByText("Grace Oakley").closest('[class*="group/input"]');
+    await expect(box?.getBoundingClientRect().height).toBe(32);
+  },
+});

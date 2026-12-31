@@ -23,20 +23,20 @@ const tileStyles = tv({
       "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
       "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:hover:bg-tile-background",
     ],
-    icon: "shrink-0 text-tile-icon group-data-[checked]/tile:text-tile-icon-selected",
+    icon: "flex h-lh shrink-0 items-center type-heading-compact-01 text-tile-icon group-data-[checked]/tile:text-tile-icon-selected",
     body: "flex min-w-0 flex-1 flex-col gap-1",
     title: "type-heading-compact-01 text-tile-title",
     description: "type-helper-01 text-tile-description",
     meta: "mt-1 type-label-01 text-tile-description",
     radio: [
-      "mt-px flex size-4 shrink-0 items-center justify-center rounded-full border border-choice-border bg-choice-background",
+      "mt-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center type-heading-compact-01 rounded-full border border-choice-border bg-choice-background",
       "transition-colors duration-fast-02",
       "group-data-[checked]/tile:border-choice-background-checked group-data-[checked]/tile:bg-choice-background-checked",
       "after:size-1.5 after:scale-0 after:rounded-full after:bg-choice-mark after:transition-transform after:content-['']",
       "group-data-[checked]/tile:after:scale-100",
     ],
     check: [
-      "mt-px flex size-4 shrink-0 items-center justify-center rounded-choice border border-choice-border bg-choice-background text-choice-mark",
+      "mt-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center type-heading-compact-01 rounded-choice border border-choice-border bg-choice-background text-choice-mark",
       "transition-colors duration-fast-02",
       "group-data-[checked]/tile:border-transparent group-data-[checked]/tile:bg-choice-background-checked",
     ],
@@ -180,7 +180,11 @@ function Tile({
   const descriptionId = useId();
   const inside = (
     <>
-      {option.icon && <Icon icon={option.icon} size="lg" className={styles.icon()} />}
+      {option.icon && (
+        <span className={styles.icon()}>
+          <Icon icon={option.icon} size="lg" />
+        </span>
+      )}
       <span className={styles.body()}>
         <span id={titleId} className={styles.title()}>
           {option.title}

@@ -87,8 +87,32 @@ const app = (start: string) => () => (
   <StoryRouter start={start}>{(path, go) => <Shell path={path} go={go} />}</StoryRouter>
 );
 
-/** The frame: a header, the navigation, side panels, and room for a page. */
-export const Default = meta.story({ render: app("invoices") });
+/**
+ * The frame: a header, the navigation, side panels, and room for a page. The header and the
+ * navigation are one surface, and the search starts where the page starts.
+ */
+export const Default = meta.story({
+  render: app("invoices"),
+  play: async ({ canvas }) => {
+    if (window.innerWidth < 1056) return;
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const search = canvas.getByRole("button", { name: /Search or Jump To/ });
+    const bar = search.closest("header") as HTMLElement;
+    await expect(getComputedStyle(nav).backgroundColor).toBe(getComputedStyle(bar).backgroundColor);
+    const start = (el: HTMLElement) => el.getBoundingClientRect().left;
+    const title = canvas.getByRole("heading", { level: 1 });
+    await waitFor(() => expect(Math.abs(start(search) - start(title))).toBeLessThan(1.5));
+    // Folded, the search comes along instead of leaving a hole.
+    const before = start(search);
+    await userEvent.click(canvas.getByRole("button", { name: "Fold Navigation" }));
+    await waitFor(() => expect(start(search)).toBeLessThan(before - 40));
+    await userEvent.click(canvas.getByRole("button", { name: "Open Navigation" }));
+    await waitFor(() => expect(Math.abs(start(search) - before)).toBeLessThan(1));
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.unhover(nav);
+    await settled();
+  },
+});
 
 /** Comments beside the page, so people can read and answer at once. */
 export const WithPanelOpen = meta.story({

@@ -103,42 +103,47 @@ function Times({ name, times, onChange, disabled, action }: TimesProps): ReactEl
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         {times.map((time, i) => (
+          // Without room, the end goes below the start, together with its buttons.
           // biome-ignore lint/suspicious/noArrayIndexKey: times are known by their order
-          <div key={i} className="flex items-center gap-1.5">
-            <TimeInput
-              aria-label={words.opens(name, times.length > 1 ? i + 1 : undefined)}
-              value={time.from}
-              onValueChange={(from) => from && set(i, { from })}
-              disabled={disabled}
-              hourCycle={clock.hourCycle}
-            />
-            <span className="type-body-compact-01 text-hours-text">{words.to}</span>
-            <TimeInput
-              aria-label={words.closes(name, times.length > 1 ? i + 1 : undefined)}
-              value={time.to === "24:00" ? "00:00" : time.to}
-              onValueChange={(to) => to && set(i, { to: to === "00:00" ? "24:00" : to })}
-              disabled={disabled}
-              hourCycle={clock.hourCycle}
-            />
-            {times.length > 1 && (
-              <IconButton
-                label={words.removePart(i + 1)}
-                variant="ghost"
-                icon={Minus}
+          <div key={i} className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1.5">
+              <TimeInput
+                aria-label={words.opens(name, times.length > 1 ? i + 1 : undefined)}
+                value={time.from}
+                onValueChange={(from) => from && set(i, { from })}
                 disabled={disabled}
-                onClick={() => onChange(times.filter((_, each) => each !== i))}
+                hourCycle={clock.hourCycle}
               />
-            )}
-            {i === times.length - 1 && !disabled && times.length < 4 && (
-              <IconButton
-                label={words.addBreak(name)}
-                variant="ghost"
-                icon={Plus}
-                disabled={length(times[longest] as OpenTime) < 2}
-                onClick={split}
+              <span className="type-body-compact-01 text-hours-text">{words.to}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <TimeInput
+                aria-label={words.closes(name, times.length > 1 ? i + 1 : undefined)}
+                value={time.to === "24:00" ? "00:00" : time.to}
+                onValueChange={(to) => to && set(i, { to: to === "00:00" ? "24:00" : to })}
+                disabled={disabled}
+                hourCycle={clock.hourCycle}
               />
-            )}
-            {i === times.length - 1 && action}
+              {times.length > 1 && (
+                <IconButton
+                  label={words.removePart(i + 1)}
+                  variant="ghost"
+                  icon={Minus}
+                  disabled={disabled}
+                  onClick={() => onChange(times.filter((_, each) => each !== i))}
+                />
+              )}
+              {i === times.length - 1 && !disabled && times.length < 4 && (
+                <IconButton
+                  label={words.addBreak(name)}
+                  variant="ghost"
+                  icon={Plus}
+                  disabled={length(times[longest] as OpenTime) < 2}
+                  onClick={split}
+                />
+              )}
+              {i === times.length - 1 && action}
+            </div>
           </div>
         ))}
       </div>

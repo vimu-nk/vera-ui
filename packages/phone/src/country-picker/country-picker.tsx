@@ -63,8 +63,8 @@ export function CountryMark({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-4.5 w-7 shrink-0 items-center justify-center rounded-[4px] border border-border-strong-01 bg-layer-01",
-        "font-condensed text-[11px] leading-none font-semibold tracking-[0.06em] text-text-primary",
+        // A column of its own width, so the names below each other line up.
+        "inline-block w-6 shrink-0 text-start text-text-secondary",
         className,
       )}
     >
@@ -159,7 +159,8 @@ export function CountryList({
             aria-label={words.countries}
             className={cn(
               styles.popup(),
-              "flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden p-0",
+              // As wide as the field. The button in a phone number is too narrow for names.
+              "flex w-(--anchor-width) max-w-[calc(100vw-1rem)] min-w-72 flex-col overflow-hidden p-0",
             )}
           >
             <div className="flex h-control-lg shrink-0 items-center gap-2 border-b border-listbox-border px-3 text-input-icon">

@@ -4,7 +4,7 @@ import { EmptyState } from "../empty-state/empty-state";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
 import { useWords } from "../lib/use-words";
-import { barLook } from "../schedule/bar";
+import { eventMark } from "../schedule/bar";
 import { eachDay, isAllDay, type ScheduleItem, spanOf } from "../schedule/items";
 import { addDays, atHour } from "../schedule/time-scale";
 import type { Desk } from "./desk";
@@ -35,9 +35,9 @@ export function AgendaRows<Item extends ScheduleItem>({
     ? rows.findIndex((item) => !isAllDay(item) && spanOf(item, clock.timeZone).from > now)
     : -2;
   const line = (
-    <li key="now" aria-hidden className="relative flex h-0 items-center">
+    <li key="now" aria-hidden className="relative flex h-7 items-center">
       <span className="h-px w-full bg-schedule-now" />
-      <span className="absolute left-2 flex h-5 items-center rounded-[3px] border border-schedule-now bg-schedule-background px-1 type-label-01 font-medium text-schedule-title tabular-nums">
+      <span className="absolute left-2 flex h-5 items-center rounded-[3px] bg-schedule-now px-1 type-label-01 font-semibold whitespace-nowrap text-schedule-background tabular-nums">
         {clock.time(now)}
       </span>
     </li>
@@ -63,7 +63,7 @@ export function AgendaRows<Item extends ScheduleItem>({
               onClick={() => desk.onOpen(item.id)}
               className="flex w-full cursor-pointer items-center gap-3 bg-transparent px-3 py-2.5 text-start outline-none hover:bg-schedule-background-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
-              <span className="w-12 shrink-0 type-label-01 text-schedule-text tabular-nums">
+              <span className="min-w-14 shrink-0 whitespace-nowrap type-label-01 text-schedule-text tabular-nums">
                 {isAllDay(item) ? (
                   words.allDay
                 ) : (
@@ -75,7 +75,7 @@ export function AgendaRows<Item extends ScheduleItem>({
                   </>
                 )}
               </span>
-              <span aria-hidden className={cn("size-3 shrink-0", barLook(item))} />
+              <span aria-hidden className={cn(eventMark(item), "self-stretch")} />
               <span className="min-w-0 flex-1">
                 <span
                   className={cn(

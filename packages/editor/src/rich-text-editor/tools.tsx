@@ -1,7 +1,6 @@
 import {
   ArrowUUpLeft,
   ArrowUUpRight,
-  CaretDown,
   Code,
   ImageSquare,
   LinkSimple,
@@ -16,26 +15,16 @@ import {
   TextUnderline,
 } from "@phosphor-icons/react";
 import type { Editor } from "@tiptap/core";
-import {
-  Button,
-  Icon,
-  Menu,
-  MenuContent,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuTrigger,
-  type ToolbarAction,
-} from "@vera-ui/react";
+import type { ToolbarAction } from "@vera-ui/react";
 import { useWords } from "@vera-ui/react/kit";
-import type { ReactElement } from "react";
 import type { RichTool } from "../lib/extensions";
 import { intoText, useLive } from "../lib/use-live";
 import { richTextEditorWords } from "../words";
 import { run } from "./strips";
 
-type Block = "text" | "h2" | "h3" | "h4" | "quote" | "code";
+export type Block = "text" | "h2" | "h3" | "h4" | "quote" | "code";
 
-const BLOCKS: {
+export const BLOCKS: {
   id: Block;
   tool: RichTool;
   label: "heading" | "subheading" | "smallHeading" | "quote" | "codeBlock";
@@ -79,9 +68,7 @@ const BLOCKS: {
   },
 ];
 
-export const BLOCK_TOOLS: readonly RichTool[] = BLOCKS.map(({ tool }) => tool);
-
-const setBlock = (editor: Editor, next: Block) => {
+export const setBlock = (editor: Editor, next: Block) => {
   const chain = intoText(editor);
   if (editor.isActive("blockquote") && next !== "quote") chain.lift("blockquote");
   if (next === "text") chain.setParagraph();
@@ -91,60 +78,13 @@ const setBlock = (editor: Editor, next: Block) => {
   chain.run();
 };
 
-/** What kind of paragraph the cursor is in, and a menu to change it. */
-export function BlockMenu({
-  editor,
-  tools,
-  disabled,
-}: {
-  editor: Editor;
-  tools: readonly RichTool[];
-  disabled: boolean;
-}): ReactElement | null {
-  const words = useWords("richTextEditor", richTextEditorWords);
-  const now = useLive(editor, (at): Block => {
+/** What kind of paragraph the cursor is in. */
+export const useBlock = (editor: Editor): Block =>
+  useLive(editor, (at): Block => {
     const level = ([2, 3, 4] as const).find((each) => at.isActive("heading", { level: each }));
     if (level) return `h${level}`;
     return at.isActive("codeBlock") ? "code" : at.isActive("blockquote") ? "quote" : "text";
   });
-  const blocks = BLOCKS.filter(({ tool }) => tools.includes(tool));
-  if (blocks.length === 0) return null;
-  const label = words[blocks.find(({ id }) => id === now)?.label ?? "text"];
-  return (
-    <Menu>
-      <MenuTrigger
-        disabled={disabled}
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={words.textStyle(label)}
-            endIcon={<Icon icon={CaretDown} weight="bold" size={12} />}
-            // As wide as the longest name, so the tools beside it stay where they are.
-            className="w-32 justify-between font-normal"
-          />
-        }
-      >
-        {label}
-      </MenuTrigger>
-      <MenuContent finalFocus={() => editor.view.dom} className="min-w-56">
-        <MenuRadioGroup
-          value={now}
-          onValueChange={(next) => run(editor, () => setBlock(editor, next as Block))}
-        >
-          <MenuRadioItem value="text" closeOnClick shortcut={["mod", "alt", "0"]}>
-            {words.text}
-          </MenuRadioItem>
-          {blocks.map(({ id, label: name, look, keys }) => (
-            <MenuRadioItem key={id} value={id} closeOnClick shortcut={keys}>
-              <span className={look}>{words[name]}</span>
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </MenuContent>
-    </Menu>
-  );
-}
 
 /** The buttons for what the app allows, with what is on right now. */
 export function useTools({

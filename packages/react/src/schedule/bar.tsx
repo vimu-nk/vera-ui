@@ -13,6 +13,13 @@ export const barLook = (item: Pick<ScheduleItem, "color" | "state">): string =>
     eventColors[item.color ?? "blue"][item.state === "actual" ? "solid" : "light"],
   );
 
+/** A short line in the color of an event, beside words that lie on the page. */
+export const eventMark = (item: Pick<ScheduleItem, "color">): string =>
+  cn(
+    barLook({ color: item.color }),
+    "w-[3px] shrink-0 rounded-full border-0 bg-current opacity-70",
+  );
+
 /** What a bar says inside. The words stay in sight while a long bar scrolls past the names. */
 export function BarWords({
   item,

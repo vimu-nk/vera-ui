@@ -301,7 +301,7 @@ export function WorkspaceTabs({
                   key={tab.id}
                   icon={tab.icon && <Icon icon={tab.icon} />}
                   aria-current={tab.id === current ? "page" : undefined}
-                  className="aria-[current=page]:font-medium aria-[current=page]:text-side-nav-text-selected"
+                  className="aria-[current=page]:font-medium aria-[current=page]:text-link-primary"
                   onClick={() =>
                     // The tab's own link does the work, so the router sees a normal click.
                     strip.current

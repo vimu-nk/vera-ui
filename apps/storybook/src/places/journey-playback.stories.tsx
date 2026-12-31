@@ -34,6 +34,14 @@ export const Trip = meta.story({
       "aria-valuetext",
       expect.stringMatching(/^9:30 AM, Worcester Weighbridge to Portsmouth Clinic/),
     );
+    // No time breaks into two lines, and no time on the ruler touches the next one.
+    for (const time of canvas.getAllByText(/^\d+:\d\d [AP]M$/))
+      await expect(time.getClientRects()).toHaveLength(1);
+    const marks = [...canvasElement.querySelectorAll(".border-schedule-notch")]
+      .filter((mark) => mark.textContent)
+      .map((mark) => mark.getBoundingClientRect());
+    for (const [i, mark] of marks.entries())
+      await expect(mark.right).toBeLessThan(marks[i + 1]?.left ?? Number.POSITIVE_INFINITY);
     await userEvent.click(canvas.getByRole("button", { name: /10:21 AM\s*Portsmouth Clinic/ }));
     await waitFor(() =>
       expect(slider).toHaveAttribute("aria-valuetext", "10:21 AM, At Portsmouth Clinic, standing"),

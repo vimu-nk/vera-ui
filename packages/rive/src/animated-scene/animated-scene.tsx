@@ -1,16 +1,28 @@
 import { cn } from "@vera-ui/react/kit";
 import { type CSSProperties, type ReactElement, useId, useState } from "react";
 
-export type SceneName = "all-done" | "nothing-here" | "no-connection" | "scan" | "sign" | "upload";
+export type SceneName =
+  | "all-done"
+  | "nothing-here"
+  | "no-connection"
+  | "scan"
+  | "sign"
+  | "upload"
+  | "no-access"
+  | "went-wrong"
+  | "maintenance"
+  | "first-one"
+  | "sent"
+  | "waiting";
 
 export interface AnimatedSceneProps {
-  /** Which of the six scenes. */
+  /** Which of the twelve scenes. */
   name: SceneName;
   /** `sm` for a card, `md` for a panel, `lg` for a whole page. @default "md" */
   size?: "sm" | "md" | "lg";
   /**
    * What it shows, for people who can't see it. Leave it out next to a title that already says
-   * so, as in an Empty State.
+   * so, as in an Empty State or on an Error Page.
    */
   label?: string;
   /** Shows the last picture without playing. @default false */
@@ -25,7 +37,7 @@ const at = (delay: number, more?: Record<string, string>): CSSProperties =>
   ({ "--at": `${delay}ms`, ...more }) as CSSProperties;
 
 /**
- * Six small scenes for moments when a page has little to show. They play once when they appear
+ * Twelve small scenes for moments when a page has little to show. They play once when they appear
  * and again when people point at them. With less motion they show their last picture at once.
  */
 export function AnimatedScene({
@@ -256,6 +268,169 @@ function Upload(): ReactElement {
   );
 }
 
+function NoAccess(): ReactElement {
+  return (
+    <>
+      <g data-play="rise" style={at(120)}>
+        <path
+          d="M44 22a6 6 0 0 1 6-6h42l18 18v64a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6z"
+          className="paper ink"
+        />
+        <path d="M92 16v12a6 6 0 0 0 6 6h12" className="ink" />
+        <path d="M56 40h22M56 51h40M56 62h28M56 73h20" className="soft" />
+      </g>
+      <g data-play="rise" style={at(520)}>
+        <path
+          d="M103 75v-8a10 10 0 0 1 20 0v8"
+          className="ink"
+          data-play="part"
+          style={at(1050, { "--y": "-6px" })}
+        />
+        <rect x="97" y="74" width="32" height="25" rx="5" className="paper" />
+        <rect x="97" y="74" width="32" height="25" rx="5" className="tint accent" />
+        <path d="M113 83.5v6" className="accent thick" />
+      </g>
+    </>
+  );
+}
+
+function WentWrong(): ReactElement {
+  return (
+    <g data-play="rise" style={at(120)}>
+      <g data-play="part" style={at(800, { "--x": "4px" })}>
+        <g transform="rotate(-3 60 60) translate(-3 1)">
+          <path
+            d="M80 28H42a6 6 0 0 0-6 6v52a6 6 0 0 0 6 6h36l-5-17 9-11-10-12z"
+            className="paper ink"
+          />
+          <path d="M36 44h37.5" className="ink" />
+          <path d="M44 36.2h.01M51 36.2h.01" className="ink thick" />
+          <path d="M46 58h15M46 68h20M46 78h12" className="soft" />
+        </g>
+      </g>
+      <g data-play="part" style={at(800, { "--x": "-4px" })}>
+        <g transform="rotate(4 104 60) translate(4 1)">
+          <path
+            d="M88 28h32a6 6 0 0 1 6 6v52a6 6 0 0 1-6 6H86l-5-17 9-11-10-12z"
+            className="paper ink"
+          />
+          <path d="M81.5 44H126" className="ink" />
+          <path d="M99 58h17M97 68h12M98 78h18" className="soft" />
+        </g>
+      </g>
+      {["M84 21l1-7", "M92 23l5-5", "M76 22.5l-4-5.5"].map((d, index) => (
+        <path key={d} d={d} className="warm" data-play="pop" style={at(950 + index * 60)} />
+      ))}
+    </g>
+  );
+}
+
+function Maintenance(): ReactElement {
+  const board = useId();
+  return (
+    <>
+      <path
+        d="M52 44v52M108 44v52M44 96h16M100 96h16"
+        className="ink"
+        data-play="fade"
+        style={at(120)}
+      />
+      <path d="M60 82h40" className="soft" data-play="fade" style={at(200)} />
+      <g data-play="rise" style={at(220)}>
+        <rect x="32" y="46" width="96" height="21" rx="4" className="paper" />
+        <clipPath id={board}>
+          <rect x="32" y="46" width="96" height="21" rx="4" />
+        </clipPath>
+        <g clipPath={`url(#${board})`}>
+          <path
+            d="M24 70l14-28M46 70l14-28M68 70l14-28M90 70l14-28M112 70l14-28"
+            className="warm stripe"
+            data-play="part"
+            style={at(560, { "--x": "-22px" })}
+          />
+        </g>
+        <rect x="32" y="46" width="96" height="21" rx="4" className="ink" />
+        <path d="M47 44v-5a5 5 0 0 1 10 0v5z" className="paper ink" />
+        <path d="M103 44v-5a5 5 0 0 1 10 0v5z" className="paper ink" />
+      </g>
+      {["M52 28v-5", "M42.5 31l-3.5-3.5", "M61.5 31l3.5-3.5"].map((d, index) => (
+        <path key={d} d={d} className="warm" data-play="pop" style={at(1100 + index * 60)} />
+      ))}
+    </>
+  );
+}
+
+function FirstOne(): ReactElement {
+  return (
+    <>
+      <g data-play="fade" style={at(200)}>
+        <rect x="40" y="70" width="80" height="20" rx="5" className="dashed" />
+        <path d="M52 80h26" className="dashed" />
+      </g>
+      <g data-play="rise" style={at(480)}>
+        <rect x="40" y="30" width="80" height="26" rx="5" className="paper ink" />
+        <circle cx="54" cy="43" r="5" className="tint accent" />
+        <path d="M66 40h28M66 47h18" className="soft" />
+      </g>
+      <circle cx="120" cy="56" r="11.5" className="blue ring" data-play="pop" style={at(1000)} />
+      <path
+        d="M120 50.5v11M114.5 56h11"
+        pathLength={1}
+        className="on-color"
+        data-play="draw"
+        style={at(1200)}
+      />
+    </>
+  );
+}
+
+function Sent(): ReactElement {
+  return (
+    <>
+      <path
+        d="M26 92c16 4 27-1 30-10s-7-14-10-8 5 13 18 8 15-12 19-18"
+        className="dashed"
+        data-play="fade"
+        style={at(760)}
+      />
+      <g data-play="fly" style={at(200, { "--x": "-58px", "--y": "38px" })}>
+        <path d="M128 28L74 50l18 9 9 18z" className="paper ink" />
+        <path d="M128 28L92 59v16l7.5-6" className="tint accent" />
+        <path d="M128 28L92 59" className="ink" />
+      </g>
+    </>
+  );
+}
+
+function Waiting(): ReactElement {
+  const middle = { transformOrigin: "104px 76px" };
+  return (
+    <>
+      <g data-play="rise" style={at(120)}>
+        <rect x="36" y="26" width="60" height="68" rx="6" className="paper ink" />
+        <path d="M48 42h.01M48 58h.01M48 74h.01" className="ink thick" />
+        <path d="M58 42h26M58 58h18M58 74h12" className="soft" />
+      </g>
+      <g data-play="rise" style={at(320)}>
+        <circle cx="104" cy="76" r="20" className="paper ink" />
+        <path d="M104 59.5v.01M120.5 76h.01M104 92.5v.01M87.5 76h.01" className="ink" />
+        <path
+          d="M104 76V64"
+          className="accent thick"
+          data-play="turn"
+          style={{ ...at(620, { "--turn": "-360deg" }), ...middle }}
+        />
+        <path
+          d="M104 76l8 5"
+          className="accent thick"
+          data-play="turn"
+          style={{ ...at(620, { "--turn": "-30deg" }), ...middle }}
+        />
+      </g>
+    </>
+  );
+}
+
 const SCENES: Record<SceneName, () => ReactElement> = {
   "all-done": AllDone,
   "nothing-here": NothingHere,
@@ -263,4 +438,10 @@ const SCENES: Record<SceneName, () => ReactElement> = {
   scan: Scan,
   sign: Sign,
   upload: Upload,
+  "no-access": NoAccess,
+  "went-wrong": WentWrong,
+  maintenance: Maintenance,
+  "first-one": FirstOne,
+  sent: Sent,
+  waiting: Waiting,
 };

@@ -127,6 +127,29 @@ export const Month = meta.story({
   render: () => <Calendar />,
 });
 
+/** A week starts on Sunday, Monday or Saturday, whatever the region is used to. */
+export const FirstDayOfTheWeek = meta.story({
+  name: "First Day of the Week",
+  render: () => (
+    <div className="flex flex-col gap-8">
+      {([0, 1, 6] as const).map((first) => (
+        <Calendar key={first} label={`Starts on ${first}`} weekStartsOn={first} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const [first, name] of [
+      [0, "Sunday"],
+      [1, "Monday"],
+      [6, "Saturday"],
+    ]) {
+      const calendar = within(canvas.getByRole("region", { name: `Starts on ${first}` }));
+      const [day] = await calendar.findAllByRole("button", { name: /^Open / });
+      await expect(day).toHaveAccessibleName(expect.stringContaining(`Open ${name}`));
+    }
+  },
+});
+
 /** In a narrow month the times give way, so an event is never cut in half. */
 export const MonthInLessSpace = meta.story({
   name: "Month in Less Space",
@@ -177,7 +200,16 @@ export const Day = meta.story({
 /** A list, day after day. The line shows where the day is now. */
 export const AgendaView = meta.story({
   name: "Agenda",
-  render: () => <Calendar defaultView="agenda" />,
+  render: () => (
+    <div className="max-w-xs">
+      <Calendar defaultView="agenda" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // A time stays on one line, also "11:00 AM" where there is little room.
+    const [time] = await canvas.findAllByText("11:00 AM");
+    await expect(time?.getBoundingClientRect().height).toBeLessThan(20);
+  },
 });
 
 /** The details hold a small form with the same moves, and your own rules speak up in it. */

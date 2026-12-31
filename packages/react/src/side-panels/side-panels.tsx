@@ -17,7 +17,7 @@ import { cn } from "../lib/cn";
 import { focusTarget } from "../lib/focus-target";
 import { Marker } from "../lib/marker";
 import { useMediaQuery } from "../lib/media";
-import { scrollFocus } from "../lib/scroll-focus";
+import { quietScrollbar, scrollFocus } from "../lib/scroll-focus";
 import { Splitter } from "../lib/splitter";
 import { useStored } from "../lib/stored";
 import { useWords } from "../lib/use-words";
@@ -185,7 +185,8 @@ function Inner({
                   key={shown.id}
                   ref={scrollFocus}
                   className={cn(
-                    "min-h-0 flex-1 animate-enter overflow-y-auto overscroll-contain type-body-01 [scrollbar-width:thin] reduced-motion:animate-none",
+                    "min-h-0 flex-1 animate-enter overflow-y-auto overscroll-contain type-body-01 reduced-motion:animate-none",
+                    quietScrollbar,
                     !shown.flush && "px-4 pb-4",
                     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
                   )}

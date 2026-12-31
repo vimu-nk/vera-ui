@@ -22,8 +22,19 @@ all of it before you build or change a screen.
    - Space: `gap-section-gap`, `gap-stack-md`, `gap-inline-sm`, `p-inset-lg`. They follow the density.
    - Corners: `rounded-control`, `rounded-container`, `rounded-overlay`.
    - Color by size: the larger the area, the softer the color. `bg-interactive` and status colors are for
-     small things. Blocks take `bg-accent-blue-solid` or `bg-accent-blue-subtle`, and cells take
-     `bg-chart-sequential-01` to `07`. White, `-bold` and pastel over a large area glare in dark.
+     small things that people press or notice. Bars, lines and meters take `bg-chart-categorical-01`. Blocks
+     take `bg-accent-blue-solid` or `bg-accent-blue-subtle`, and cells take `bg-chart-sequential-01` to `07`.
+     White, `-bold` and pastel over a large area glare in dark.
+   - Fields: the same space on all sides, no empty line, and no room that nothing fills. Your own field starts
+     with `inputBoxStyles`. A shortcut is drawn with `Kbd`, never with letters in a box of your own.
+   - Colors with one meaning: yellow only warns. A note for the own team is purple (`bg-accent-purple-subtle` with
+     `text-accent-purple-text`), and a blank that the app fills in is teal.
+   - A bar of tools shows what people use most. The rest goes into a few menus with a clear name, not into a long
+     row of equal icons and not behind three dots.
+   - Icons beside text: `h-lh shrink-0` on the Icon, never a margin that you tried out. It then stands in the
+     middle of the first line. The row people are on is `bg-layer-01-selected` with `text-text-selected`.
+   - Charts: words in a chart have no outline. A line over bars takes `line-1` to `line-8` as its color, and
+     `CombinedChart` does that by itself. A color can look right on a card and get lost on a bar.
 5. **Never:** gradients, glows, blur, glass, a colored stripe on a card, a card in a card, pills
    everywhere, emoji as icons, ALL CAPS, `title=` tooltips.
 6. **One filled button on a page.** Danger actions are red. A bin means delete.
@@ -78,7 +89,7 @@ Most pages have one shape. If yours needs three, it is probably three pages.
 
 ### 3. One Frame for All Pages
 
-The menu and the bar on top are the same everywhere, so they stand once, around all pages: an App Shell with a Side Navigation, and an App Header if you need one. Don't draw your own bar.
+The menu and the bar on top are the same everywhere, so they stand once, around all pages: an App Shell with a Side Navigation, and an App Header if you need one. The bar and the menu are one surface, and the page lies in it with one round corner. Don't draw your own bar, and don't add lines around it.
 
 Inside it, each page is a Page with a Page Header. They bring the margins, so you never set them by hand. Choose the `width` by what is on the page: `reading` for text, `form` for forms and settings, `full` for tables, `edge` for a map.
 
@@ -159,7 +170,7 @@ function ClassSeats({ title, taken, seats, className }: ClassSeatsProps) {
             key={seat}
             className={cn(
               "aspect-square rounded-indicator",
-              index < taken ? "bg-interactive" : "border border-border-strong-01",
+              index < taken ? "bg-chart-categorical-01" : "border border-border-strong-01",
             )}
           />
         ))}
@@ -520,11 +531,12 @@ Each heading is the entry to import from. Everything under `@vera-ui/react/` als
 
 ### `@vera-ui/maps`
 
-- `MapView`: Places, vehicles, routes and areas on one map. It needs no map service.
+- `MapView`: Places, vehicles, routes and areas on one map, with a key and a full screen.
 - `MapWithList`: A map and a list of the same places. Point at one, and the other shows it.
 - `JourneyPlayback`: Plays a trip again, with its stops, its speed and where it lost time.
 - `LocationPicker`: Lets people choose a spot: search an address, press the map, or drag the pin.
 - `MapSettings`: One setting for every map in your app: Vera's plain world, or streets from a map service.
+- `AreaEditor`: Draws an area on a map: a shape from corner to corner, or a circle.
 
 ### `@vera-ui/phone`
 
@@ -539,7 +551,7 @@ Each heading is the entry to import from. Everything under `@vera-ui/react/` als
 
 ### `@vera-ui/rive/scenes`
 
-- `AnimatedScene`: Six small scenes for empty pages, finished tasks and first steps.
+- `AnimatedScene`: Twelve small scenes for empty pages, finished tasks, errors and first steps.
 
 ### `@vera-ui/shipping`
 

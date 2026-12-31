@@ -218,7 +218,10 @@ export function PortRotation({
       >
         <span
           style={flat ? { width: `${share * 100}%` } : { height: `${share * 100}%` }}
-          className={cn("absolute top-0 left-0 bg-interactive", flat ? "h-full" : "w-full")}
+          className={cn(
+            "absolute top-0 left-0 bg-chart-categorical-01",
+            flat ? "h-full" : "w-full",
+          )}
         />
         {sails && (
           <VesselMark

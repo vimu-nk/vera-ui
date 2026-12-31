@@ -193,7 +193,7 @@ export function EquipmentBalance({
                               "absolute inset-y-0 transition-[left,width] reduced-motion:transition-none",
                               down
                                 ? "rounded-s-drawing bg-drawing-bad"
-                                : "rounded-e-drawing bg-interactive",
+                                : "rounded-e-drawing bg-chart-categorical-01",
                             )}
                           />
                         </span>

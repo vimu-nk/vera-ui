@@ -2,6 +2,7 @@ import { type ApprovalStage, ApprovalTrail, Button } from "@vera-ui/react";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 import preview from "../../.storybook/preview";
+import { expectBeside, middleOf } from "../middle";
 import { ago, faces } from "./data";
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -66,6 +67,14 @@ export const Default = meta.story({
   args: { onRemind: () => wait(500) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent("Waiting for Nicole Parker");
+    // Every icon stands beside its title, and all of them under the one at the top.
+    const top = middleOf(canvas.getByRole("status").querySelector("svg") as Element);
+    for (const { title } of stages) {
+      const heading = canvas.getByRole("heading", { name: new RegExp(title) });
+      const icon = heading.closest("li")?.querySelector("svg") as Element;
+      await expectBeside(icon, heading, title);
+      await expect(middleOf(icon).x).toBeCloseTo(top.x, 0);
+    }
     await userEvent.click(canvas.getByRole("button", { name: /Remind Nicole Parker/ }));
     await expect(
       await canvas.findByRole("button", { name: /Reminded Nicole Parker/ }, { timeout: 3000 }),

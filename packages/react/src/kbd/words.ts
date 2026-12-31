@@ -1,5 +1,6 @@
 export const kbdWords = {
-  // What is printed on the keys. A German keyboard says "Strg" and "Umschalt".
+  // What is printed on the keys. A German keyboard says "Strg" and "Umschalt". `Kbd` draws a sign
+  // for Shift, Enter, Backspace and Tab, so their words show only where a shortcut is plain text.
   ctrlKey: "Ctrl",
   shiftKey: "Shift",
   altKey: "Alt",

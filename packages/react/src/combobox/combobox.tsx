@@ -4,7 +4,15 @@ import { type ReactElement, type ReactNode, useMemo } from "react";
 import { useFieldContext } from "../field/field";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
-import { type InputSize, inputActionStyles, inputBoxStyles } from "../lib/input-styles";
+import {
+  chipFieldClass,
+  chipInputClass,
+  chipRemoveClass,
+  fieldChipClass,
+  type InputSize,
+  inputActionStyles,
+  inputBoxStyles,
+} from "../lib/input-styles";
 import { Spinner } from "../lib/spinner";
 import { useWords } from "../lib/use-words";
 import { OptionIcon, OptionName } from "../select/option-label";
@@ -138,8 +146,11 @@ export function Combobox({
     <BaseCombobox.Input
       id={id}
       aria-label={ariaLabel}
-      placeholder={hasChips ? undefined : placeholder}
-      className={cn(box.input(), multiple && "min-w-16 py-1")}
+      placeholder={hasChips ? " " : placeholder}
+      className={cn(
+        box.input(),
+        multiple && (hasChips ? chipInputClass : "h-5 ps-1.75 pointer-coarse:h-6"),
+      )}
     />
   );
 
@@ -164,9 +175,7 @@ export function Combobox({
       required={required ?? field.required}
       name={name}
     >
-      <BaseCombobox.InputGroup
-        className={cn(box.box(), multiple && "h-auto min-h-control-md py-0.5 ps-1", className)}
-      >
+      <BaseCombobox.InputGroup className={cn(box.box(), multiple && chipFieldClass, className)}>
         {multiple ? (
           <BaseCombobox.Value>
             {(selected: SelectOption[]) => (
@@ -176,17 +185,14 @@ export function Combobox({
                     key={option.value}
                     aria-label={option.label}
                     className={cn(
-                      "flex h-6 items-center gap-0.5 rounded-chip bg-chip-background ps-2 type-label-01 text-chip-text",
+                      fieldChipClass,
                       "outline-none focus-visible:outline-2 focus-visible:outline-focus data-[highlighted]:outline-2 data-[highlighted]:outline-focus",
                     )}
                   >
                     {option.label}
                     <BaseCombobox.ChipRemove
                       aria-label={words.remove(option.label)}
-                      className={cn(
-                        inputActionStyles({ size: "sm" }),
-                        "hover:bg-chip-remove-hover",
-                      )}
+                      className={cn(inputActionStyles({ size: "sm" }), chipRemoveClass)}
                     >
                       <Icon icon={X} weight="bold" />
                     </BaseCombobox.ChipRemove>
@@ -202,13 +208,13 @@ export function Combobox({
         {loading && <Spinner className="size-icon-sm shrink-0 text-input-icon" />}
         <BaseCombobox.Clear
           aria-label={clearLabel ?? words.clear}
-          className={cn(inputActionStyles({ size }), "-me-1")}
+          className={cn(inputActionStyles({ size }), "-my-0.5 -me-1")}
         >
           <Icon icon={X} weight="bold" />
         </BaseCombobox.Clear>
         <BaseCombobox.Trigger
           aria-label={openLabel ?? words.showOptions}
-          className={cn(inputActionStyles({ size }), "-me-1")}
+          className={cn(inputActionStyles({ size }), "-my-0.5 -me-1")}
         >
           <Icon
             icon={CaretDown}

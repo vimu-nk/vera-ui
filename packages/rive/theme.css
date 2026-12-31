@@ -18,6 +18,8 @@
 
 @layer components {
   .vera-scene {
+    --vera-scene-line: var(--vera-color-border-strong-01);
+    --vera-scene-soft: 0.55;
     fill: none;
     stroke-width: 2;
     stroke-linecap: round;
@@ -25,7 +27,7 @@
     overflow: visible;
 
     .vera-scene-corners {
-      stroke: var(--color-border-strong-01);
+      stroke: var(--vera-scene-line);
     }
     &[data-scene="all-done"] .vera-scene-corners {
       stroke: var(--color-support-success-icon);
@@ -37,8 +39,8 @@
       stroke: var(--color-text-secondary);
     }
     .soft {
-      stroke: var(--color-border-strong-01);
-      stroke-opacity: 0.55;
+      stroke: var(--vera-scene-line);
+      stroke-opacity: var(--vera-scene-soft);
       stroke-width: 3;
     }
     .paper {
@@ -49,7 +51,7 @@
       stroke: none;
     }
     .dashed {
-      stroke: var(--color-border-strong-01);
+      stroke: var(--vera-scene-line);
       stroke-dasharray: 4 5;
     }
     .glass {
@@ -102,6 +104,14 @@
       stroke-width: 2.25;
     }
 
+    .blue {
+      fill: var(--color-interactive);
+    }
+    .stripe {
+      stroke-linecap: butt;
+      stroke-width: 9;
+    }
+
     [data-play="pop"] {
       transform-box: fill-box;
       transform-origin: center;
@@ -109,6 +119,11 @@
     :is([data-play="draw"], [data-play="write"], [data-play="fill"]) {
       stroke-dasharray: 1 1.2;
     }
+  }
+  /* On true black, the corners and the dashed lines are as clear as the edge of a field. */
+  [data-theme="dark"] .vera-scene {
+    --vera-scene-line: var(--vera-input-border);
+    --vera-scene-soft: 0.75;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -145,6 +160,12 @@
       }
       [data-play="part"] {
         animation: vera-scene-part 520ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--at) backwards;
+      }
+      [data-play="fly"] {
+        animation: vera-scene-corner 1100ms var(--vera-easing-expressive-enter) var(--at) backwards;
+      }
+      [data-play="turn"] {
+        animation: vera-scene-turn 1400ms var(--vera-easing-expressive-standard) var(--at) backwards;
       }
       [data-play="read"] {
         animation: vera-scene-read 300ms linear var(--at) backwards;
@@ -209,7 +230,7 @@
 @keyframes vera-scene-green {
   0%,
   85% {
-    stroke: var(--color-border-strong-01);
+    stroke: var(--vera-scene-line);
   }
 }
 @keyframes vera-scene-look {
@@ -230,13 +251,18 @@
 }
 @keyframes vera-scene-part {
   from {
-    translate: var(--x) 0;
+    translate: var(--x, 0) var(--y, 0);
+  }
+}
+@keyframes vera-scene-turn {
+  from {
+    rotate: var(--turn);
   }
 }
 @keyframes vera-scene-read {
   from {
-    stroke: var(--color-border-strong-01);
-    stroke-opacity: 0.55;
+    stroke: var(--vera-scene-line);
+    stroke-opacity: var(--vera-scene-soft);
   }
 }
 @keyframes vera-scene-sweep {

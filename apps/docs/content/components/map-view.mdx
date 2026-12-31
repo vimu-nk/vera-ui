@@ -1,11 +1,11 @@
 ---
 title: Map View
-description: "Places, vehicles, routes and areas on one map. It needs no map service."
+description: "Places, vehicles, routes and areas on one map, with a key and a full screen."
 group: Maps
 order: 1
 package: "@vera-ui/maps"
 parts: [MapView]
-keywords: [map, marker, pin, route, fleet, tracking, geofence]
+keywords: [map, marker, pin, route, fleet, tracking, geofence, legend, key, full screen, streets]
 ---
 
 <LiveDemo of="map-view/live" wide late />
@@ -14,17 +14,21 @@ keywords: [map, marker, pin, route, fleet, tracking, geofence]
 
 Use it when the way between things matters: which van is closest, which sites lie in the storm.
 
-For many places that people search by name, use a [Map with List](/components/map-with-list). To choose one spot, use a [Location Picker](/components/location-picker).
+For many places that people search by name, use a [Map with List](/components/map-with-list). To choose one spot, use a [Location Picker](/components/location-picker). To draw an area, use an [Area Editor](/components/area-editor).
+
+The maps on this page have streets, from one setting: [Map Settings](/components/map-settings). Without it they show Vera's plain world, as in [The Whole World](#the-whole-world).
 
 ## How It Works
 
 - A **place** stands on a small flag. With `moving` or a `heading` it turns into a round marker that points where it goes.
 - A **route** is solid where somebody has been, dotted where they plan to go.
 - An **area** is a circle around a spot, or a border of your own.
-- Places that stand too close to each other join into one marker with a number. A press opens it.
+- Places that stand too close to each other join into one marker. It says how many there are, and in red how many of them need attention. A press opens it.
 - `status` says in words what the color of a place means.
 
-Without `center`, the map shows everything on it.
+Without `center`, the map shows everything on it. Full Screen opens the same map on the whole screen, where people left it. `fullScreen={false}` takes the button away.
+
+**Vehicles glide.** Give a place its new position whenever one comes. The marker moves there straight and evenly, for as long as the last two positions were apart. After a silence of more than 90 seconds it jumps, and so it does with reduced motion.
 
 `within` keeps people inside one country or city. They can zoom out until all of it fits, and no farther: `within={[-80, 39.5, -71.5, 45.2]}` is west, south, east, north.
 
@@ -35,6 +39,25 @@ Without `center`, the map shows everything on it.
 An old position looks just like a new one, and that's how people drive to the wrong place. Give each one `seen`. After ten minutes it turns gray and says its age. BAU-9321 is such a case.
 
 <Demo of="map-view/fleet" wide late />
+
+Press a line to read about the trip. Its label, its `note` and its `status` are in the card, and `renderRouteDetails` adds more. A `status` such as "48 min Late" also stands on the line itself, unless people are so far out that it would cover the line.
+
+The way that was driven and the way that is still planned are two routes. Give both the same `trip`, and they light up together.
+
+### The Key
+
+`kinds` puts a key under the map, as in the example above. Name each sort of thing once, and give every place, route and area its `kind`:
+
+```tsx
+<MapView
+  label="Fleet Right Now"
+  kinds={[{ id: "vans", name: "Vans" }, { id: "planned", name: "Planned" }]}
+  places={[{ id: "t1", title: "UTT-6173", at: [-70.93, 42.81], moving: true, kind: "vans" }]}
+  routes={[{ id: "r1", label: "To Portland", points, state: "planned", kind: "planned" }]}
+/>;
+```
+
+A press on a row hides everything of that kind. The last one stays, because an empty map looks broken.
 
 ### Areas
 
@@ -62,10 +85,11 @@ Leave out `names` and `land` and you still get a world map.
 
 ## Keyboard and Screen Readers
 
-<Keys rows={[["Arrow keys", "Move the map."], ["+ or -", "Come closer, or go further away."], ["0", "Shows everything again."], ["Escape", "Closes the details of a place."]]} />
+<Keys rows={[["Arrow keys", "Move the map."], ["+ or -", "Come closer, or go further away."], ["0", "Shows everything again."], ["Escape", "Closes the details of a place, a route or an area."]]} />
 
 - With a place in focus, the arrow keys go to the next place in that direction.
 - Each place is a button that says its name, its status and how old its position is.
+- Each route and area is a button, too. Tab goes to the first one, and the arrow keys go on.
 
 ## Settings
 
@@ -77,8 +101,10 @@ Leave out `names` and `land` and you still get a world map.
 
 <Props of="MapArea" title="Each Area" />
 
+<Props of="MapKind" title="Each Row of the Key" />
+
 <Props of="MapName" title="Each Town Name" />
 
 ## Related
 
-<Related pages={["map-with-list", "journey-playback", "location-picker", "map-settings", "floor-plan", "vessel-map"]} />
+<Related pages={["map-with-list", "journey-playback", "location-picker", "area-editor", "map-settings", "floor-plan", "vessel-map"]} />

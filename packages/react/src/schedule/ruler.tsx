@@ -3,7 +3,14 @@ import { useFormat } from "../formatted-value/format-provider";
 import { cn } from "../lib/cn";
 import { firstWeekday, resolveLocale } from "../lib/locale";
 import type { Clock } from "./clock";
-import { dayTicks, monthStart, type ScaleDay, type TimeScale, weekdayOf } from "./time-scale";
+import {
+  dayTicks,
+  monthStart,
+  type ScaleDay,
+  type ScaleTick,
+  type TimeScale,
+  weekdayOf,
+} from "./time-scale";
 
 /** The height of the ruler, so rows can start under it. */
 export const RULER = 44;
@@ -12,6 +19,17 @@ export const RULER = 44;
 const DAY_ROOM = 22;
 /** Narrower than this, not even weeks have. */
 const WEEK_ROOM = 5.5;
+
+/**
+ * The hours with a label. Where "9:30 AM" would touch the next one, every other hour goes, and a
+ * label that would run into the next day is left out.
+ */
+function labelTicks(day: ScaleDay, clock: Clock, timeZone?: string): ScaleTick[] {
+  const ticks = dayTicks(day, 48, timeZone);
+  const longest = Math.max(0, ...ticks.map((tick) => clock.mark(tick.at).length));
+  const shown = longest > 5 ? dayTicks(day, longest * 7 + 10, timeZone) : ticks;
+  return shown.filter((tick) => tick.x < day.x + day.width - Math.max(36, longest * 7));
+}
 
 /** The days that start a part of the ruler when it shows a long time: weeks, or months. */
 function partsOf(
@@ -131,10 +149,7 @@ export function TimeRuler({
               {day.width > 52 && <span className="ms-1">{clock.weekday(day.day)}</span>}
             </div>
           );
-        // A label that would run into the next day is left out.
-        const ticks = dayTicks(day, 48, scale.timeZone).filter(
-          (tick) => tick.x < day.x + day.width - 36,
-        );
+        const ticks = labelTicks(day, clock, scale.timeZone);
         return (
           <div
             key={day.day}
@@ -153,7 +168,7 @@ export function TimeRuler({
             {ticks.map((tick) => (
               <span
                 key={tick.at}
-                className="absolute bottom-0 flex h-5 items-start border-schedule-notch border-s ps-1 type-label-01 text-schedule-text tabular-nums"
+                className="absolute bottom-0 flex h-5 items-start whitespace-nowrap border-schedule-notch border-s ps-1 type-label-01 text-schedule-text tabular-nums"
                 style={{ left: tick.x - day.x - (tick.x === day.x ? 1 : 0) }}
               >
                 {Math.abs(tick.x + 18 - taken) > near && clock.mark(tick.at)}

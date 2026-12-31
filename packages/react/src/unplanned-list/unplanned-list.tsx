@@ -147,7 +147,7 @@ export function UnplannedList<Item extends UnplannedItem = UnplannedItem>({
                   <Icon
                     icon={DotsSixVertical}
                     size="sm"
-                    className="mt-0.5 shrink-0 text-waiting-handle"
+                    className="h-lh shrink-0 type-body-compact-01 text-waiting-handle"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

@@ -173,7 +173,11 @@ export function AlertDialogContent({
         >
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-6 pt-5 pb-2">
             <div className="flex items-start gap-3">
-              {toneIcon[tone] && <span className="mt-0.5 shrink-0">{toneIcon[tone]}</span>}
+              {toneIcon[tone] && (
+                <span className={cn(modalTitle, "flex h-lh shrink-0 items-center")}>
+                  {toneIcon[tone]}
+                </span>
+              )}
               <BaseAlertDialog.Title className={modalTitle}>{title}</BaseAlertDialog.Title>
             </div>
             {description && (

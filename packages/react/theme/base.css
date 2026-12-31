@@ -344,11 +344,12 @@
     :where(ol:not([class], [role])) {
       list-style: decimal;
     }
-    :where(li:not([class])) {
+    /* Lists in a part have a class, and their rows often have none. Those rows stay as they are. */
+    :where(:is(ul, ol):not([class]) > li:not([class])) {
       margin-block: 0.375em;
       padding-inline-start: 0.25em;
     }
-    :where(li:not([class]))::marker {
+    :where(:is(ul, ol):not([class]) > li:not([class]))::marker {
       color: var(--color-prose-marker);
     }
     :where(li:not([class]) > :is(ul, ol, p):not([class])) {
@@ -458,16 +459,21 @@
   }
   /* As strong as the color.overlay token in each theme. */
   :root[data-theme="dark"] {
-    --vera-scrim-strength: 65%;
+    --vera-scrim-strength: 75%;
   }
 }
 
-/* How strong the areas of an Area Chart are. In dark, such a large area would glare. */
+/*
+ * How strong the areas of an Area Chart are. In dark, such a large area would glare. Bars that a line
+ * crosses are softer still, so the line needs no edge around it.
+ */
 :where(:root, [data-theme]) {
   --vera-plot-area: 100%;
+  --vera-plot-behind: 38%;
 }
 :where([data-theme="dark"]) {
   --vera-plot-area: 70%;
+  --vera-plot-behind: 64%;
 }
 
 /*

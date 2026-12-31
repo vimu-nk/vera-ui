@@ -1,13 +1,10 @@
-import { CaretDown, Textbox } from "@phosphor-icons/react";
+import { Plus, Textbox } from "@phosphor-icons/react";
 import {
-  Button,
-  Icon,
   Menu,
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
-  MenuTrigger,
   SegmentedControl,
   Select,
 } from "@vera-ui/react";
@@ -15,6 +12,7 @@ import { cn, useWords } from "@vera-ui/react/kit";
 import { Fragment, type ReactElement, useState } from "react";
 import { emptyText, type RichText } from "../lib/rich-text";
 import { fieldsIn, missingFields, type TemplateField, type TemplateValues } from "../lib/template";
+import { type BarLook, DropButton } from "../rich-text-editor/editor-bar";
 import { InnerEditor, type RichTextEditorProps } from "../rich-text-editor/rich-text-editor";
 import { RichTextView } from "../rich-text-view/rich-text-view";
 import { templateEditorWords } from "../words";
@@ -102,7 +100,7 @@ export function TemplateEditor({
             onValueChange?.(next);
           }}
           fields={fields}
-          start={(insert) => <FieldMenu fields={fields} onChoose={insert} />}
+          end={(insert, look) => <FieldMenu fields={fields} onChoose={insert} {...look} />}
         />
       </div>
       {view === "preview" && (
@@ -137,10 +135,12 @@ export function TemplateEditor({
 function FieldMenu({
   fields,
   onChoose,
+  narrow,
+  alone,
 }: {
   fields: readonly TemplateField[];
   onChoose: (field: TemplateField) => void;
-}): ReactElement {
+} & BarLook): ReactElement {
   const words = useWords("templateEditor", templateEditorWords);
   const groups = [...new Set(fields.map(({ group }) => group ?? ""))];
   const rows = (group: string) =>
@@ -153,18 +153,10 @@ function FieldMenu({
       ));
   return (
     <Menu>
-      <MenuTrigger
-        render={
-          <Button
-            size="sm"
-            variant="subtle"
-            startIcon={<Icon icon={Textbox} />}
-            endIcon={<Icon icon={CaretDown} weight="bold" size={12} />}
-          />
-        }
-      >
-        <span className="max-sm:sr-only">{words.insertField}</span>
-      </MenuTrigger>
+      {/* Beside an Insert button with a plus, it has a sign of its own. */}
+      <DropButton label={words.insertField} icon={alone ? Plus : Textbox} shortcut={["{"]}>
+        {narrow ? undefined : words.insertField}
+      </DropButton>
       <MenuContent className="min-w-52">
         {groups.map((group) => (
           <Fragment key={group}>

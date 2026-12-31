@@ -53,11 +53,35 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Changed numbers roll and changed words flash (`LiveValue`). Things that leave do it smoothly (`lib/leaving.ts`).
 - Danger actions are always red, also at rest. The bin icon means delete, never archive.
 - Bars in charts are solid, start at zero, and there is no second axis. Meters are solid; segmented is an option.
+- Words in charts have no outline. What can lie over a bar gets a small plate (`bg-(--vera-plot-surface)`).
+  Lines over bars use `chart.line`, and the bars behind them are soft with a strong edge at their end.
+- The ground of a map is gray, and color belongs to what an app puts on it. Words beside a marker or on a line stand on a
+  small plate, never with an outline, and nothing lies under the buttons of the map. What moves glides there, it never jumps.
+- Yellow only means a warning. A note for the own team is purple, a blank that the app fills in is teal, and a name is blue.
+- A bar of tools shows what people use most. The rest goes into a few menus with a clear name (`EditorBar`), never into
+  a long row of equal icons or behind three dots. What a menu inserts, `/` on an empty line offers too.
+- A field for one thing is one box: country, number, extension and check mark of a phone number stand in one, as wide as a
+  number. Below it stands only what is wrong or needs a look.
+- A decision is answered calmly: its status stands beside the name for a moment, then the next thing slides in.
+  No throwing, stamping or bouncing. A second press in that time does nothing.
+- In calendars, dates of the month are strong, other months step back, and events have no edge around them.
 - The larger the area, the softer the color. Rich for icons, links and the main button (`interactive`, `support-*-icon`),
-  middle for bars and lines (`chart-categorical`), soft for blocks and cells (`accent-*-solid`, `accent-*-subtle`,
+  middle for bars, lines, meters and routes (`chart-categorical`), soft for blocks and cells (`accent-*-solid`, `accent-*-subtle`,
   `chart-sequential`). In dark no large area comes near white, in light none comes near black.
 - Dark is true black. Field edges have 3 to 1 there and hardly more, and `prefers-contrast: more` makes all edges stronger.
   `scripts/check-colors.mjs` keeps every pair between too faint and too harsh. Don't widen its limits to pass.
+- Inside a field the space is the same on all sides, and there is no empty line. The place to type is as wide as
+  its text (`field-sizing: content`), never a fixed room. Fields with chips use `chipFieldClass` and its neighbors in
+  `lib/input-styles.ts`.
+- An icon beside text that can wrap gets `h-lh shrink-0`: the middle of a box as high as one line. An icon larger than the
+  line goes into a `flex h-lh items-center` span with the text style of the words. Never `mt-px` by eye.
+- In dark, what floats is as dark as a card: one thin edge (`border.subtle.02`), a dimmed page, no lighter surface.
+- A chosen row is the quiet `layer.01.selected` with `text.selected`. The needle and the icon carry the brand.
+- Scrollbars inside the frame show only on hover and while scrolling: `ScrollArea`, or `quietScrollbar` from
+  `lib/scroll-focus.ts` where content of the app needs the full height.
+- A shortcut is drawn with `Kbd`: signs for Shift, Enter, Tab, Backspace and arrows, words for Ctrl, Alt and Esc.
+- The bar on top and the side bar are one surface. The page lies in it like a sheet with one line and one round corner,
+  drawn by `AppShell`. In the bar, a count is a red dot; the number is read out and stands in the panel.
 - Borders on the page. Shadows only for things that float.
 - No ready-made pages, in stories or on the website: people and AI tools copy them as they are. Show parts,
   and explain pages in words (`content/patterns/composing-a-page.mdx`).

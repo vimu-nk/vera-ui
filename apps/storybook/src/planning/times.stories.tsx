@@ -218,6 +218,24 @@ export const OpenHours = meta.story({
   },
 });
 
+/** On a phone the end of a time goes below its start, and nothing runs out of the card. */
+export const OpenHoursNarrow = meta.story({
+  name: "Working Hours on a Phone",
+  render: () => (
+    <div className="w-80">
+      <Hours />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("region", { name: "Working Hours" });
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    const start = canvas.getByLabelText("Saturday, Opens").getBoundingClientRect();
+    const end = canvas.getByLabelText("Saturday, Closes").getBoundingClientRect();
+    await expect(end.top).toBeGreaterThan(start.bottom);
+    await expect(end.left).toBe(start.left);
+  },
+});
+
 /** Only to read, for a branch page or a customer. */
 export const OpenHoursReadOnly = meta.story({
   name: "Working Hours, Read Only",

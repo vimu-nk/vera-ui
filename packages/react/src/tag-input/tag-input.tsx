@@ -11,7 +11,15 @@ import {
 import { ErrorText, useFieldContext } from "../field/field";
 import { Icon } from "../icon/icon";
 import { cn } from "../lib/cn";
-import { type InputSize, inputActionStyles, inputBoxStyles } from "../lib/input-styles";
+import {
+  chipFieldClass,
+  chipInputClass,
+  chipRemoveClass,
+  fieldChipClass,
+  type InputSize,
+  inputActionStyles,
+  inputBoxStyles,
+} from "../lib/input-styles";
 import { useWords } from "../lib/use-words";
 import { tagInputWords } from "./words";
 
@@ -146,11 +154,7 @@ export function TagInput({
         onClick={(event) => {
           if (event.target === event.currentTarget) inputRef.current?.focus();
         }}
-        className={cn(
-          box.box(),
-          "h-auto min-h-control-md cursor-text flex-wrap gap-1 py-0.5 ps-1",
-          className,
-        )}
+        className={cn(box.box(), chipFieldClass, "cursor-text flex-wrap gap-1", className)}
       >
         {tags.length > 0 && (
           <ul className="contents">
@@ -159,7 +163,7 @@ export function TagInput({
                 // Tags can repeat when duplicates are allowed, so position is part of the key.
                 // biome-ignore lint/suspicious/noArrayIndexKey: removing re-keys the rest, which is fine here.
                 key={`${tag}-${index}`}
-                className="flex h-6 max-w-full animate-pop items-center gap-0.5 rounded-chip bg-chip-background ps-2 type-label-01 text-chip-text reduced-motion:animate-none"
+                className={cn(fieldChipClass, "max-w-full animate-pop reduced-motion:animate-none")}
               >
                 <span className="truncate">{tag}</span>
                 <button
@@ -167,7 +171,7 @@ export function TagInput({
                   disabled={disabled}
                   aria-label={(removeLabel ?? words.remove)(tag)}
                   onClick={() => remove(index)}
-                  className={cn(inputActionStyles({ size: "sm" }), "hover:bg-chip-remove-hover")}
+                  className={cn(inputActionStyles({ size: "sm" }), chipRemoveClass)}
                 >
                   <Icon icon={X} weight="bold" />
                 </button>
@@ -185,7 +189,7 @@ export function TagInput({
           aria-required={field.required || undefined}
           disabled={disabled}
           value={text}
-          placeholder={tags.length === 0 ? placeholder : undefined}
+          placeholder={tags.length === 0 ? placeholder : " "}
           onValueChange={(next) => {
             setText(next);
             if (error) setError(undefined);
@@ -196,7 +200,10 @@ export function TagInput({
             if (text.trim() && add([text])) setText("");
           }}
           enterKeyHint="enter"
-          className={cn(box.input(), "min-w-24 py-1 ps-1")}
+          className={cn(
+            box.input(),
+            tags.length > 0 ? chipInputClass : "h-5 ps-1.75 pointer-coarse:h-6",
+          )}
         />
       </div>
       {error && <ErrorText id={errorId}>{error}</ErrorText>}

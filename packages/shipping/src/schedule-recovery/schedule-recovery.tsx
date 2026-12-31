@@ -253,7 +253,7 @@ export function ScheduleRecovery({
     return (
       <label
         className={cn(
-          "flex items-start gap-2.5",
+          "flex items-start gap-2.5 type-body-compact-01",
           option.unavailable ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
@@ -265,12 +265,12 @@ export function ScheduleRecovery({
           disabled={Boolean(option.unavailable)}
           onChange={() => pick(option.id)}
           aria-describedby={`${group}-${option.id}`}
-          className="m-0 mt-0.5 size-4 shrink-0 cursor-[inherit] appearance-none rounded-full border border-choice-border bg-choice-background outline-none transition-[border-width,border-color] duration-fast-02 checked:border-[5px] checked:border-choice-background-checked checked:bg-choice-mark hover:border-choice-border-hover checked:hover:border-choice-background-checked focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:opacity-40 reduced-motion:transition-none"
+          className="m-0 mt-[calc((1lh-1rem)/2)] size-4 shrink-0 cursor-[inherit] appearance-none rounded-full border border-choice-border bg-choice-background outline-none transition-[border-width,border-color] duration-fast-02 checked:border-[5px] checked:border-choice-background-checked checked:bg-choice-mark hover:border-choice-border-hover checked:hover:border-choice-background-checked focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:opacity-40 reduced-motion:transition-none"
         />
         <span className="flex min-w-0 flex-col gap-1">
           <span
             className={cn(
-              "type-body-compact-01 font-semibold",
+              "font-semibold",
               option.unavailable ? "text-schedule-text" : "text-schedule-title",
             )}
           >
@@ -303,7 +303,7 @@ export function ScheduleRecovery({
       )}
       {option.unavailable && (
         <span className="flex gap-1 text-meter-text-warning">
-          <Icon icon={Warning} size={14} weight="fill" className="mt-px shrink-0" />
+          <Icon icon={Warning} size={14} weight="fill" className="h-lh shrink-0" />
           {option.unavailable}
         </span>
       )}
@@ -502,7 +502,7 @@ function Best({ is, children }: { is: boolean; children: string }): ReactElement
         icon={SealCheck}
         size="sm"
         weight="fill"
-        className="mt-0.5 shrink-0 text-compare-best-icon"
+        className="h-lh shrink-0 text-compare-best-icon"
       />
       <span className="sr-only">{words.best}</span>
     </span>

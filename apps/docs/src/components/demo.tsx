@@ -1,5 +1,5 @@
 import { CheckCircle, XCircle } from "@phosphor-icons/react";
-import { Icon, SegmentedControl, ToggleButton } from "@vera-ui/react";
+import { ErrorBoundary, Icon, SegmentedControl, ToggleButton } from "@vera-ui/react";
 import {
   type ComponentType,
   type ReactElement,
@@ -26,9 +26,12 @@ interface FromMdx {
 const stage =
   "flex min-h-32 items-center justify-center overflow-x-auto bg-background p-6 text-text-primary max-md:p-4";
 
+/** When an example breaks, only the example is gone and not the page around it. */
 const Stage = ({ part: Part }: { part: ComponentType }): ReactElement => (
   <DemoRouter outside={DocsLink}>
-    <Part />
+    <ErrorBoundary title="This Example Stopped Working" resetKeys={[Part]}>
+      <Part />
+    </ErrorBoundary>
   </DemoRouter>
 );
 
@@ -48,6 +51,7 @@ function Screen({
   density,
   title,
   bare = false,
+  wide = false,
   className,
 }: {
   of: string;
@@ -56,6 +60,8 @@ function Screen({
   title: string;
   /** Without space around it, for a whole app. */
   bare?: boolean;
+  /** As wide as the page, for a part that takes the width it gets. */
+  wide?: boolean;
   className: string;
 }): ReactElement {
   const query = new URLSearchParams({
@@ -63,6 +69,7 @@ function Screen({
     theme,
     density,
     ...(bare ? { bare: "1" } : {}),
+    ...(wide ? { wide: "1" } : {}),
   });
   // Light or dark is known only in the browser, and a frame that starts wrong loads twice.
   const [ready, setReady] = useState(false);
@@ -233,6 +240,7 @@ export function LiveDemo({
             <Screen
               of={of}
               bare={Boolean(screen)}
+              wide={wide}
               theme={shownTheme}
               density={shownDensity}
               title="The example at the width of a phone"
@@ -265,14 +273,15 @@ export function Compare({ children }: { children: ReactNode }): ReactElement {
 
 function Advice({ part: Part, good, children }: FromMdx & { good: boolean; children: ReactNode }) {
   return (
-    <figure className="flex min-w-0 flex-col">
+    // Two rows of the grid around it, so pictures and texts beside each other are equally high.
+    <figure className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 overflow-hidden rounded-container border border-border-subtle-01">
       <div
         data-example=""
-        className="flex min-h-36 flex-1 items-center justify-center overflow-x-auto rounded-container border border-border-subtle-01 bg-background p-4"
+        className="flex min-h-36 min-w-0 items-center justify-center overflow-x-auto bg-background p-4"
       >
         <Stage part={Part} />
       </div>
-      <figcaption className="mt-2 flex gap-2 type-body-01 text-text-secondary">
+      <figcaption className="flex gap-2 border-border-subtle-01 border-t bg-layer-01 px-4 py-3.5 type-body-01 text-text-secondary">
         <Icon
           icon={good ? CheckCircle : XCircle}
           size="md"

@@ -1,7 +1,8 @@
 # Vera UI Maps
 
-Places, routes and areas on a map in Vera's colors, a list beside it, journeys that play again, and a
-location picker. It works without a map service, and streets can come from one of your choice.
+Places, routes and areas on a map in Vera's colors, a list beside it, journeys that play again, a
+location picker and an area editor. It works without a map service, and streets can come from one of
+your choice.
 
 ## Install
 

@@ -1,6 +1,7 @@
 import { FileText, Warehouse } from "@phosphor-icons/react";
 import {
   Avatar,
+  Container,
   FormattedValue,
   ItemList,
   type ItemListItem,
@@ -39,6 +40,28 @@ const requests: ItemListItem[] = team.slice(0, 5).map((person, i) => ({
   start: <Avatar name={person.name} image={person.image} size="lg" decorative />,
   end: <RelativeTime date={ago(i, 2)} interactive={false} />,
 }));
+
+/** In a Container the rows begin right under its title. */
+export const InContainer = meta.story({
+  name: "In a Container",
+  render: () => (
+    <div className="max-w-sm">
+      <Container title="Waiting for You" padding="none">
+        <ItemList
+          label="Waiting for You"
+          items={[
+            { id: "4471", title: "Lansdowne Traders" },
+            { id: "4468", title: "Beckett Motors" },
+          ]}
+        />
+      </Container>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const left = (text: string) => canvas.getByText(text).getBoundingClientRect().left;
+    await expect(left("Lansdowne Traders")).toBeCloseTo(left("Waiting for You"), 0);
+  },
+});
 
 function Single() {
   const [selected, setSelected] = useState<string[]>([requests[0]?.id ?? ""]);

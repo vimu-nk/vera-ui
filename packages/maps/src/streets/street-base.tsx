@@ -1,11 +1,43 @@
-import type { Map as Engine } from "maplibre-gl";
+import type { Map as Engine, GeoJSONSource } from "maplibre-gl";
 import { type ReactElement, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type Camera, type Size, toLngLat } from "../camera";
+import { type Camera, type Size, toLngLat, worldSize } from "../camera";
 import type { StreetDetail, StreetSource } from "../settings";
-import { loadFonts, readColors, readFonts, streetStyle } from "./style";
+import { COVERED, drawSign } from "./signs";
+import { loadFonts, NOTHING, readColors, readFonts, streetStyle, type Taken } from "./style";
 
 /** How long a map service may take before people get the plain map with a word about it. */
 const PATIENCE = 10_000;
+
+/** How far apart the spots lie that keep names away. Their picture is a little larger. */
+const STEP = 16;
+
+/** Where markers, plates, cards and buttons lie on the map right now, as spots on the ground. */
+function takenSpots(el: HTMLElement, camera: Camera): Taken {
+  const map = el.closest("[data-map-box]")?.parentElement;
+  if (!map) return NOTHING;
+  const frame = map.getBoundingClientRect();
+  const world = worldSize(camera.zoom);
+  const spots: [number, number][] = [];
+  for (const each of map.querySelectorAll("[data-map-still], [data-map-over]")) {
+    // A plate that waits for a press is there, but nobody sees it.
+    if (each.matches(".opacity-0")) continue;
+    const { left, right, top, bottom } = each.getBoundingClientRect();
+    const end = { x: Math.min(right, frame.right), y: Math.min(bottom, frame.bottom) };
+    for (let x = Math.max(left, frame.left) + STEP / 2; x < end.x; x += STEP)
+      for (let y = Math.max(top, frame.top) + STEP / 2; y < end.y; y += STEP)
+        spots.push(
+          toLngLat(
+            camera.x + (x - frame.left - frame.width / 2) / world,
+            camera.y + (y - frame.top - frame.height / 2) / world,
+          ) as [number, number],
+        );
+  }
+  return {
+    type: "Feature",
+    properties: {},
+    geometry: { type: "MultiPoint", coordinates: spots },
+  };
+}
 
 /**
  * Streets from a map service, in the colors of the app. The engine only draws: moving, zooming
@@ -37,6 +69,7 @@ export function StreetBase({
   const [ready, setReady] = useState(false);
   const look = useRef({ source, hide, language });
   look.current = { source, hide, language };
+  const taken = useRef<Taken>(NOTHING);
   const paintNow = useRef<() => void>(undefined);
   // Apps write the service in place, so the same one arrives as a new object all the time.
   const service = JSON.stringify(source);
@@ -53,7 +86,8 @@ export function StreetBase({
     };
     const late = setTimeout(fail, PATIENCE);
     const { source } = look.current;
-    const style = () => streetStyle(source, readColors(el), readFonts(el), look.current);
+    const style = () =>
+      streetStyle(source, readColors(el), readFonts(el), look.current, taken.current);
     const paint = () => {
       made?.setStyle(style());
     };
@@ -79,6 +113,10 @@ export function StreetBase({
         return;
       }
       engine.current = made;
+      made.setMissingStyleImageResolver((name) => {
+        const sign = drawSign(name);
+        if (sign && !made?.hasImage(name)) made?.addImage(name, ...sign);
+      });
       made.on("error", (event) => {
         const { error } = event as unknown as { error?: { status?: number } };
         // A tile that is not there is only an empty spot, such as the open sea.
@@ -114,6 +152,19 @@ export function StreetBase({
       made?.remove();
     };
   }, [service]);
+
+  // Once the map is at rest, its names make room for everything that lies on it.
+  useEffect(() => {
+    const wait = setTimeout(() => {
+      const spots = engine.current?.getSource(COVERED) as GeoJSONSource | undefined;
+      if (!box.current || !spots) return;
+      const next = takenSpots(box.current, now.current);
+      if (JSON.stringify(next) === JSON.stringify(taken.current)) return;
+      taken.current = next;
+      spots.setData(next);
+    }, 200);
+    return () => clearTimeout(wait);
+  });
 
   const shown = `${hide} ${language}`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: another look is painted on the same map

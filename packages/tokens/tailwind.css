@@ -125,6 +125,14 @@
   --color-chart-diverging-text-06: var(--vera-color-chart-diverging-text-06);
   --color-chart-diverging-text-07: var(--vera-color-chart-diverging-text-07);
   --color-chart-gridline: var(--vera-color-chart-gridline);
+  --color-chart-line-01: var(--vera-color-chart-line-01);
+  --color-chart-line-02: var(--vera-color-chart-line-02);
+  --color-chart-line-03: var(--vera-color-chart-line-03);
+  --color-chart-line-04: var(--vera-color-chart-line-04);
+  --color-chart-line-05: var(--vera-color-chart-line-05);
+  --color-chart-line-06: var(--vera-color-chart-line-06);
+  --color-chart-line-07: var(--vera-color-chart-line-07);
+  --color-chart-line-08: var(--vera-color-chart-line-08);
   --color-chart-muted: var(--vera-color-chart-muted);
   --color-chart-other: var(--vera-color-chart-other);
   --color-chart-sequential-01: var(--vera-color-chart-sequential-01);
@@ -161,14 +169,20 @@
   --color-geo-building: var(--vera-color-geo-building);
   --color-geo-building-edge: var(--vera-color-geo-building-edge);
   --color-geo-built: var(--vera-color-geo-built);
+  --color-geo-campus: var(--vera-color-geo-campus);
   --color-geo-motorway: var(--vera-color-geo-motorway);
   --color-geo-motorway-edge: var(--vera-color-geo-motorway-edge);
   --color-geo-park: var(--vera-color-geo-park);
+  --color-geo-pitch: var(--vera-color-geo-pitch);
   --color-geo-rail: var(--vera-color-geo-rail);
   --color-geo-road: var(--vera-color-geo-road);
   --color-geo-road-edge: var(--vera-color-geo-road-edge);
+  --color-geo-road-number: var(--vera-color-geo-road-number);
+  --color-geo-road-number-edge: var(--vera-color-geo-road-number-edge);
+  --color-geo-runway: var(--vera-color-geo-runway);
   --color-geo-shallow: var(--vera-color-geo-shallow);
   --color-geo-shore: var(--vera-color-geo-shore);
+  --color-geo-transit: var(--vera-color-geo-transit);
   --color-geo-water: var(--vera-color-geo-water);
   --color-geo-water-label: var(--vera-color-geo-water-label);
   --color-gray-100: var(--vera-color-gray-100);
@@ -218,6 +232,9 @@
   --color-layer-control: var(--vera-color-layer-control);
   --color-layer-control-active: var(--vera-color-layer-control-active);
   --color-layer-control-hover: var(--vera-color-layer-control-hover);
+  --color-layer-current: var(--vera-color-layer-current);
+  --color-layer-group: var(--vera-color-layer-group);
+  --color-layer-group-hover: var(--vera-color-layer-group-hover);
   --color-layer-overlay: var(--vera-color-layer-overlay);
   --color-layer-raised: var(--vera-color-layer-raised);
   --color-layer-sunken: var(--vera-color-layer-sunken);
@@ -326,6 +343,8 @@
   --color-support-danger-label-bg: var(--vera-color-support-danger-label-bg);
   --color-support-danger-label-text: var(--vera-color-support-danger-label-text);
   --color-support-danger-text: var(--vera-color-support-danger-text);
+  --color-support-danger-trend-bg: var(--vera-color-support-danger-trend-bg);
+  --color-support-danger-trend-text: var(--vera-color-support-danger-trend-text);
   --color-support-discovery-bg-bold: var(--vera-color-support-discovery-bg-bold);
   --color-support-discovery-bg-subtle: var(--vera-color-support-discovery-bg-subtle);
   --color-support-discovery-border: var(--vera-color-support-discovery-border);
@@ -347,6 +366,8 @@
   --color-support-neutral-label-bg: var(--vera-color-support-neutral-label-bg);
   --color-support-neutral-label-text: var(--vera-color-support-neutral-label-text);
   --color-support-neutral-text: var(--vera-color-support-neutral-text);
+  --color-support-neutral-trend-bg: var(--vera-color-support-neutral-trend-bg);
+  --color-support-neutral-trend-text: var(--vera-color-support-neutral-trend-text);
   --color-support-success-bg-bold: var(--vera-color-support-success-bg-bold);
   --color-support-success-bg-subtle: var(--vera-color-support-success-bg-subtle);
   --color-support-success-border: var(--vera-color-support-success-border);
@@ -354,6 +375,8 @@
   --color-support-success-label-bg: var(--vera-color-support-success-label-bg);
   --color-support-success-label-text: var(--vera-color-support-success-label-text);
   --color-support-success-text: var(--vera-color-support-success-text);
+  --color-support-success-trend-bg: var(--vera-color-support-success-trend-bg);
+  --color-support-success-trend-text: var(--vera-color-support-success-trend-text);
   --color-support-warning-bg-bold: var(--vera-color-support-warning-bg-bold);
   --color-support-warning-bg-subtle: var(--vera-color-support-warning-bg-subtle);
   --color-support-warning-border: var(--vera-color-support-warning-border);
@@ -380,6 +403,7 @@
   --color-text-placeholder: var(--vera-color-text-placeholder);
   --color-text-primary: var(--vera-color-text-primary);
   --color-text-secondary: var(--vera-color-text-secondary);
+  --color-text-selected: var(--vera-color-text-selected);
   --color-toggle-off: var(--vera-color-toggle-off);
   --color-toggle-pressed: var(--vera-color-toggle-pressed);
   --color-toggle-pressed-hover: var(--vera-color-toggle-pressed-hover);
@@ -396,7 +420,7 @@
   --color-yellow-900: var(--vera-color-yellow-900);
   --color-yellow-950: var(--vera-color-yellow-950);
 
-  /* Component colors: bg-button-primary-background, text-menu-item-shortcut, border-kbd-border */
+  /* Component colors: bg-button-primary-background, text-menu-item-shortcut, border-input-border */
   --color-button-primary-background: var(--vera-button-primary-background);
   --color-button-primary-background-hover: var(--vera-button-primary-background-hover);
   --color-button-primary-background-active: var(--vera-button-primary-background-active);
@@ -459,7 +483,6 @@
   --color-toolbar-border: var(--vera-toolbar-border);
   --color-toolbar-divider: var(--vera-toolbar-divider);
   --color-kbd-background: var(--vera-kbd-background);
-  --color-kbd-border: var(--vera-kbd-border);
   --color-kbd-text: var(--vera-kbd-text);
   --color-fab-background: var(--vera-fab-background);
   --color-fab-background-hover: var(--vera-fab-background-hover);
@@ -874,8 +897,7 @@
   --color-app-header-item-background-hover: var(--vera-app-header-item-background-hover);
   --color-app-header-item-background-active: var(--vera-app-header-item-background-active);
   --color-app-header-field-background: var(--vera-app-header-field-background);
-  --color-app-header-field-border: var(--vera-app-header-field-border);
-  --color-app-header-field-border-hover: var(--vera-app-header-field-border-hover);
+  --color-app-header-field-background-hover: var(--vera-app-header-field-background-hover);
   --color-app-header-focus: var(--vera-app-header-focus);
   --color-app-header-marker: var(--vera-app-header-marker);
   --color-app-header-environment-warning: var(--vera-app-header-environment-warning);
@@ -1739,6 +1761,13 @@
   --color-map-building: var(--vera-map-building);
   --color-map-building-edge: var(--vera-map-building-edge);
   --color-map-rail: var(--vera-map-rail);
+  --color-map-campus: var(--vera-map-campus);
+  --color-map-pitch: var(--vera-map-pitch);
+  --color-map-runway: var(--vera-map-runway);
+  --color-map-transit: var(--vera-map-transit);
+  --color-map-road-number: var(--vera-map-road-number);
+  --color-map-road-number-edge: var(--vera-map-road-number-edge);
+  --color-map-sign: var(--vera-map-sign);
   --color-map-water-label: var(--vera-map-water-label);
   --color-map-street-label: var(--vera-map-street-label);
   --color-map-border: var(--vera-map-border);

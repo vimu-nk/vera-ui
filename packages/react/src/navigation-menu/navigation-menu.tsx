@@ -204,21 +204,20 @@ function PanelLink({ link, current }: { link: NavigationMenuLink; current: boole
       )}
     >
       {link.icon && (
-        <Icon
-          icon={link.icon}
-          size="md"
-          weight={current ? "fill" : "regular"}
+        <span
           className={cn(
-            "mt-px shrink-0",
+            "flex h-lh shrink-0 items-center type-body-compact-01",
             current ? "text-side-nav-icon-selected" : "text-side-nav-icon",
           )}
-        />
+        >
+          <Icon icon={link.icon} size="md" weight={current ? "fill" : "regular"} />
+        </span>
       )}
       <span className="flex min-w-0 flex-col gap-0.5">
         <span
           className={cn(
             "type-body-compact-01 font-medium",
-            current ? "text-side-nav-text-selected" : "text-popover-title",
+            current ? "text-link-primary" : "text-popover-title",
           )}
         >
           {link.label}

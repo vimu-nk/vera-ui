@@ -1,6 +1,8 @@
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
-import type { ReactElement, ReactNode, Ref } from "react";
+import { type ReactElement, type ReactNode, type Ref, useEffect, useRef } from "react";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/refs";
+import { scrollFocus } from "../lib/scroll-focus";
 
 export interface ScrollAreaProps {
   children: ReactNode;
@@ -44,6 +46,9 @@ export function ScrollArea({
   className,
   contentClassName,
 }: ScrollAreaProps): ReactElement {
+  const box = useRef<HTMLDivElement>(null);
+  // In the Tab order only when nothing inside can be reached with the keyboard.
+  useEffect(() => scrollFocus(box.current), []);
   const bar = (orientation: "vertical" | "horizontal") => (
     <BaseScrollArea.Scrollbar
       orientation={orientation}
@@ -68,7 +73,9 @@ export function ScrollArea({
       style={{ maxHeight }}
     >
       <BaseScrollArea.Viewport
-        ref={ref}
+        ref={mergeRefs(box, ref)}
+        data-scroller=""
+        tabIndex={-1}
         role={label ? "region" : undefined}
         aria-label={label}
         className={cn(

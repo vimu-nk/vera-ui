@@ -57,6 +57,9 @@ export interface PhoneVerificationProps {
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
+/** The first box to type in. The list of countries has a hidden one before it. */
+const FIRST_BOX = "input:not([type=hidden], [aria-hidden=true])";
+
 const reason = (error: unknown, otherwise: string) =>
   error instanceof Error && error.message ? error.message : otherwise;
 
@@ -111,14 +114,14 @@ export function PhoneVerification({
   // Each step starts at its first control, so nobody has to look for it.
   useEffect(() => {
     if (!moved.current) return;
-    const first = step === "done" ? "[data-done]" : "input:not([type=hidden])";
+    const first = step === "done" ? "[data-done]" : FIRST_BOX;
     root.current?.querySelector<HTMLElement>(first)?.focus();
   }, [step]);
   // After a wrong code, only once the box is on again: a box that is off can't take the focus.
   useEffect(() => {
     if (busy || !wrong.current) return;
     wrong.current = false;
-    root.current?.querySelector<HTMLElement>("input:not([type=hidden])")?.focus();
+    root.current?.querySelector<HTMLElement>(FIRST_BOX)?.focus();
   }, [busy]);
   const go = (next: typeof step) => {
     moved.current = true;
@@ -212,9 +215,20 @@ export function PhoneVerification({
               <Icon
                 icon={way === "text" ? ChatText : PhoneCall}
                 size="md"
-                className="mt-0.5 shrink-0 text-text-secondary"
+                className="h-lh shrink-0 text-text-secondary"
               />
-              <span>{withNode(way === "text" ? words.sentTo : words.calling, shown)}</span>
+              <span>
+                {withNode(way === "text" ? words.sentTo : words.calling, shown)}{" "}
+                <button
+                  type="button"
+                  aria-label={words.changeNumber}
+                  disabled={busy !== null}
+                  onClick={() => go("number")}
+                  className="cursor-pointer rounded-[2px] font-medium text-link-text underline-offset-[0.2em] outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {words.change}
+                </button>
+              </span>
             </p>
             <Field label={words.code} error={problem}>
               <OneTimeCode
@@ -249,11 +263,6 @@ export function PhoneVerification({
                     {each === "text" ? words.sendAgain : words.callMe}
                   </Button>
                 ))
-              )}
-              {busy !== "check" && (
-                <Button size="sm" variant="ghost" onClick={() => go("number")}>
-                  {words.changeNumber}
-                </Button>
               )}
             </div>
           </>

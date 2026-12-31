@@ -259,8 +259,6 @@ export interface PlotProps {
 export type Readout = "floating" | "above";
 
 const LABEL_HEIGHT = 20;
-/** A thin edge in the color of the page, so words stay readable where they cross a line. */
-const HALO = "[-webkit-text-stroke:4px_var(--vera-plot-surface)] [paint-order:stroke_fill]";
 
 /** Moves labels apart so that none cover each other, keeping them near their own line. */
 export function spread(places: readonly number[], gap: number, top: number, bottom: number) {
@@ -743,8 +741,8 @@ function Labels({
                 : { left: at, top: placed.top - 20 }
             }
             className={cn(
-              "absolute max-w-[70%] truncate px-1 type-label-01 text-plot-reference-text tabular-nums",
-              HALO,
+              // It can lie over a bar, so it has a small plate in the color of the page.
+              "absolute max-w-[70%] truncate rounded-[3px] bg-(--vera-plot-surface) px-1 type-label-01 text-plot-reference-text tabular-nums",
               !upright && "-translate-x-1/2",
               slide,
             )}
@@ -758,7 +756,6 @@ function Labels({
         const paint = model.series.find((each) => each.key === spot.series)?.color ?? 1;
         const faded = active !== null && active !== spot.series;
         const look = cn(
-          HALO,
           "absolute type-label-01 font-semibold whitespace-nowrap text-plot-series-text tabular-nums",
           faded && "opacity-30",
           slide,

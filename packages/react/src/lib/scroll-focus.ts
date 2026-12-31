@@ -1,3 +1,7 @@
+/** The browser's own scrollbar, slim, and in view only while people are at the box. */
+export const quietScrollbar =
+  "[scrollbar-color:transparent_transparent] [scrollbar-width:thin] focus-within:[scrollbar-color:var(--vera-scroll-thumb)_transparent] hover:[scrollbar-color:var(--vera-scroll-thumb)_transparent]";
+
 const CONTROLS = "a[href],button,input,select,textarea,summary,[tabindex]";
 
 /**
@@ -9,7 +13,7 @@ export function scrollFocus(box: HTMLElement | null): (() => void) | undefined {
   if (!box) return;
   const update = () => {
     const overflows =
-      /(auto|scroll)/.test(getComputedStyle(box).overflowY) &&
+      /(auto|scroll)/.test(getComputedStyle(box).overflow) &&
       (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1);
     if (overflows && !box.querySelector(CONTROLS)) box.tabIndex = 0;
     else box.removeAttribute("tabindex");

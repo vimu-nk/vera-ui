@@ -1,12 +1,20 @@
 import type { Editor } from "@tiptap/core";
 import { type Plugin, PluginKey } from "@tiptap/pm/state";
 import { exitSuggestion, Suggestion, type SuggestionProps } from "@tiptap/suggestion";
+import type { IconComponent } from "@vera-ui/react";
 import type { MentionItem } from "./sources";
 import type { Store } from "./store";
 
 export interface SuggestItem extends MentionItem {
   /** Shown above the first item of each group. */
   group?: string;
+}
+
+/** Something that can go into the text, from the Insert button or with /. */
+export interface Insert extends SuggestItem {
+  icon: IconComponent;
+  disabled?: boolean;
+  choose: () => void;
 }
 
 /** The list that is open right now. */
@@ -28,6 +36,8 @@ export interface SuggestSetup {
   trigger: string;
   /** May start in the middle of a word, as a blank in a letter does. */
   anywhere?: boolean;
+  /** Only opens on a line with nothing else, so "and/or" and dates stay what they are. */
+  emptyLine?: boolean;
   /** Read again each time, so the app can change its list. */
   source: () => {
     label: string;
@@ -71,6 +81,12 @@ export function suggestPlugin(
     allowSpaces: true,
     allowedPrefixes: setup.anywhere ? null : [" ", "\u00a0", "(", "[", '"', "“", "/"],
     decorationClass: "vera-rich-query",
+    allow: ({ state, range }) => {
+      if (!setup.emptyLine) return true;
+      const { parent, parentOffset } = state.doc.resolve(range.from);
+      const alone = parentOffset === 0 && range.to - range.from === parent.content.size;
+      return alone && parent.type.name === "paragraph" && setup.source() !== null;
+    },
     items: async ({ query }) => [...((await setup.source()?.find(query)) ?? [])],
     command: ({ editor: on, range, props }) => setup.insert(on, range, props),
     render: () => ({

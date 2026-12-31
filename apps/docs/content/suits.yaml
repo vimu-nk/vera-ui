@@ -538,6 +538,9 @@ journey-playback:
 location-picker:
   field: He puts the pin on the back gate, where the address stops helping.
   customer: She starts with My Location. Give her the button, never the question on arrival.
+area-editor:
+  admin: She draws the zones once a year, so the text under the map has to say what to do.
+  field: A border is hard to draw with a thumb. Let the office do it, and show him the result.
 map-settings:
   admin: She has to know that streets come from another company. Give her the choice.
 

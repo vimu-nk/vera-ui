@@ -36,13 +36,13 @@
         "selected": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.27, 0.08, 264]
+            "components": [0.23, 0.035, 264]
           }
         },
         "selected-hover": {
           "$value": {
             "colorSpace": "oklch",
-            "components": [0.31, 0.09, 264]
+            "components": [0.265, 0.04, 264]
           }
         }
       },
@@ -70,7 +70,7 @@
       "overlay": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.205, 0.008, 264]
+          "components": [0.155, 0.006, 264]
         }
       },
       "control": {
@@ -93,6 +93,24 @@
             "components": [0.295, 0.006, 264]
           }
         }
+      },
+      "group": {
+        "$description": "The line above each group of rows in a table. In dark it is lighter than the header, so groups are easy to find.",
+        "$root": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.245, 0.009, 264]
+          }
+        },
+        "hover": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.28, 0.009, 264]
+          }
+        }
+      },
+      "current": {
+        "$value": "{color.layer.02}"
       }
     },
     "field": {
@@ -191,6 +209,9 @@
           "colorSpace": "oklch",
           "components": [0.74, 0.01, 264]
         }
+      },
+      "selected": {
+        "$value": "{color.text.primary}"
       },
       "helper": {
         "$value": {
@@ -330,9 +351,8 @@
     },
     "search-match": {
       "$value": {
-        "colorSpace": "srgb",
-        "components": [0.4784, 0.3529, 0],
-        "hex": "#7A5A00"
+        "colorSpace": "oklch",
+        "components": [0.4, 0.07, 195]
       }
     },
     "skeleton": {
@@ -353,7 +373,7 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [0.0, 0.0, 0.0],
-        "alpha": 0.651,
+        "alpha": 0.75,
         "hex": "#000000"
       }
     },
@@ -362,7 +382,7 @@
         "$value": "{color.gray.600}"
       },
       "pressed": {
-        "$value": "{color.layer.01.selected-hover}"
+        "$value": "{color.interactive.subtle.hover}"
       },
       "pressed-hover": {
         "$value": {
@@ -415,6 +435,15 @@
               "colorSpace": "oklch",
               "components": [0.82, 0.1, 26]
             }
+          }
+        },
+        "trend": {
+          "$description": "A number that moved, in Trend.",
+          "bg": {
+            "$value": "{color.support.danger.bg.subtle}"
+          },
+          "text": {
+            "$value": "{color.support.danger.text}"
           }
         }
       },
@@ -495,6 +524,15 @@
               "colorSpace": "oklch",
               "components": [0.82, 0.11, 150]
             }
+          }
+        },
+        "trend": {
+          "$description": "A number that moved, in Trend.",
+          "bg": {
+            "$value": "{color.support.success.bg.subtle}"
+          },
+          "text": {
+            "$value": "{color.support.success.text}"
           }
         }
       },
@@ -621,6 +659,15 @@
               "colorSpace": "oklch",
               "components": [0.8, 0.008, 264]
             }
+          }
+        },
+        "trend": {
+          "$description": "A number that moved, in Trend.",
+          "bg": {
+            "$value": "{color.support.neutral.bg.subtle}"
+          },
+          "text": {
+            "$value": "{color.text.secondary}"
           }
         }
       }
@@ -1085,6 +1132,57 @@
       "other": {
         "$value": "{color.gray.500}"
       },
+      "line": {
+        "$description": "Lines that cross bars, in the order of the categorical colors. Each has 3 to 1 on the soft bars and on the page.",
+        "01": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.78, 0.11, 262]
+          }
+        },
+        "02": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.77, 0.13, 55]
+          }
+        },
+        "03": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.8, 0.09, 200]
+          }
+        },
+        "04": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.85, 0.12, 88]
+          }
+        },
+        "05": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.78, 0.11, 298]
+          }
+        },
+        "06": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.82, 0.13, 150]
+          }
+        },
+        "07": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.78, 0.12, 352]
+          }
+        },
+        "08": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.83, 0.09, 185]
+          }
+        }
+      },
       "sequential": {
         "01": {
           "$value": {
@@ -1275,7 +1373,7 @@
       "park": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.23, 0.04, 152]
+          "components": [0.245, 0.045, 152]
         }
       },
       "built": {
@@ -1287,41 +1385,77 @@
       "road": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.27, 0.012, 264]
+          "components": [0.335, 0.014, 264]
         }
       },
       "road-edge": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.155, 0.006, 264]
+          "components": [0.12, 0.006, 264]
         }
       },
       "motorway": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.33, 0.012, 264]
+          "components": [0.45, 0.014, 264]
         }
       },
       "motorway-edge": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.155, 0.006, 264]
+          "components": [0.12, 0.006, 264]
         }
       },
       "building": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.205, 0.008, 264]
+          "components": [0.215, 0.008, 264]
         }
       },
       "building-edge": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.3, 0.012, 264]
+          "components": [0.285, 0.012, 264]
         }
       },
       "rail": {
         "$value": "{color.gray.600}"
+      },
+      "campus": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.25, 0.022, 262]
+        }
+      },
+      "pitch": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.27, 0.05, 152]
+        }
+      },
+      "runway": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.3, 0.012, 264]
+        }
+      },
+      "transit": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.62, 0.012, 264]
+        }
+      },
+      "road-number": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.28, 0.012, 264]
+        }
+      },
+      "road-number-edge": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.6, 0.014, 264]
+        }
       },
       "water-label": {
         "$value": "{color.blue.300}"
@@ -1550,55 +1684,30 @@
       }
     },
     "overlay": {
-      "$value": [
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.1804, 0.2, 0.2353],
-            "hex": "#2E333C"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 1.0,
-            "unit": "px"
-          }
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "alpha": 0.5,
+          "hex": "#000000"
         },
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.0, 0.0, 0.0],
-            "alpha": 0.5,
-            "hex": "#000000"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 8.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 24.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          }
+        "offsetX": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8.0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 24.0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
         }
-      ]
+      }
     },
     "overflow": {
       "$value": {
@@ -1627,55 +1736,30 @@
       }
     },
     "dialog": {
-      "$value": [
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.1804, 0.2, 0.2353],
-            "hex": "#2E333C"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 1.0,
-            "unit": "px"
-          }
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "alpha": 0.6,
+          "hex": "#000000"
         },
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [0.0, 0.0, 0.0],
-            "alpha": 0.6,
-            "hex": "#000000"
-          },
-          "offsetX": {
-            "value": 0.0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 16.0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 48.0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          }
+        "offsetX": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 48.0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
         }
-      ]
+      }
     },
     "dragged": {
       "$value": {

@@ -15,6 +15,7 @@ export const richTextEditorWords = {
   placeholder: "Write something",
   /** Names the box when nothing else does. */
   text: "Text",
+  helpInsert: "Type / on an empty line to insert something.",
   help: "Press Alt and F10 for the tools. Press Escape and then Tab to leave the text.",
   emptyItem: "Empty item",
   /** The number is there for the plural, and written: "1,200 characters left". */
@@ -30,16 +31,26 @@ export const richTextEditorWords = {
   subheading: "Subheading",
   smallHeading: "Small Heading",
   quote: "Quote",
-  codeBlock: "Code",
+  codeBlock: "Code Block",
   bold: "Bold",
   italic: "Italic",
   underline: "Underline",
   strikethrough: "Strikethrough",
   code: "Code",
+  /** The menu with underline, strikethrough and code. */
+  formatting: "Formatting",
   link: "Link",
+  /** The menu with both kinds of lists. */
+  lists: "Lists",
   bulletList: "Bullet List",
   numberedList: "Numbered List",
   checklist: "Checklist",
+  /** The button that opens the list of things to put in. / opens it too. */
+  insert: "Insert",
+  divider: "Divider",
+  /** The size of a new table. */
+  tableSize: (columns: number, rows: number) =>
+    `${columns} ${columns === 1 ? "Column" : "Columns"}, ${rows} ${rows === 1 ? "Row" : "Rows"}`,
   insertTable: "Insert Table",
   insertPicture: "Insert Picture",
   insertDivider: "Insert Divider",
@@ -103,6 +114,8 @@ export const richTextEditorWords = {
 /** A comment or a message. */
 export const messageBoxWords = {
   label: "Message",
+  /** Above a note for the own team. */
+  onlyYourTeam: "Only your team sees this",
   placeholder: "Write a message",
   send: "Send",
   cancel: "Cancel",

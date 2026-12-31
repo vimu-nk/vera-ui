@@ -48,7 +48,7 @@ const walk = (node, path, type) => {
 walk(components, [], undefined);
 for (const n of componentColors) if (!has(`--vera-${n}`)) throw new Error(`no --vera-${n}`);
 add(
-  "Component colors: bg-button-primary-background, text-menu-item-shortcut, border-kbd-border",
+  "Component colors: bg-button-primary-background, text-menu-item-shortcut, border-input-border",
   componentColors.map((n) => `--color-${n}: ${v(`--vera-${n}`)};`),
 );
 

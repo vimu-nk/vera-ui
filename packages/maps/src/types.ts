@@ -30,6 +30,8 @@ export interface MapPlace {
   unnamed?: boolean;
   /** When this position was measured. Old ones turn gray and say how old they are. */
   seen?: DateValue;
+  /** Which of the map's `kinds` it is, so people can hide it with the key under the map. */
+  kind?: string;
 }
 
 /** A line: a planned way, the way something went, or a connection. */
@@ -39,21 +41,44 @@ export interface MapRoute {
   points: readonly LngLat[];
   /** "New York to Portland" */
   label: string;
+  /** A second line in its card. */
+  note?: string;
+  /** How it goes, on a small plate on the line: "48 min Late". Far out, the plate is hidden. */
+  status?: string;
+  /**
+   * Parts of one trip share this, such as the way that was driven and the way that is planned.
+   * They light up together, and a `status` on one of them stands for all.
+   */
+  trip?: string;
   /** Planned ways are dotted, actual ones solid, and `ahead` is the pale rest of one that is under way. @default "actual" */
   state?: "planned" | "actual" | "ahead";
   /** @default "default" */
   tone?: "default" | "danger" | "neutral";
+  /** Which of the map's `kinds` it is, so people can hide it with the key under the map. */
+  kind?: string;
 }
 
 /** A part of the map: a delivery zone, a site, a no-go area. */
 export interface MapArea {
   id: string;
   label: string;
+  /** A second line in its card. */
+  note?: string;
   /** Its border, as a list of spots, */
   border?: readonly LngLat[];
   /** or everything within some kilometers of a spot. */
   around?: { at: LngLat; km: number };
   tone?: "default" | "warning" | "danger" | "neutral";
+  /** Which of the map's `kinds` it is, so people can hide it with the key under the map. */
+  kind?: string;
+}
+
+/** A row in the key of a map: what one sort of thing is called. */
+export interface MapKind {
+  /** The `kind` of the places, routes and areas that belong to it. */
+  id: string;
+  /** In Title Case: "Vans", "Planned Routes". */
+  name: string;
 }
 
 /** What `children` of a map can use to draw things of their own. */

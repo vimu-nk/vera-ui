@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState } from "@vera-ui/react";
+import { Button, Card, EmptyState, ErrorPage } from "@vera-ui/react";
 import { AnimatedScene, type SceneName } from "@vera-ui/rive/scenes";
 import { useState } from "react";
 import { expect, screen, userEvent } from "storybook/test";
@@ -18,10 +18,16 @@ const ALL: { name: SceneName; title: string; use: string }[] = [
   { name: "scan", title: "Scan", use: "Before the first scan of the day." },
   { name: "sign", title: "Sign", use: "A document waits for a signature." },
   { name: "upload", title: "Upload", use: "A place to drop files." },
+  { name: "no-access", title: "No Access", use: "People may not open this." },
+  { name: "went-wrong", title: "Went Wrong", use: "Something broke on your side." },
+  { name: "maintenance", title: "Maintenance", use: "Work is going on." },
+  { name: "first-one", title: "First One", use: "The first item is still to come." },
+  { name: "sent", title: "Sent", use: "A message is on its way." },
+  { name: "waiting", title: "Waiting", use: "Somebody has to answer first." },
 ];
 
 /** They play once. Point at one to see it again. */
-export const AllSix = meta.story({
+export const AllTwelve = meta.story({
   render: function Render() {
     const [run, setRun] = useState(0);
     return (
@@ -48,7 +54,7 @@ export const AllSix = meta.story({
   },
   play: async () => {
     await userEvent.click(screen.getByRole("button", { name: "Play Again" }));
-    await expect(document.querySelectorAll("[data-scene]")).toHaveLength(6);
+    await expect(document.querySelectorAll("[data-scene]")).toHaveLength(12);
   },
 });
 
@@ -66,6 +72,19 @@ export const InAnEmptyState = meta.story({
       </EmptyState>
     </Card>
   ),
+});
+
+/** On an Error Page it takes the place of the icon. */
+export const OnAnErrorPage = meta.story({
+  render: () => (
+    <ErrorPage kind="no-access" illustration={<AnimatedScene name="no-access" />}>
+      Payroll shows what people earn. Roger Bennett decides who can see it.
+    </ErrorPage>
+  ),
+  play: async () => {
+    await expect(document.querySelectorAll("[data-scene]")).toHaveLength(1);
+    await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  },
 });
 
 /** On its own it needs words for people who can't see it. */

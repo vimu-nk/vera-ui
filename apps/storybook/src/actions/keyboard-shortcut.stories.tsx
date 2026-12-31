@@ -54,3 +54,20 @@ export const InText = meta.story({
     </p>
   ),
 });
+
+export const Signs = meta.story({
+  name: "Signs and words",
+  render: () => (
+    <p className="flex gap-4">
+      <Kbd keys={["shift", "enter"]} />
+      <Kbd keys={["tab", "backspace", "down"]} />
+      <Kbd keys={["escape"]} />
+    </p>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    // Signs where keyboards print one, words elsewhere, and names for screen readers.
+    await expect(canvasElement.querySelectorAll("kbd svg")).toHaveLength(5);
+    await expect(canvas.getByText("Esc")).toBeVisible();
+    await expect(canvas.getByText("Shift plus Enter")).toBeInTheDocument();
+  },
+});

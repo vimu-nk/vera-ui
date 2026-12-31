@@ -244,7 +244,9 @@ function ColumnPicker({
                 onClick={() => next(onGroup)}
                 className="flex w-full cursor-pointer items-start gap-2 rounded-control px-2 py-1.5 text-start outline-none hover:bg-menu-item-background-hover focus-visible:outline-2 focus-visible:outline-focus"
               >
-                <Icon icon={BracketsRound} className="mt-0.5" />
+                <span className="flex h-lh shrink-0 items-center type-body-compact-01">
+                  <Icon icon={BracketsRound} />
+                </span>
                 <span className="flex flex-col">
                   <span className="type-body-compact-01 font-medium">{words.groupOfFilters}</span>
                   <span className="type-label-01 text-text-muted">{words.groupHelp}</span>

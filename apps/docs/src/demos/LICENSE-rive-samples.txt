@@ -1,5 +1,5 @@
-avatars.riv and stocks.riv are sample files from https://github.com/rive-app/rive-react
-(examples/public), used here only to show the Rive Player.
+avatars.riv is a sample file from https://github.com/rive-app/rive-react (examples/public), used
+here only to show the Rive Player.
 
 MIT License
 

@@ -7,6 +7,12 @@ const scenes: { name: SceneName; words: string }[] = [
   { name: "scan", words: "Before the first scan" },
   { name: "sign", words: "A document waits for a signature" },
   { name: "upload", words: "A place to drop files" },
+  { name: "no-access", words: "People may not open this" },
+  { name: "went-wrong", words: "Something broke on your side" },
+  { name: "maintenance", words: "Work is going on" },
+  { name: "first-one", words: "The first item is still to come" },
+  { name: "sent", words: "A message is on its way" },
+  { name: "waiting", words: "Somebody has to answer first" },
 ];
 
 export default function Example() {
