@@ -86,7 +86,7 @@ export function ContainerTracking({
     <section
       aria-labelledby={title}
       className={cn(
-        "@container min-w-0 rounded-schedule border border-schedule-border bg-schedule-background p-inset-lg text-schedule-title",
+        "@container w-full min-w-0 rounded-schedule border border-schedule-border bg-schedule-background p-inset-lg text-schedule-title",
         className,
       )}
     >

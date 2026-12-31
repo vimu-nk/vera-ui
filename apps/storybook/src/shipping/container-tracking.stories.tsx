@@ -48,11 +48,16 @@ export const Arrived = meta.story({
   },
 });
 
+/** The parent centers what it holds. The part still takes the whole width, it doesn't shrink. */
 export const OnPhone = meta.story({
   name: "On a Phone",
   render: (args) => (
-    <div className="max-w-[360px]">
+    <div className="flex w-[360px] max-w-full justify-center">
       <ContainerTracking {...args} />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const part = canvas.getByRole("region", { name: "VERU 482910 6" });
+    await expect(part.offsetWidth).toBe(part.parentElement?.offsetWidth);
+  },
 });
