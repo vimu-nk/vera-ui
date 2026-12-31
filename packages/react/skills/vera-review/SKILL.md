@@ -34,6 +34,7 @@ the user asked for repairs too.
    Words in a chart with an outline, and lines that get lost over bars. Motion that people have to wait for:
    after a decision, the next thing comes in about half a second, with a word on what happened.
    Yellow where nothing is wrong. A long row of tools that all look the same.
+   Problems hidden among things that are fine, or without the reason and since when.
    A bar or a menu that the app drew itself, and extra lines around the page: App Shell draws that frame.
 6. **Does it speak well?** Titles, buttons, and messages for empty and wrong.
 7. **Every `vera-ok`:** does it have a reason that a developer would give?

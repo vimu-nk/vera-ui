@@ -2,12 +2,12 @@ import { ArrowsOut, Diamond, Snowflake } from "@phosphor-icons/react";
 import { cn, Icon, SegmentedControl } from "@vera-ui/react";
 import {
   chartColor,
-  colorAt,
   Drawing,
   type DrawnChartProps,
   type DrawnMark,
   drawnModel,
   readValues,
+  resolveLocale,
   StepKey,
   stepFill,
   stepScale,
@@ -26,6 +26,7 @@ import {
   type Port,
   shortPort,
 } from "../lib/cargo";
+import { paintAt } from "../lib/paint";
 import { SpotKey, useSpot } from "../lib/spot-key";
 import { readSlot, rowNames, type Slot, tierNumbers, writeSlot } from "../lib/stow";
 import { tonnes } from "../lib/write";
@@ -94,6 +95,15 @@ const MOVES: Record<StowMove, string> = {
 };
 const CHOICES: readonly BayColor[] = ["port", "weight", "type", "move"];
 
+/** The containers that stand on each other, on deck or in the hold. */
+interface Stack {
+  key: string;
+  row: string;
+  deck: boolean;
+  /** In tonnes. */
+  weight: number;
+}
+
 interface Place {
   id: string;
   slot: Slot;
@@ -108,6 +118,7 @@ interface Place {
 /**
  * One bay of a vessel, seen from the stern: every container in its slot, on deck and in the hold,
  * colored by port, weight, type or move. Reefers, dangerous goods and oversize cargo carry marks.
+ * Stacks over the weight limit are listed beside it, with their weight.
  */
 export function BayPlan({
   label,
@@ -144,10 +155,8 @@ export function BayPlan({
   ];
   const portName = (code: string | undefined) =>
     ports.find((port) => port.code === code)?.name ?? code ?? words.noPort;
-  const portColor = (code: string | undefined) => {
-    const at = ports.findIndex((port) => port.code === code);
-    return chartColor(at < 0 ? "other" : colorAt(at));
-  };
+  const portColor = (code: string | undefined) =>
+    paintAt(ports.findIndex((port) => port.code === code));
 
   // Every slot the bay has, in columns half a slot wide so that odd and even tiers both center.
   const size = (section: BaySection | undefined) =>
@@ -162,7 +171,24 @@ export function BayPlan({
   const deckTiers = tierNumbers(deckRows.length, deck?.firstTier ?? 82);
   const holdTiers = tierNumbers(holdRows.length, hold?.firstTier ?? 2);
 
-  const width = measured || 640;
+  const stacks = new Map<string, Stack>();
+  for (const { container, slot } of here) {
+    // The tiers of the hold count from 2, those on deck from 82.
+    const onDeck = deckTiers.includes(slot.tier);
+    if (!onDeck && !holdTiers.includes(slot.tier)) continue;
+    const key = `${onDeck}${slot.row}`;
+    const stack = stacks.get(key) ?? { key, row: slot.row, deck: onDeck, weight: 0 };
+    stack.weight += container.weight ?? 0;
+    stacks.set(key, stack);
+  }
+  const limitOf = (on: boolean) => (on ? stackLimits.deck : stackLimits.hold);
+  const over = [...stacks.values()]
+    .filter((stack) => stack.weight > (limitOf(stack.deck) ?? Number.POSITIVE_INFINITY))
+    .sort((a, b) => b.weight - a.weight);
+
+  const total = measured || 640;
+  const beside = over.length > 0 && total >= 680;
+  const width = beside ? total - 256 : total;
   const cell = Math.max(13, Math.min(42, Math.floor((width - 56) / (most + 0.8))));
   const tall = Math.round(cell * 0.86);
   const middle = width / 2;
@@ -217,18 +243,6 @@ export function BayPlan({
   };
   lay(deckRows, deckTiers, deckTop, true);
   lay(holdRows, holdTiers, holdTop, false);
-
-  const stacks = new Map<string, { row: string; deck: boolean; weight: number }>();
-  for (const { container, slot, deck: on } of places) {
-    const key = `${on}${slot.row}`;
-    const stack = stacks.get(key) ?? { row: slot.row, deck: on, weight: 0 };
-    stack.weight += container?.weight ?? 0;
-    stacks.set(key, stack);
-  }
-  const limitOf = (on: boolean) => (on ? stackLimits.deck : stackLimits.hold);
-  const over = [...stacks.values()].filter(
-    (stack) => stack.weight > (limitOf(stack.deck) ?? Number.POSITIVE_INFINITY),
-  );
 
   const stowed = places.filter((place) => place.container !== null);
   const share = (place: Place) => (place.half === null ? 1 : 0.5);
@@ -300,7 +314,7 @@ export function BayPlan({
   const scale = stepScale(weights);
   const { tick } = readValues(scale.edges, {}, settings);
   const kindColor = (container: StowedContainer) =>
-    chartColor(colorAt(CONTAINER_KINDS.indexOf(containerKind(container.iso))));
+    paintAt(CONTAINER_KINDS.indexOf(containerKind(container.iso)));
   const groupOf = (container: StowedContainer): string =>
     colorBy === "port"
       ? (container.port ?? "")
@@ -310,8 +324,9 @@ export function BayPlan({
           ? (container.move ?? "stay")
           : "";
   const reefer = (container: StowedContainer) => containerKind(container.iso) === "Reefer";
-  const isLit = (container: StowedContainer | null) => {
+  const isLit = ({ container, deck: on, slot }: Place) => {
     if (!lit.spot) return true;
+    if (over.some((stack) => stack.key === lit.spot)) return `${on}${slot.row}` === lit.spot;
     if (!container) return false;
     if (lit.spot === "reefer") return reefer(container);
     if (lit.spot === "dangerous") return Boolean(container.dangerous);
@@ -350,7 +365,7 @@ export function BayPlan({
         ? CONTAINER_KINDS.map((kind, i) => ({
             key: kind,
             name: kinds[KIND_WORDS[kind]],
-            color: chartColor(colorAt(i)),
+            color: paintAt(i),
           }))
         : colorBy === "move"
           ? (Object.keys(MOVES) as StowMove[]).map((move) => ({
@@ -545,103 +560,149 @@ export function BayPlan({
       footer={marks.length > 0 && <SpotKey label={words.marks} state={lit} items={marks} />}
     >
       {(active) => (
-        <div ref={box} aria-hidden="true" className="relative" style={{ height }}>
-          {holdRows.length > 0 && (
-            <Hull
-              width={width}
-              height={height}
-              cell={cell}
-              tall={tall}
-              top={hatchTop + gap / 2}
-              holdTop={holdTop}
-              rows={[...holdRows].reverse()}
-              most={most}
+        <div ref={box} className={cn("flex gap-x-8 gap-y-4", !beside && "flex-col")}>
+          <div aria-hidden="true" className="relative shrink-0" style={{ height, width }}>
+            {holdRows.length > 0 && (
+              <Hull
+                width={width}
+                height={height}
+                cell={cell}
+                tall={tall}
+                top={hatchTop + gap / 2}
+                holdTop={holdTop}
+                rows={[...holdRows].reverse()}
+                most={most}
+              />
+            )}
+            {deckRows.length > 0 && rowLine(deckRows, true, 0)}
+            {tierLine(deckTiers, deckRows, deckTop)}
+            {tierLine(holdTiers, holdRows, holdTop)}
+            {/* The hatch covers: what lies under them waits until they are lifted. */}
+            <span
+              style={{
+                left: middle - (most / 2 + 0.2) * cell,
+                top: hatchTop + 3,
+                width: (most + 0.4) * cell,
+              }}
+              className="absolute h-1 rounded-full bg-shipping-hatch"
             />
-          )}
-          {deckRows.length > 0 && rowLine(deckRows, true, 0)}
-          {tierLine(deckTiers, deckRows, deckTop)}
-          {tierLine(holdTiers, holdRows, holdTop)}
-          {/* The hatch covers: what lies under them waits until they are lifted. */}
-          <span
-            style={{
-              left: middle - (most / 2 + 0.2) * cell,
-              top: hatchTop + 3,
-              width: (most + 0.4) * cell,
-            }}
-            className="absolute h-1 rounded-full bg-shipping-hatch"
-          />
-          {places.map((place) => {
-            const { container } = place;
-            const wide = place.half === null ? cell : cell / 2;
-            const on = active === place.id;
-            const shown = isLit(container);
-            const text = container ? wordsOf(container) : "";
-            const roomy = wide >= 26;
-            const mark = container?.dangerous
-              ? "dangerous"
-              : container && reefer(container)
-                ? "reefer"
-                : container?.oversize
-                  ? "oversize"
-                  : null;
-            const steps = colorBy === "weight" && container?.weight !== undefined;
-            const paint = container ? paintOf(container) : "";
-            return (
-              <span
-                key={place.id}
-                data-mark={place.id}
-                style={{ left: place.x, top: place.y, width: wide, height: tall }}
-                className="absolute flex p-px"
-              >
+            {places.map((place) => {
+              const { container } = place;
+              const wide = place.half === null ? cell : cell / 2;
+              const on = active === place.id;
+              const shown = isLit(place);
+              const text = container ? wordsOf(container) : "";
+              const roomy = wide >= 26;
+              const mark = container?.dangerous
+                ? "dangerous"
+                : container && reefer(container)
+                  ? "reefer"
+                  : container?.oversize
+                    ? "oversize"
+                    : null;
+              const steps = colorBy === "weight" && container?.weight !== undefined;
+              const paint = container ? paintOf(container) : "";
+              return (
                 <span
-                  style={
-                    !container
-                      ? undefined
-                      : steps
-                        ? {
-                            backgroundColor: stepFill(scale, container.weight as number),
-                            color: stepText(scale, container.weight as number),
-                          }
-                        : {
-                            backgroundColor: `color-mix(in oklab, ${paint} calc(var(--vera-shipping-container) + ${on ? 12 : 0}%), var(--vera-plot-surface))`,
-                            ["--vera-rib" as string]: paint,
-                          }
-                  }
-                  className={cn(
-                    "relative flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-drawing",
-                    "font-condensed text-[11px] leading-none font-semibold text-plot-series-text tabular-nums",
-                    "transition-[opacity,background-color] duration-fast-02 reduced-motion:transition-none",
-                    container
-                      ? !steps && wide >= 18 && "container-ribs"
-                      : "border border-shipping-slot-line bg-shipping-slot",
-                    !shown && (container ? "opacity-20" : "opacity-60"),
-                    on && "z-1 outline-2 outline-drawing-active",
-                  )}
+                  key={place.id}
+                  data-mark={place.id}
+                  style={{ left: place.x, top: place.y, width: wide, height: tall }}
+                  className="absolute flex p-px"
                 >
-                  {roomy && text && (
-                    <span className={cn(mark && tall >= 24 && "pt-2.5")}>{text}</span>
-                  )}
-                  {mark && (!roomy || tall >= 24 || !text) && (
-                    <span
+                  <span
+                    style={
+                      !container
+                        ? undefined
+                        : steps
+                          ? {
+                              backgroundColor: stepFill(scale, container.weight as number),
+                              color: stepText(scale, container.weight as number),
+                            }
+                          : {
+                              backgroundColor: `color-mix(in oklab, ${paint} calc(var(--vera-shipping-container) + ${on ? 12 : 0}%), var(--vera-plot-surface))`,
+                            }
+                    }
+                    className={cn(
+                      "relative flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-drawing",
+                      "font-condensed text-[11px] leading-none font-semibold text-plot-series-text tabular-nums",
+                      "transition-[opacity,background-color] duration-fast-02 reduced-motion:transition-none",
+                      !container && "border border-shipping-slot-line bg-shipping-slot",
+                      !shown && (container ? "opacity-20" : "opacity-60"),
+                      on && "z-1 outline-2 outline-drawing-active",
+                    )}
+                  >
+                    {roomy && text && (
+                      <span className={cn(mark && tall >= 24 && "pt-2.5")}>{text}</span>
+                    )}
+                    {mark && (!roomy || tall >= 24 || !text) && (
+                      <span
+                        className={cn(
+                          roomy && text ? "absolute end-0.5 top-0.5" : "flex",
+                          mark === "dangerous" && "text-drawing-bad",
+                          // Red has too little contrast on the blue of the weights.
+                          mark === "dangerous" && steps && "rounded-[2px] bg-(--vera-plot-surface)",
+                        )}
+                      >
+                        <Icon
+                          icon={
+                            mark === "dangerous"
+                              ? Diamond
+                              : mark === "reefer"
+                                ? Snowflake
+                                : ArrowsOut
+                          }
+                          size={Math.max(8, Math.min(12, wide - 6))}
+                          weight={mark === "dangerous" ? "fill" : "bold"}
+                        />
+                      </span>
+                    )}
+                  </span>
+                </span>
+              );
+            })}
+            {holdRows.length > 0 && rowLine(holdRows, false, holdFoot + 16)}
+          </div>
+          {over.length > 0 && (
+            <section aria-label={words.needsLook} className="min-w-0 flex-1 text-plot-series-text">
+              {/* Not a heading: the plan can't know at which level of the page it stands. */}
+              <p aria-hidden="true" className="m-0 pb-1.5 type-body-compact-01 font-semibold">
+                {words.needsLook}
+              </p>
+              <ul className="m-0 list-none p-0">
+                {over.map((stack) => (
+                  <li key={stack.key} className="border-t border-plot-grid">
+                    <button
+                      type="button"
+                      aria-pressed={lit.pressed === stack.key}
+                      onClick={() => lit.press(lit.pressed === stack.key ? null : stack.key)}
+                      onPointerEnter={(event) =>
+                        event.pointerType !== "touch" && lit.setOver(stack.key)
+                      }
+                      onPointerLeave={() => lit.setOver(null)}
                       className={cn(
-                        roomy && text ? "absolute end-0.5 top-0.5" : "flex",
-                        mark === "dangerous" && !steps && "text-drawing-bad",
+                        "flex w-full cursor-pointer items-baseline justify-between gap-3 bg-transparent px-1.5 py-2 text-start type-body-compact-01 outline-none transition-colors duration-fast-02",
+                        "hover:bg-plot-key-background-hover focus-visible:outline-2 focus-visible:outline-focus",
+                        lit.pressed === stack.key && "bg-layer-01-selected text-text-selected",
                       )}
                     >
-                      <Icon
-                        icon={
-                          mark === "dangerous" ? Diamond : mark === "reefer" ? Snowflake : ArrowsOut
-                        }
-                        size={Math.max(8, Math.min(12, wide - 6))}
-                        weight={mark === "dangerous" ? "fill" : "bold"}
-                      />
-                    </span>
-                  )}
-                </span>
-              </span>
-            );
-          })}
-          {holdRows.length > 0 && rowLine(holdRows, false, holdFoot + 16)}
+                      <span>{(stack.deck ? words.stackOnDeck : words.stackInHold)(stack.row)}</span>
+                      <span className="font-semibold whitespace-nowrap text-meter-text-danger tabular-nums">
+                        {common.of(
+                          stack.weight.toLocaleString(resolveLocale(settings.locale), {
+                            maximumFractionDigits: 1,
+                          }),
+                          weigh(limitOf(stack.deck) as number),
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="m-0 border-t border-plot-grid pt-2 type-helper-01 text-plot-note">
+                {words.pressToSee}
+              </p>
+            </section>
+          )}
         </div>
       )}
     </Drawing>

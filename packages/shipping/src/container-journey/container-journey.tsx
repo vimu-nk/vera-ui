@@ -11,7 +11,11 @@ import {
 } from "@vera-ui/react/chart-kit";
 import { useWords, writeCount } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
+import { softArea } from "../lib/paint";
 import { containerJourneyWords, shippingWords } from "../words";
+
+/** The days over the plan, as an area. */
+const OVER = softArea("var(--vera-meter-fill-warning)", 34);
 
 export interface JourneyStep {
   /** In Title Case: "At Sea". */
@@ -123,7 +127,13 @@ export function ContainerJourney({
       footer={
         laid.some((each) => each.over > 0) && (
           <span className="flex items-center gap-1.5 type-helper-01 text-plot-note">
-            <span className="h-2.5 w-4 rounded-drawing bg-meter-fill-warning" />
+            <span
+              style={across ? OVER : undefined}
+              className={cn(
+                "h-2.5 w-4 rounded-drawing",
+                across ? "border-t-3" : "bg-meter-fill-warning",
+              )}
+            />
             {words.overThePlan}
           </span>
         )
@@ -158,11 +168,14 @@ export function ContainerJourney({
                         style={{ height: `${share * 0.86}%`, ...drawnMotion }}
                         className="flex w-full overflow-hidden rounded-t-drawing transition-[height] reduced-motion:transition-none"
                       >
-                        <span className="h-full flex-1 bg-chart-categorical-01" />
+                        <span
+                          style={softArea("var(--vera-color-chart-categorical-01)")}
+                          className="h-full flex-1 border-t-3"
+                        />
                         {over > 0 && (
                           <span
-                            style={{ width: `${(over / step.days) * 100}%` }}
-                            className="h-full border-s border-(--vera-plot-surface) bg-meter-fill-warning"
+                            style={{ width: `${(over / step.days) * 100}%`, ...OVER }}
+                            className="ms-px h-full border-t-3"
                           />
                         )}
                       </span>

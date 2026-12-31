@@ -69,15 +69,3 @@
   --color-shipping-place: var(--vera-shipping-place);
   --color-shipping-place-line: var(--vera-shipping-place-line);
 }
-
-/*
- * The ribs of a container's steel wall, over its color. Only on containers, and only where they
- * are big enough to read as ribs.
- */
-@utility container-ribs {
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--vera-rib, currentColor) 13%, transparent) 0 1px,
-    transparent 1px 4px
-  );
-}

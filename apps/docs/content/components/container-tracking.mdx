@@ -1,0 +1,41 @@
+---
+title: Container Tracking
+description: "One container step by step, with what is planned, expected and really happened."
+group: Shipping
+order: 19
+package: "@vera-ui/shipping"
+parts: [ContainerTracking]
+keywords: [track and trace, milestones, events, status, eta, booking]
+---
+
+<LiveDemo of="container-tracking/live" wide />
+
+## When to Use It
+
+Use it to answer "where is my container?", for a customer or for a colleague on the phone.
+
+For all containers of a trade, use a [Container Journey](/components/container-journey). For steps that have nothing to do with containers, use a [Timeline](/components/timeline).
+
+## How It Works
+
+Each step has up to three times: when it was `planned`, the latest `expected` one, and the `actual` one once it happened. The best known one is shown, and a word under it says which of them it is.
+
+If a step is more than two hours later than planned, it says by how much. Without a plan nothing is called late. Change the two hours with `onTimeWithin`.
+
+Everything before the last step that happened counts as done, because messages get lost on the way.
+
+## Do and Don't
+
+**Say in one sentence where it is.** Most people only read `description`. "At sea on Vera Horizon" is better than "In Transit".
+
+**Don't show every message of your system.** Six to eight steps are enough. A second scan at the same gate helps nobody.
+
+## Settings
+
+<Props of="ContainerTracking" />
+
+<Props of="TrackingStep" title="Each Step" />
+
+## Related
+
+<Related pages={["port-rotation", "container-journey", "free-time-clock", "timeline"]} />

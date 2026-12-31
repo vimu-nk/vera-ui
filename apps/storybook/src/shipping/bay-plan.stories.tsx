@@ -1,6 +1,6 @@
 import { ChartFrame } from "@vera-ui/react";
 import { BayPlan, containerKind, readSlot, writeSlot } from "@vera-ui/shipping";
-import { expect, userEvent, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { bayContainers, deck, hold, ports } from "./data";
 
@@ -19,7 +19,7 @@ export const Default = meta.story({
       help="Seen from the stern, so port is on the left. Every box is one container in its slot."
       footer="Stowage plan, December 22, 2026"
     >
-      <BayPlan {...bay} stackLimits={{ deck: 110, hold: 190 }} />
+      <BayPlan {...bay} stackLimits={{ deck: 90, hold: 190 }} />
     </ChartFrame>
   ),
   play: async ({ canvas }) => {
@@ -27,6 +27,13 @@ export const Default = meta.story({
     await userEvent.click(weight);
     await waitFor(() => expect(weight).toBeChecked());
     await userEvent.click(canvas.getByRole("radio", { name: "Port" }));
+    // Pressing a heavy stack shows it in the plan, pressing it again lets go.
+    const look = canvas.getByRole("region", { name: "Needs a Look" });
+    const stack = within(look).getAllByRole("button")[0] as HTMLElement;
+    await userEvent.click(stack);
+    await expect(stack).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(stack);
+    await expect(stack).toHaveAttribute("aria-pressed", "false");
     // "0140882" is bay 14, row 08, tier 82, and people read it with dashes.
     const slot = readSlot("0140882");
     await expect(slot).toMatchObject({ bay: 14, row: "08", tier: 82 });
@@ -40,7 +47,7 @@ export const ByWeight = meta.story({
   name: "By Weight",
   render: () => (
     <ChartFrame title="Bay 14 by Weight" footer="Heavy containers belong at the bottom">
-      <BayPlan {...bay} defaultColorBy="weight" stackLimits={{ deck: 110, hold: 190 }} />
+      <BayPlan {...bay} defaultColorBy="weight" stackLimits={{ deck: 90, hold: 190 }} />
     </ChartFrame>
   ),
 });

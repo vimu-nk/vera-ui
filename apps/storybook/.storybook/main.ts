@@ -8,6 +8,8 @@ const source = (path: string) =>
 export default defineMain({
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
+  // The logo and the icon of the browser tab.
+  staticDirs: ["../../docs/public"],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest"],
   // react-docgen reads props without the TypeScript JS API, which TypeScript 7 no longer has.
   typescript: { reactDocgen: "react-docgen" },

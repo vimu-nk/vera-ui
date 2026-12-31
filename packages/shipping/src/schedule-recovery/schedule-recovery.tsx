@@ -1,6 +1,5 @@
 import { SealCheck, Warning, X } from "@phosphor-icons/react";
-import { announce, Button, Icon, LiveValue, Lozenge, useFormat } from "@vera-ui/react";
-import { chartColor, colorAt } from "@vera-ui/react/chart-kit";
+import { announce, Button, Icon, LiveValue, useFormat } from "@vera-ui/react";
 import {
   cn,
   type DateValue,
@@ -76,7 +75,7 @@ export interface ScheduleRecoveryProps {
   ports: readonly RecoveryPort[];
   /** Two to five ways to go on. The first is usually to change nothing. */
   options: readonly RecoveryOption[];
-  /** More to compare, after fuel, cost and bookings. */
+  /** More to compare, after cost, fuel and bookings. */
   facts?: readonly RecoveryFact[];
   value?: string | null;
   /** @default the recommended one, else the first */
@@ -96,9 +95,9 @@ export interface ScheduleRecoveryProps {
 }
 
 /**
- * Ways to catch up a late vessel, side by side: skip a port, sail faster, stay shorter. The lines
- * show how late she would be at every port, and the table what each way costs in fuel, money and
- * bookings. Your app works out the numbers, people make the choice.
+ * Ways to catch up a late vessel, side by side: skip a port, sail faster, stay shorter. First what
+ * decides, when she is back on time and what it costs, then how late she would be at every port.
+ * All dates open on demand. Your app works out the numbers, people make the choice.
  */
 export function ScheduleRecovery({
   label,
@@ -127,6 +126,7 @@ export function ScheduleRecovery({
   const [own, setOwn] = useState(
     defaultValue ?? options.find((each) => each.recommended)?.id ?? options[0]?.id ?? null,
   );
+  const [dates, setDates] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const group = useId();
@@ -140,7 +140,7 @@ export function ScheduleRecovery({
 
   const read = useMemo(
     () =>
-      options.map((option, i) => {
+      options.map((option) => {
         const calls = ports.map((port) => {
           const arrive = option.calls.find((each) => each.port === port.code)?.arrive;
           if (arrive === undefined) return null;
@@ -155,7 +155,7 @@ export function ScheduleRecovery({
           if (call && call.tone !== "good") break;
           if (call) back = at;
         }
-        return { option, calls, back, color: chartColor(colorAt(i)) };
+        return { option, calls, back };
       }),
     [options, ports, onTimeWithin, lateFrom, common],
   );
@@ -170,17 +170,17 @@ export function ScheduleRecovery({
     });
     const all: RecoveryFact[] = [
       {
-        id: "fuel",
-        name: words.fuel,
-        value: (option) => option.fuel,
-        write: signed((n) => tonnes(n, locale, 0, common)),
-        better: "lower",
-      },
-      {
         id: "cost",
         name: words.cost,
         value: (option) => option.cost,
         write: signed((n) => cash.format(n)),
+        better: "lower",
+      },
+      {
+        id: "fuel",
+        name: words.fuel,
+        value: (option) => option.fuel,
+        write: signed((n) => tonnes(n, locale, 0, common)),
         better: "lower",
       },
       {
@@ -267,20 +267,13 @@ export function ScheduleRecovery({
           aria-describedby={`${group}-${option.id}`}
           className="m-0 mt-[calc((1lh-1rem)/2)] size-4 shrink-0 cursor-[inherit] appearance-none rounded-full border border-choice-border bg-choice-background outline-none transition-[border-width,border-color] duration-fast-02 checked:border-[5px] checked:border-choice-background-checked checked:bg-choice-mark hover:border-choice-border-hover checked:hover:border-choice-background-checked focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 disabled:opacity-40 reduced-motion:transition-none"
         />
-        <span className="flex min-w-0 flex-col gap-1">
-          <span
-            className={cn(
-              "font-semibold",
-              option.unavailable ? "text-schedule-text" : "text-schedule-title",
-            )}
-          >
-            {option.title}
-          </span>
-          <span
-            aria-hidden
-            className="h-1 w-7 rounded-full"
-            style={{ backgroundColor: row.color }}
-          />
+        <span
+          className={cn(
+            "min-w-0 font-semibold",
+            option.unavailable ? "text-schedule-text" : "text-schedule-title",
+          )}
+        >
+          {option.title}
         </span>
       </label>
     );
@@ -295,9 +288,10 @@ export function ScheduleRecovery({
       ))}
       {option.recommended && !option.unavailable && (
         <>
-          <Lozenge tone="info" icon={SealCheck}>
+          <span className="flex items-start gap-1 pt-0.5 font-semibold text-text-selected">
+            <Icon icon={SealCheck} size={14} weight="fill" className="h-lh shrink-0" />
             {words.recommended}
-          </Lozenge>
+          </span>
           {typeof option.recommended === "string" && <span>{option.recommended}</span>}
         </>
       )}
@@ -330,153 +324,188 @@ export function ScheduleRecovery({
   const outcome =
     now &&
     (now.back === null ? words.staysLate(leftOut) : words.isBack(nameOf(ports[now.back]), leftOut));
-  const cell = "border-schedule-line border-t px-3 py-2.5 align-top";
-  const tint = (row: Row) => row.option.id === picked && "bg-schedule-background-hover";
+  const line = "border-schedule-line border-t";
+  const cell = cn(line, "px-3 py-2.5 align-top");
+  const under = "ps-9.5";
+  const tint = (row: Row) => row.option.id === picked && "bg-layer-01-selected";
+  const side = "w-44 text-start font-normal text-schedule-text";
 
   return (
-    <section ref={frame} aria-label={label} className={cn("min-w-0", className)}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-3">
-        <h3 className="m-0 type-heading-compact-02 text-schedule-title">{label}</h3>
+    <section
+      ref={frame}
+      aria-label={label}
+      className={cn(
+        "min-w-0 overflow-hidden rounded-schedule border border-schedule-border bg-schedule-background text-schedule-title tabular-nums",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 p-3">
+        <h3 className="m-0 type-heading-compact-02">{label}</h3>
         {description && <span className="type-helper-01 text-schedule-text">{description}</span>}
       </div>
-      <div className="overflow-hidden rounded-schedule border border-schedule-border bg-schedule-background text-schedule-title tabular-nums">
-        <div className="px-3 pt-3">
-          <RecoveryChart
-            ports={ports}
-            lines={read.map(({ option, calls, color }) => ({
-              id: option.id,
-              color,
-              late: calls.map((each) => each?.late ?? null),
-            }))}
-            chosen={picked}
-            onTimeWithin={onTimeWithin}
-          />
+      {narrow ? (
+        <div role="radiogroup" aria-label={words.options}>
+          {read.map((row) => (
+            <div key={row.option.id} className={cn(line, "p-3", tint(row))}>
+              {head(row)}
+              <div className="ps-6.5 pt-1.5">{about(row)}</div>
+              <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 ps-6.5 pt-2.5 type-body-compact-01">
+                <Fact name={words.backOnTime}>{backCell(row)}</Fact>
+                {facts.map((fact) => (
+                  <Fact key={fact.id} name={fact.name}>
+                    {factCell(fact, row.option)}
+                  </Fact>
+                ))}
+              </dl>
+            </div>
+          ))}
         </div>
-        {narrow ? (
-          <div role="radiogroup" aria-label={words.options}>
-            {read.map((row) => {
-              const open = row.option.id === picked;
-              return (
-                <div
+      ) : (
+        <table className="w-full table-fixed border-separate border-spacing-0 type-body-compact-01">
+          <caption className="sr-only">{words.optionsFor(label)}</caption>
+          <thead>
+            <tr>
+              <td className="w-44" />
+              {read.map((row) => (
+                <th
                   key={row.option.id}
-                  className={cn("border-schedule-line border-t p-3", tint(row))}
+                  scope="col"
+                  className={cn("px-3 py-2.5 pb-3 text-start align-top font-normal", tint(row))}
                 >
                   {head(row)}
-                  <div className="ps-6.5 pt-1.5">{about(row)}</div>
-                  <dl
-                    className={cn(
-                      "m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 pt-2.5 ps-6.5 type-body-compact-01",
-                      !open && "gap-y-1",
-                    )}
-                  >
-                    <dt className="text-schedule-text">{words.backOnTime}</dt>
-                    <dd className="m-0">{backCell(row)}</dd>
-                    {open &&
-                      ports.map((port, i) => (
-                        <Fact key={port.code} name={nameOf(port)}>
-                          {callCell(row, i)}
-                        </Fact>
-                      ))}
-                    {facts.map((fact) => (
-                      <Fact key={fact.id} name={fact.name}>
-                        {factCell(fact, row.option)}
-                      </Fact>
-                    ))}
-                  </dl>
-                </div>
-              );
-            })}
-          </div>
+                  <span className="block ps-6.5 pt-1">{about(row)}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" className={cn(cell, side)}>
+                {words.backOnTime}
+              </th>
+              {read.map((row) => (
+                <td key={row.option.id} className={cn(cell, under, tint(row))}>
+                  {backCell(row)}
+                </td>
+              ))}
+            </tr>
+            {facts.map((fact) => (
+              <tr key={fact.id}>
+                <th scope="row" className={cn(cell, side)}>
+                  {fact.name}
+                </th>
+                {read.map((row) => (
+                  <td key={row.option.id} className={cn(cell, under, tint(row))}>
+                    {factCell(fact, row.option)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div className={cn(line, "p-3")}>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 pb-2">
+          <h4 className="m-0 type-body-compact-01 font-semibold">{words.howLate}</h4>
+          {outcome && (
+            <span className="type-label-01 text-schedule-text">
+              <LiveValue value={outcome} />
+            </span>
+          )}
+        </div>
+        <RecoveryChart
+          ports={ports}
+          lines={read.map(({ option, calls }) => ({
+            id: option.id,
+            name: option.title,
+            late: calls.map((each) => each?.late ?? null),
+          }))}
+          chosen={picked}
+          onTimeWithin={onTimeWithin}
+        />
+      </div>
+      {dates &&
+        (narrow ? (
+          now && (
+            <dl
+              className={cn(
+                line,
+                "m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-3 type-body-compact-01",
+              )}
+            >
+              {ports.map((port, i) => (
+                <Fact key={port.code} name={nameOf(port)}>
+                  {callCell(now, i)}
+                </Fact>
+              ))}
+            </dl>
+          )
         ) : (
-          <table className="mt-1 w-full table-fixed border-separate border-spacing-0 type-body-compact-01">
-            <caption className="sr-only">{words.optionsFor(label)}</caption>
+          <table className="w-full table-fixed border-separate border-spacing-0 type-body-compact-01">
+            <caption className="sr-only">{words.datesFor(label)}</caption>
             <thead>
               <tr>
-                <td className={cn(cell, "w-44 type-label-01 text-schedule-text")} />
+                <td className={cn(cell, "w-44")} />
                 {read.map((row) => (
                   <th
                     key={row.option.id}
                     scope="col"
-                    className={cn(cell, "pb-3 text-start font-normal", tint(row))}
+                    className={cn(cell, under, "text-start font-semibold", tint(row))}
                   >
-                    {head(row)}
-                    <span className="block ps-6.5 pt-2">{about(row)}</span>
+                    {row.option.title}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row" className={cn(cell, "text-start font-normal text-schedule-text")}>
-                  {words.backOnTime}
-                </th>
-                {read.map((row) => (
-                  <td key={row.option.id} className={cn(cell, tint(row))}>
-                    {backCell(row)}
-                  </td>
-                ))}
-              </tr>
               {ports.map((port, i) => (
                 <tr key={port.code}>
-                  <th scope="row" className={cn(cell, "text-start font-normal text-schedule-text")}>
+                  <th scope="row" className={cn(cell, side)}>
                     <span className="block text-schedule-title">{nameOf(port)}</span>
                     <span className="block type-label-01">
                       {common.plan(written(port, momentOf(port.planned)))}
                     </span>
                   </th>
                   {read.map((row) => (
-                    <td key={row.option.id} className={cn(cell, tint(row))}>
+                    <td key={row.option.id} className={cn(cell, under, tint(row))}>
                       {callCell(row, i)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              {facts.map((fact) => (
-                <tr key={fact.id}>
-                  <th scope="row" className={cn(cell, "text-start font-normal text-schedule-text")}>
-                    {fact.name}
-                  </th>
-                  {read.map((row) => (
-                    <td key={row.option.id} className={cn(cell, tint(row))}>
-                      {factCell(fact, row.option)}
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
+        ))}
+      <div className={cn(line, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3")}>
+        <Button
+          variant="ghost"
+          aria-expanded={dates}
+          onClick={() => setDates(!dates)}
+          className="-ms-3"
+        >
+          {dates ? words.hideDates : words.showDates}
+        </Button>
         {onChoose && chosen && (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-schedule-line-strong border-t px-3 py-3">
-            <span className="flex min-w-0 flex-col type-body-compact-01">
-              <span className="font-semibold">
-                <LiveValue value={chosen.title} />
+          <span className="flex flex-wrap items-center gap-3">
+            {failure && (
+              <span className="flex animate-enter items-center gap-1 reduced-motion:animate-none">
+                <PlaceProblem words={[words.notChanged, failure]} blocked />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  aria-label={schedule.dismiss}
+                  onClick={() => setFailure(null)}
+                  {...hint(schedule.dismiss)}
+                >
+                  <Icon icon={X} />
+                </Button>
               </span>
-              <span className="text-schedule-text">
-                <LiveValue value={outcome} />
-              </span>
-            </span>
-            <span className="flex flex-wrap items-center gap-3">
-              {failure && (
-                <span className="flex animate-enter items-center gap-1 reduced-motion:animate-none">
-                  <PlaceProblem words={[words.notChanged, failure]} blocked />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    aria-label={schedule.dismiss}
-                    onClick={() => setFailure(null)}
-                    {...hint(schedule.dismiss)}
-                  >
-                    <Icon icon={X} />
-                  </Button>
-                </span>
-              )}
-              <Button loading={saving} disabled={Boolean(chosen.unavailable)} onClick={use}>
-                {chooseLabel ?? words.choose}
-              </Button>
-            </span>
-          </div>
+            )}
+            <Button loading={saving} disabled={Boolean(chosen.unavailable)} onClick={use}>
+              {chooseLabel ?? words.choose}
+            </Button>
+          </span>
         )}
       </div>
     </section>
@@ -496,15 +525,8 @@ function Best({ is, children }: { is: boolean; children: string }): ReactElement
   const words = useWords("scheduleRecovery", scheduleRecoveryWords);
   if (!is) return <span>{children}</span>;
   return (
-    <span className="inline-flex items-start gap-1.5 font-semibold text-compare-best-text">
-      {children}
-      <Icon
-        icon={SealCheck}
-        size="sm"
-        weight="fill"
-        className="h-lh shrink-0 text-compare-best-icon"
-      />
-      <span className="sr-only">{words.best}</span>
+    <span className="font-semibold">
+      {children} <span className="type-label-01 text-compare-best-text">{words.best}</span>
     </span>
   );
 }

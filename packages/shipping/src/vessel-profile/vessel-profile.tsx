@@ -1,7 +1,5 @@
 import { cn } from "@vera-ui/react";
 import {
-  chartColor,
-  colorAt,
   Drawing,
   type DrawnChartProps,
   drawnModel,
@@ -13,6 +11,7 @@ import {
 import { useWords } from "@vera-ui/react/kit";
 import type { ReactElement } from "react";
 import type { Port } from "../lib/cargo";
+import { softPaintAt } from "../lib/paint";
 import { SpotKey, useSpot } from "../lib/spot-key";
 import { shippingWords, vesselProfileWords } from "../words";
 
@@ -192,11 +191,11 @@ export function VesselProfile({
   const every = Math.max(1, Math.ceil(20 / step));
   const paint = (code: string) => {
     const at = ports.findIndex((port) => port.code === code);
-    return chartColor(at < 0 ? "other" : colorAt(at));
+    return softPaintAt(at);
   };
   const parts = (load: BayLoad) =>
     typeof load.loaded === "number"
-      ? [{ key: "all", value: load.loaded, color: chartColor(1) }]
+      ? [{ key: "all", value: load.loaded, color: softPaintAt(0) }]
       : // The first port to discharge is on top.
         [...Object.entries(load.loaded)]
           .sort(

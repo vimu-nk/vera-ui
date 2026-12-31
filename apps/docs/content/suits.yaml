@@ -647,6 +647,11 @@ container-journey:
   analyst: He finds the step where boxes wait, and what those days cost.
 leg-utilization:
   analyst: He asks what runs out first on each leg, slots, weight or plugs.
+container-tracking:
+  customer: She has one container and one question. The first sentence answers it.
+  operator: She reads it out on the phone, so planned and real times can't look the same.
+space-by-sailing:
+  operator: She has a customer on the phone. Free or sold out, and on which sailing instead?
 carbon-rating:
   admin: She has to report it. She wants to know in March how December will end.
 speed-fuel-curve:

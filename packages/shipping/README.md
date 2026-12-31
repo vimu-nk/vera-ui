@@ -1,7 +1,8 @@
 # Vera UI Shipping
 
 Parts for shipping lines and terminals: bay plans, vessel profiles, berth and crane plans, vessel
-schedules, a vessel map, yard maps, reefers, free time and carbon ratings.
+schedules, a vessel map, yard maps, reefers, container tracking, space by sailing, free time and
+carbon ratings.
 
 ## Install
 

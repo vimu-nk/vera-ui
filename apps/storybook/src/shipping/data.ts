@@ -7,7 +7,9 @@ import type {
   ProfileBay,
   QuayCrane,
   ReeferReading,
+  SailingSpace,
   StowedContainer,
+  TrackingStep,
   VesselLeg,
   VesselStructure,
   YardBlockInfo,
@@ -225,6 +227,78 @@ export const legs: readonly VesselLeg[] = [
   { from: "New York", to: "Seattle", used: { slots: 7870, weight: 48_300, plugs: 120 } },
 ];
 
+const WEST = "America/Los_Angeles";
+const EAST = "America/New_York";
+/** One container on its way from Oakland to Savannah. */
+export const tracking: readonly TrackingStep[] = [
+  {
+    title: "Empty Picked Up",
+    place: "Oakland Depot",
+    timeZone: WEST,
+    planned: "2026-12-12T17:00:00Z",
+    actual: "2026-12-12T17:20:00Z",
+  },
+  {
+    title: "Gate In",
+    place: "Oakland, Gate 3",
+    timeZone: WEST,
+    planned: "2026-12-14T22:00:00Z",
+    actual: "2026-12-14T22:05:00Z",
+  },
+  {
+    title: "Loaded",
+    place: "Vera Horizon, 612W",
+    timeZone: WEST,
+    planned: "2026-12-16T20:40:00Z",
+    actual: "2026-12-17T07:40:00Z",
+  },
+  {
+    title: "Arrives",
+    place: "Savannah",
+    timeZone: EAST,
+    planned: "2027-01-07T04:00:00Z",
+    expected: "2027-01-07T18:00:00Z",
+  },
+  {
+    title: "Discharged",
+    place: "Savannah",
+    timeZone: EAST,
+    expected: "2027-01-08T07:00:00Z",
+  },
+  {
+    title: "Ready for Pickup",
+    place: "Savannah, Block C2",
+    timeZone: EAST,
+    expected: "2027-01-08T13:00:00Z",
+  },
+];
+
+/** What is sold on the next two sailings, in TEU. */
+export const space: readonly SailingSpace[] = [
+  {
+    id: "612W",
+    name: "Vera Horizon, 612W",
+    leaves: "2026-12-31T20:00:00Z",
+    timeZone: WEST,
+    shares: [
+      { name: "Contract", sold: 520, room: 600 },
+      { name: "Spot", sold: 240, room: 240 },
+      { name: "Feeder", sold: 80, room: 160 },
+    ],
+  },
+  {
+    id: "614W",
+    name: "Vera Meridian, 614W",
+    leaves: "2027-01-06T20:00:00Z",
+    timeZone: WEST,
+    shares: [
+      { name: "Contract", sold: 410, room: 600 },
+      { name: "Spot", sold: 130, room: 240 },
+      { name: "Feeder", sold: 175, room: 160 },
+    ],
+  },
+];
+
 export const journey: readonly JourneyStep[] = [
   { label: "Gate In", count: 1840, days: 4.5, planned: 4 },
   { label: "Loaded", count: 760, days: 2, planned: 2 },
@@ -267,6 +341,7 @@ const CARGO = [
   { cargo: "Cut Flowers", set: 2 },
   { cargo: "Vaccines", set: 5 },
 ] as const;
+const before = (minutes: number) => new Date(Date.parse(NOW) - minutes * 60_000);
 export function reeferList(count: number, calm = false): ReeferReading[] {
   const roll = dice(4201);
   return Array.from({ length: count }, (_, i): ReeferReading => {
@@ -286,6 +361,7 @@ export function reeferList(count: number, calm = false): ReeferReading[] {
       history,
       actual: luck > 0.96 ? null : actual,
       ...(luck > 0.93 && luck <= 0.96 ? { power: false } : {}),
+      ...(climb > 0 || luck > 0.93 ? { since: before(20 + ((i * 97) % 400)) } : {}),
       place: `Bay ${two(2 + (i % 20) * 4)}, Row ${two(i % 13)}`,
     };
   });
@@ -298,13 +374,14 @@ export const reefers: readonly ReeferReading[] = reeferList(15).map((reefer, i) 
         set: 13.5,
         actual: 18.2,
         history: [13.4, 13.6, 13.5, 13.9, 14.6, 15.2, 16.1, 16.8, 17.5],
+        since: before(380),
       }
     : i === 5
-      ? { ...reefer, power: false }
+      ? { ...reefer, power: false, since: before(12) }
       : i === 8
-        ? { ...reefer, alarm: "Compressor fault" }
+        ? { ...reefer, alarm: "Compressor Fault", since: before(40) }
         : i === 11
-          ? { ...reefer, actual: null }
+          ? { ...reefer, actual: null, since: before(65) }
           : reefer,
 );
 

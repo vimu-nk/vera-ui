@@ -1,4 +1,9 @@
-# Vera UI
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/logo-dark.svg">
+    <img src="apps/docs/public/logo-light.svg" alt="Vera UI" height="44">
+  </picture>
+</h1>
 
 An open source, enterprise-grade design system for React: precise, bold and premium.
 Behavior and accessibility come from [Base UI](https://base-ui.com); styling comes from
@@ -6,7 +11,7 @@ Tailwind CSS v4 and the Vera design tokens. MIT licensed.
 
 **[Website](https://vera-ui.vimunk.com)** · [What's New](https://vera-ui.vimunk.com/resources/whats-new/)
 
-> Status: beta. Versions are 0.x, and names can still change until 1.0.
+> Names of parts and settings stay the same within 1.x. Only a new main version, such as 2.0, may break an app.
 
 ## Packages
 

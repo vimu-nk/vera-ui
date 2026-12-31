@@ -15,6 +15,7 @@ import {
 } from "@vera-ui/react/chart-kit";
 import { useWords } from "@vera-ui/react/kit";
 import { type ReactElement, useState } from "react";
+import { soften } from "../lib/paint";
 import { listed } from "../lib/write";
 import { shippingWords, yardMapWords } from "../words";
 import { YardBlock } from "./yard-block";
@@ -138,7 +139,7 @@ export function YardMap({
   const width = measured || 800;
   // A wide yard stays readable on a phone, where it is drawn taller than it is.
   const tall = scope.height ?? Math.max((width * high) / wide, Math.min(300, high * 24));
-  const scale = stepScale([0, 1]);
+  const scale = soften(stepScale([0, 1]));
   const place = (at: YardPlace) => ({
     left: `${(at.x / wide) * 100}%`,
     top: `${(at.y / high) * 100}%`,

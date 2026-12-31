@@ -243,13 +243,26 @@ export function PortRotation({
       marks={read.map(tell)}
       onSelect={onSelect && ((id) => onSelect(calls[Number(id)] as PortCall))}
       footer={
-        <p className="type-helper-01 text-plot-note">
-          {view === "time"
-            ? words.barsNote
-            : calls.some((call) => call.timeZone)
-              ? words.localTimes
-              : null}
-        </p>
+        view === "time" ? (
+          <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 type-helper-01 text-plot-note">
+            {(
+              [
+                ["h-1.5 rounded-full bg-plot-axis", words.planBar],
+                ["h-3 rounded-drawing bg-interactive", words.realBar],
+                ["border-t-2 border-dotted border-plot-axis", words.wayLine],
+              ] as const
+            ).map(([look, name]) => (
+              <li key={name} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className={cn("w-5 shrink-0", look)} />
+                {name}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          calls.some((call) => call.timeZone) && (
+            <p className="type-helper-01 text-plot-note">{words.localTimes}</p>
+          )
+        )
       }
     >
       {(active) => (

@@ -18,15 +18,15 @@ For one temperature over time, use a [Line Chart](/components/line-chart) with a
 
 ## How It Works
 
-A tile shows what the container reads now and what it's set to. One degree away is a warning, three degrees are an alarm. A cargo that is more sensitive has its own `tolerance`.
+The containers that need a look come first. Each says why, for how long when you give it `since`, what it reads now and what it's set to. All the others are small, because nobody has to do anything there.
 
-No power and no signal are shown differently, because they need different people.
+One degree away is a warning, three degrees are an alarm. A cargo that is more sensitive has its own `tolerance`. No power and no signal have names of their own, because they need different people.
 
 ## Examples
 
 ### Hundreds
 
-With `size="sm"` a whole vessel fits on one screen. The numbers are degrees away from where they should be.
+With `size="sm"` every container is one small tile, and a whole vessel fits on one screen. The numbers are degrees away from where they should be.
 
 <Demo of="reefer-monitor/many" wide />
 
