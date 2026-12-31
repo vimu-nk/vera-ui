@@ -526,11 +526,12 @@ Each heading is the entry to import from. Everything under `@vera-ui/react/` als
 
 ### `@vera-ui/maps`
 
-- `MapView`: Places, vehicles, routes and areas on one map. It needs no map service.
+- `MapView`: Places, vehicles, routes and areas on one map, with a key and a full screen.
 - `MapWithList`: A map and a list of the same places. Point at one, and the other shows it.
 - `JourneyPlayback`: Plays a trip again, with its stops, its speed and where it lost time.
 - `LocationPicker`: Lets people choose a spot: search an address, press the map, or drag the pin.
 - `MapSettings`: One setting for every map in your app: Vera's plain world, or streets from a map service.
+- `AreaEditor`: Draws an area on a map: a shape from corner to corner, or a circle.
 
 ### `@vera-ui/phone`
 

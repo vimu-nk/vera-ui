@@ -55,6 +55,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - Bars in charts are solid, start at zero, and there is no second axis. Meters are solid; segmented is an option.
 - Words in charts have no outline. What can lie over a bar gets a small plate (`bg-(--vera-plot-surface)`).
   Lines over bars use `chart.line`, and the bars behind them are soft with a strong edge at their end.
+- The ground of a map is gray, and color belongs to what an app puts on it. Words beside a marker or on a line stand on a
+  small plate, never with an outline, and nothing lies under the buttons of the map. What moves glides there, it never jumps.
 - A decision is answered calmly: its status stands beside the name for a moment, then the next thing slides in.
   No throwing, stamping or bouncing. A second press in that time does nothing.
 - In calendars, dates of the month are strong, other months step back, and events have no edge around them.

@@ -9,6 +9,7 @@ export { useCount, writeCount } from "./lib/count";
 export { iconFor, isImage } from "./lib/files";
 export { useFlip } from "./lib/flip";
 export { closeHint, hint } from "./lib/hint";
+export { holdPointer } from "./lib/hold-pointer";
 export type { InputSize } from "./lib/input-styles";
 export { inputActionStyles, inputBoxStyles, inputWidth } from "./lib/input-styles";
 export { folding, useLeaving } from "./lib/leaving";

@@ -170,6 +170,7 @@ export function VesselMap({
               label: words.wayAhead(name),
               points: [at, ...ahead],
               state: "planned" as const,
+              trip: chosen.id,
             },
           ]
         : []),
@@ -180,6 +181,7 @@ export function VesselMap({
               label: words.waySailed(name),
               points: [...sailed, at],
               state: "actual" as const,
+              trip: chosen.id,
             },
           ]
         : []),

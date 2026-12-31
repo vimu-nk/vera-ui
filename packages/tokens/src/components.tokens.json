@@ -4955,6 +4955,27 @@
     "rail": {
       "$value": "{color.geo.rail}"
     },
+    "campus": {
+      "$value": "{color.geo.campus}"
+    },
+    "pitch": {
+      "$value": "{color.geo.pitch}"
+    },
+    "runway": {
+      "$value": "{color.geo.runway}"
+    },
+    "transit": {
+      "$value": "{color.geo.transit}"
+    },
+    "road-number": {
+      "$value": "{color.geo.road-number}"
+    },
+    "road-number-edge": {
+      "$value": "{color.geo.road-number-edge}"
+    },
+    "sign": {
+      "$value": "{color.text.secondary}"
+    },
     "water-label": {
       "$value": "{color.geo.water-label}"
     },
@@ -4965,7 +4986,7 @@
       "$value": "{color.border.subtle.01}"
     },
     "label": {
-      "$value": "{color.text.secondary}"
+      "$value": "{color.text.helper}"
     },
     "control": {
       "$value": "{color.layer.raised}"

@@ -1373,7 +1373,7 @@
       "park": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.23, 0.04, 152]
+          "components": [0.245, 0.045, 152]
         }
       },
       "built": {
@@ -1385,41 +1385,77 @@
       "road": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.27, 0.012, 264]
+          "components": [0.335, 0.014, 264]
         }
       },
       "road-edge": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.155, 0.006, 264]
+          "components": [0.12, 0.006, 264]
         }
       },
       "motorway": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.33, 0.012, 264]
+          "components": [0.45, 0.014, 264]
         }
       },
       "motorway-edge": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.155, 0.006, 264]
+          "components": [0.12, 0.006, 264]
         }
       },
       "building": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.205, 0.008, 264]
+          "components": [0.215, 0.008, 264]
         }
       },
       "building-edge": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.3, 0.012, 264]
+          "components": [0.285, 0.012, 264]
         }
       },
       "rail": {
         "$value": "{color.gray.600}"
+      },
+      "campus": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.25, 0.022, 262]
+        }
+      },
+      "pitch": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.27, 0.05, 152]
+        }
+      },
+      "runway": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.3, 0.012, 264]
+        }
+      },
+      "transit": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.62, 0.012, 264]
+        }
+      },
+      "road-number": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.28, 0.012, 264]
+        }
+      },
+      "road-number-edge": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.6, 0.014, 264]
+        }
       },
       "water-label": {
         "$value": "{color.blue.300}"

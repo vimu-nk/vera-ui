@@ -35,30 +35,40 @@ function pathOf(
   return { ...first, path: closed ? `${path}Z` : path };
 }
 
-const ROUTES = {
+export const ROUTES = {
   default: "stroke-map-route",
   danger: "stroke-map-route-late",
   neutral: "stroke-map-route-quiet",
 };
-const AREAS = {
+export const AREAS = {
   default: "fill-map-area stroke-map-area",
   warning: "fill-map-area-warning stroke-map-area-warning",
   danger: "fill-map-area-danger stroke-map-area-danger",
   neutral: "fill-map-area-neutral stroke-map-area-neutral",
 };
 
+/** The parts of one trip count as one. */
+export const tripOf = (route: MapRoute): string => `route ${route.trip ?? route.id}`;
+
 export function MapShapes({
   camera,
   size,
   routes,
   areas,
+  lit,
+  pressable,
 }: {
   camera: Camera;
   size: Size;
   routes: readonly MapRoute[];
   areas: readonly MapArea[];
+  /** The trip or the area that people point at or have open. */
+  lit: string | null;
+  /** A press on a line or an area finds it by its `data-shape`. */
+  pressable: boolean;
 }): ReactElement {
   const step = Math.ceil(camera.zoom);
+  const oneTrip = routes.some((route) => tripOf(route) === lit);
   return (
     <svg
       aria-hidden="true"
@@ -80,38 +90,69 @@ export function MapShapes({
           {(path) => (
             <path
               d={path}
+              data-shape={pressable ? `area ${area.id}` : undefined}
               vectorEffect="non-scaling-stroke"
-              strokeWidth={1.5}
-              className={AREAS[area.tone ?? "default"]}
-              fillOpacity={0.12}
+              strokeWidth={lit === `area ${area.id}` ? 2.5 : 1.5}
+              className={cn(
+                AREAS[area.tone ?? "default"],
+                "transition-[fill-opacity,stroke-width] duration-fast-02",
+                pressable && "cursor-pointer [pointer-events:fill]",
+              )}
+              fillOpacity={lit === `area ${area.id}` ? 0.2 : 0.12}
             />
           )}
         </Placed>
       ))}
       {routes.map((route) => {
         const planned = route.state === "planned";
+        const strong = tripOf(route) === lit;
+        const wide = (planned ? 2 : 3.5) + (strong ? 1.5 : 0);
         return (
-          <Placed key={route.id} points={route.points} step={step} camera={camera} size={size}>
+          <Placed
+            key={route.id}
+            points={route.points}
+            step={step}
+            camera={camera}
+            size={size}
+            className={cn(
+              "transition-opacity duration-fast-02",
+              // The others step back while people look at one.
+              oneTrip && !strong && "opacity-35",
+            )}
+          >
             {(path) => (
               <>
                 <path
                   d={path}
                   vectorEffect="non-scaling-stroke"
                   fill="none"
-                  strokeWidth={planned ? 5 : 7}
-                  className="stroke-map-route-edge"
+                  strokeWidth={wide + (planned ? 3 : 3.5)}
+                  className="stroke-map-route-edge transition-[stroke-width] duration-fast-02"
                 />
                 <path
                   d={path}
                   vectorEffect="non-scaling-stroke"
                   fill="none"
-                  strokeWidth={planned ? 2 : 3.5}
+                  strokeWidth={wide}
                   strokeDasharray={planned ? "2 6" : undefined}
                   className={cn(
                     ROUTES[route.tone ?? "default"],
+                    "transition-[stroke-width] duration-fast-02",
                     route.state === "ahead" && "opacity-35",
                   )}
                 />
+                {/* A line is thin. This one cannot be seen, and is as wide as a finger needs. */}
+                {pressable && (
+                  <path
+                    d={path}
+                    data-shape={`route ${route.id}`}
+                    vectorEffect="non-scaling-stroke"
+                    fill="none"
+                    stroke="transparent"
+                    strokeWidth={20}
+                    className="cursor-pointer [pointer-events:stroke]"
+                  />
+                )}
               </>
             )}
           </Placed>
@@ -127,6 +168,7 @@ function Placed({
   step,
   camera,
   size,
+  className,
   children,
 }: {
   points: readonly LngLat[];
@@ -134,6 +176,7 @@ function Placed({
   step: number;
   camera: Camera;
   size: Size;
+  className?: string;
   children: (path: string) => ReactElement;
 }): ReactElement {
   const { x, y, path } = useMemo(() => pathOf(points, step, closed), [points, step, closed]);
@@ -142,6 +185,7 @@ function Placed({
   const top = size.height / 2 + (y - camera.y) * world;
   return (
     <g
+      className={className}
       transform={`translate(${left.toFixed(2)} ${top.toFixed(2)}) scale(${2 ** (camera.zoom - step)})`}
     >
       {children(path)}

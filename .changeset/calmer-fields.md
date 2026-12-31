@@ -1,6 +1,8 @@
 ---
 "@vera-ui/tokens": minor
 "@vera-ui/react": minor
+"@vera-ui/maps": minor
+"@vera-ui/shipping": patch
 ---
 
 - `Kbd` draws soft keys without a border, with signs for Shift, Enter, Tab, Backspace and the arrows. Ctrl, Alt and Esc stay words. The color `kbd-border` is gone.
@@ -33,3 +35,9 @@
 - `ItemList` in a `Container` without padding begins right under the title.
 - Repair: a currency value without a currency no longer breaks the page. It shows the plain number and says so in the console.
 - Repair: `FlowDiagram`, and the week of `EventCalendar`, show no scrollbar when everything fits.
+- New in `@vera-ui/maps`: `AreaEditor` draws an area, as a shape or a circle, with the mouse, a finger or the keyboard. New words: `areaEditor`.
+- `MapView`: routes and areas can be pressed, light up and open a card. `status` on a route puts "48 min Late" on its line, `trip` joins the parts of one trip, and `renderRouteDetails` and `renderAreaDetails` fill the card. If a press on them should do nothing, set `card={false}`.
+- `MapView`: `kinds` shows a key under the map that also hides and shows. A new button opens the map on the whole screen; `fullScreen={false}` takes it away.
+- `MapView`: moving places glide to their next position. A group says how many there are and how many need attention. Names stand on small plates, are not cut at the edge and don't lie under the buttons.
+- Street maps are gray and clearer, with road numbers, one-way streets, tunnels, stations, ferries, airports and useful places. `hide` also takes `"ferries"`, `"airports"` and `"places"`.
+- Repair: the times in `JourneyPlayback` stay on one line, and long times on the ruler of a schedule don't touch each other.

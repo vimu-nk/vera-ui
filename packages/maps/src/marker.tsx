@@ -1,11 +1,16 @@
 import { MapPin, Octagon, Triangle } from "@phosphor-icons/react";
 import { Icon } from "@vera-ui/react";
 import { cn, hint, useWords } from "@vera-ui/react/kit";
-import { type KeyboardEvent, memo, type ReactElement, type ReactNode } from "react";
+import { type KeyboardEvent, memo, type ReactElement, type ReactNode, useRef } from "react";
 import type { MapPlace, MapTone } from "./types";
+import { useGlide, type Ways } from "./use-glide";
 import { mapWords } from "./words";
 
-const FILL: Record<MapTone, string> = {
+/** Words on a map lie on a plate, so nothing under them makes them hard to read. */
+export const PLATE =
+  "rounded-[3px] border border-map-control-border bg-map-tip px-1.5 type-label-01 whitespace-nowrap text-map-tip-title";
+
+export const FILL: Record<MapTone, string> = {
   default: "bg-map-marker text-map-marker-text",
   success: "bg-map-marker-success text-map-marker-strong-text",
   warning: "bg-map-marker-neutral text-map-marker-strong-text",
@@ -20,10 +25,17 @@ const POLE: Record<MapTone, string> = {
   neutral: "bg-map-marker-neutral",
 };
 
+/** Things that move are round, places stand on a pole. */
+export const isMoving = (place: MapPlace): boolean =>
+  Boolean(place.moving) || place.heading !== undefined || place.shape === "vessel";
+
 interface MarkerProps {
   place: MapPlace;
   x: number;
   y: number;
+  /** The world in pixels, and where everything on this map comes from. */
+  world: number;
+  ways: Ways;
   /** "18 min", for a position that is old. */
   old?: string;
   named: boolean;
@@ -44,6 +56,8 @@ export const Marker = memo(function Marker({
   place,
   x,
   y,
+  world,
+  ways,
   old,
   named,
   left,
@@ -58,7 +72,12 @@ export const Marker = memo(function Marker({
 }: MarkerProps): ReactElement {
   const words = useWords("map", mapWords);
   const tone = place.tone ?? "default";
-  const moves = place.moving || place.heading !== undefined || place.shape === "vessel";
+  const moves = isMoving(place);
+  const box = useRef<HTMLLIElement>(null);
+  useGlide(box, ways, place.id, place.at, world);
+  // From 350 to 10 degrees is a small turn to the right, not a long one to the left.
+  const turn = useRef(place.heading ?? 0);
+  turn.current += (((((place.heading ?? 0) - turn.current) % 360) + 540) % 360) - 180;
   const fill = old ? "bg-map-land text-map-marker-old" : FILL[tone];
   const Badge = tone === "danger" ? Octagon : tone === "warning" ? Triangle : null;
   const badge = Badge && !old && (
@@ -82,6 +101,7 @@ export const Marker = memo(function Marker({
   );
   return (
     <li
+      ref={box}
       className={cn(
         "absolute top-0 left-0",
         selected ? "z-30" : lit ? "z-20" : tone === "danger" ? "z-[6]" : "z-[5]",
@@ -114,7 +134,7 @@ export const Marker = memo(function Marker({
         <span className="sr-only">{spoken}</span>
         {place.shape === "vessel" ? (
           <VesselShape
-            heading={place.heading ?? 0}
+            heading={turn.current}
             className={old ? "text-map-marker-old" : POLE[tone].replace("bg-", "text-")}
             old={Boolean(old)}
             lit={selected || lit}
@@ -135,7 +155,7 @@ export const Marker = memo(function Marker({
             {place.heading !== undefined && (
               <span
                 className="absolute inset-0 transition-[rotate] duration-moderate-01"
-                style={{ rotate: `${place.heading}deg` }}
+                style={{ rotate: `${turn.current}deg` }}
               >
                 <svg
                   aria-hidden="true"
@@ -169,16 +189,15 @@ export const Marker = memo(function Marker({
           />
         )}
         {(named || (old && (selected || place.unnamed))) && (
+          // As high as the marker, so the plate stands beside its middle.
           <span
             aria-hidden
-            className={cn(
-              "flex flex-col whitespace-nowrap type-label-01 text-map-tip-title",
-              left ? "absolute end-full me-1 items-end text-end" : "ms-1 items-start text-start",
-              "[text-shadow:0_0_3px_var(--vera-map-land),0_0_3px_var(--vera-map-land),0_0_2px_var(--vera-map-land),0_1px_2px_var(--vera-map-land)]",
-            )}
+            className={cn("flex h-7 items-center", left ? "absolute end-full me-1" : "ms-1")}
           >
-            {named && <span className="font-medium">{place.title}</span>}
-            {old && <span className="text-map-tip-text">{words.old(old)}</span>}
+            <span className={cn(PLATE, "flex flex-col text-start")}>
+              {named && <span className="font-medium">{place.title}</span>}
+              {old && <span className="text-map-tip-text">{words.old(old)}</span>}
+            </span>
           </span>
         )}
       </button>
@@ -186,10 +205,11 @@ export const Marker = memo(function Marker({
   );
 });
 
-/** Places too close to tell apart: how many there are, and the most serious sign among them. */
+/** Places too close to tell apart: how many there are, and how many of them need attention. */
 export const GroupMarker = memo(function GroupMarker({
   id,
   count,
+  wrong,
   tone,
   lit,
   x,
@@ -202,6 +222,8 @@ export const GroupMarker = memo(function GroupMarker({
 }: {
   id: string;
   count: number;
+  /** How many of them need attention, and how serious the worst one is. */
+  wrong: number;
   tone?: "warning" | "danger";
   lit: boolean;
   x: number;
@@ -228,26 +250,28 @@ export const GroupMarker = memo(function GroupMarker({
         {...hint(words.groupHint(count))}
       >
         <span className="sr-only">{spoken}</span>
-        {/* A second edge behind it, like a small stack of cards. */}
+        {/* All of them first, then those that need attention. */}
         <span
           aria-hidden
           className={cn(
-            "relative flex h-7 min-w-8 animate-pop items-center justify-center rounded-[6px] border-2 border-map-marker-edge bg-map-group px-1.5 type-label-01 font-semibold text-map-group-text tabular-nums shadow-[3px_-3px_0_-1px_var(--vera-map-group),3px_-3px_0_1px_var(--vera-map-marker-edge)] transition-[scale] duration-fast-02 group-hover/marker:scale-110 group-focus-visible/marker:outline-2 group-focus-visible/marker:outline-offset-1 group-focus-visible/marker:outline-map-ring reduced-motion:animate-none",
+            "flex h-7 min-w-8 animate-pop items-stretch overflow-hidden rounded-[6px] border-2 border-map-marker-edge type-label-01 font-semibold tabular-nums shadow-raised transition-[scale] duration-fast-02 group-hover/marker:scale-110 group-focus-visible/marker:outline-2 group-focus-visible/marker:outline-offset-1 group-focus-visible/marker:outline-map-ring reduced-motion:animate-none",
             lit && "scale-110 outline-2 outline-offset-1 outline-map-ring",
           )}
         >
-          {count}
+          <span className="flex grow items-center justify-center bg-map-group px-2 text-map-group-text">
+            {count}
+          </span>
           {tone && (
-            <span className="absolute -right-2.5 -bottom-1.5 flex">
-              <Icon
-                icon={Badge}
-                size="sm"
-                weight="fill"
-                className={cn(
-                  "size-3.5 [&_path]:stroke-[14] [&_path]:stroke-map-marker-edge [paint-order:stroke]",
-                  tone === "danger" ? "text-map-marker-danger" : "text-map-marker-warning",
-                )}
-              />
+            <span
+              className={cn(
+                "flex items-center gap-0.5 px-1.5",
+                tone === "danger"
+                  ? "bg-map-marker-danger text-map-marker-strong-text"
+                  : "bg-support-warning-label-bg text-support-warning-label-text",
+              )}
+            >
+              <Icon icon={Badge} size="sm" weight="fill" className="size-3" />
+              {wrong}
             </span>
           )}
         </span>

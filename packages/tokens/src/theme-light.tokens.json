@@ -966,7 +966,7 @@
       "park": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.957, 0.024, 152]
+          "components": [0.935, 0.04, 152]
         }
       },
       "built": {
@@ -976,13 +976,22 @@
         "$value": "{color.white}"
       },
       "road-edge": {
-        "$value": "{color.gray.300}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.79, 0.012, 262]
+        }
       },
       "motorway": {
-        "$value": "{color.gray.200}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.85, 0.01, 262]
+        }
       },
       "motorway-edge": {
-        "$value": "{color.gray.400}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.64, 0.016, 262]
+        }
       },
       "building": {
         "$value": "{color.gray.200}"
@@ -992,6 +1001,42 @@
       },
       "rail": {
         "$value": "{color.gray.400}"
+      },
+      "campus": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.955, 0.012, 262]
+        }
+      },
+      "pitch": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.915, 0.05, 152]
+        }
+      },
+      "runway": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.86, 0.008, 262]
+        }
+      },
+      "transit": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.6, 0.014, 262]
+        }
+      },
+      "road-number": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [1, 0, 0]
+        }
+      },
+      "road-number-edge": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.55, 0.017, 262]
+        }
       },
       "water-label": {
         "$value": "{color.blue.700}"

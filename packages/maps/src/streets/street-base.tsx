@@ -2,6 +2,7 @@ import type { Map as Engine } from "maplibre-gl";
 import { type ReactElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Camera, type Size, toLngLat } from "../camera";
 import type { StreetDetail, StreetSource } from "../settings";
+import { drawSign } from "./signs";
 import { loadFonts, readColors, readFonts, streetStyle } from "./style";
 
 /** How long a map service may take before people get the plain map with a word about it. */
@@ -79,6 +80,10 @@ export function StreetBase({
         return;
       }
       engine.current = made;
+      made.setMissingStyleImageResolver((name) => {
+        const sign = drawSign(name);
+        if (sign && !made?.hasImage(name)) made?.addImage(name, ...sign);
+      });
       made.on("error", (event) => {
         const { error } = event as unknown as { error?: { status?: number } };
         // A tile that is not there is only an empty spot, such as the open sea.

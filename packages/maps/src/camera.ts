@@ -162,6 +162,44 @@ export function flight(
   };
 }
 
+const parts = new WeakMap<object, { spots: LngLat[]; reach: number }>();
+
+/**
+ * Where a word about a way can stand: its middle first, then other spots along it. `reach` is how
+ * far it goes across the world, on its longer side.
+ */
+export function alongWay(points: readonly LngLat[]): { spots: LngLat[]; reach: number } {
+  const known = parts.get(points);
+  if (known) return known;
+  let before = 0;
+  const way = points.map((point, i) => {
+    const at = toWorld(point);
+    before = i === 0 ? at.x : nearX(at.x, before);
+    return { x: before, y: at.y, far: 0 };
+  });
+  way.forEach((at, i) => {
+    const last = way[i - 1];
+    if (last) at.far = last.far + Math.hypot(at.x - last.x, at.y - last.y);
+  });
+  const length = way.at(-1)?.far ?? 0;
+  const spots = [0.5, 0.35, 0.65, 0.2, 0.8].flatMap((share): LngLat[] => {
+    const next = way.findIndex((at) => at.far >= length * share);
+    const b = way[next];
+    if (!b) return [];
+    const a = way[next - 1] ?? b;
+    const part = b.far > a.far ? (length * share - a.far) / (b.far - a.far) : 0;
+    return [toLngLat(a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part)];
+  });
+  const across = (list: number[]) =>
+    list.length === 0
+      ? 0
+      : list.reduce((a, b) => Math.max(a, b)) - list.reduce((a, b) => Math.min(a, b));
+  const reach = Math.max(across(way.map((at) => at.x)), across(way.map((at) => at.y)));
+  const found = { spots, reach };
+  parts.set(points, found);
+  return found;
+}
+
 const circles = new WeakMap<object, LngLat[]>();
 
 /** A circle on the ground, as a border. */

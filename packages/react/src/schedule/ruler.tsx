@@ -3,7 +3,14 @@ import { useFormat } from "../formatted-value/format-provider";
 import { cn } from "../lib/cn";
 import { firstWeekday, resolveLocale } from "../lib/locale";
 import type { Clock } from "./clock";
-import { dayTicks, monthStart, type ScaleDay, type TimeScale, weekdayOf } from "./time-scale";
+import {
+  dayTicks,
+  monthStart,
+  type ScaleDay,
+  type ScaleTick,
+  type TimeScale,
+  weekdayOf,
+} from "./time-scale";
 
 /** The height of the ruler, so rows can start under it. */
 export const RULER = 44;
@@ -12,6 +19,13 @@ export const RULER = 44;
 const DAY_ROOM = 22;
 /** Narrower than this, not even weeks have. */
 const WEEK_ROOM = 5.5;
+
+/** The hours with a label. Where "9:30 AM" would touch the next one, every other hour goes. */
+function labelTicks(day: ScaleDay, clock: Clock, timeZone?: string): ScaleTick[] {
+  const ticks = dayTicks(day, 48, timeZone);
+  const longest = Math.max(0, ...ticks.map((tick) => clock.mark(tick.at).length));
+  return longest > 5 ? dayTicks(day, longest * 7 + 10, timeZone) : ticks;
+}
 
 /** The days that start a part of the ruler when it shows a long time: weeks, or months. */
 function partsOf(
@@ -132,7 +146,7 @@ export function TimeRuler({
             </div>
           );
         // A label that would run into the next day is left out.
-        const ticks = dayTicks(day, 48, scale.timeZone).filter(
+        const ticks = labelTicks(day, clock, scale.timeZone).filter(
           (tick) => tick.x < day.x + day.width - 36,
         );
         return (

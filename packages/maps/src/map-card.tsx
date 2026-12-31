@@ -2,11 +2,14 @@ import { CaretRight, X } from "@phosphor-icons/react";
 import { Button, Icon } from "@vera-ui/react";
 import { cn, hint, useWords } from "@vera-ui/react/kit";
 import { type ReactElement, type ReactNode, useEffect, useId, useRef } from "react";
-import type { Size } from "./camera";
+import type { LngLat, Size } from "./camera";
 import type { MapPlace } from "./types";
+import { useGlide, type Ways } from "./use-glide";
 import { mapWords } from "./words";
 
 const WIDE = 272;
+const HERE: LngLat = [0, 0];
+const nobody: Ways = new Map();
 
 /**
  * What a marker is, beside the marker. It stays inside the map and moves with it. On a small map
@@ -22,6 +25,7 @@ export function MapCard({
   children,
   onClose,
   focus,
+  follows,
 }: {
   title: string;
   x: number;
@@ -32,6 +36,8 @@ export function MapCard({
   children?: ReactNode;
   onClose: () => void;
   focus: boolean;
+  /** The card goes along with something that moves. */
+  follows?: { id: string; at: LngLat; ways: Ways; world: number };
 }): ReactElement {
   const words = useWords("map", mapWords);
   const id = useId();
@@ -42,6 +48,14 @@ export function MapCard({
     if (focus) box.current?.focus({ preventScroll: true });
   }, []);
   const low = size.width < 560;
+  useGlide(
+    box,
+    follows?.ways ?? nobody,
+    follows?.id ?? "",
+    follows?.at ?? HERE,
+    follows?.world ?? 0,
+    low,
+  );
   const side = x + 28 + WIDE < size.width - 56 ? "end" : "start";
   return (
     <section

@@ -20,6 +20,7 @@ const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.mi
 const TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
+  ".mjs": "text/javascript",
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
@@ -77,11 +78,18 @@ async function visit(path, { theme, width, height }) {
     colorScheme: theme,
     hasTouch: width < 600,
   });
+  // Street maps ask a map service, and a check must not depend on it. They show the plain map then.
+  const outside = (url) => new URL(url, origin).origin !== origin;
+  await context.route(
+    (url) => /^https?:$/.test(url.protocol) && outside(url),
+    (route) => route.abort(),
+  );
   const page = await context.newPage();
   const view = `${path} (${theme}, ${width})`;
   page.on("pageerror", (error) => found(view, error.message.slice(0, 300)));
   page.on("console", (message) => {
-    if (message.type() === "error") found(view, message.text().slice(0, 300));
+    if (message.type() === "error" && !outside(message.location().url))
+      found(view, message.text().slice(0, 300));
   });
   await page.goto(origin + path, { waitUntil: "networkidle" });
   // The built text is there at once. The check waits until React has taken it over.

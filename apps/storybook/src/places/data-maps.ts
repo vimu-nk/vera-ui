@@ -13,6 +13,7 @@ import {
   type LngLat,
   type LocationMatch,
   type MapArea,
+  type MapKind,
   type MapName,
   type MapPlace,
   type MapRoute,
@@ -250,7 +251,7 @@ const hills: LngLat[] = [
 
 export type Vehicle = MapPlace & { driver: string; load: string; speed: number };
 
-export const fleet: Vehicle[] = [
+const vans: Vehicle[] = [
   {
     id: "t1",
     title: "UTT-6173",
@@ -321,23 +322,64 @@ export const fleet: Vehicle[] = [
   },
 ];
 
+export const fleet: Vehicle[] = vans.map((van) => ({ ...van, kind: "vans" }));
+
+/** The parts of one trip share `trip`, so they light up together. */
 export const trips: MapRoute[] = [
   {
     id: "north-done",
-    points: [...north.slice(0, 18)],
+    trip: "north",
+    kind: "driven",
+    points: north.slice(0, 18),
     label: "Newark to Newburyport, driven",
+    note: "UTT-6173, 382 km",
     state: "actual",
   },
-  { id: "north-ahead", points: north.slice(17), label: "To Portland, planned", state: "planned" },
+  {
+    id: "north-ahead",
+    trip: "north",
+    kind: "planned",
+    points: north.slice(17),
+    label: "To Portland, planned",
+    note: "UTT-6173, 112 km",
+    state: "planned",
+  },
   {
     id: "south-done",
+    trip: "south",
+    kind: "driven",
     points: south.slice(0, 5),
     label: "Trenton to Wilmington, driven",
+    note: "MME-7970, 87 km",
+    status: "48 min Late",
     state: "actual",
     tone: "danger",
   },
-  { id: "south-ahead", points: south.slice(4), label: "To Richmond, planned", state: "planned" },
-  { id: "hills", points: hills, label: "Albany to Newark", state: "actual", tone: "neutral" },
+  {
+    id: "south-ahead",
+    trip: "south",
+    kind: "planned",
+    points: south.slice(4),
+    label: "To Richmond, planned",
+    note: "MME-7970, 330 km",
+    state: "planned",
+  },
+  {
+    id: "hills",
+    kind: "driven",
+    points: hills,
+    label: "Albany to Newark",
+    note: "MHA-9422, 226 km",
+    state: "actual",
+    tone: "neutral",
+  },
+];
+
+/** The key under the map. */
+export const kinds: MapKind[] = [
+  { id: "vans", name: "Vans" },
+  { id: "driven", name: "Driven" },
+  { id: "planned", name: "Planned" },
 ];
 
 export const zones: MapArea[] = [

@@ -1,0 +1,76 @@
+---
+title: Area Editor
+description: "Draws an area on a map: a shape from corner to corner, or a circle."
+group: Maps
+order: 6
+package: "@vera-ui/maps"
+parts: [AreaEditor]
+keywords: [draw, polygon, circle, zone, geofence, radius, territory, delivery area]
+---
+
+<LiveDemo of="area-editor/live" wide late />
+
+## When to Use It
+
+Use it when a line on the map decides something: where you deliver, which site a van has just left, who looks after which part of the city.
+
+To only show areas, use a [Map View](/components/map-view). If your areas are cities or states, let people choose names from a [Combobox](/components/combobox): nobody should have to draw Vermont.
+
+## How It Works
+
+- **Shape** sets a corner with every press. Drag a corner to move it. Drag or press the small dot between two corners to add one.
+- **Circle** sets the middle with the first press. The handle on the edge makes it larger or smaller.
+- **Undo** takes back one step after the other, also with Ctrl Z.
+
+People can change their mind: a shape turns into a circle of the same size, and back.
+
+The size under the map is in square kilometers or square miles, as [your formats](/foundations/regions-and-formats) say. A border that crosses itself can't be saved, and the editor says why.
+
+## What You Get
+
+`onSave` gets the name and either a `border` or a circle, in the form that `areas` of a Map View takes:
+
+```tsx
+<AreaEditor
+  label="Delivery Area"
+  center={[-74, 40.7]}
+  zoom={9}
+  onSave={async (area) => {
+    // { label: "Hoboken", border: [[-74.05, 40.76], …] }
+    // or { label: "Hoboken", around: { at: [-74.03, 40.74], km: 5 } }
+    await save(area);
+  }}
+/>;
+```
+
+Give back a promise, and the button shows that it is saving.
+
+## Examples
+
+### A New Area
+
+`areas` shows what exists already, so nobody draws over it by accident.
+
+<Demo of="area-editor/new" wide late />
+
+## Do and Don't
+
+**Do show what the area is about.** Put the depot or the site on the map with `places`. A border around nothing is hard to judge.
+
+**Don't use it for a distance.** If the rule is "within 5 miles", a [Number Input](/components/number-input) is faster, and more exact.
+
+## Keyboard and Screen Readers
+
+<Keys rows={[["Tab", "Goes from corner to corner, and to the dots between them."], ["Arrow keys", "Move the corner. With Shift it goes further."], ["Enter", "On a dot, adds a corner. On the map, sets one in the middle of the map."], ["Delete", "Removes the corner."], ["Ctrl Z", "Takes back the last step."]]} />
+
+- After a move with the keyboard, the new size is read out.
+
+## Settings
+
+<Props of="AreaEditor" />
+
+<Props of="DrawnArea" title="The Area" />
+
+## Related
+
+<Related pages={["map-view", "location-picker", "map-settings", "floor-plan"]} />

@@ -1,5 +1,6 @@
 import type { StyleSpecification } from "maplibre-gl";
 import type { StreetDetail, StreetSource } from "../settings";
+import { signName } from "./signs";
 
 export interface StreetColors {
   land: string;
@@ -14,6 +15,13 @@ export interface StreetColors {
   building: string;
   buildingEdge: string;
   rail: string;
+  campus: string;
+  pitch: string;
+  runway: string;
+  transit: string;
+  roadNumber: string;
+  roadNumberEdge: string;
+  sign: string;
   border: string;
   label: string;
   waterLabel: string;
@@ -32,6 +40,13 @@ const VARIABLES: Record<keyof StreetColors, string> = {
   building: "--vera-map-building",
   buildingEdge: "--vera-map-building-edge",
   rail: "--vera-map-rail",
+  campus: "--vera-map-campus",
+  pitch: "--vera-map-pitch",
+  runway: "--vera-map-runway",
+  transit: "--vera-map-transit",
+  roadNumber: "--vera-map-road-number",
+  roadNumberEdge: "--vera-map-road-number-edge",
+  sign: "--vera-map-sign",
   border: "--vera-map-country",
   label: "--vera-map-street-label",
   waterLabel: "--vera-map-water-label",
@@ -97,7 +112,42 @@ const NOTO = {
   italic: "Noto Sans Italic",
 };
 
-/** A quiet street map: roads as pale ribbons and few words, so what an app puts on it stands out. */
+const TUNNEL = ["==", ["get", "brunnel"], "tunnel"];
+const oneOf = (key: string, values: readonly string[]) => [
+  "in",
+  ["get", key],
+  ["literal", values],
+];
+
+/** What people look for near a place. No shops or restaurants: those are mostly brand names. */
+const USEFUL = [
+  "hospital",
+  "school",
+  "college",
+  "library",
+  "fuel",
+  "town_hall",
+  "museum",
+  "police",
+  "post",
+  "pharmacy",
+  "park",
+];
+/** Small places that come under the same classes. */
+const TOO_SMALL = [
+  "doctors",
+  "clinic",
+  "dentist",
+  "veterinary",
+  "books",
+  "music_school",
+  "language_school",
+];
+
+/**
+ * A street map in grays: clear roads and few words. Color belongs to what an app puts on it, so
+ * nothing here is blue but the water.
+ */
 export function streetStyle(
   { tiles, glyphs, fonts: served = NOTO }: StreetSource,
   color: StreetColors,
@@ -150,7 +200,7 @@ export function streetStyle(
       type: "line",
       "source-layer": "transportation",
       minzoom,
-      filter: ["in", ["get", "class"], ["literal", classes]],
+      filter: ["all", oneOf("class", classes), ["!", TUNNEL]],
       layout: { "line-cap": "round", "line-join": "round" },
     };
     return [
@@ -178,7 +228,7 @@ export function streetStyle(
         "source-layer": "place",
         minzoom,
         maxzoom,
-        filter: ["in", ["get", "class"], ["literal", classes]],
+        filter: oneOf("class", classes),
         layout: {
           "text-field": name,
           "text-font": strong ? fonts.medium : fonts.regular,
@@ -199,8 +249,36 @@ export function streetStyle(
         type: "fill",
         "source-layer": layer,
         minzoom,
-        ...(classes ? { filter: ["in", ["get", "class"], ["literal", classes]] } : {}),
+        ...(classes ? { filter: oneOf("class", classes) } : {}),
         paint: { "fill-color": fill },
+      },
+    ] as unknown as Layers;
+  /** A sign with its name on the right. Where there is no room for the name, the sign stays. */
+  const signs = (id: string, minzoom: number, ink: string, filter: unknown): Layers =>
+    [
+      {
+        ...from,
+        id,
+        type: "symbol",
+        "source-layer": "poi",
+        minzoom,
+        filter,
+        layout: {
+          "icon-image": ["concat", ["get", "class"], signName("", ink, color.land)],
+          "icon-padding": 10,
+          "text-field": hide.includes("names") ? "" : name,
+          "text-font": fonts.regular,
+          ...letters,
+          "text-size": 11.5,
+          "text-anchor": "left",
+          "text-justify": "left",
+          "text-offset": [0.95, 0],
+          "text-max-width": 9,
+          "text-padding": 6,
+          "text-optional": true,
+          "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+        },
+        paint: { "text-color": ink, ...halo },
       },
     ] as unknown as Layers;
   const roads = [
@@ -249,6 +327,26 @@ export function streetStyle(
         ["residential", "commercial", "industrial", "retail"],
         9,
       ),
+      ...seen(
+        "places",
+        area(
+          "campuses",
+          "landuse",
+          color.campus,
+          ["hospital", "school", "college", "university"],
+          11,
+        ),
+      ),
+      ...seen(
+        "parks",
+        area(
+          "pitches",
+          "landuse",
+          color.pitch,
+          ["pitch", "cemetery", "stadium", "playground", "track"],
+          13,
+        ),
+      ),
       ...seen("parks", [
         ...area("green", "landcover", color.green, ["wood", "grass", "wetland"], 7),
         ...area("parks", "park", color.green, undefined, 8),
@@ -278,6 +376,52 @@ export function streetStyle(
           "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.8, 16, 5],
         },
       },
+      {
+        ...from,
+        id: "piers",
+        type: "fill",
+        "source-layer": "transportation",
+        minzoom: 12,
+        filter: ["==", ["geometry-type"], "Polygon"],
+        paint: { "fill-color": color.land },
+      },
+      ...seen("airports", [
+        {
+          ...from,
+          id: "runways",
+          type: "line",
+          "source-layer": "aeroway",
+          minzoom: 10,
+          paint: {
+            "line-color": color.runway,
+            "line-width": [
+              "interpolate",
+              ["exponential", 1.5],
+              ["zoom"],
+              11,
+              ["match", ["get", "class"], "runway", 2, 0.6],
+              16,
+              ["match", ["get", "class"], "runway", 40, 12],
+            ],
+          },
+        },
+      ] as unknown as Layers),
+      ...seen("ferries", [
+        {
+          ...from,
+          id: "ferries",
+          type: "line",
+          "source-layer": "transportation",
+          minzoom: 10,
+          filter: ["==", ["get", "class"], "ferry"],
+          paint: {
+            "line-color": color.waterLabel,
+            "line-width": 1,
+            "line-dasharray": [5, 4],
+            "line-opacity": 0.65,
+          },
+        },
+      ] as unknown as Layers),
       ...seen("buildings", [
         {
           ...from,
@@ -292,7 +436,27 @@ export function streetStyle(
           },
         },
       ] as Layers),
-      ...seen("roads", ways),
+      ...seen("roads", [
+        {
+          ...from,
+          id: "tunnels",
+          type: "line",
+          "source-layer": "transportation",
+          minzoom: 11,
+          filter: [
+            "all",
+            TUNNEL,
+            oneOf("class", ["motorway", "trunk", "primary", "secondary", "tertiary"]),
+          ],
+          paint: {
+            "line-color": color.motorway,
+            "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 11, 1.4, 18, 14],
+            "line-dasharray": [1.6, 1.2],
+            "line-opacity": 0.5,
+          },
+        } as unknown as Layers[number],
+        ...ways,
+      ]),
       ...seen("railways", [
         {
           ...from,
@@ -304,7 +468,33 @@ export function streetStyle(
           filter: ["all", ["==", ["get", "class"], "rail"], ["!", ["has", "service"]]],
           paint: { "line-color": color.rail, "line-width": 1, "line-dasharray": [4, 3] },
         },
+        {
+          ...from,
+          id: "subways",
+          type: "line",
+          "source-layer": "transportation",
+          minzoom: 11,
+          filter: ["==", ["get", "class"], "transit"],
+          paint: {
+            "line-color": color.transit,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 2],
+            "line-opacity": 0.55,
+          },
+        },
       ] as Layers),
+      {
+        ...from,
+        id: "states",
+        type: "line",
+        "source-layer": "boundary",
+        filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
+        paint: {
+          "line-color": color.border,
+          "line-width": 0.8,
+          "line-dasharray": [4, 3],
+          "line-opacity": 0.8,
+        },
+      },
       {
         ...from,
         id: "borders",
@@ -313,6 +503,28 @@ export function streetStyle(
         filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
         paint: { "line-color": color.border, "line-width": 1 },
       },
+      ...seen("roads", [
+        {
+          ...from,
+          id: "one-ways",
+          type: "symbol",
+          "source-layer": "transportation",
+          minzoom: 15,
+          filter: [
+            "all",
+            ["==", ["get", "oneway"], 1],
+            oneOf("class", ["minor", "tertiary", "secondary", "primary"]),
+          ],
+          layout: {
+            "symbol-placement": "line",
+            "symbol-spacing": 150,
+            "icon-image": signName("arrow", color.sign, color.land),
+            "icon-rotation-alignment": "map",
+            "icon-size": 0.8,
+          },
+          paint: { "icon-opacity": 0.8 },
+        } as unknown as Layers[number],
+      ]),
       ...(hide.includes("roads")
         ? []
         : seen("names", [
@@ -330,7 +542,32 @@ export function streetStyle(
               },
               paint: { "text-color": color.label, ...halo },
             },
-          ] as Layers)),
+            {
+              ...from,
+              id: "road-numbers",
+              type: "symbol",
+              "source-layer": "transportation_name",
+              minzoom: 8,
+              filter: [
+                "all",
+                ["has", "ref"],
+                oneOf("class", ["motorway", "trunk", "primary"]),
+                ["<=", ["get", "ref_length"], 6],
+              ],
+              layout: {
+                "symbol-placement": ["step", ["zoom"], "point", 11, "line"],
+                "symbol-spacing": 320,
+                "text-field": ["get", "ref"],
+                "text-font": fonts.medium,
+                "text-size": 10.5,
+                "text-rotation-alignment": "viewport",
+                "icon-image": signName("number", color.roadNumberEdge, color.roadNumber),
+                "icon-text-fit": "both",
+                "icon-rotation-alignment": "viewport",
+              },
+              paint: { "text-color": color.label },
+            },
+          ] as unknown as Layers)),
       ...seen("names", [
         {
           ...from,
@@ -351,10 +588,54 @@ export function streetStyle(
           },
         } as Layers[number],
         ...place("suburbs", ["suburb", "neighborhood", "quarter"], 11, 17, [11, 12, 16, 12], false),
+      ]),
+      // The later a layer comes, the sooner it gets room for its words.
+      ...seen(
+        "places",
+        signs("places", 13.6, color.sign, [
+          "all",
+          oneOf("class", USEFUL),
+          ["!", oneOf("subclass", TOO_SMALL)],
+          // The best known first, and more of them the closer people come.
+          ["<=", ["get", "rank"], ["step", ["zoom"], 14, 14.5, 20, 16, 60]],
+        ]),
+      ),
+      ...seen(
+        "railways",
+        signs("stations", 12.6, color.label, [
+          "all",
+          ["==", ["get", "class"], "railway"],
+          oneOf("subclass", ["station", "subway", "halt"]),
+        ]),
+      ),
+      ...seen(
+        "ferries",
+        signs("ferry-terminals", 12.6, color.label, ["==", ["get", "class"], "ferry_terminal"]),
+      ),
+      ...seen("names", [
         ...place("towns", ["town", "village"], 8, 15, [8, 12, 14, 13], false),
         ...place("cities", ["city"], 4, 14, [4, 12, 12, 14], true),
         ...place("countries", ["country"], 1, 7, [1, 12, 6, 14], true),
       ]),
+      ...(hide.includes("names")
+        ? []
+        : seen("airports", [
+            {
+              ...from,
+              id: "airport-names",
+              type: "symbol",
+              "source-layer": "aerodrome_label",
+              minzoom: 9,
+              filter: ["has", "iata"],
+              layout: {
+                "text-field": ["concat", name, " (", ["get", "iata"], ")"],
+                "text-font": fonts.medium,
+                ...letters,
+                "text-max-width": 9,
+              },
+              paint: { "text-color": color.label, ...halo },
+            },
+          ] as unknown as Layers)),
     ],
   };
 }

@@ -2,6 +2,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowsOut,
   ArrowsOutCardinal,
   ArrowUp,
   CornersOut,
@@ -15,7 +16,7 @@ import { mapWords } from "./words";
 
 const KEY =
   "flex size-8 cursor-pointer items-center justify-center bg-transparent text-map-control-text outline-none transition-colors duration-fast-01 hover:bg-layer-01-hover active:bg-layer-01-active focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-map-ring disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent pointer-coarse:size-10";
-const PANEL =
+export const PANEL =
   "overflow-hidden rounded-control border border-map-control-border bg-map-control shadow-raised";
 
 function Key({
@@ -48,17 +49,25 @@ function Key({
   );
 }
 
-/** Closer, further, everything, and arrows for people who cannot drag. */
+/** What the buttons take from the top right corner, in pixels, so no name lies under them. */
+export const TAKEN = { wide: 60, high: 236 };
+
+/**
+ * How close, and below it what to look at: everything, arrows for people who cannot drag, and the
+ * whole screen.
+ */
 export function MapControls({
   onZoom,
   onFit,
   onNudge,
+  onFullScreen,
   closest,
   furthest,
 }: {
   onZoom: (by: number) => void;
   onFit?: () => void;
   onNudge: (x: number, y: number) => void;
+  onFullScreen?: () => void;
   closest: boolean;
   furthest: boolean;
 }): ReactElement {
@@ -69,14 +78,17 @@ export function MapControls({
       <div className={cn(PANEL, "flex flex-col divide-y divide-map-control-border")}>
         <Key label={words.zoomIn} icon={Plus} onPress={() => onZoom(1)} disabled={closest} />
         <Key label={words.zoomOut} icon={Minus} onPress={() => onZoom(-1)} disabled={furthest} />
+      </div>
+      <div className={cn(PANEL, "flex flex-col divide-y divide-map-control-border")}>
         {onFit && <Key label={words.showEverything} icon={CornersOut} onPress={onFit} />}
         <Key
           label={words.moveWithArrows}
           icon={ArrowsOutCardinal}
           onPress={() => setArrows(!arrows)}
           pressed={arrows}
-          className={arrows ? "bg-layer-01-selected" : undefined}
+          className={arrows ? "bg-layer-01-selected text-text-selected" : undefined}
         />
+        {onFullScreen && <Key label={words.fullScreen} icon={ArrowsOut} onPress={onFullScreen} />}
       </div>
       {arrows && (
         <div className={cn(PANEL, "grid animate-enter grid-cols-3")}>

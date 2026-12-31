@@ -3,8 +3,19 @@ import { createContext, type ReactElement, type ReactNode, useContext, useMemo }
 /** What a map is drawn on: Vera's own plain world, or streets from a map service. */
 export type MapBase = "plain" | "streets";
 
-/** What a street map can leave out. Without roads, their names are gone too. */
-export type StreetDetail = "roads" | "buildings" | "parks" | "railways" | "names";
+/**
+ * What a street map can leave out. "places" are hospitals, schools, fuel, police, post, pharmacies,
+ * libraries, town halls and museums. Without roads, their names and numbers are gone too.
+ */
+export type StreetDetail =
+  | "roads"
+  | "buildings"
+  | "parks"
+  | "railways"
+  | "ferries"
+  | "airports"
+  | "places"
+  | "names";
 
 /** Where the streets come from. Any service with OpenMapTiles vector tiles fits. */
 export interface StreetSource {
