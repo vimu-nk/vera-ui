@@ -26,6 +26,8 @@ export const USUAL: Look = {
   reader: null,
 };
 const KEY = "vera-docs-look";
+/** Vera's blue until 0.6. Browsers that kept it as the usual color get the calmer one. */
+const OLD_BLUE = "#294FB7";
 
 /**
  * Runs before the first paint, so a dark page never flashes white. It is text because it goes into
@@ -45,7 +47,8 @@ const listeners = new Set<() => void>();
 function read(): Look {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Look>;
-    const brand = saved.brand && isHex(saved.brand) ? saved.brand : VERA_BLUE;
+    const own = saved.brand && isHex(saved.brand) && saved.brand !== OLD_BLUE;
+    const brand = own ? (saved.brand as string) : VERA_BLUE;
     const region = isRegion(saved.region) ? saved.region : USUAL.region;
     return { ...USUAL, ...saved, brand, region };
   } catch {

@@ -2,22 +2,22 @@
  * One brand color becomes a full scale. Vera keeps the lightness of every step fixed, so text that
  * is readable on Vera's blue stays readable on any color: only the hue and strength change.
  */
-export const VERA_BLUE = "#294FB7";
+export const VERA_BLUE = "#2E52AE";
 
 const LADDER = [
-  [50, 0.975, 0.0113],
-  [100, 0.945, 0.0254],
-  [200, 0.895, 0.0489],
-  [300, 0.82, 0.0882],
-  [400, 0.72, 0.1443],
-  [500, 0.625, 0.164],
-  [600, 0.535, 0.164],
-  [700, 0.465, 0.1705],
-  [800, 0.395, 0.1312],
-  [900, 0.32, 0.1017],
-  [950, 0.25, 0.0738],
+  [50, 0.975, 0.0102],
+  [100, 0.945, 0.0229],
+  [200, 0.895, 0.044],
+  [300, 0.82, 0.0794],
+  [400, 0.72, 0.1299],
+  [500, 0.625, 0.1476],
+  [600, 0.535, 0.1476],
+  [700, 0.465, 0.1535],
+  [800, 0.395, 0.1181],
+  [900, 0.32, 0.0915],
+  [950, 0.25, 0.0664],
 ] as const;
-const VERA_STRENGTH = 0.1705;
+const VERA_STRENGTH = 0.1535;
 
 export type Scale = Record<number, string>;
 /** Lightness, strength and hue, as in the token files. */
@@ -96,20 +96,21 @@ export const isHex = (text: string) => /^#[0-9a-f]{6}$/i.test(text);
 
 export function brandScale(hex: string): Scale {
   const { chroma, hue } = toOklch(hex);
-  const strength = Math.min(chroma / VERA_STRENGTH, 1.25);
+  const strength = Math.min(chroma / VERA_STRENGTH, 1.39);
   return Object.fromEntries(
     LADDER.map(([step, lightness, usual]) => [step, toHex(lightness, usual * strength, hue)]),
   );
 }
 
-/** Vera's own blue 700, which the dark theme measures its blues from. */
+/** Vera's own blue 700, which the themes measure their blues from. */
 const VERA_HUE = 265.0854;
 
 /**
- * What the dark theme makes of a brand color. It has a lightness of its own, and takes hue and
- * strength from the brand, as `followBrand` in packages/tokens/terrazzo.config.ts does.
+ * What a theme makes of a brand color where it has a lightness of its own: in dark, and for the
+ * focus ring. Hue and strength come from the brand, as `followBrand` in
+ * packages/tokens/terrazzo.config.ts does.
  */
-export function brandInDark(hex: string, [lightness, strength, hue]: Tone): string {
+export function brandAt(hex: string, [lightness, strength, hue]: Tone): string {
   const own = toOklch(brandScale(hex)[700] ?? hex);
   return toHex(
     lightness,

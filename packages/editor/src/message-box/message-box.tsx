@@ -101,7 +101,7 @@ export interface MessageBoxProps {
   draftKey?: string;
   /** Enter sends, and Shift with Enter starts a new line, as in a chat. @default false */
   sendOnEnter?: boolean;
-  /** `note` is purple and says that only your own team sees it. @default "default" */
+  /** `note` has a bar with a lock that says that only your own team sees it. @default "default" */
   tone?: "default" | "note";
   /** At the end of the bottom row, before Send. */
   end?: ReactNode;
@@ -326,17 +326,21 @@ export function MessageBox({
     <div ref={root} className={cn("flex w-full min-w-0 flex-col gap-1.5", className)}>
       <div
         className={cn(
-          "relative flex min-w-0 flex-col rounded-container border bg-input-background transition-[border-color,background-color] duration-moderate-01",
+          "relative flex min-w-0 flex-col rounded-container border bg-input-background transition-[border-color] duration-moderate-01",
           "border-input-border hover:border-input-border-hover",
-          tone === "note" && "bg-accent-purple-subtle",
           "has-[.vera-rich:focus]:outline-2 has-[.vera-rich:focus]:-outline-offset-1 has-[.vera-rich:focus]:outline-focus",
           state === "failed" && "border-input-border-invalid",
           disabled && "opacity-60",
         )}
       >
         {tone === "note" && (
-          <p className="flex items-start gap-1.5 px-3 pt-2 type-label-01 font-medium text-accent-purple-text">
-            <Icon icon={LockSimple} size={14} weight="fill" className="h-lh shrink-0" />
+          <p className="flex items-start gap-1.5 rounded-t-[inherit] border-b border-border-subtle-01 bg-layer-group px-3 py-1.5 type-label-01 font-medium text-text-secondary">
+            <Icon
+              icon={LockSimple}
+              size={14}
+              weight="fill"
+              className="h-lh shrink-0 text-support-discovery-icon"
+            />
             {words.onlyYourTeam}
           </p>
         )}

@@ -68,8 +68,10 @@ all of it before you build or change a screen.
      White, \`-bold\` and pastel over a large area glare in dark.
    - Fields: the same space on all sides, no empty line, and no room that nothing fills. Your own field starts
      with \`inputBoxStyles\`. A shortcut is drawn with \`Kbd\`, never with letters in a box of your own.
-   - Colors with one meaning: yellow only warns. A note for the own team is purple (\`bg-accent-purple-subtle\` with
-     \`text-accent-purple-text\`), and a blank that the app fills in is teal.
+   - Colors with one meaning: yellow only warns. A note for the own team has a gray bar with a purple
+     lock (\`text-support-discovery-icon\`), never a purple ground. A blank that the app fills in is teal.
+   - Vera's colors are calm on purpose. Never make one stronger or brighter to get attention, and keep the soft
+     focus ring as it is.
    - A bar of tools shows what people use most. The rest goes into a few menus with a clear name, not into a long
      row of equal icons and not behind three dots.
    - Icons beside text: \`h-lh shrink-0\` on the Icon, never a margin that you tried out. It then stands in the

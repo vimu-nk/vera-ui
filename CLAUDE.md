@@ -57,7 +57,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
   Lines over bars use `chart.line`, and the bars behind them are soft with a strong edge at their end.
 - The ground of a map is gray, and color belongs to what an app puts on it. Words beside a marker or on a line stand on a
   small plate, never with an outline, and nothing lies under the buttons of the map. What moves glides there, it never jumps.
-- Yellow only means a warning. A note for the own team is purple, a blank that the app fills in is teal, and a name is blue.
+- Yellow only means a warning. A note for the own team has a gray bar with a purple
+  lock and never a purple ground, a blank that the app fills in is teal, and a name is blue.
 - A bar of tools shows what people use most. The rest goes into a few menus with a clear name (`EditorBar`), never into
   a long row of equal icons or behind three dots. What a menu inserts, `/` on an empty line offers too.
 - A field for one thing is one box: country, number, extension and check mark of a phone number stand in one, as wide as a
@@ -68,6 +69,8 @@ In this order; when two clash, the higher one wins. Under all of them: WCAG 2.2 
 - The larger the area, the softer the color. Rich for icons, links and the main button (`interactive`, `support-*-icon`),
   middle for bars, lines, meters and routes (`chart-categorical`), soft for blocks and cells (`accent-*-solid`, `accent-*-subtle`,
   `chart-sequential`). In dark no large area comes near white, in light none comes near black.
+- All colors are calm: the main blue has a strength (chroma) of 0.16 in dark and 0.15 in light, the other colors go with it,
+  and red loses only half as much. The focus ring is a soft blue at about 5 to 1. Don't make a color stronger to stand out.
 - Dark is true black. Field edges have 3 to 1 there and hardly more, and `prefers-contrast: more` makes all edges stronger.
   `scripts/check-colors.mjs` keeps every pair between too faint and too harsh. Don't widen its limits to pass.
 - Inside a field the space is the same on all sides, and there is no empty line. The place to type is as wide as
